@@ -46,19 +46,25 @@ gantt
 ### GIAI ĐOẠN 1: KHẢO SÁT, THIẾT KẾ & THIẾT LẬP NỀN TẢNG (TUẦN 1 - 3)
 
 #### 🟢 TUẦN 1: Khảo sát, Xác định Yêu cầu & Thiết kế Use Case (Hiện tại)
-- **Mục tiêu:** Hoàn thiện tài liệu Đặc tả Yêu cầu Phần mềm (SRS) và mô hình hóa Use Case toàn bộ 9 Modules.
+- **Mục tiêu:** Hoàn thiện tài liệu Đặc tả Yêu cầu Phần mềm (SRS) và mô hình hóa Use Case toàn bộ hệ thống chia theo 3 nhóm người dùng.
 - **Nhiệm vụ cụ thể:**
   1. **Nghiên cứu tài liệu:**
      - Đọc tài liệu PTTKHT, chương trình Lịch sử Việt Nam (THPT/Đại cương).
      - Khảo sát các giải pháp tương đương: Knewton (Adaptive Engine), ASSISTments (Knowledge Tracing benchmark), VietJack (LMS tĩnh truyền thống), nền tảng VNPT UAV Platform (kinh nghiệm triển khai Microservices/MFE phân tán).
-  2. **Đặc tả 9 Module chức năng:** Phân định rõ chức năng cho 3 nhóm đối tượng: Học sinh (Student), Giáo viên (Teacher/Admin), Quản trị viên (Superadmin).
-  3. **Thiết kế Use Case Diagrams:**
-     - Sơ đồ Use Case tổng quát toàn hệ thống.
-     - Sơ đồ Use Case chi tiết từng phân hệ: Auth, Content Graph, Test CAT, AI RAG & Roleplay.
+  2. **Chuẩn hóa Tác nhân (Actors) theo chuẩn UML:**
+     - Hệ thống chỉ có **DUY NHẤT 3 TÁC NHÂN CON NGƯỜI (Actors):** **Học sinh (Student)**, **Giáo viên (Teacher)** và **Quản trị viên (Admin)**.
+     - **Tuyệt đối KHÔNG coi AI là Actor:** Toàn bộ các thuật toán Deep Learning (GKT, SAKT), CAT Engine, Vision RAG, Chatbot đóng vai trò là **dịch vụ xử lý nội tại bên trong hệ thống (Internal Services / System Boundary)**.
+  3. **Đặc tả chức năng theo 3 Phân hệ Người dùng:**
+     - *Phân hệ Học sinh:* Module S1 (Bản đồ tri thức đổi màu), S2 (Bài test thích ứng CAT), S3 (Ôn tập siêu tốc 3 phút), S4 (Mở Camera quét ảnh tư liệu & nghe thuyết minh), S5 (Chatbot Text & Voice + Nhập vai nhân vật).
+     - *Phân hệ Giáo viên:* Module T1 (Cây sự kiện nhân quả DAG), T2 (Ngân hàng câu hỏi Dễ/Vừa/Khó), T3 (Dashboard báo cáo & Heatmap lớp), T4 (GenAI lập lộ trình & soạn đề thi phân hóa), T5 (1-Click giao bài & Công tắc Chatbot của lớp).
+     - *Phân hệ Quản trị viên:* Module A1 (Quản lý tài khoản & RBAC), A2 (Giám sát hệ thống & Audit Logs), A3 (Cài đặt Hàng rào Guardrails chống bịa đặt & Cổng kết nối AI).
+  4. **Thiết kế Use Case Diagrams:**
+     - Sơ đồ Use Case tổng quát toàn hệ thống (chỉ 3 Actors).
+     - Sơ đồ Use Case chi tiết từng phân hệ; chuẩn hóa đánh số thứ tự các bước diễn ra (Bước 1, Bước 2, Bước 3...).
 - **Sản phẩm bàn giao (Deliverables):**
-  - File `docs/SRS_Software_Requirements_Specification.md`.
-  - File sơ đồ `docs/usecases/` (Mermaid code và xuất ảnh diagram).
-- **Tiêu chí hoàn thành (DoD):** Tài liệu SRS được duyệt đầy đủ 9 module với danh mục yêu cầu chức năng (FR) và phi chức năng (NFR).
+  - File `docs/TUAN_1_SRS_VA_THIET_KE_USE_CASE.md` (Phiên bản Ngôn ngữ Tự nhiên – Trực quan & Dễ hiểu).
+  - File báo cáo Word chuẩn PTIT: `docs/TUAN_1_SRS_VA_THIET_KE_USE_CASE.docx`.
+- **Tiêu chí hoàn thành (DoD):** Tài liệu SRS được duyệt đầy đủ các phân hệ chức năng (FR) và phi chức năng (NFR), chuẩn 3 nhóm người dùng, các bước use case đánh số mạch lạc.
 
 ---
 
@@ -191,53 +197,59 @@ gantt
 
 ---
 
-#### 🟣 TUẦN 8: Phát triển Module 8 (Visual RAG & Quét Ảnh Lịch Sử Qua Camera)
-- **Mục tiêu:** Cho phép học sinh sử dụng Camera thiết bị quét trực tiếp ảnh hiện vật/tư liệu lịch sử (trong sách giáo khoa, di tích, bảo tàng) hoặc tải ảnh lên để nhận diện và hỏi đáp bối cảnh chuyên sâu.
+#### 🟣 TUẦN 8: Phát triển Module 8 (Quét Ảnh Lịch Sử Qua Camera & Thuyết Minh Âm Thanh)
+- **Mục tiêu:** Cho phép học sinh sử dụng Camera thiết bị quét trực tiếp ảnh hiện vật/tư liệu lịch sử (trong sách giáo khoa, di tích, bảo tàng) để nhận diện, nghe thuyết minh âm thanh hào hùng và liên kết mở bài học trên Cây tri thức.
 - **Nhiệm vụ cụ thể:**
   1. **Xây dựng Kho Tri thức Đa phương thức (Multimodal Knowledge Store):**
      - Chuẩn bị cơ sở dữ liệu ảnh tư liệu lịch sử Việt Nam (chiến dịch, di tích, vũ khí, chân dung nhân vật).
      - Trích xuất embedding hình ảnh và mô tả lịch sử sử dụng mô hình Multimodal (CLIP / Qwen2-VL) lưu vào Vector DB (Qdrant / Milvus / pgvector).
   2. **Camera Scanner & Image Processing Pipeline:**
-     - Tích hợp Web Camera API (`getUserMedia`) hiển thị khung ngắm quét ảnh trực tiếp (Live Viewfinder) trên Portal.
+     - Tích hợp Web Camera API (`getUserMedia`) hiển thị khung ngắm quét ảnh trực tiếp (Live Viewfinder) trên Portal học sinh.
      - Hỗ trợ công cụ cắt xén thông minh (Smart Crop / Bounding Box) và tiền xử lý ảnh (cân bằng sáng, khử nhiễu).
-  3. **Visual RAG Pipeline & Tích hợp Cây Tri thức:**
+  3. **Visual RAG Pipeline, Thuyết minh Âm thanh & Mở Bài học:**
      - Hệ thống embed ảnh truy vấn $\rightarrow$ Tìm kiếm Top-K tư liệu lịch sử tương đồng nhất trong Vector Store.
-     - Đưa ảnh + ngữ cảnh retrieved vào Multimodal LLM (Qwen2-VL) để sinh câu trả lời giải thích chi tiết bối cảnh, sự kiện, nhân vật.
+     - Đưa ảnh + ngữ cảnh retrieved vào Multimodal LLM (Qwen2-VL) để sinh câu chuyện lịch sử chi tiết.
+     - Tích hợp Text-to-Speech (TTS) phát đoạn băng thuyết minh hào hùng về sự kiện.
      - Gắn link điều hướng trực tiếp tới Node bài học tương ứng trên Cây tri thức React Flow.
 - **Sản phẩm bàn giao (Deliverables):**
   - Giao diện Live Camera Scanner và công cụ cắt khung hình trên `apps/mfe-portal`.
   - Pipeline Vector Store lưu dữ liệu ảnh lịch sử.
-  - Endpoint `/rag/visual-query` kết hợp mô hình Multimodal LLM.
-- **Tiêu chí hoàn thành (DoD):** Hướng camera quét ảnh Chiến dịch Điện Biên Phủ hoặc chân dung Đại tướng Võ Nguyên Giáp $\rightarrow$ Hệ thống nhận diện chính xác và trả về thông tin lịch sử chuẩn xác kèm link đến bài học tương ứng trên Cây tri thức.
+  - Endpoint `/rag/visual-query` kết hợp mô hình Multimodal LLM và giọng đọc thuyết minh.
+- **Tiêu chí hoàn thành (DoD):** Hướng camera quét ảnh Xe tăng 390 hoặc ảnh kéo pháo Điện Biên Phủ $\rightarrow$ Hệ thống nhận diện trong 1-2 giây, phát thuyết minh âm thanh và hiển thị nút mở bài học tương ứng trên Cây tri thức.
 
 ---
 
-#### 🟣 TUẦN 9: Phát triển Module 9 (AI Tutor & Roleplay Agent)
-- **Mục tiêu:** Cung cấp trợ lý học tập giải thích năng lực bằng ngôn ngữ tự nhiên và chatbot hóa thân nhân vật lịch sử.
+#### 🟣 TUẦN 9: Phát triển Module 9 (Trợ lý Chatbot Đa năng Text & Voice, Nhập vai AI & Trợ lý Sư phạm Giáo viên)
+- **Mục tiêu:** Cung cấp trải nghiệm đối thoại đa giác quan cho Học sinh và trợ thủ đắc lực GenAI cho Giáo viên, đảm bảo an toàn dữ liệu lịch sử chuẩn.
 - **Nhiệm vụ cụ thể:**
-  1. **AI Explanation Service:**
-     - Prompt Engineering chuyển đổi các chỉ số khô khan (Mastery vector, IRT score) thành nhận xét sư phạm trực quan, khích lệ người học: *"Em đã nắm rất chắc diễn biến trận đánh nhưng cần chú ý hơn về nguyên nhân dẫn đến chiến dịch..."*
-  2. **Roleplay Agent Engine (Nhập vai Nhân vật Lịch sử):**
-     - Xây dựng System Prompt kèm dữ liệu bối cảnh lịch sử nghiêm ngặt (System Guardrails) để AI hóa thân vào các nhân vật tiêu biểu: Đại tướng Võ Nguyên Giáp, Hưng Đạo Đại Vương Trần Hưng Đạo, v.v.
-     - Đảm bảo AI chỉ trả lời dựa trên sự kiện lịch sử chân thực, không bịa đặt (hallucination) và giữ đúng văn phong, khí chất của nhân vật.
-  3. **Giao diện Trò chuyện (Chat Interface) trên Portal:**
-     - Khung chat thời gian thực, có gợi ý câu hỏi mẫu cho học sinh phỏng vấn nhân vật.
+  1. **Tính năng dành cho Học sinh (Student):**
+     - Hỗ trợ cả Nhắn tin gõ phím (Text Chat) và Nói chuyện trực tiếp bằng Micro tiếng Việt (Voice AI với Whisper STT + TTS giọng đọc truyền cảm).
+     - **Roleplay Agent Engine (Nhập vai Nhân vật Lịch sử):** AI hóa thân vào các vị tướng, anh hùng dân tộc (Đại tướng Võ Nguyên Giáp, Bác Hồ, Trần Hưng Đạo...) để học sinh phỏng vấn trực tiếp bối cảnh và tư duy chiến lược.
+     - Nút "Lưu vào Sổ tay học tập" để học sinh ôn lại trước kỳ thi.
+  2. **Tính năng dành cho Giáo viên (Teacher):**
+     - **Trợ lý Sư phạm GenAI:** Nhận lệnh bằng giọng nói/văn bản $\rightarrow$ Tự động lập lộ trình ôn tập và tự soạn Đề kiểm tra trắc nghiệm 10 câu phân hóa độ khó (Dễ/Vừa/Khó) có đáp án chuẩn.
+     - **1-Click Giao bài:** Tự động gửi bài kiểm tra tới đúng nhóm học sinh bị điểm Đỏ/Vàng trên Cây tri thức.
+     - **Công tắc Quản lý Quyền Chatbot:** Giáo viên Bật/Tắt quyền dùng Chatbot của lớp trong giờ kiểm tra để chống gian lận.
+  3. **Tính năng dành cho Quản trị viên (Admin):**
+     - **System Guardrails:** Bộ lọc an toàn dữ liệu chuẩn, bắt buộc AI đối chiếu với Sách giáo khoa Lịch sử của Bộ GD&ĐT, chống triệt để hiện tượng bịa đặt (hallucination).
+     - Cấu hình Model Providers, API Keys và hạn mức token.
 - **Sản phẩm bàn giao (Deliverables):**
-  - Endpoint `/ai/tutor-advice` và `/ai/roleplay-chat`.
-  - Khung chat tương tác tích hợp trong Portal MFE.
-- **Tiêu chí hoàn thành (DoD):** Học sinh trò chuyện tự nhiên với nhân vật lịch sử về các sự kiện, nhận được phản hồi chuẩn xác theo tư liệu chính thống.
+  - Endpoint `/ai/voice-chat`, `/ai/roleplay-chat`, `/ai/teacher-plan-exam`.
+  - Giao diện Chatbot Text & Voice trên Portal Học sinh.
+  - Giao diện Trợ lý soạn đề & Công tắc Chatbot trên Admin Giáo viên.
+- **Tiêu chí hoàn thành (DoD):** Học sinh nói chuyện trôi chảy bằng micro với nhân vật lịch sử; Thầy cô tạo xong đề thi phân hóa và giao bài chỉ bằng 1 click; AI trả lời chuẩn xác 100% theo tư liệu lịch sử chính thống.
 
 ---
 
 ### GIAI ĐOẠN 4: TÍCH HỢP HỆ THỐNG, ĐÁNH GIÁ, VIẾT BÁO CÁO & BẢO VỆ (TUẦN 10 - 12)
 
 #### ⚪ TUẦN 10: Tích hợp Toàn hệ thống (System Integration) & Đo lường Hiệu năng
-- **Mục tiêu:** Kết nối hoàn chỉnh Shell MFE với 3 Remote MFEs và Backend Microservices; kiểm thử toàn diện luồng khép kín.
+- **Mục tiêu:** Kết nối hoàn chỉnh Shell MFE với 3 Remote MFEs và Backend Microservices; kiểm thử toàn diện theo 3 phân hệ người dùng.
 - **Nhiệm vụ cụ thể:**
-  1. **Tích hợp End-to-End toàn diện:**
-     - Test luồng học sinh: *Đăng nhập $\rightarrow$ Xem Cây tri thức $\rightarrow$ Đọc bài $\rightarrow$ Làm bài kiểm tra CAT $\rightarrow$ DL Engine tính Mastery $\rightarrow$ Cây đổi màu $\rightarrow$ Nhận gợi ý $\rightarrow$ Tra cứu ảnh Visual RAG $\rightarrow$ Phỏng vấn Roleplay AI*.
-     - Test luồng giáo viên (Admin MFE): *Quản lý ngân hàng câu hỏi, cập nhật node/edge đồ thị, xem báo cáo năng lực lớp học*.
-     - Test luồng Superadmin: *Cấu hình ngưỡng AI, quản lý người dùng*.
+  1. **Tích hợp End-to-End toàn diện theo 3 Phân hệ:**
+     - *Phân hệ Học sinh:* Đăng nhập $\rightarrow$ Xem Cây tri thức đổi màu $\rightarrow$ Làm bài kiểm tra thích ứng CAT $\rightarrow$ Nhận bài ôn tập 3 phút $\rightarrow$ Quét ảnh Camera & nghe thuyết minh $\rightarrow$ Phỏng vấn nhân vật lịch sử bằng Micro.
+     - *Phân hệ Giáo viên:* Nối Cây sự kiện DAG $\rightarrow$ Quản lý câu hỏi Dễ/Vừa/Khó $\rightarrow$ Xem Heatmap lớp $\rightarrow$ Yêu cầu AI soạn lộ trình/đề thi $\rightarrow$ 1-Click giao bài & gạt công tắc Chatbot.
+     - *Phân hệ Quản trị viên:* Cấp tài khoản RBAC $\rightarrow$ Giám sát Audit Logs $\rightarrow$ Cấu hình Guardrails & API Keys.
   2. **Đo đạc & Đánh giá Hiệu năng AI:**
      - So sánh hiệu năng mô hình đề xuất (GKT/SAKT) với các baseline cổ điển (DKT tiêu chuẩn, BKT) trên các chỉ số: AUC, Accuracy, F1-Score, RMSE.
      - Đo lường độ trễ suy luận (Inference Latency) và tài nguyên tiêu thụ.
@@ -254,8 +266,8 @@ gantt
 - **Nhiệm vụ cụ thể:**
   1. **Soạn thảo Chương 1:** Tổng quan về đề tài, Đặt vấn đề môn Lịch sử, Khảo sát hệ thống Knewton, ASSISTments, VietJack, bài học từ kiến trúc nền tảng phân tán VNPT UAV Platform.
   2. **Soạn thảo Chương 2:** Cơ sở lý thuyết (Knowledge Tracing: DKT, SAKT, GKT; Item Response Theory IRT trong CAT; Multimodal LLM & RAG; Kiến trúc Microservices & Micro-frontends Module Federation).
-  3. **Soạn thảo Chương 3:** Phân tích và thiết kế hệ thống (Đặc tả 9 modules, sơ đồ Use Case, thiết kế kiến trúc phân tầng, chi tiết ERD CSDL và Knowledge Graph).
-  4. **Soạn thảo Chương 4:** Thực nghiệm, đánh giá kết quả (Môi trường Docker, bảng đo lường AUC/Accuracy của mô hình AI, hình ảnh chụp thực tế giao diện của cả 3 Portals: Học sinh, Admin, Superadmin).
+  3. **Soạn thảo Chương 3:** Phân tích và thiết kế hệ thống (Đặc tả 3 phân hệ người dùng, sơ đồ Use Case chuẩn 3 Actors, thiết kế kiến trúc phân tầng, chi tiết ERD CSDL và Knowledge Graph).
+  4. **Soạn thảo Chương 4:** Thực nghiệm, đánh giá kết quả (Môi trường Docker, bảng đo lường AUC/Accuracy của mô hình AI, hình ảnh chụp thực tế giao diện của cả 3 Portals: Học sinh, Giáo viên, Quản trị viên).
   5. **Lời mở đầu, Kết luận và Hướng phát triển, Tài liệu tham khảo theo chuẩn IEEE.**
 - **Sản phẩm bàn giao (Deliverables):**
   - File Word/LaTeX Báo cáo Đồ án tốt nghiệp hoàn chỉnh (khoảng 70–90 trang).
@@ -268,16 +280,16 @@ gantt
 - **Nhiệm vụ cụ thể:**
   1. **Đóng gói Docker Compose hoàn thiện:**
      - Tối ưu hóa file `docker-compose.yml` để chạy 1 lệnh `docker compose up -d` là toàn bộ Shell, 3 MFEs, FastAPI Core, PyTorch AI Service, Postgres, Redis, Celery khởi động đồng bộ.
-     - Tạo sẵn tài khoản demo có đầy đủ dữ liệu (Student có sẵn lịch sử học, Teacher có đồ thị bài giảng mẫu).
+     - Tạo sẵn tài khoản demo có đầy đủ dữ liệu (Học sinh có sẵn lịch sử học, Giáo viên có đồ thị bài giảng và đề thi mẫu).
   2. **Xây dựng Kịch bản Demo 5 phút gây ấn tượng mạnh (Golden Demo Flow):**
-     - Phút 1: Đăng nhập Portal, giới thiệu Sơ đồ cây tri thức Lịch sử trực quan (React Flow).
-     - Phút 2: Làm bài test thích ứng CAT (chứng minh độ khó thay đổi thông minh).
-     - Phút 3: Hệ thống Deep Learning tính điểm, Cây tri thức lập tức đổi màu (Xanh/Vàng/Xám) và hiện bài học đề xuất thích ứng.
-     - Phút 4: Demo Visual RAG (upload ảnh di tích/nhân vật ra ngay kiến thức lịch sử).
-     - Phút 5: Phỏng vấn AI Roleplay và lướt nhanh giao diện Admin/Superadmin chứng minh kiến trúc Microservices/MFE.
+     - Phút 1: Đăng nhập Portal, giới thiệu Sơ đồ cây tri thức Lịch sử trực quan đổi màu theo sức học (React Flow).
+     - Phút 2: Làm bài test thích ứng CAT (chứng minh câu hỏi tự động co giãn độ khó).
+     - Phút 3: Cây tri thức lập tức đổi màu, hiện bài ôn tập 3 phút bù đắp lỗ hổng.
+     - Phút 4: Demo Camera quét ảnh lịch sử, nghe thuyết minh và mở bài học.
+     - Phút 5: Phỏng vấn Bác Giáp bằng giọng nói Micro, lướt nhanh giao diện Giáo viên (1-Click giao bài, công tắc Chatbot) và Admin (Guardrails) chứng minh kiến trúc Microservices/MFE.
   3. **Thiết kế Slide Báo cáo (22 – 25 slides):**
      - Đẹp mắt, làm nổi bật hàm lượng công nghệ: AI Thích ứng + Kiến trúc Microservices/MFE chuẩn doanh nghiệp.
-  4. **Diễn tập bảo vệ (Dry-run Defense):** Chuẩn bị sẵn câu trả lời cho các câu hỏi chất vấn phổ biến từ Hội đồng (về IRT, GKT, Cold-start problem, Micro-frontends state sharing, v.v.).
+  4. **Diễn tập bảo vệ (Dry-run Defense):** Chuẩn bị sẵn câu trả lời cho các câu hỏi chất vấn phổ biến từ Hội đồng (về IRT, GKT, Cold-start problem, Micro-frontends state sharing, Guardrails chống bịa đặt).
 - **Sản phẩm bàn giao (Deliverables):**
   - Slide thuyết trình (PowerPoint/PDF).
   - Video backup kịch bản demo (phòng rủi ro mạng/máy chiếu).
@@ -286,19 +298,23 @@ gantt
 
 ---
 
-## III. MA TRẬN PHÂN BỔ TRÁCH NHIỆM & CÔNG NGHỆ THEO 9 MODULES
+## III. MA TRẬN PHÂN BỔ 3 PHÂN HỆ NGƯỜI DÙNG & CÔNG NGHỆ HỆ THỐNG
 
-| Module | Công nghệ chính | Frontend MFE | Backend / AI Service | Tuần thực hiện |
-| :--- | :--- | :--- | :--- | :--- |
-| **M1: Auth & RBAC** | JWT OAuth2, FastAPI Security, PostgreSQL | `apps/shell` & Login Modal | `services/api-gateway/auth` | Tuần 4 |
-| **M2: Content & Graph** | SQLAlchemy, NetworkX, PostgreSQL | `apps/mfe-admin` | `services/api-gateway/content` | Tuần 4 |
-| **M3: Knowledge Map** | React Flow, Zustand/Redux, Tailwind/CSS | `apps/mfe-portal` | `services/api-gateway/graph` | Tuần 4 |
-| **M4: CAT Engine** | Item Response Theory (IRT 2PL/3PL), SciPy | `apps/mfe-portal` | `services/api-gateway/cat` | Tuần 5 |
-| **M5: Data Logging** | Celery, Redis Queue, PyTorch DataLoader | `apps/mfe-portal` | `services/api-gateway/logger` | Tuần 5 |
-| **M6: DL Engine** | PyTorch (SAKT + GKT), FastAPI (:8001) | — (gọi qua Gateway) | `services/ai-engine/gkt` | Tuần 6 |
-| **M7: Recommendation** | Adaptive Algorithm, WebSocket/Polling | `apps/mfe-portal` | `services/api-gateway/recommend`| Tuần 7 |
-| **M8: Visual RAG** | CLIP/Qwen2-VL, Vector DB (pgvector/Qdrant) | `apps/mfe-portal` | `services/ai-engine/visual_rag` | Tuần 8 |
-| **M9: AI Tutor & Roleplay** | LLM API, LangChain/Prompt Engineering | `apps/mfe-portal` | `services/ai-engine/roleplay` | Tuần 9 |
+| Phân hệ / Module | Tên chức năng chuẩn SRS | Đối tượng sử dụng | Công nghệ chủ đạo | Frontend MFE | Backend / AI Service | Tuần |
+| :--- | :--- | :---: | :--- | :--- | :--- | :---: |
+| **Module S1** | Cổng đăng nhập & Bản đồ Tri thức đổi màu | Học sinh | React Flow, Zustand, CSS | `apps/mfe-portal` | `services/api-gateway/graph` | Tuần 4 |
+| **Module S2** | Bài kiểm tra thích ứng co giãn độ khó (CAT) | Học sinh | Item Response Theory (IRT), SciPy | `apps/mfe-portal` | `services/api-gateway/cat` | Tuần 5 |
+| **Module S3** | Đơn thuốc ôn tập siêu tốc 3 phút | Học sinh | Knowledge Gap Detection, DAG | `apps/mfe-portal` | `services/api-gateway/recommend`| Tuần 7 |
+| **Module S4** | Quét ảnh qua Camera & Nghe thuyết minh | Học sinh | Web Camera API, Qwen2-VL, CLIP, TTS | `apps/mfe-portal` | `services/ai-engine/visual_rag` | Tuần 8 |
+| **Module S5** | Chatbot Text & Voice + Nhập vai Lịch sử | Học sinh | Whisper STT, TTS, Roleplay LLM | `apps/mfe-portal` | `services/ai-engine/roleplay` | Tuần 9 |
+| **Module T1** | Xây dựng Cây sự kiện nhân quả (DAG) | Giáo viên | NetworkX, DAG Validation, Postgres | `apps/mfe-admin` | `services/api-gateway/content` | Tuần 4 |
+| **Module T2** | Ngân hàng câu hỏi phân tầng (Dễ/Vừa/Khó) | Giáo viên | SQLAlchemy, Excel Importer | `apps/mfe-admin` | `services/api-gateway/questions`| Tuần 4 |
+| **Module T3** | Dashboard báo cáo & Heatmap lớp học | Giáo viên | ECharts, Mastery Aggregator | `apps/mfe-admin` | `services/api-gateway/analytics`| Tuần 7 |
+| **Module T4** | Trợ lý GenAI: Lập lộ trình & Tự soạn đề thi | Giáo viên | GenAI Assistant, Prompt Engineering | `apps/mfe-admin` | `services/ai-engine/assistant` | Tuần 9 |
+| **Module T5** | 1-Click Giao bài & Công tắc Chatbot lớp | Giáo viên | Notification Dispatcher, RBAC Toggle | `apps/mfe-admin` | `services/api-gateway/exam_mgr` | Tuần 9 |
+| **Module A1** | Quản lý tài khoản & Phân quyền RBAC | Quản trị viên | OAuth2 JWT, FastAPI Security | `apps/mfe-superadmin`| `services/api-gateway/auth` | Tuần 4 |
+| **Module A2** | Giám sát hệ thống, Audit Logs & DL Engine | Quản trị viên | Celery, Redis, PyTorch (SAKT/GKT) | `apps/mfe-superadmin`| `services/ai-engine/gkt` | Tuần 5, 6|
+| **Module A3** | Hàng rào Guardrails & Cấu hình Cổng AI | Quản trị viên | Guardrails AI, Model Gateway | `apps/mfe-superadmin`| `services/ai-engine/config` | Tuần 9 |
 
 ---
 
