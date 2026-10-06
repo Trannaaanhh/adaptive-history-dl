@@ -52,7 +52,7 @@ Môn Lịch sử tại Việt Nam thường bị học sinh đánh giá là khô
 - **FR05 (Thu thập nhật ký học tập):** Lưu chuỗi tương tác thời gian thực, Celery gom batch mã hóa thành dữ liệu Tensor.
 - **FR06 (Deep Knowledge Tracing):** Mô hình GKT/SAKT suy luận vector điểm thành thạo $Mastery\_Score \in [0, 1]$ cho từng chủ đề.
 - **FR07 (Gợi ý thích ứng):** Phát hiện lỗ hổng ($Mastery < 60\%$), tự động sinh bài ôn tập và đề xuất lộ trình khắc phục.
-- **FR08 (Visual RAG):** Nhận diện ảnh tư liệu lịch sử qua mô hình đa phương thức (CLIP/Qwen2-VL), tra cứu Vector DB và trả về bối cảnh chi tiết.
+- **FR08 (Visual RAG & Quét ảnh Camera):** Quét ảnh trực tiếp từ Camera/Webcam thiết bị hoặc tải ảnh tư liệu; nhận diện ảnh qua mô hình đa phương thức (CLIP/Qwen2-VL), tra cứu Vector DB và trả về bối cảnh lịch sử chi tiết.
 - **FR09 (AI Roleplay Agent):** Chatbot đóng vai các nhân vật lịch sử, phản hồi lịch sự, đúng chuẩn sử liệu chính thống.
 
 ### 2.2. Yêu cầu phi chức năng (Non-Functional Requirements - NFR)
@@ -106,7 +106,7 @@ flowchart TD
         end
 
         subgraph Sub_AI ["Trợ lý AI & Visual RAG"]
-            UC_VisualRAG["UC13: Tra cứu & Hỏi đáp qua Ảnh lịch sử"]
+            UC_VisualRAG["UC13: Quét ảnh từ Camera & Tra cứu Lịch sử (Visual RAG)"]
             UC_Roleplay["UC14: Trò chuyện nhập vai Nhân vật Lịch sử"]
             UC_ConfigAI["UC15: Cấu hình Mô hình & Tham số AI"]
         end
@@ -459,47 +459,73 @@ flowchart LR
 
 ---
 
-### 4.8. Module 8: Tra cứu Bối cảnh Hình ảnh Lịch sử Đa phương thức (Visual RAG)
+### 4.8. Module 8: Quét & Tra cứu Hình ảnh Lịch sử qua Camera (Visual RAG)
 
 #### A. Sơ đồ Use Case Chi tiết
 
 ```mermaid
 flowchart LR
     Student(["👤 Học sinh"])
+    CameraDevice(["📷 Camera / Webcam Thiết bị"])
     VectorDB[("🗄️ Vector DB (pgvector)")]
     VLM(["🖼️ Multimodal LLM (Qwen2-VL)"])
 
-    subgraph Module8 ["Module 8: Tra cứu Bối cảnh Hình ảnh Lịch sử (Visual RAG)"]
-        UC8_1["Tải ảnh / Chụp ảnh Tư liệu Lịch sử"]
-        UC8_2["Trích xuất Vector Đặc trưng Hình ảnh (CLIP Embeddings)"]
-        UC8_3["Tìm kiếm Top-K Hiện vật / Sự kiện tương đồng"]
-        UC8_4["Tổng hợp Ngữ cảnh Tư liệu Lịch sử chính thống"]
-        UC8_5["Sinh Câu trả lời Giải thích Bối cảnh Lịch sử chi tiết"]
-        UC8_6["Liên kết Hiện vật tới Nút bài học trên Cây tri thức"]
+    subgraph Module8 ["Module 8: Quét & Tra cứu Hình ảnh Lịch sử (Visual RAG)"]
+        UC8_1["Quét ảnh / Chụp ảnh trực tiếp từ Camera"]
+        UC8_2["Tải ảnh tư liệu từ Thư viện (Dự phòng)"]
+        UC8_3["Căn chỉnh khung ngắm & Cắt vùng ảnh (Crop / Bounding Box)"]
+        UC8_4["Tiền xử lý ảnh (Khử nhiễu, Tăng sáng)"]
+        UC8_5["Trích xuất Vector Đặc trưng Hình ảnh (CLIP Embeddings)"]
+        UC8_6["Tìm kiếm Top-K Hiện vật / Sự kiện tương đồng trong Vector DB"]
+        UC8_7["Tổng hợp Ngữ cảnh Tư liệu Lịch sử chính thống"]
+        UC8_8["Sinh Câu trả lời Giải thích Bối cảnh Lịch sử chi tiết"]
+        UC8_9["Liên kết Hiện vật tới Nút bài học trên Cây tri thức"]
     end
 
     Student --> UC8_1
-    UC8_1 --> UC8_2
+    Student --> UC8_2
+    UC8_1 -.->|Kích hoạt Web Camera API| CameraDevice
+    UC8_1 --> UC8_3
     UC8_2 --> UC8_3
-    UC8_3 -.-> VectorDB
     UC8_3 --> UC8_4
     UC8_4 --> UC8_5
-    UC8_5 -.-> VLM
-    UC8_5 --> Student
     UC8_5 --> UC8_6
+    UC8_6 -.-> VectorDB
+    UC8_6 --> UC8_7
+    UC8_7 --> UC8_8
+    UC8_8 -.-> VLM
+    UC8_8 --> Student
+    UC8_8 --> UC8_9
 ```
 
-#### B. Bảng Đặc tả Use Case: `Tra cứu bối cảnh qua ảnh (UC8_1 -> UC8_5)`
+#### B. Bảng Đặc tả Use Case: `Quét ảnh trực tiếp từ Camera & Tra cứu Tư liệu (UC8_1 -> UC8_8)`
 - **Mã Use Case:** `UC-VRAG-01`
 - **Tác nhân chính:** Học sinh.
-- **Tác nhân hỗ trợ:** Vector DB, Multimodal LLM.
-- **Mục đích:** Học sinh gặp ảnh tư liệu trong sách hoặc bảo tàng có thể tải ảnh lên để biết đó là sự kiện gì, diễn ra khi nào, ý nghĩa lịch sử ra sao.
+- **Tác nhân hỗ trợ:** Camera/Webcam thiết bị, Vector DB, Multimodal LLM (Qwen2-VL / CLIP).
+- **Mục đích:** Cho phép học sinh sử dụng Camera trên điện thoại thông minh, máy tính bảng hoặc webcam laptop để **quét trực tiếp các bức ảnh tư liệu lịch sử** (trong sách giáo khoa, phòng truyền thống, di tích lịch sử hoặc bảo tàng) để nhận diện và tra cứu thông tin chuyên sâu ngay tức thì.
+- **Tiền điều kiện:** 
+  1. Thiết bị có camera/webcam hoạt động.
+  2. Trình duyệt được cấp quyền truy cập Camera thông qua HTML5 MediaDevices API (`getUserMedia`).
 - **Luồng sự kiện chính (Basic Flow):**
-  1. Học sinh kéo thả ảnh (ví dụ: *Ảnh xe tăng húc đổ cổng Dinh Độc Lập* hoặc *Ảnh kéo pháo Điện Biên Phủ*).
-  2. Hệ thống tạo embedding vector từ ảnh bằng mô hình CLIP/Multimodal.
-  3. Truy vấn Vector DB tìm ra 3 ảnh và tư liệu tương đồng nhất đã được thẩm định.
-  4. Đưa ảnh và tư liệu trích xuất vào Prompt của Multimodal LLM.
-  5. Hệ thống trả về: Tên sự kiện, thời gian, nhân vật liên quan, phân tích bối cảnh và gợi ý: *"Nhấn vào đây để xem bài học Chiến dịch Hồ Chí Minh trên Cây tri thức"*.
+  1. Học sinh nhấn nút **"Quét ảnh Lịch sử" (Camera Scanner)** trên Portal (`apps/mfe-portal`).
+  2. Hệ thống kích hoạt camera và hiển thị màn hình khung ngắm trực tiếp (Live Camera Viewfinder) với đường viền hướng dẫn căn khung tài liệu.
+  3. Học sinh hướng camera vào bức ảnh lịch sử cần tìm hiểu. Hệ thống hỗ trợ 2 chế độ:
+     - **Chế độ Tự động quét (Auto-scan):** Tự phát hiện biên ảnh tài liệu và tự động chụp khi ảnh ổn định, không rung lắc.
+     - **Chế độ Chụp thủ công (Manual Capture):** Học sinh bấm nút chụp khi đã căn góc ưng ý.
+  4. Sau khi chụp, giao diện cung cấp công cụ tương tác:
+     - **Cắt xén thông minh (Smart Crop / Bounding Box):** Giúp khoanh vùng đúng nhân vật hoặc hiện vật chính, loại bỏ phần thừa xung quanh.
+     - **Xoay ảnh & Tăng cường chất lượng:** Tự động cân bằng sáng và tăng độ tương phản cho ảnh chụp tư liệu cũ.
+  5. Học sinh xác nhận quét $\rightarrow$ Ảnh được nén và gửi tới AI Engine:
+     - Trích xuất vector đặc trưng đa phương thức (CLIP Image Embedding).
+     - Truy vấn Vector DB tìm ra Top-3 tư liệu lịch sử có độ tương đồng cao nhất ($\ge 80\%$).
+  6. AI Engine chuyển ảnh và các đoạn sử liệu trích xuất vào Multimodal LLM (Qwen2-VL) để tổng hợp câu trả lời:
+     - **Tên sự kiện / Hiện vật:** (Ví dụ: *Xe tăng 390 húc đổ cổng Dinh Độc Lập*).
+     - **Thời gian & Địa điểm:** (Ví dụ: *Trưa ngày 30/4/1975, Sài Gòn*).
+     - **Nhân vật & Bối cảnh lịch sử:** Phân tích ý nghĩa bước ngoặt của hình ảnh trong toàn bộ chiến dịch.
+  7. Hệ thống gắn kèm nút tương tác: **"Xem vị trí bài học trên Cây tri thức"** để học sinh nhấn vào và chuyển thẳng đến node bài học liên quan trên React Flow.
+- **Luồng ngoại lệ (Alternative Flows):**
+  - **A1 - Người dùng từ chối cấp quyền Camera:** Hệ thống hiển thị thông báo hướng dẫn bật quyền trong cài đặt trình duyệt, đồng thời gợi ý chuyển sang chế độ dự phòng: **"Tải ảnh từ thư viện máy"** (`UC8_2`).
+  - **A2 - Ảnh chụp quá mờ hoặc thiếu sáng:** Hệ thống đưa ra cảnh báo: *"Ảnh chụp bị mờ hoặc không đủ độ sáng. Vui lòng giữ chắc tay và chụp lại, hoặc dùng tính năng tăng sáng"*.
 
 ---
 

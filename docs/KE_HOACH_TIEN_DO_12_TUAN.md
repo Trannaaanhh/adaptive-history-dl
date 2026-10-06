@@ -191,22 +191,24 @@ gantt
 
 ---
 
-#### 🟣 TUẦN 8: Phát triển Module 8 (Visual RAG & Nhận diện Hình ảnh Lịch sử)
-- **Mục tiêu:** Cho phép học sinh tải ảnh hiện vật/nhân vật lịch sử lên để tìm kiếm và hỏi đáp bối cảnh chuyên sâu.
+#### 🟣 TUẦN 8: Phát triển Module 8 (Visual RAG & Quét Ảnh Lịch Sử Qua Camera)
+- **Mục tiêu:** Cho phép học sinh sử dụng Camera thiết bị quét trực tiếp ảnh hiện vật/tư liệu lịch sử (trong sách giáo khoa, di tích, bảo tàng) hoặc tải ảnh lên để nhận diện và hỏi đáp bối cảnh chuyên sâu.
 - **Nhiệm vụ cụ thể:**
   1. **Xây dựng Kho Tri thức Đa phương thức (Multimodal Knowledge Store):**
      - Chuẩn bị cơ sở dữ liệu ảnh tư liệu lịch sử Việt Nam (chiến dịch, di tích, vũ khí, chân dung nhân vật).
      - Trích xuất embedding hình ảnh và mô tả lịch sử sử dụng mô hình Multimodal (CLIP / Qwen2-VL) lưu vào Vector DB (Qdrant / Milvus / pgvector).
-  2. **Visual RAG Pipeline:**
-     - Học sinh chụp ảnh hoặc upload ảnh từ Portal.
+  2. **Camera Scanner & Image Processing Pipeline:**
+     - Tích hợp Web Camera API (`getUserMedia`) hiển thị khung ngắm quét ảnh trực tiếp (Live Viewfinder) trên Portal.
+     - Hỗ trợ công cụ cắt xén thông minh (Smart Crop / Bounding Box) và tiền xử lý ảnh (cân bằng sáng, khử nhiễu).
+  3. **Visual RAG Pipeline & Tích hợp Cây Tri thức:**
      - Hệ thống embed ảnh truy vấn $\rightarrow$ Tìm kiếm Top-K tư liệu lịch sử tương đồng nhất trong Vector Store.
-     - Đưa ảnh + ngữ cảnh retrieved vào Multimodal LLM (Qwen2-VL hoặc API tích hợp) để sinh câu trả lời giải thích chi tiết về sự kiện/nhân vật trong ảnh.
-  3. **Giao diện Visual Search trên Portal:**
-     - Component kéo thả tải ảnh, hiển thị kết quả phân tích và các chủ đề liên quan trên Cây tri thức.
+     - Đưa ảnh + ngữ cảnh retrieved vào Multimodal LLM (Qwen2-VL) để sinh câu trả lời giải thích chi tiết bối cảnh, sự kiện, nhân vật.
+     - Gắn link điều hướng trực tiếp tới Node bài học tương ứng trên Cây tri thức React Flow.
 - **Sản phẩm bàn giao (Deliverables):**
+  - Giao diện Live Camera Scanner và công cụ cắt khung hình trên `apps/mfe-portal`.
   - Pipeline Vector Store lưu dữ liệu ảnh lịch sử.
-  - Endpoint `/rag/visual-query` và giao diện tương tác trên Portal.
-- **Tiêu chí hoàn thành (DoD):** Upload ảnh Chiến dịch Điện Biên Phủ hoặc chân dung Đại tướng Võ Nguyên Giáp $\rightarrow$ Hệ thống nhận diện chính xác và trả về thông tin lịch sử chuẩn xác kèm link đến bài học tương ứng.
+  - Endpoint `/rag/visual-query` kết hợp mô hình Multimodal LLM.
+- **Tiêu chí hoàn thành (DoD):** Hướng camera quét ảnh Chiến dịch Điện Biên Phủ hoặc chân dung Đại tướng Võ Nguyên Giáp $\rightarrow$ Hệ thống nhận diện chính xác và trả về thông tin lịch sử chuẩn xác kèm link đến bài học tương ứng trên Cây tri thức.
 
 ---
 
