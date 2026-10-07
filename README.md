@@ -63,9 +63,11 @@ Toàn bộ tài liệu chi tiết của dự án được lưu trữ và cập n
 
 1. 📘 [Tài liệu Đặc tả Yêu cầu SRS & Thiết kế Use Case Tuần 1 (Markdown)](docs/TUAN_1_SRS_VA_THIET_KE_USE_CASE.md)
 2. 📄 [Báo cáo SRS & Use Case xuất file Word chuẩn PTIT (Docx)](docs/TUAN_1_SRS_VA_THIET_KE_USE_CASE.docx)
-3. 🗺️ [Hướng dẫn Trực quan Cây Tri Thức Lịch Sử Đổi Màu (React Flow)](docs/HUONG_DAN_CAY_TRI_THUC.md)
-4. 📅 [Kế hoạch Triển khai Đồ án Tốt nghiệp 12 Tuần](docs/KE_HOACH_TIEN_DO_12_TUAN.md)
-5. 🖼️ [Hình ảnh Giao diện Cây Tri Thức Lịch Sử](docs/assets/history_knowledge_tree_ui.jpg)
+3. 🗄️ [Tài liệu Thiết kế CSDL & Đồ thị Tri thức Tuần 2 (Markdown)](docs/TUAN_2_THIET_KE_CSDL_VA_KNOWLEDGE_GRAPH.md)
+4. 📄 [Báo cáo Thiết kế CSDL Tuần 2 xuất file Word chuẩn PTIT (Docx)](docs/TUAN_2_THIET_KE_CSDL_VA_KNOWLEDGE_GRAPH.docx)
+5. 🗺️ [Hướng dẫn Trực quan Cây Tri Thức Lịch Sử Đổi Màu (React Flow)](docs/HUONG_DAN_CAY_TRI_THUC.md)
+6. 📅 [Kế hoạch Triển khai Đồ án Tốt nghiệp 12 Tuần](docs/KE_HOACH_TIEN_DO_12_TUAN.md)
+7. 🖼️ [Hình ảnh Giao diện Cây Tri Thức Lịch Sử](docs/assets/history_knowledge_tree_ui.jpg)
 
 ---
 
