@@ -1,0 +1,27 @@
+{
+  "name": "adaptive-history-dl-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nền tảng Học tập Thích ứng Môn Lịch sử Việt Nam (Đồ án PTIT)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:shell": "npm --prefix apps/shell run dev",
+    "dev:portal": "npm --prefix apps/mfe-portal run dev",
+    "dev:teacher": "npm --prefix apps/mfe-teacher run dev",
+    "dev:admin": "npm --prefix apps/mfe-admin run dev",
+    "build:all": "npm --workspaces run build"
+  },
+  "keywords": [
+    "adaptive-learning",
+    "history-vietnam",
+    "micro-frontends",
+    "react-flow",
+    "cat-irt",
+    "ptit"
+  ],
+  "author": "PTIT Capstone Project",
+  "license": "MIT"
+}

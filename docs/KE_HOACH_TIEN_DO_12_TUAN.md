@@ -24,9 +24,9 @@ gantt
     Tuần 8 - Module 8 (Visual RAG Qwen2-VL)   :w8, after w7, 7d
     Tuần 9 - Module 9 (AI Tutor & Roleplay)   :w9, after w8, 7d
     section Giai đoạn 4: Hoàn thiện & Bảo vệ
-    Tuần 10 - Tích hợp Toàn hệ thống & Test   :w10, after w9, 7d
+    Tuần 10 - Tích hợp, Benchmark & Deploy Cloud  :w10, after w9, 7d
     Tuần 11 - Viết Báo cáo Đồ án Chuẩn PTIT   :w11, after w10, 7d
-    Tuần 12 - Đóng gói Docker, Slide & Diễn tập:w12, after w11, 7d
+    Tuần 12 - Live Production Demo, Slide & Diễn tập:w12, after w11, 7d
 ```
 
 ### Bảng Phân Bổ 4 Giai Đoạn (Phases)
@@ -35,7 +35,7 @@ gantt
 | **P1: Phân tích & Hạ tầng** | Tuần 1 – 3 | SRS, ERD, Monorepo Setup, Chuẩn bị Data | Tài liệu SRS, ERD schema, Repo Docker, Dataset 2–3 chương |
 | **P2: Core LMS & DL Engine** | Tuần 4 – 6 | Auth, Content Graph, React Flow, CAT, GKT/SAKT | Hệ thống học & test thích ứng cơ bản, PyTorch GKT Service (:8001) |
 | **P3: Thích ứng & Trải nghiệm AI**| Tuần 7 – 9 | Gợi ý học tập, Đổi màu Map, Visual RAG, Roleplay | Portal thích ứng hoàn chỉnh, Nhận diện ảnh lịch sử, Chatbot nhập vai |
-| **P4: Đánh giá, Báo cáo & Demo**| Tuần 10 – 12 | Benchmark mô hình, Báo cáo 4 chương, Slide, Demo | Báo cáo hoàn chỉnh chuẩn PTIT, 1-Click Docker Demo, Slide bảo vệ |
+| **P4: Đánh giá, Báo cáo & Demo**| Tuần 10 – 12 | Benchmark AI, Deploy Production, Báo cáo PTIT, Slide | Hệ thống Live trên Cloud, Báo cáo chuẩn PTIT, 1-Click Docker Demo, Slide bảo vệ |
 
 ---
 
@@ -243,8 +243,8 @@ gantt
 
 ### GIAI ĐOẠN 4: TÍCH HỢP HỆ THỐNG, ĐÁNH GIÁ, VIẾT BÁO CÁO & BẢO VỆ (TUẦN 10 - 12)
 
-#### ⚪ TUẦN 10: Tích hợp Toàn hệ thống (System Integration) & Đo lường Hiệu năng
-- **Mục tiêu:** Kết nối hoàn chỉnh Shell MFE với 3 Remote MFEs và Backend Microservices; kiểm thử toàn diện theo 3 phân hệ người dùng.
+#### ⚪ TUẦN 10: Tích hợp Toàn hệ thống, Đo lường Hiệu năng & Triển khai Cloud Staging/Production
+- **Mục tiêu:** Kết nối hoàn chỉnh Shell MFE với 3 Remote MFEs và Backend Microservices; đo lường hiệu năng AI và triển khai hệ thống lên máy chủ Cloud phục vụ thử nghiệm công khai.
 - **Nhiệm vụ cụ thể:**
   1. **Tích hợp End-to-End toàn diện theo 3 Phân hệ:**
      - *Phân hệ Học sinh:* Đăng nhập $\rightarrow$ Xem Cây tri thức đổi màu $\rightarrow$ Làm bài kiểm tra thích ứng CAT $\rightarrow$ Nhận bài ôn tập 3 phút $\rightarrow$ Quét ảnh Camera & nghe thuyết minh $\rightarrow$ Phỏng vấn nhân vật lịch sử bằng Micro.
@@ -254,10 +254,16 @@ gantt
      - So sánh hiệu năng mô hình đề xuất (GKT/SAKT) với các baseline cổ điển (DKT tiêu chuẩn, BKT) trên các chỉ số: AUC, Accuracy, F1-Score, RMSE.
      - Đo lường độ trễ suy luận (Inference Latency) và tài nguyên tiêu thụ.
   3. **Tối ưu hóa hệ thống:** Caching Redis các truy vấn đồ thị, tối ưu bundle size các MFEs.
+  4. **Triển khai Môi trường Live Production (Cloud VPS / PaaS Deployment):**
+     - Đóng gói file cấu hình Production: `docker-compose.prod.yml` (bật gzip, tối ưu cache tĩnh Nginx).
+     - Thiết lập máy chủ Cloud VPS (Ubuntu Linux: 4 vCPU, 8GB RAM) hoặc PaaS (Vercel cho Shell MFE + VPS cho Backend Core & PyTorch AI Engine).
+     - Cấu hình Domain/Subdomain công khai, Nginx Reverse Proxy và chứng chỉ bảo mật SSL HTTPS tự động qua Let's Encrypt / Cloudflare.
+     - Thiết lập pipeline CI/CD (GitHub Actions): Tự động test và build image deploy lên máy chủ khi đẩy mã nguồn vào nhánh `main`.
 - **Sản phẩm bàn giao (Deliverables):**
+  - Đường link truy cập Live Production công khai có HTTPS (ví dụ: `https://adaptive-history.ptit.edu.vn` hoặc subdomain Cloud).
   - Bộ số liệu thực nghiệm và bảng so sánh (Benchmark Results).
   - Bản ghi nhật ký kiểm thử (Integration Test Report).
-- **Tiêu chí hoàn thành (DoD):** Toàn bộ các luồng nghiệp vụ chạy trơn tru, không lỗi console/500, độ trễ API $< 300ms$.
+- **Tiêu chí hoàn thành (DoD):** Toàn bộ các luồng nghiệp vụ chạy trơn tru, không lỗi console/500, độ trễ API trên Cloud $< 500ms$, truy cập được từ mạng ngoài thông qua HTTPS.
 
 ---
 
@@ -267,7 +273,7 @@ gantt
   1. **Soạn thảo Chương 1:** Tổng quan về đề tài, Đặt vấn đề môn Lịch sử, Khảo sát hệ thống Knewton, ASSISTments, VietJack, bài học từ kiến trúc nền tảng phân tán VNPT UAV Platform.
   2. **Soạn thảo Chương 2:** Cơ sở lý thuyết (Knowledge Tracing: DKT, SAKT, GKT; Item Response Theory IRT trong CAT; Multimodal LLM & RAG; Kiến trúc Microservices & Micro-frontends Module Federation).
   3. **Soạn thảo Chương 3:** Phân tích và thiết kế hệ thống (Đặc tả 3 phân hệ người dùng, sơ đồ Use Case chuẩn 3 Actors, thiết kế kiến trúc phân tầng, chi tiết ERD CSDL và Knowledge Graph).
-  4. **Soạn thảo Chương 4:** Thực nghiệm, đánh giá kết quả (Môi trường Docker, bảng đo lường AUC/Accuracy của mô hình AI, hình ảnh chụp thực tế giao diện của cả 3 Portals: Học sinh, Giáo viên, Quản trị viên).
+  4. **Soạn thảo Chương 4:** Thực nghiệm, đánh giá kết quả (Môi trường Docker, kiến trúc Cloud Production, bảng đo lường AUC/Accuracy của mô hình AI, hình ảnh chụp thực tế giao diện của cả 3 Portals: Học sinh, Giáo viên, Quản trị viên).
   5. **Lời mở đầu, Kết luận và Hướng phát triển, Tài liệu tham khảo theo chuẩn IEEE.**
 - **Sản phẩm bàn giao (Deliverables):**
   - File Word/LaTeX Báo cáo Đồ án tốt nghiệp hoàn chỉnh (khoảng 70–90 trang).
@@ -275,26 +281,29 @@ gantt
 
 ---
 
-#### 🔴 TUẦN 12: Đóng gói 1-Click Demo, Thiết kế Slide & Diễn tập Bảo vệ
-- **Mục tiêu:** Đóng gói toàn bộ sản phẩm chạy mượt mà trên môi trường triển khai, chuẩn bị slide ấn tượng và bảo vệ thử trước hội đồng giả định.
+#### 🔴 TUẦN 12: Đóng gói 1-Click Demo, Thiết kế Slide & Diễn tập Bảo vệ (Live Production + Local Backup)
+- **Mục tiêu:** Đóng gói hoàn chỉnh giải pháp bảo vệ kết hợp Song hành Live Production Cloud và Offline Local Docker; chuẩn bị slide ấn tượng và bảo vệ thử trước hội đồng giả định.
 - **Nhiệm vụ cụ thể:**
-  1. **Đóng gói Docker Compose hoàn thiện:**
-     - Tối ưu hóa file `docker-compose.yml` để chạy 1 lệnh `docker compose up -d` là toàn bộ Shell, 3 MFEs, FastAPI Core, PyTorch AI Service, Postgres, Redis, Celery khởi động đồng bộ.
-     - Tạo sẵn tài khoản demo có đầy đủ dữ liệu (Học sinh có sẵn lịch sử học, Giáo viên có đồ thị bài giảng và đề thi mẫu).
+  1. **Thiết lập Chiến lược Song hành (Dual-Strategy: Live Production + Local Backup):**
+     - **Kịch bản chính (Live Cloud Production):** Hệ thống đang chạy 24/7 trên Internet có HTTPS. Tạo sẵn mã **QR Code trên Slide** để Thầy Cô trong Hội đồng có thể quét bằng điện thoại/laptop cá nhân truy cập và trực tiếp trải nghiệm ngay tại chỗ.
+     - **Kịch bản dự phòng (Offline Local Docker):** Bộ Docker Compose local được cấu hình sẵn trên máy tính thuyết trình; sẵn sàng chuyển đổi sang `localhost` trong vòng 5 giây nếu phòng chấm thi của Học viện gặp sự cố mất mạng hoặc wifi chập chờn.
+     - Tạo sẵn các tài khoản demo đầy đủ dữ liệu (Học sinh có sẵn chuỗi học tập, Giáo viên có đồ thị sự kiện và đề thi mẫu).
   2. **Xây dựng Kịch bản Demo 5 phút gây ấn tượng mạnh (Golden Demo Flow):**
-     - Phút 1: Đăng nhập Portal, giới thiệu Sơ đồ cây tri thức Lịch sử trực quan đổi màu theo sức học (React Flow).
-     - Phút 2: Làm bài test thích ứng CAT (chứng minh câu hỏi tự động co giãn độ khó).
-     - Phút 3: Cây tri thức lập tức đổi màu, hiện bài ôn tập 3 phút bù đắp lỗ hổng.
-     - Phút 4: Demo Camera quét ảnh lịch sử, nghe thuyết minh và mở bài học.
-     - Phút 5: Phỏng vấn Bác Giáp bằng giọng nói Micro, lướt nhanh giao diện Giáo viên (1-Click giao bài, công tắc Chatbot) và Admin (Guardrails) chứng minh kiến trúc Microservices/MFE.
+     - Phút 1: Mở Live URL hoặc quét QR, giới thiệu Sơ đồ cây tri thức Lịch sử trực quan đổi màu theo sức học (React Flow).
+     - Phút 2: Làm bài test thích ứng CAT (chứng minh câu hỏi tự động co giãn độ khó theo năng lực).
+     - Phút 3: Cây tri thức lập tức đổi màu, hiện bài ôn tập 3 phút bù đắp lỗ hổng kiến thức.
+     - Phút 4: Demo Camera quét ảnh lịch sử thực tế, nghe thuyết minh và mở bài học.
+     - Phút 5: Phỏng vấn Bác Giáp bằng giọng nói Micro tiếng Việt, lướt nhanh giao diện Giáo viên (1-Click giao bài, công tắc Chatbot) và Admin (Guardrails) chứng minh kiến trúc Microservices/MFE.
   3. **Thiết kế Slide Báo cáo (22 – 25 slides):**
-     - Đẹp mắt, làm nổi bật hàm lượng công nghệ: AI Thích ứng + Kiến trúc Microservices/MFE chuẩn doanh nghiệp.
-  4. **Diễn tập bảo vệ (Dry-run Defense):** Chuẩn bị sẵn câu trả lời cho các câu hỏi chất vấn phổ biến từ Hội đồng (về IRT, GKT, Cold-start problem, Micro-frontends state sharing, Guardrails chống bịa đặt).
+     - Đẹp mắt, làm nổi bật hàm lượng công nghệ: AI Thích ứng (GKT/SAKT + IRT CAT) + Kiến trúc Microservices/MFE + Triển khai Production Cloud thực tế.
+  4. **Diễn tập bảo vệ (Dry-run Defense):** Chuẩn bị sẵn câu trả lời cho các câu hỏi chất vấn phổ biến từ Hội đồng (về IRT, GKT, Cold-start problem, Micro-frontends state sharing, Guardrails chống bịa đặt, phương án mở rộng chịu tải Production).
 - **Sản phẩm bàn giao (Deliverables):**
-  - Slide thuyết trình (PowerPoint/PDF).
+  - Đường link Live Production có SSL HTTPS hoạt động ổn định.
+  - Mã QR Code trải nghiệm trực tiếp cho Hội đồng in trên Slide.
+  - Slide thuyết trình chuẩn PTIT (PowerPoint/PDF).
   - Video backup kịch bản demo (phòng rủi ro mạng/máy chiếu).
   - Kho mã nguồn GitHub sạch sẽ, README hướng dẫn setup chi tiết.
-- **Tiêu chí hoàn thành (DoD):** Diễn tập thuyết trình trôi chảy trong 15 phút, demo chạy mượt mà không lỗi phát sinh.
+- **Tiêu chí hoàn thành (DoD):** Diễn tập thuyết trình trôi chảy trong 15 phút, demo chạy mượt mà trên cả máy tính lẫn thiết bị di động, tự tin trả lời chất vấn từ Hội đồng.
 
 ---
 

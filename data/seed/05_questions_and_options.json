@@ -1,0 +1,742 @@
+[
+  {
+    "id": "4b60ae50-46cf-402b-8a4f-67de89c8d01d",
+    "topic_id": "c1010101-cccc-cccc-cccc-cccccccccccc",
+    "content": "Bản Tuyên ngôn Độc lập khai sinh nước Việt Nam Dân chủ Cộng hòa được Chủ tịch Hồ Chí Minh đọc vào ngày nào?",
+    "difficulty_level": "EASY",
+    "irt_b": -1.2,
+    "irt_a": 1.1,
+    "irt_c": 0.25,
+    "explanation": "Ngày 2/9/1945, tại Quảng trường Ba Đình (Hà Nội), Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập.",
+    "source_reference": "SGK Lịch sử 12, NXB Giáo dục",
+    "options": [
+      {
+        "id": "bbf8a359-1c22-4683-bbc3-95ee5f02eb7b",
+        "option_key": "A",
+        "content": "Ngày 19 tháng 8 năm 1945",
+        "is_correct": false
+      },
+      {
+        "id": "bcfcdbc0-bd00-4705-bc9b-5381e935af38",
+        "option_key": "B",
+        "content": "Ngày 2 tháng 9 năm 1945",
+        "is_correct": true
+      },
+      {
+        "id": "0749ec5b-b6a4-4dcd-b327-423744d51532",
+        "option_key": "C",
+        "content": "Ngày 23 tháng 8 năm 1945",
+        "is_correct": false
+      },
+      {
+        "id": "95065409-f032-4d4b-b208-5382aa43e67c",
+        "option_key": "D",
+        "content": "Ngày 30 tháng 8 năm 1945",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "c4964900-3e91-4713-a697-56e13ed5847e",
+    "topic_id": "c1010101-cccc-cccc-cccc-cccccccccccc",
+    "content": "Sự kiện nào đánh dấu chế độ phong kiến Việt Nam hoàn toàn sụp đổ trong Cách mạng Tháng Tám 1945?",
+    "difficulty_level": "MEDIUM",
+    "irt_b": 0.1,
+    "irt_a": 1.2,
+    "irt_c": 0.25,
+    "explanation": "Ngày 30/8/1945, tại Huế, vua Bảo Đại tuyên bố thoái vị trao ấn kiếm cho đại diện chính phủ Việt Nam Dân chủ Cộng hòa.",
+    "source_reference": "SGK Lịch sử 12",
+    "options": [
+      {
+        "id": "117a248d-3832-49fc-8beb-9efd31513a70",
+        "option_key": "A",
+        "content": "Khởi nghĩa thắng lợi ở Hà Nội",
+        "is_correct": false
+      },
+      {
+        "id": "ba281f0e-5f70-4811-aed3-503bbcf83be7",
+        "option_key": "B",
+        "content": "Khởi nghĩa thắng lợi ở Sài Gòn",
+        "is_correct": false
+      },
+      {
+        "id": "a30716a3-118b-4ff5-ab0c-3ddc8a256d3c",
+        "option_key": "C",
+        "content": "Vua Bảo Đại tuyên bố thoái vị và trao ấn kiếm",
+        "is_correct": true
+      },
+      {
+        "id": "74a9c337-aae5-4495-bf36-c2c2456ed10b",
+        "option_key": "D",
+        "content": "Chính phủ Lâm thời ra mắt quốc dân",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "c5626619-d609-4026-8c99-db6038207423",
+    "topic_id": "c1010101-cccc-cccc-cccc-cccccccccccc",
+    "content": "Nguyên nhân quyết định nhất dẫn đến thắng lợi của Cách mạng Tháng Tám năm 1945 là gì?",
+    "difficulty_level": "HARD",
+    "irt_b": 1.4,
+    "irt_a": 1.6,
+    "irt_c": 0.25,
+    "explanation": "Sự lãnh đạo của Đảng và Chủ tịch Hồ Chí Minh với đường lối cách mạng đúng đắn là nhân tố quyết định hàng đầu.",
+    "source_reference": "Lịch sử Đảng Cộng sản Việt Nam",
+    "options": [
+      {
+        "id": "40bab507-36a5-43c3-ab49-98e1bef7b3db",
+        "option_key": "A",
+        "content": "Sự lãnh đạo đúng đắn, sáng suốt của Đảng Cộng sản Đông Dương",
+        "is_correct": true
+      },
+      {
+        "id": "bc2b824b-506a-4fb4-95ad-33910aafcbdc",
+        "option_key": "B",
+        "content": "Liên Xô và quân Đồng minh đánh bại phát xít Nhật",
+        "is_correct": false
+      },
+      {
+        "id": "35eab555-31a2-4fb6-9365-0e4b61f67e53",
+        "option_key": "C",
+        "content": "Truyền thống yêu nước nồng nàn của dân tộc Việt Nam",
+        "is_correct": false
+      },
+      {
+        "id": "8c8c1046-4812-4366-a0e1-0c7205001041",
+        "option_key": "D",
+        "content": "Khối liên minh công - nông được củng cố vững chắc",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "6a832016-825d-4bb5-a892-98bd67cef08e",
+    "topic_id": "c1020202-cccc-cccc-cccc-cccccccccccc",
+    "content": "Chủ tịch Hồ Chí Minh ra 'Lời kêu gọi Toàn quốc kháng chiến' vào thời điểm nào?",
+    "difficulty_level": "EASY",
+    "irt_b": -1.0,
+    "irt_a": 1.0,
+    "irt_c": 0.25,
+    "explanation": "Đêm 19/12/1946, Chủ tịch Hồ Chí Minh thay mặt Trung ương Đảng và Chính phủ ra Lời kêu gọi toàn quốc kháng chiến.",
+    "source_reference": "SGK Lịch sử 12",
+    "options": [
+      {
+        "id": "2f8e56c9-6fa1-43f5-be90-ca114bf9d324",
+        "option_key": "A",
+        "content": "Đêm 19 tháng 12 năm 1946",
+        "is_correct": true
+      },
+      {
+        "id": "e44b69ac-1a2b-411e-ac44-c9492591696a",
+        "option_key": "B",
+        "content": "Sáng 20 tháng 11 năm 1946",
+        "is_correct": false
+      },
+      {
+        "id": "ed12ce42-cbce-4526-9d26-30136af71610",
+        "option_key": "C",
+        "content": "Ngày 6 tháng 3 năm 1946",
+        "is_correct": false
+      },
+      {
+        "id": "24beb337-3af2-401f-bc66-eedc2428d72c",
+        "option_key": "D",
+        "content": "Ngày 14 tháng 9 năm 1946",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "8b9efd96-8f06-4f07-8b4a-1dd0c53c8d2c",
+    "topic_id": "c1020202-cccc-cccc-cccc-cccccccccccc",
+    "content": "Đường lối kháng chiến chống thực dân Pháp của Đảng ta được xác định mang tính chất gì?",
+    "difficulty_level": "MEDIUM",
+    "irt_b": 0.2,
+    "irt_a": 1.3,
+    "irt_c": 0.25,
+    "explanation": "Đường lối kháng chiến chống Pháp là: Toàn dân, toàn diện, trường kỳ, tự lực cánh sinh và tranh thủ sự ủng hộ quốc tế.",
+    "source_reference": "Văn kiện Đảng toàn tập",
+    "options": [
+      {
+        "id": "ba4f840d-190f-44ac-8b46-5faf6f169def",
+        "option_key": "A",
+        "content": "Toàn dân, toàn diện, trường kỳ, tự lực cánh sinh và tranh thủ ủng hộ quốc tế",
+        "is_correct": true
+      },
+      {
+        "id": "37b1510a-3306-46cc-84e3-cff866959028",
+        "option_key": "B",
+        "content": "Đánh nhanh thắng nhanh, tập trung quân sự cao độ",
+        "is_correct": false
+      },
+      {
+        "id": "a7fb0b25-6e38-43ea-9403-873c03896fb3",
+        "option_key": "C",
+        "content": "Dựa hoàn toàn vào viện trợ của các nước xã hội chủ nghĩa",
+        "is_correct": false
+      },
+      {
+        "id": "a64bc495-5afc-4b8d-8025-210cc32b7b36",
+        "option_key": "D",
+        "content": "Khởi nghĩa từng phần tiến lên tổng khởi nghĩa",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "fe89246b-ec73-4262-ab0b-f0ffede59590",
+    "topic_id": "c1020202-cccc-cccc-cccc-cccccccccccc",
+    "content": "Ý nghĩa chiến lược quan trọng nhất của cuộc chiến đấu 60 ngày đêm giam chân địch ở Hà Nội cuối năm 1946 là gì?",
+    "difficulty_level": "HARD",
+    "irt_b": 1.2,
+    "irt_a": 1.4,
+    "irt_c": 0.25,
+    "explanation": "Cuộc chiến đấu giam chân địch ở Hà Nội đã hoàn thành xuất sắc nhiệm vụ bảo vệ cơ quan đầu não kháng chiến di chuyển an toàn lên căn cứ địa Việt Bắc.",
+    "source_reference": "SGK Lịch sử 12",
+    "options": [
+      {
+        "id": "931751b7-2730-447a-b91a-349949785309",
+        "option_key": "A",
+        "content": "Tiêu diệt toàn bộ sinh lực quân đội viễn chinh Pháp",
+        "is_correct": false
+      },
+      {
+        "id": "063d9ad5-73dc-46e0-a479-371184d835c9",
+        "option_key": "B",
+        "content": "Bảo vệ an toàn cho Trung ương Đảng, Chính phủ rút lên căn cứ Việt Bắc",
+        "is_correct": true
+      },
+      {
+        "id": "a54c8b93-43c7-4961-b34f-902c0c2ff5a1",
+        "option_key": "C",
+        "content": "Buộc thực dân Pháp phải ký hiệp ước hòa bình",
+        "is_correct": false
+      },
+      {
+        "id": "62a02352-7ce5-45e0-865f-42cb4979880f",
+        "option_key": "D",
+        "content": "Chấm dứt hoàn toàn sự hiện diện của quân Pháp tại miền Bắc",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "0a4e7f78-c69b-42cd-bca5-ecd8d672b646",
+    "topic_id": "c1030303-cccc-cccc-cccc-cccccccccccc",
+    "content": "Âm mưu chủ yếu của thực dân Pháp khi mở cuộc tấn công lên căn cứ Việt Bắc Thu - Đông 1947 là gì?",
+    "difficulty_level": "MEDIUM",
+    "irt_b": 0.0,
+    "irt_a": 1.2,
+    "irt_c": 0.25,
+    "explanation": "Pháp muốn đánh đòn chớp nhoáng tiêu diệt cơ quan đầu não và bộ đội chủ lực của ta để kết thúc nhanh chiến tranh.",
+    "source_reference": "SGK Lịch sử 12",
+    "options": [
+      {
+        "id": "b9f01fe2-3d9d-437c-bc3b-0a742b1adc21",
+        "option_key": "A",
+        "content": "Đánh nhanh thắng nhanh, bắt sống cơ quan đầu não kháng chiến của ta",
+        "is_correct": true
+      },
+      {
+        "id": "96d3856b-f9bf-4329-a7e1-dbaac756d4f6",
+        "option_key": "B",
+        "content": "Giành quyền kiểm soát tuyến biên giới Việt - Trung",
+        "is_correct": false
+      },
+      {
+        "id": "6c33b84a-76b9-4944-91a6-9f621cce7c95",
+        "option_key": "C",
+        "content": "Phong tỏa vịnh Bắc Bộ",
+        "is_correct": false
+      },
+      {
+        "id": "986b7791-5c43-449a-801e-41c6feef2084",
+        "option_key": "D",
+        "content": "Thực hiện chính sách dồn dân lập ấp",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "ef0e3b46-e59e-4283-a43c-1e3e188df4ab",
+    "topic_id": "c1030303-cccc-cccc-cccc-cccccccccccc",
+    "content": "Chiến thắng Việt Bắc Thu - Đông 1947 có ý nghĩa to lớn nào sau đây?",
+    "difficulty_level": "MEDIUM",
+    "irt_b": 0.3,
+    "irt_a": 1.1,
+    "irt_c": 0.25,
+    "explanation": "Thất bại ở Việt Bắc buộc thực dân Pháp phải từ bỏ kế hoạch đánh nhanh thắng nhanh, chuyển sang đánh lâu dài với ta.",
+    "source_reference": "SGK Lịch sử 12",
+    "options": [
+      {
+        "id": "21e3d7bd-9db2-470a-a901-1bb0c6e49c01",
+        "option_key": "A",
+        "content": "Đánh bại hoàn toàn ý chí xâm lược của thực dân Pháp",
+        "is_correct": false
+      },
+      {
+        "id": "239a5874-4a5b-4ba4-a999-dbd25e775a23",
+        "option_key": "B",
+        "content": "Buộc Pháp phải chuyển từ 'đánh nhanh thắng nhanh' sang 'đánh lâu dài'",
+        "is_correct": true
+      },
+      {
+        "id": "937740c5-96ae-4dc3-9a10-368c47b1afa1",
+        "option_key": "C",
+        "content": "Giải phóng toàn bộ vùng đồng bằng Bắc Bộ",
+        "is_correct": false
+      },
+      {
+        "id": "3202256e-6e39-417d-9d85-cc8e8557d01c",
+        "option_key": "D",
+        "content": "Khai thông đường tiếp tế với các nước xã hội chủ nghĩa",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "e064fc9f-cd83-4208-8110-7d075df3666e",
+    "topic_id": "c1040404-cccc-cccc-cccc-cccccccccccc",
+    "content": "Điểm khác biệt căn bản về mục tiêu tác chiến giữa chiến dịch Biên giới 1950 so với chiến dịch Việt Bắc 1947 là gì?",
+    "difficulty_level": "HARD",
+    "irt_b": 1.5,
+    "irt_a": 1.7,
+    "irt_c": 0.25,
+    "explanation": "Chiến dịch Biên giới 1950 đánh dấu bước ngoặt ta giành quyền chủ động chiến lược trên chiến trường chính Bắc Bộ qua đòn chủ động tiến công.",
+    "source_reference": "Lịch sử Quân sự Việt Nam",
+    "options": [
+      {
+        "id": "da0fb259-7e66-4e9d-93c8-8b81ce063b65",
+        "option_key": "A",
+        "content": "Biên giới 1950 là chiến dịch chủ động tiến công lớn đầu tiên của quân ta",
+        "is_correct": true
+      },
+      {
+        "id": "8e22b5dc-6441-431b-baa1-13058d163ba7",
+        "option_key": "B",
+        "content": "Việt Bắc 1947 quân ta tập trung phòng ngự thụ động",
+        "is_correct": false
+      },
+      {
+        "id": "71be49e7-4822-4d65-a2db-f010e3fe4d2b",
+        "option_key": "C",
+        "content": "Biên giới 1950 nhằm bảo vệ thủ đô Hà Nội",
+        "is_correct": false
+      },
+      {
+        "id": "923f34b1-6e16-485e-8850-a2cdcaeec4c2",
+        "option_key": "D",
+        "content": "Biên giới 1950 có sự tham gia trực tiếp của không quân Liên Xô",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "819a19d3-ad69-407d-92db-1a5b36d23e66",
+    "topic_id": "c1040404-cccc-cccc-cccc-cccccccccccc",
+    "content": "Trận mở màn then chốt giành thắng lợi trong chiến dịch Biên giới 1950 diễn ra tại cứ điểm nào?",
+    "difficulty_level": "EASY",
+    "irt_b": -0.6,
+    "irt_a": 1.0,
+    "irt_c": 0.25,
+    "explanation": "Quân ta chọn đánh Đông Khê làm trận mở màn để cô lập Cao Bằng và chia cắt phòng tuyến của địch trên Đường số 4.",
+    "source_reference": "SGK Lịch sử 12",
+    "options": [
+      {
+        "id": "f645a988-942f-4e2d-8d38-827d75c89be6",
+        "option_key": "A",
+        "content": "Đông Khê",
+        "is_correct": true
+      },
+      {
+        "id": "b0635c68-c72a-48af-b20b-ffc8ffc25f57",
+        "option_key": "B",
+        "content": "Thất Khê",
+        "is_correct": false
+      },
+      {
+        "id": "36da68e5-ce94-427d-860a-3b0bb0b5364e",
+        "option_key": "C",
+        "content": "Cao Bằng",
+        "is_correct": false
+      },
+      {
+        "id": "8ceb6f5b-32b4-40f4-8d10-2edf0864f97b",
+        "option_key": "D",
+        "content": "Đình Lập",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "4ff8d177-bb75-4d4c-bac8-7414a67f71ea",
+    "topic_id": "c1070707-cccc-cccc-cccc-cccccccccccc",
+    "content": "Đại tướng Võ Nguyên Giáp đã quyết định chuyển phương châm tác chiến tại Điện Biên Phủ từ:",
+    "difficulty_level": "MEDIUM",
+    "irt_b": 0.4,
+    "irt_a": 1.5,
+    "irt_c": 0.25,
+    "explanation": "Quyết định thay đổi phương châm tác chiến ngày 26/1/1954 được xem là quyết định lịch sử khó khăn nhất nhưng sáng suốt nhất của Đại tướng Võ Nguyên Giáp.",
+    "source_reference": "Hồi ký Đại tướng Võ Nguyên Giáp",
+    "options": [
+      {
+        "id": "5472c356-e359-470d-8199-17e00041f486",
+        "option_key": "A",
+        "content": "'Đánh nhanh, thắng nhanh' sang 'Đánh chắc, tiến chắc'",
+        "is_correct": true
+      },
+      {
+        "id": "2817a0f1-68ab-46d1-a452-f4423d8e9f93",
+        "option_key": "B",
+        "content": "'Đánh chắc, tiến chắc' sang 'Đánh nhanh, thắng nhanh'",
+        "is_correct": false
+      },
+      {
+        "id": "271a2769-f8ba-431b-87a9-ff9326276bdd",
+        "option_key": "C",
+        "content": "'Vừa đánh vừa đàm' sang 'Tổng công kích'",
+        "is_correct": false
+      },
+      {
+        "id": "d2a974fd-deb6-44b1-b418-cae323595aba",
+        "option_key": "D",
+        "content": "'Phòng ngự chiều sâu' sang 'Tập kích chiến lược'",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "0ec86906-7616-46d2-b8d6-7b40f2f73329",
+    "topic_id": "c1070707-cccc-cccc-cccc-cccccccccccc",
+    "content": "Tập đoàn cứ điểm Điện Biên Phủ của Pháp được mệnh danh là gì?",
+    "difficulty_level": "EASY",
+    "irt_b": -0.8,
+    "irt_a": 1.0,
+    "irt_c": 0.25,
+    "explanation": "Tướng Nava và các tướng lĩnh Pháp, Mỹ ca ngợi Điện Biên Phủ là 'pháo đài bất khả xâm phạm'.",
+    "source_reference": "SGK Lịch sử 12",
+    "options": [
+      {
+        "id": "060dc269-b061-43c5-8b4a-d39beaa2b575",
+        "option_key": "A",
+        "content": "'Pháo đài bất khả xâm phạm'",
+        "is_correct": true
+      },
+      {
+        "id": "79402cb8-4b9d-4e56-a1c6-75221c207929",
+        "option_key": "B",
+        "content": "'Con nhím khổng lồ'",
+        "is_correct": false
+      },
+      {
+        "id": "07433ba7-9b80-4210-8f24-dc0458fa44d7",
+        "option_key": "C",
+        "content": "'Lá chắn thép'",
+        "is_correct": false
+      },
+      {
+        "id": "c375fc2a-d191-43ee-9411-8276660570c2",
+        "option_key": "D",
+        "content": "'Vành đai trắng'",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "e9fe33b7-ddda-46a8-8d4c-d80bb541a1cf",
+    "topic_id": "c1070707-cccc-cccc-cccc-cccccccccccc",
+    "content": "Chiều ngày 7/5/1954, sự kiện nào diễn ra tại Điện Biên Phủ đánh dấu chiến dịch toàn thắng?",
+    "difficulty_level": "EASY",
+    "irt_b": -0.9,
+    "irt_a": 1.2,
+    "irt_c": 0.25,
+    "explanation": "Lúc 17h30 ngày 7/5/1954, lá cờ Quyết chiến Quyết thắng tung bay trên nóc hầm De Castries, bắt sống toàn bộ bộ chỉ huy.",
+    "source_reference": "SGK Lịch sử 12",
+    "options": [
+      {
+        "id": "f5bc0bc7-8597-4906-89f4-ebb338332867",
+        "option_key": "A",
+        "content": "Cờ 'Quyết chiến Quyết thắng' tung bay trên nóc hầm tướng De Castries",
+        "is_correct": true
+      },
+      {
+        "id": "ebd27860-ac14-498b-acf3-753a46ed9423",
+        "option_key": "B",
+        "content": "Đồi A1 hoàn toàn bị bộc phá san phẳng",
+        "is_correct": false
+      },
+      {
+        "id": "cb2cb261-c2c6-42ef-98bd-70cde19af547",
+        "option_key": "C",
+        "content": "Toàn bộ quân Pháp ở phân khu Nam rút chạy sang Lào",
+        "is_correct": false
+      },
+      {
+        "id": "810a1854-076c-4e08-a3b0-aeb08a94101a",
+        "option_key": "D",
+        "content": "Pháp tuyên bố rút quân tại hội nghị Genève",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "76db0d80-da3a-41c6-983d-d9c5cc8f2906",
+    "topic_id": "c1080808-cccc-cccc-cccc-cccccccccccc",
+    "content": "Hiệp định Genève 1954 lấy giới tuyến quân sự tạm thời tại vĩ tuyến bao nhiêu?",
+    "difficulty_level": "EASY",
+    "irt_b": -1.1,
+    "irt_a": 1.0,
+    "irt_c": 0.25,
+    "explanation": "Vĩ tuyến 17 dọc sông Bến Hải (Quảng Trị) được quy định làm giới tuyến quân sự tạm thời để tập kết quân đội hai bên.",
+    "source_reference": "SGK Lịch sử 12",
+    "options": [
+      {
+        "id": "04f9bc1f-4c71-4672-842e-56d7894904ef",
+        "option_key": "A",
+        "content": "Vĩ tuyến 17 (sông Bến Hải)",
+        "is_correct": true
+      },
+      {
+        "id": "0b1f5e07-5b55-487d-80fb-96bf1d3c393c",
+        "option_key": "B",
+        "content": "Vĩ tuyến 16 (Đà Nẵng)",
+        "is_correct": false
+      },
+      {
+        "id": "d566d04b-7efd-4805-bfb1-f38a0f902a05",
+        "option_key": "C",
+        "content": "Vĩ tuyến 13 (Quy Nhơn)",
+        "is_correct": false
+      },
+      {
+        "id": "64ff351a-9ad6-4335-985a-0a295e6dd224",
+        "option_key": "D",
+        "content": "Vĩ tuyến 20 (Thanh Hóa)",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "89249f77-85f2-4484-ba8c-0f01cc2c2fe0",
+    "topic_id": "d2010101-dddd-dddd-dddd-dddddddddddd",
+    "content": "Nghị quyết Trung ương nào của Đảng đã mở đường cho phong trào Đồng Khởi bùng nổ?",
+    "difficulty_level": "MEDIUM",
+    "irt_b": 0.5,
+    "irt_a": 1.4,
+    "irt_c": 0.25,
+    "explanation": "Nghị quyết 15 của BCH Trung ương Đảng xác định con đường cách mạng miền Nam là dùng bạo lực cách mạng để đánh đổ chính quyền Mỹ - Diệm.",
+    "source_reference": "Văn kiện Đảng toàn tập",
+    "options": [
+      {
+        "id": "67c59f3d-8085-4ef8-850d-de7c400b98d7",
+        "option_key": "A",
+        "content": "Nghị quyết Trung ương 15 (đầu năm 1959)",
+        "is_correct": true
+      },
+      {
+        "id": "77747ccc-66d5-4086-8a04-ac81523009da",
+        "option_key": "B",
+        "content": "Nghị quyết Đại hội Đảng toàn quốc lần thứ III (1960)",
+        "is_correct": false
+      },
+      {
+        "id": "15ae8251-689a-4cc7-9a65-6b8a26637dd3",
+        "option_key": "C",
+        "content": "Nghị quyết Trung ương 21 (1973)",
+        "is_correct": false
+      },
+      {
+        "id": "cdae568e-abf2-4e75-9438-925d05b37dd6",
+        "option_key": "D",
+        "content": "Chỉ thị Kháng chiến kiến quốc (1945)",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "8c26c723-adc5-4e5f-8d4e-636f24baf9e0",
+    "topic_id": "d2010101-dddd-dddd-dddd-dddddddddddd",
+    "content": "Ý nghĩa lịch sử quan trọng nhất của phong trào Đồng Khởi (1959 - 1960) là gì?",
+    "difficulty_level": "HARD",
+    "irt_b": 1.3,
+    "irt_a": 1.6,
+    "irt_c": 0.25,
+    "explanation": "Thắng lợi của Đồng Khởi đánh dấu bước phát triển nhảy vọt của cách mạng miền Nam: từ giữ gìn lực lượng chuyển hẳn sang thế tiến công.",
+    "source_reference": "SGK Lịch sử 12",
+    "options": [
+      {
+        "id": "9803d826-3d03-4632-81d3-52078343d369",
+        "option_key": "A",
+        "content": "Chuyển cách mạng miền Nam từ thế giữ gìn lực lượng sang thế tiến công",
+        "is_correct": true
+      },
+      {
+        "id": "2507296a-d5b2-4a6f-b66a-004265c4ec36",
+        "option_key": "B",
+        "content": "Làm phá sản hoàn toàn chiến lược Chiến tranh cục bộ của Mỹ",
+        "is_correct": false
+      },
+      {
+        "id": "975c62ae-5b67-4e27-9ba8-3f0fb2e6f853",
+        "option_key": "C",
+        "content": "Giải phóng hoàn toàn các đô thị lớn ở miền Nam",
+        "is_correct": false
+      },
+      {
+        "id": "28d4346a-979e-403f-826a-629a9c822866",
+        "option_key": "D",
+        "content": "Buộc Mỹ phải ký hiệp định rút quân về nước",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "c5bdc615-31f7-4900-9672-aa3e750a94bb",
+    "topic_id": "d2040404-dddd-dddd-dddd-dddddddddddd",
+    "content": "Cuộc Tổng tiến công và nổi dậy Tết Mậu Thân 1968 đã buộc đế quốc Mỹ phải có động thái mang tính bước ngoặt nào?",
+    "difficulty_level": "MEDIUM",
+    "irt_b": 0.6,
+    "irt_a": 1.4,
+    "irt_c": 0.25,
+    "explanation": "Đòn bất ngờ Mậu Thân 1968 làm lung lay ý chí xâm lược của Mỹ, buộc Tổng thống Johnson ngừng ném bom miền Bắc và chấp nhận đàm phán tại Paris.",
+    "source_reference": "SGK Lịch sử 12",
+    "options": [
+      {
+        "id": "5ce7e67a-0066-454b-b086-52a40cdbc939",
+        "option_key": "A",
+        "content": "Tuyên bố 'Phi Mỹ hóa' chiến tranh và chấp nhận ngồi vào bàn đàm phán Paris",
+        "is_correct": true
+      },
+      {
+        "id": "8d02fa66-2cae-464f-a942-8e8f1b47a271",
+        "option_key": "B",
+        "content": "Rút ngay lập tức toàn bộ quân viễn chinh Mỹ về nước",
+        "is_correct": false
+      },
+      {
+        "id": "96112261-8f4f-4fd2-b40c-18caca57239f",
+        "option_key": "C",
+        "content": "Mở rộng chiến tranh sang toàn bộ bán đảo Đông Dương",
+        "is_correct": false
+      },
+      {
+        "id": "f7ab9293-9d58-4df6-9fa4-729e332b52d8",
+        "option_key": "D",
+        "content": "Thực hiện ngay việc viện trợ không hoàn lại cho chính quyền Sài Gòn",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "8ab2f1df-d403-417f-a1d8-6fcb9870ea5a",
+    "topic_id": "d2050505-dddd-dddd-dddd-dddddddddddd",
+    "content": "Trận 'Điện Biên Phủ trên không' cuối năm 1972 diễn ra trong bao nhiêu ngày đêm?",
+    "difficulty_level": "EASY",
+    "irt_b": -1.0,
+    "irt_a": 1.1,
+    "irt_c": 0.25,
+    "explanation": "Cuộc chiến đấu anh dũng của quân dân Hà Nội, Hải Phòng diễn ra từ ngày 18 đến 29/12/1972 (12 ngày đêm).",
+    "source_reference": "SGK Lịch sử 12",
+    "options": [
+      {
+        "id": "265b30f2-2410-434f-ba5f-587d73b2fd99",
+        "option_key": "A",
+        "content": "12 ngày đêm",
+        "is_correct": true
+      },
+      {
+        "id": "00a9f06f-eee0-4d90-b34a-d9c746219f9c",
+        "option_key": "B",
+        "content": "55 ngày đêm",
+        "is_correct": false
+      },
+      {
+        "id": "7f7d685b-1963-486d-ac4e-7e548a3aa84c",
+        "option_key": "C",
+        "content": "60 ngày đêm",
+        "is_correct": false
+      },
+      {
+        "id": "fdbc3694-6085-484a-8ee4-109b54488df2",
+        "option_key": "D",
+        "content": "30 ngày đêm",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "64443208-64f1-4801-96bc-fbdb22459efb",
+    "topic_id": "d2080808-dddd-dddd-dddd-dddddddddddd",
+    "content": "Chiếc xe tăng nào của quân giải phóng đã húc đổ cổng chính Dinh Độc Lập vào trưa 30/4/1975?",
+    "difficulty_level": "EASY",
+    "irt_b": -1.2,
+    "irt_a": 1.2,
+    "irt_c": 0.25,
+    "explanation": "Xe tăng mang số hiệu 390 (do Vũ Đăng Toàn chỉ huy) húc tung cánh cổng chính; xe 843 húc kẹt tại cổng phụ.",
+    "source_reference": "Bảo tàng Lịch sử Quân sự",
+    "options": [
+      {
+        "id": "07c89162-d645-4808-8ae9-2a4df91bc8c8",
+        "option_key": "A",
+        "content": "Xe tăng số hiệu 390",
+        "is_correct": true
+      },
+      {
+        "id": "da91bd08-423b-451d-a03a-db5ebc7ccde5",
+        "option_key": "B",
+        "content": "Xe tăng số hiệu 843",
+        "is_correct": false
+      },
+      {
+        "id": "0474980a-4326-4d54-9671-49437f91aaa5",
+        "option_key": "C",
+        "content": "Xe tăng số hiệu 985",
+        "is_correct": false
+      },
+      {
+        "id": "decc701b-a051-441b-b3ad-57ed81bce319",
+        "option_key": "D",
+        "content": "Xe tăng số hiệu 377",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "9926fb08-1df3-453d-9240-876c2c7caf1b",
+    "topic_id": "d2080808-dddd-dddd-dddd-dddddddddddd",
+    "content": "Thời khắc lịch sử Tổng thống Dương Văn Minh tuyên bố đầu hàng không điều kiện là lúc mấy giờ ngày 30/4/1975?",
+    "difficulty_level": "MEDIUM",
+    "irt_b": 0.2,
+    "irt_a": 1.3,
+    "irt_c": 0.25,
+    "explanation": "Đúng 11h30 trưa ngày 30/4/1975, cờ giải phóng tung bay trên Dinh Độc Lập, chiến dịch Hồ Chí Minh toàn thắng.",
+    "source_reference": "SGK Lịch sử 12",
+    "options": [
+      {
+        "id": "042e2c4d-438d-45d9-8ab5-8fb119b8ed19",
+        "option_key": "A",
+        "content": "11 giờ 30 phút",
+        "is_correct": true
+      },
+      {
+        "id": "dec13901-8358-4e83-bf48-2e12a1624ea6",
+        "option_key": "B",
+        "content": "9 giờ 00 phút",
+        "is_correct": false
+      },
+      {
+        "id": "e4b48a76-dc1d-49d2-b843-6e477c370afe",
+        "option_key": "C",
+        "content": "12 giờ 30 phút",
+        "is_correct": false
+      },
+      {
+        "id": "8773f7b6-308d-42fc-8880-4f2402fc9011",
+        "option_key": "D",
+        "content": "15 giờ 00 phút",
+        "is_correct": false
+      }
+    ]
+  }
+]
