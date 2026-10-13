@@ -3,6 +3,8 @@ import type {
   Chapter,
   ChapterCreatePayload,
   ChapterUpdatePayload,
+  GraphEdge,
+  GraphNode,
   Lesson,
   LessonCreatePayload,
   LessonDetail,
@@ -11,13 +13,15 @@ import type {
   TopicCreatePayload,
   TopicUpdatePayload,
 } from '@adaptive-history/shared-types';
-import { chapterApi, lessonApi, topicApi } from './api/curriculumApi';
+import { chapterApi, graphApi, lessonApi, relationApi, topicApi } from './api/curriculumApi';
 import { ApiError } from './api/httpClient';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { DongSonWatermarkSvg, HistoricalBanner } from './components/HistoricalBanner';
 import { TeacherNav } from './components/TeacherNav';
 import { HistoricalFooter } from './components/HistoricalFooter';
 import { CurriculumHierarchySection } from './components/CurriculumHierarchySection';
+import { KnowledgeGraphCanvas } from './components/KnowledgeGraphCanvas';
+import { RelationManagementSection } from './components/RelationManagementSection';
 import { LessonEditorSection } from './components/LessonEditorSection';
 import { TeacherSidebar } from './components/TeacherSidebar';
 import { TopicModal } from './components/TopicModal';
@@ -43,6 +47,12 @@ const TeacherStudioContent: React.FC<TeacherAppProps> = ({ embeddedInShell = fal
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [selectedChapterId, setSelectedChapterId] = useState<string>('');
   const [lessons, setLessons] = useState<Lesson[]>([]);
+
+  // Knowledge Graph state
+  const [graphNodes, setGraphNodes] = useState<GraphNode[]>([]);
+  const [graphEdges, setGraphEdges] = useState<GraphEdge[]>([]);
+  const [isLoadingGraph, setIsLoadingGraph] = useState<boolean>(true);
+  const [graphError, setGraphError] = useState<string | null>(null);
 
   // Active lesson state for Editor and Detail Modal
   const [editingLesson, setEditingLesson] = useState<LessonDetail | null>(null);
@@ -226,10 +236,30 @@ const TeacherStudioContent: React.FC<TeacherAppProps> = ({ embeddedInShell = fal
     [fetchChaptersForTopic, pushToast, selectedTopicId]
   );
 
-  // Mount effect: fetch Topic list
+  // 4. Fetch Knowledge Graph (Topics as nodes, PREREQUISITE as edges)
+  const fetchGraph = useCallback(async () => {
+    setIsLoadingGraph(true);
+    setGraphError(null);
+    try {
+      const data = await graphApi.getGraph();
+      setGraphNodes(data.nodes || []);
+      setGraphEdges(data.edges || []);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setGraphError(err.userMessage);
+      } else {
+        setGraphError('Không thể tải sơ đồ cây sự kiện.');
+      }
+    } finally {
+      setIsLoadingGraph(false);
+    }
+  }, []);
+
+  // Mount effect: fetch Topic list and Knowledge Graph
   useEffect(() => {
     fetchTopics();
-  }, [fetchTopics]);
+    fetchGraph();
+  }, [fetchTopics, fetchGraph]);
 
   // Effect when selectedTopicId changes: clear stale Chapter & Lesson, then fetch Chapters
   useEffect(() => {
@@ -274,10 +304,12 @@ const TeacherStudioContent: React.FC<TeacherAppProps> = ({ embeddedInShell = fal
       setTopics(updatedList);
       setSelectedTopicId(created.id);
       pushToast('success', `Đã tạo chủ đề "${created.title}".`);
+      fetchGraph();
     } else if (topicModal.topic) {
       const updated = await topicApi.update(topicModal.topic.id, payload);
       setTopics((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
       pushToast('success', `Đã cập nhật chủ đề "${updated.title}".`);
+      fetchGraph();
     }
   };
 
@@ -380,6 +412,14 @@ const TeacherStudioContent: React.FC<TeacherAppProps> = ({ embeddedInShell = fal
         setEditingLesson(null);
       }
       pushToast('success', `Đã xóa chủ đề "${target.title}".`);
+      fetchGraph();
+      return;
+    }
+
+    if (target.type === 'relation') {
+      await relationApi.delete(target.id);
+      pushToast('success', `Đã xóa quan hệ "${target.title}".`);
+      fetchGraph();
       return;
     }
 
@@ -411,6 +451,39 @@ const TeacherStudioContent: React.FC<TeacherAppProps> = ({ embeddedInShell = fal
     }
   };
 
+  // Knowledge Graph relation handlers
+  const handleCreateRelation = async (sourceTopicId: string, targetTopicId: string) => {
+    try {
+      await relationApi.create({
+        source_topic_id: sourceTopicId,
+        target_topic_id: targetTopicId,
+        relation_type: 'PREREQUISITE',
+      });
+      pushToast('success', 'Đã thiết lập quan hệ tiên quyết thành công.');
+      await fetchGraph();
+    } catch (err) {
+      if (err instanceof ApiError) {
+        pushToast('error', err.userMessage);
+      } else {
+        pushToast('error', 'Không thể tạo quan hệ tiên quyết. Vui lòng thử lại.');
+      }
+      throw err;
+    }
+  };
+
+  const handleDeleteRelationClick = (
+    edge: GraphEdge,
+    sourceTitle: string,
+    targetTitle: string
+  ) => {
+    setDeleteTarget({
+      type: 'relation',
+      id: edge.id,
+      code: 'TIÊN QUYẾT',
+      title: `${sourceTitle} → ${targetTitle}`,
+    });
+  };
+
   const handleQuickTeacherLogin = async () => {
     if (isQuickLoggingIn) return;
     setIsQuickLoggingIn(true);
@@ -418,6 +491,7 @@ const TeacherStudioContent: React.FC<TeacherAppProps> = ({ embeddedInShell = fal
       await login('giaovien1', 'secret');
       pushToast('success', 'Đã đăng nhập tài khoản Giáo viên (Trần Thu Hà).');
       await fetchTopics();
+      await fetchGraph();
     } catch (err) {
       if (err instanceof ApiError) {
         pushToast('error', err.userMessage);
@@ -431,6 +505,7 @@ const TeacherStudioContent: React.FC<TeacherAppProps> = ({ embeddedInShell = fal
 
   const handleRefreshAll = useCallback(() => {
     fetchTopics(selectedTopicId || undefined);
+    fetchGraph();
     if (selectedTopicId) {
       fetchChaptersForTopic(selectedTopicId, {
         preferredChapterId: selectedChapterId || undefined,
@@ -443,6 +518,7 @@ const TeacherStudioContent: React.FC<TeacherAppProps> = ({ embeddedInShell = fal
     fetchChaptersForTopic,
     fetchLessonsForChapter,
     fetchTopics,
+    fetchGraph,
     selectedChapterId,
     selectedTopicId,
   ]);
@@ -568,6 +644,26 @@ const TeacherStudioContent: React.FC<TeacherAppProps> = ({ embeddedInShell = fal
                 })
               }
               onViewLessonClick={handleViewLessonRowClick}
+            />
+
+            <KnowledgeGraphCanvas
+              nodes={graphNodes}
+              edges={graphEdges}
+              isLoading={isLoadingGraph}
+              error={graphError}
+              selectedTopicId={selectedTopicId}
+              onRefreshGraph={fetchGraph}
+              onSelectNodeTopic={handleSelectTopic}
+              onToast={pushToast}
+            />
+
+            <RelationManagementSection
+              topics={topics}
+              edges={graphEdges}
+              isLoading={isLoadingGraph}
+              isTeacher={isTeacher}
+              onCreateRelation={handleCreateRelation}
+              onDeleteRelationClick={handleDeleteRelationClick}
             />
 
             <LessonEditorSection

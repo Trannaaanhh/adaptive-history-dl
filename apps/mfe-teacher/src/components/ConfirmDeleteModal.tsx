@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ApiError } from '../api/httpClient';
 
-export type DeleteTargetType = 'topic' | 'chapter' | 'lesson';
+export type DeleteTargetType = 'topic' | 'chapter' | 'lesson' | 'relation';
 
 export interface DeleteTarget {
   type: DeleteTargetType;
@@ -20,12 +20,14 @@ const TITLE_MAP: Record<DeleteTargetType, string> = {
   topic: 'Xác nhận xóa chủ đề',
   chapter: 'Xác nhận xóa chương',
   lesson: 'Xác nhận xóa bài học',
+  relation: 'Xác nhận xóa quan hệ tiên quyết',
 };
 
 const QUESTION_MAP: Record<DeleteTargetType, string> = {
   topic: 'Bạn có chắc muốn xóa chủ đề này?',
   chapter: 'Bạn có chắc muốn xóa chương này?',
   lesson: 'Bạn có chắc muốn xóa bài học này?',
+  relation: 'Bạn có chắc muốn xóa quan hệ tiên quyết này?',
 };
 
 export const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
@@ -66,7 +68,8 @@ export const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
       if (err instanceof ApiError) {
         if (err.status === 409 && target.type === 'topic') {
           setErrorMessage(
-            'Không thể xóa chủ đề vì vẫn còn chương.\nHãy xóa hoặc di chuyển các chương trước.'
+            err.userMessage ||
+              'Không thể xóa chủ đề vì vẫn còn chương hoặc quan hệ trong đồ thị.\nHãy xóa các ràng buộc trước.'
           );
         } else if (err.status === 409 && target.type === 'chapter') {
           setErrorMessage(

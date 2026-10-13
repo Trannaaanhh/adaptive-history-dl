@@ -129,6 +129,22 @@ async function parseErrorResponse(response: Response): Promise<ApiError> {
 
   if (status === 409) {
     const detailText = typeof detail === 'string' ? detail.toLowerCase() : '';
+    if (detailText.includes('prerequisite relation already exists')) {
+      return new ApiError({
+        status: 409,
+        kind: 'DUPLICATE_CODE',
+        userMessage: 'Quan hệ tiên quyết này đã tồn tại.',
+      });
+    }
+
+    if (detailText.includes('graph relations still reference it')) {
+      return new ApiError({
+        status: 409,
+        kind: 'HAS_DEPENDENCIES',
+        userMessage: 'Không thể xóa chủ đề vì vẫn còn quan hệ trong đồ thị.\nHãy xóa các quan hệ trước.',
+      });
+    }
+
     if (detailText.includes('code already exists') || detailText.includes('duplicate') || detailText.includes('uq_')) {
       return new ApiError({
         status: 409,
@@ -164,6 +180,23 @@ async function parseErrorResponse(response: Response): Promise<ApiError> {
   }
 
   if (status === 422) {
+    const detailText = typeof detail === 'string' ? detail.toLowerCase() : '';
+    if (detailText.includes('cycle') || detailText.includes('chu trình')) {
+      return new ApiError({
+        status: 422,
+        kind: 'VALIDATION_ERROR',
+        userMessage: 'Không thể tạo quan hệ vì sẽ tạo chu trình trong đồ thị.',
+      });
+    }
+
+    if (detailText.includes('cannot be a prerequisite of itself') || detailText.includes('self')) {
+      return new ApiError({
+        status: 422,
+        kind: 'VALIDATION_ERROR',
+        userMessage: 'Chủ đề nguồn và chủ đề đích phải khác nhau.',
+      });
+    }
+
     const fieldErrors: Record<string, string> = {};
     if (Array.isArray(detail)) {
       for (const item of detail) {
@@ -182,10 +215,15 @@ async function parseErrorResponse(response: Response): Promise<ApiError> {
         }
       }
     }
+
+    const fallbackUserMessage = typeof detail === 'string' && detail.trim()
+      ? detail
+      : 'Dữ liệu nhập chưa hợp lệ. Vui lòng kiểm tra lại các trường báo đỏ.';
+
     return new ApiError({
       status: 422,
       kind: 'VALIDATION_ERROR',
-      userMessage: 'Dữ liệu nhập chưa hợp lệ. Vui lòng kiểm tra lại các trường báo đỏ.',
+      userMessage: fallbackUserMessage,
       fieldErrors,
     });
   }

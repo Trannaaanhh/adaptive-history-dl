@@ -1077,6 +1077,176 @@ textarea {
 }
 
 /* ==========================================================================
+   14B. KNOWLEDGE GRAPH CANVAS & DAG RELATIONS (Bám Figma Lịch sử)
+   ========================================================================== */
+
+.hist-canvas-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.hist-canvas-wrapper {
+  position: relative;
+  width: 100%;
+  height: 560px;
+  min-height: 480px;
+  background: var(--hist-parchment-sheet);
+  border: 2px solid var(--hist-border);
+  border-radius: 5px 32px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.hist-canvas-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: rgba(248, 242, 231, 0.92);
+  backdrop-filter: blur(2px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}
+
+.hist-canvas-guide {
+  position: absolute;
+  bottom: 14px;
+  left: 16px;
+  z-index: 5;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hist-muted);
+  background: rgba(255, 249, 237, 0.95);
+  border: 1px solid var(--hist-table-divider);
+  padding: 6px 14px;
+  border-radius: 20px;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+/* Custom Historical Graph Node */
+.hist-graph-node {
+  min-width: 210px;
+  max-width: 250px;
+  background: #FFFFFF;
+  border: 2px solid var(--hist-border);
+  border-radius: 4px 18px;
+  box-shadow: 0 4px 14px rgba(23, 19, 15, 0.09);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  cursor: grab;
+  user-select: none;
+}
+
+.hist-graph-node:active {
+  cursor: grabbing;
+}
+
+.hist-graph-node:hover {
+  border-color: var(--hist-red);
+  box-shadow: 0 6px 18px rgba(195, 66, 63, 0.18);
+}
+
+.hist-graph-node--selected {
+  border: 2.5px solid var(--hist-red);
+  box-shadow: 0 0 0 3px rgba(195, 66, 63, 0.22), 0 8px 22px rgba(195, 66, 63, 0.25);
+}
+
+.hist-graph-node__body {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hist-graph-node__title {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--hist-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.hist-graph-node__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hist-graph-node__code {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--hist-red);
+  background: var(--chip-red-bg);
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+
+/* Graph Connection Handles */
+.hist-node-handle {
+  width: 10px !important;
+  height: 10px !important;
+  background: var(--hist-red) !important;
+  border: 2px solid #FFFFFF !important;
+  border-radius: 50% !important;
+  transition: transform 0.18s ease !important;
+}
+
+.hist-node-handle:hover {
+  transform: scale(1.4) !important;
+}
+
+/* React Flow Theming Overrides */
+.react-flow__controls {
+  border-radius: 8px !important;
+  border: 1.5px solid var(--hist-border) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+  overflow: hidden !important;
+  background: #FFFFFF !important;
+}
+
+.react-flow__controls-button {
+  background: #FFFFFF !important;
+  border-bottom: 1px solid var(--hist-table-divider) !important;
+  fill: var(--hist-ink) !important;
+  color: var(--hist-ink) !important;
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: none !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--chip-amber-bg) !important;
+}
+
+.react-flow__edge-path {
+  stroke: var(--hist-red) !important;
+  stroke-width: 2.5px !important;
+}
+
+/* Relation Management Form */
+.hist-relation-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ==========================================================================
    15. RESPONSIVE BREAKPOINTS (Desktop >= 1200px, Tablet, Mobile)
    ========================================================================== */
 

@@ -3,12 +3,18 @@ import type {
   Chapter,
   ChapterCreatePayload,
   ChapterUpdatePayload,
+  GraphNode,
   Lesson,
   LessonCreatePayload,
   LessonDetail,
   LessonUpdatePayload,
   Topic,
   TopicCreatePayload,
+  TopicGraphResponse,
+  TopicPositionUpdatePayload,
+  TopicRelation,
+  TopicRelationCreatePayload,
+  TopicRelationUpdatePayload,
   TopicUpdatePayload,
 } from '@adaptive-history/shared-types';
 import { apiRequest } from './httpClient';
@@ -47,6 +53,45 @@ export const topicApi = {
 
   delete(id: string): Promise<void> {
     return apiRequest<void>(`/topics/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+  },
+
+  updatePosition(id: string, payload: TopicPositionUpdatePayload): Promise<GraphNode> {
+    return apiRequest<GraphNode>(`/topics/${encodeURIComponent(id)}/position`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+};
+
+export const graphApi = {
+  getGraph(): Promise<TopicGraphResponse> {
+    return apiRequest<TopicGraphResponse>('/topics/graph', { method: 'GET' });
+  },
+};
+
+export const relationApi = {
+  list(): Promise<TopicRelation[]> {
+    return apiRequest<TopicRelation[]>('/topics/relations', { method: 'GET' });
+  },
+
+  create(payload: TopicRelationCreatePayload): Promise<TopicRelation> {
+    return apiRequest<TopicRelation>('/topics/relations', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  update(id: string, payload: TopicRelationUpdatePayload): Promise<TopicRelation> {
+    return apiRequest<TopicRelation>(`/topics/relations/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  delete(id: string): Promise<void> {
+    return apiRequest<void>(`/topics/relations/${encodeURIComponent(id)}`, {
       method: 'DELETE',
     });
   },

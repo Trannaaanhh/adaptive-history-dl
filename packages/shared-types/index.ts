@@ -165,3 +165,49 @@ export interface AuthTokenResponse {
   user: User;
 }
 
+// ============================================================================
+// MODULE 2: KNOWLEDGE GRAPH & TOPIC RELATIONS
+// ============================================================================
+
+export interface GraphNode {
+  id: string;
+  code: string;
+  title: string;
+  coordinate_x: number;
+  coordinate_y: number;
+}
+
+export interface GraphEdge {
+  id: string;
+  source: string;
+  target: string;
+  relation_type: 'PREREQUISITE';
+}
+
+export interface TopicGraphResponse {
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+}
+
+export interface TopicRelation {
+  id: string;
+  source: string;
+  target: string;
+  relation_type: 'PREREQUISITE';
+}
+
+export interface TopicRelationCreatePayload {
+  source_topic_id: string;
+  target_topic_id: string;
+  relation_type?: 'PREREQUISITE';
+}
+
+export interface TopicRelationUpdatePayload {
+  source_topic_id?: string;
+  target_topic_id?: string;
+}
+
+export interface TopicPositionUpdatePayload {
+  coordinate_x: number;
+  coordinate_y: number;
+}
