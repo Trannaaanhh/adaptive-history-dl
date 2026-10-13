@@ -65,7 +65,7 @@
   {
     "id": "e1010101-eeee-eeee-eeee-eeeeeeeeeeee",
     "source_topic_id": "d2020202-dddd-dddd-dddd-dddddddddddd",
-    "target_topic_id": "d2030303-cccc-cccc-cccc-cccccccccccc",
+    "target_topic_id": "d2030303-dddd-dddd-dddd-dddddddddddd",
     "relation_type": "LEADS_TO",
     "weight": 1.0
   },

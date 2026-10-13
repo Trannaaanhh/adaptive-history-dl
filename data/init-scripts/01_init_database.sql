@@ -34,7 +34,7 @@ CREATE INDEX IF NOT EXISTS idx_users_username ON users(username);
 CREATE TABLE IF NOT EXISTS classrooms (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     code VARCHAR(20) UNIQUE NOT NULL,
-    class_code VARCHAR(10) UNIQUE,
+    class_code VARCHAR(20) UNIQUE,
     name VARCHAR(100) NOT NULL,
     grade INTEGER NOT NULL CHECK (grade IN (10, 11, 12)),
     school_year VARCHAR(20) NOT NULL,

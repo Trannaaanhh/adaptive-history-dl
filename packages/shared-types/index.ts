@@ -10,6 +10,13 @@ export interface User {
   is_active: boolean;
 }
 
+export interface RoleAccount extends User {
+  status: string;
+  created_at: string;
+}
+
+export type ApiClient = <T>(path: string, init?: RequestInit, authenticated?: boolean) => Promise<T>;
+
 export type MasteryColor = 'GREEN' | 'YELLOW' | 'RED' | 'GRAY';
 
 export interface TopicNode {

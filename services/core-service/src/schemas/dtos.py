@@ -1,7 +1,7 @@
 from typing import List, Optional
 from uuid import UUID
 from datetime import datetime
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 # User Schemas
 class UserBase(BaseModel):
@@ -10,8 +10,21 @@ class UserBase(BaseModel):
     full_name: str
     role: str = "STUDENT"
 
-class UserCreate(UserBase):
+class UserCreate(BaseModel):
+    username: str = Field(min_length=3, max_length=50)
+    email: EmailStr
+    full_name: str = Field(min_length=2, max_length=100)
     password: str
+    class_code: str = Field(min_length=1, max_length=20)
+
+    @field_validator("password")
+    @classmethod
+    def valid_password(cls, value: str) -> str:
+        if len(value) < 8 or not any(c.isalpha() for c in value) or not any(c.isdigit() for c in value):
+            raise ValueError("Mật khẩu cần ít nhất 8 ký tự, gồm chữ và số")
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("Mật khẩu không được vượt quá 72 byte")
+        return value
 
 class UserLogin(BaseModel):
     username: str
@@ -21,6 +34,7 @@ class UserResponse(UserBase):
     id: UUID
     is_active: bool
     created_at: datetime
+    status: str = "ACTIVE"
 
     class Config:
         from_attributes = True
@@ -30,6 +44,32 @@ class TokenResponse(BaseModel):
     refresh_token: str
     token_type: str = "bearer"
     user: UserResponse
+
+class RefreshRequest(BaseModel):
+    refresh_token: str
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str
+
+    @field_validator("new_password")
+    @classmethod
+    def valid_password(cls, value: str) -> str:
+        return UserCreate.valid_password(value)
+
+class AdminUserCreate(UserBase):
+    username: str = Field(min_length=3, max_length=50)
+    full_name: str = Field(min_length=2, max_length=100)
+    password: str
+
+    @field_validator("password")
+    @classmethod
+    def valid_password(cls, value: str) -> str:
+        return UserCreate.valid_password(value)
+
+class AdminUserUpdate(BaseModel):
+    role: Optional[str] = None
+    status: Optional[str] = None
 
 # Knowledge Map Schemas
 class TopicRelationResponse(BaseModel):

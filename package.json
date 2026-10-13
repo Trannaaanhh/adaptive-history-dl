@@ -12,7 +12,7 @@
     "dev:portal": "npm --prefix apps/mfe-portal run dev",
     "dev:teacher": "npm --prefix apps/mfe-teacher run dev",
     "dev:admin": "npm --prefix apps/mfe-admin run dev",
-    "build:all": "npm --workspaces run build"
+    "build:all": "npm --workspaces --if-present run build"
   },
   "keywords": [
     "adaptive-learning",

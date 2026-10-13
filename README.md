@@ -1,5 +1,15 @@
 # HỆ THỐNG HỌC TẬP THÍCH ỨNG MÔN LỊCH SỬ VIỆT NAM (ADAPTIVE HISTORY DL)
 
+## Module 1: Đăng nhập và phân quyền
+
+- `POST /api/v1/auth/register`: học sinh đăng ký bằng mã lớp; vai trò luôn là `STUDENT`.
+- `POST /api/v1/auth/login`, `/refresh`, `/logout`: cấp JWT access token 15 phút, refresh token 7 ngày; refresh token được lưu dạng SHA-256 trong CSDL và thay mới sau mỗi lần dùng. `POST /api/v1/auth/change-password` đổi mật khẩu và thu hồi mọi refresh token của tài khoản.
+- `GET /api/v1/auth/me`: trả về tài khoản hiện tại. `GET/POST /api/v1/auth/users` và `PATCH /api/v1/auth/users/{id}` chỉ dành cho quản trị viên.
+- Ba vai trò lưu trong CSDL là `STUDENT`, `TEACHER`, `ADMIN`; `ADMIN` tương ứng Superadmin trong giao diện. Đăng ký công khai không thể cấp quyền giáo viên hay quản trị.
+- Frontend shell ở cổng 3000 hiển thị đăng nhập, đăng ký học sinh và trang quản lý tài khoản theo vai trò. Mã lớp mẫu cho bản cài mới: `ND-12A1-2026`.
+
+Với CSDL đã khởi tạo trước khi có module này, chạy một lần `docker compose exec -T postgres psql -U adaptive_admin -d adaptive_history_db -f /docker-entrypoint-initdb.d/03_auth_demo_classroom.sql` để tăng độ dài mã lớp và thêm lớp mẫu. Nếu đổi `POSTGRES_PASSWORD`, cần đổi cả `POSTGRES_PASSWORD_URLENCODED` sang dạng mã hóa URL tương ứng. Hãy đặt `JWT_SECRET_KEY` riêng trong `.env` trước khi đưa hệ thống lên môi trường công khai và thay mật khẩu các tài khoản seed mẫu qua chức năng Đổi mật khẩu.
+
 > **ĐỒ ÁN TỐT NGHIỆP KỸ SƯ CÔNG NGHỆ THÔNG TIN - HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG (PTIT)**  
 > **Đề tài:** *Xây dựng hệ thống học tập thích ứng môn Lịch sử Việt Nam sử dụng mô hình học sâu và kiến trúc phân tán Microservices/Micro-frontends để đánh giá quá trình học*
 

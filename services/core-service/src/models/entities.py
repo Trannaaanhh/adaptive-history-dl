@@ -23,6 +23,7 @@ class User(Base):
     role = Column(String(20), nullable=False, default="STUDENT") # STUDENT, TEACHER, ADMIN
     avatar_url = Column(String(255), nullable=True)
     is_active = Column(Boolean, default=True)
+    status = Column(String(20), default="ACTIVE")
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
@@ -51,7 +52,7 @@ class Classroom(Base):
     name = Column(String(100), nullable=False)
     grade = Column(Integer, nullable=False) # Lớp 10, 11, 12
     school_year = Column(String(20), nullable=False)
-    class_code = Column(String(10), unique=True, nullable=False, index=True)
+    class_code = Column(String(20), unique=True, nullable=False, index=True)
     teacher_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False)
     chatbot_enabled = Column(Boolean, default=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))

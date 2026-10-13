@@ -7,6 +7,8 @@ from uuid import UUID
 from datetime import datetime, timezone
 
 from src.core.database import get_db
+from src.core.security import require_roles
+from src.models.entities import User
 from src.models.entities import CATSession, UserInteraction, Question, QuestionOption, StudentTopicMastery
 from src.schemas.dtos import (
     StartCATRequest, CATNextQuestionResponse, SubmitAnswerRequest, 
@@ -25,8 +27,11 @@ def calculate_3pl_prob(theta: float, a: float, b: float, c: float) -> float:
 async def start_cat_session(
     student_id: UUID,
     payload: StartCATRequest,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    student: User = Depends(require_roles("STUDENT"))
 ):
+    if student.id != student_id:
+        raise HTTPException(status_code=403, detail="Chỉ được tạo bài thi của chính mình")
     # Khởi tạo phiên thi thích ứng
     session = CATSession(
         student_id=student_id,
@@ -68,19 +73,24 @@ async def start_cat_session(
 @router.post("/submit", response_model=SubmitAnswerResponse)
 async def submit_cat_answer(
     payload: SubmitAnswerRequest,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    student: User = Depends(require_roles("STUDENT"))
 ):
     # Kiểm tra session
     s_res = await db.execute(select(CATSession).where(CATSession.id == payload.session_id))
     session = s_res.scalars().first()
     if not session or session.status != "IN_PROGRESS":
         raise HTTPException(status_code=400, detail="Phiên làm bài không hợp lệ hoặc đã kết thúc")
+    if session.student_id != student.id:
+        raise HTTPException(status_code=403, detail="Không có quyền với phiên thi này")
 
     # Kiểm tra đáp án
     opt_res = await db.execute(select(QuestionOption).where(QuestionOption.id == payload.selected_option_id))
     option = opt_res.scalars().first()
     if not option:
         raise HTTPException(status_code=404, detail="Không tìm thấy phương án đã chọn")
+    if option.question_id != payload.question_id:
+        raise HTTPException(status_code=400, detail="Đáp án không thuộc câu hỏi")
 
     is_correct = option.is_correct
 
@@ -89,6 +99,12 @@ async def submit_cat_answer(
         select(Question).options(selectinload(Question.options)).where(Question.id == payload.question_id)
     )
     question = q_res.scalars().first()
+    if not question:
+        raise HTTPException(status_code=404, detail="Không tìm thấy câu hỏi")
+    if session.target_topic_id and question.topic_id != session.target_topic_id:
+        raise HTTPException(status_code=400, detail="Câu hỏi không thuộc chủ đề của phiên thi")
+    if (await db.execute(select(UserInteraction.id).where(UserInteraction.session_id == session.id, UserInteraction.question_id == question.id))).first():
+        raise HTTPException(status_code=409, detail="Câu hỏi đã được trả lời")
 
     # Cập nhật ước lượng năng lực theta thích ứng đơn giản
     current_theta = session.final_theta if session.final_theta is not None else session.initial_theta
