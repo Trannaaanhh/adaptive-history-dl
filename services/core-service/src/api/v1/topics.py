@@ -1,60 +1,106 @@
-from fastapi import APIRouter, Depends, Query
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
-from typing import Optional
 from uuid import UUID
+
+from fastapi import APIRouter, Depends, Response
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.api.dependencies import require_role
 from src.core.database import get_db
-from src.models.entities import HistoricalTopic, TopicRelation, StudentTopicMastery
-from src.schemas.dtos import KnowledgeGraphResponse, TopicNodeResponse, TopicRelationResponse
+from src.models.entities import User
+from src.schemas.topic_graph import (
+    GraphEdgeResponse,
+    GraphNodeResponse,
+    TopicGraphResponse,
+    TopicPositionUpdate,
+    TopicRelationCreate,
+    TopicRelationResponse,
+    TopicRelationUpdate,
+)
+from src.services.topic_graph_service import TopicGraphService
 
-router = APIRouter(prefix="/topics", tags=["Knowledge Graph & Map"])
+router = APIRouter(prefix="/topics", tags=["Knowledge Graph"])
+reader = require_role("STUDENT", "TEACHER")
+teacher = require_role("TEACHER")
 
-@router.get("/graph", response_model=KnowledgeGraphResponse)
-async def get_knowledge_graph(
-    student_id: Optional[UUID] = Query(None, description="UUID của học sinh để lấy màu sắc bản đồ"),
-    db: AsyncSession = Depends(get_db)
+
+def edge_response(relation) -> TopicRelationResponse:
+    return TopicRelationResponse(
+        id=relation.id,
+        source=relation.source_topic_id,
+        target=relation.target_topic_id,
+        relation_type=relation.relation_type,
+    )
+
+
+@router.get("/graph", response_model=TopicGraphResponse)
+async def get_topic_graph(
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(reader),
 ):
-    # Lấy toàn bộ topics
-    topic_res = await db.execute(select(HistoricalTopic).order_by(HistoricalTopic.created_at))
-    topics = topic_res.scalars().all()
+    nodes, relations = await TopicGraphService(db).graph()
+    return TopicGraphResponse(
+        nodes=[GraphNodeResponse.model_validate(topic) for topic in nodes],
+        edges=[
+            GraphEdgeResponse(
+                id=relation.id,
+                source=relation.source_topic_id,
+                target=relation.target_topic_id,
+                relation_type=relation.relation_type,
+            )
+            for relation in relations
+        ],
+    )
 
-    # Lấy toàn bộ relations (edges)
-    rel_res = await db.execute(select(TopicRelation))
-    relations = rel_res.scalars().all()
 
-    # Lấy mastery scores nếu có student_id
-    mastery_dict = {}
-    if student_id:
-        mastery_res = await db.execute(
-            select(StudentTopicMastery).where(StudentTopicMastery.student_id == student_id)
-        )
-        for m in mastery_res.scalars().all():
-            mastery_dict[m.topic_id] = (m.mastery_score, m.color_status)
+@router.get("/relations", response_model=list[TopicRelationResponse])
+async def list_topic_relations(
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(reader),
+):
+    relations = await TopicGraphService(db).list_relations()
+    return [edge_response(relation) for relation in relations]
 
-    nodes = []
-    for t in topics:
-        score, color = mastery_dict.get(t.id, (0.0, "GRAY"))
-        nodes.append(TopicNodeResponse(
-            id=t.id,
-            code=t.code,
-            title=t.title,
-            summary=t.summary,
-            historical_date=t.historical_date,
-            pos_x=t.pos_x,
-            pos_y=t.pos_y,
-            period_id=t.period_id,
-            mastery_score=score,
-            color_status=color
-        ))
 
-    edges = [
-        TopicRelationResponse(
-            source_topic_id=r.source_topic_id,
-            target_topic_id=r.target_topic_id,
-            relation_type=r.relation_type,
-            weight=r.weight
-        )
-        for r in relations
-    ]
+@router.post("/relations", response_model=TopicRelationResponse, status_code=201)
+async def create_topic_relation(
+    payload: TopicRelationCreate,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(teacher),
+):
+    relation = await TopicGraphService(db).create_relation(payload)
+    return edge_response(relation)
 
-    return KnowledgeGraphResponse(nodes=nodes, edges=edges)
+
+@router.patch("/relations/{relation_id}", response_model=TopicRelationResponse)
+async def update_topic_relation(
+    relation_id: UUID,
+    payload: TopicRelationUpdate,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(teacher),
+):
+    relation = await TopicGraphService(db).update_relation(relation_id, payload)
+    return edge_response(relation)
+
+
+@router.delete("/relations/{relation_id}", status_code=204)
+async def delete_topic_relation(
+    relation_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(teacher),
+):
+    await TopicGraphService(db).delete_relation(relation_id)
+    return Response(status_code=204)
+
+
+@router.patch("/{topic_id}/position", response_model=GraphNodeResponse)
+async def update_topic_position(
+    topic_id: UUID,
+    payload: TopicPositionUpdate,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(teacher),
+):
+    topic = await TopicGraphService(db).update_position(
+        topic_id,
+        payload.coordinate_x,
+        payload.coordinate_y,
+    )
+    return GraphNodeResponse.model_validate(topic)
