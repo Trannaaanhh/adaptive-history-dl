@@ -85,12 +85,13 @@ def validate(data, release=False):
             require(len(q['source_reference'])<=255,'source URL exceeds DB column')
     for artifact in data['historical_artifacts']:
         require(artifact['linked_topic_id'] is None or artifact['linked_topic_id'] in graph,'unknown artifact topic')
-    for table,fields in [('historical_artifacts',['audio_narrative_url','primary_image_url']),('historical_personas',['avatar_url'])]:
-        for row in data[table]:
-            for field in fields:
-                value=row[field]
-                if value and value.startswith('/'):
-                    require((ROOT/'apps/shell/public'/value.lstrip('/')).is_file(),f'missing asset: {value}')
+    if release:
+        for table,fields in [('historical_artifacts',['audio_narrative_url','primary_image_url']),('historical_personas',['avatar_url'])]:
+            for row in data[table]:
+                for field in fields:
+                    value=row[field]
+                    if value and value.startswith('/'):
+                        require((ROOT/'apps/shell/public'/value.lstrip('/')).is_file(),f'missing asset: {value}')
     counts={t:len(rows) for t,rows in data.items()}
     counts['question_options']=len(option_ids)
     if release:
