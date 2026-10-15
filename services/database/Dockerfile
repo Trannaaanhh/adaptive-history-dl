@@ -1,4 +1,4 @@
-FROM postgis/postgis:16-3.4
+FROM postgis/postgis:16-3.5
 
 # Cài đặt công cụ build và git để compile pgvector trên nền PostGIS
 RUN apt-get update && apt-get install -y --no-install-recommends \

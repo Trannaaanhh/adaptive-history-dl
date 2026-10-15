@@ -6,6 +6,11 @@ from src.api.v1.topics import router as topics_router
 from src.api.v1.cat import router as cat_router
 from src.api.v1.personas import router as personas_router
 from src.api.v1.artifacts import router as artifacts_router
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from redis.asyncio import Redis
+from src.core.database import engine
+import asyncio
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -19,7 +24,7 @@ app = FastAPI(
 # Cấu hình CORS cho 4 Micro-frontends (Shell, Portal, Teacher, Admin)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.BACKEND_CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -40,3 +45,21 @@ async def health_check():
         "environment": settings.ENVIRONMENT,
         "version": settings.VERSION
     }
+
+@app.get('/ready', tags=['Health Check'])
+async def readiness():
+    checks = {}
+    try:
+        async with asyncio.timeout(3):
+            async with engine.connect() as connection:
+                await connection.execute(text('SELECT 1 FROM users LIMIT 1'))
+        checks['database'] = True
+    except Exception:
+        checks['database'] = False
+    try:
+        async with Redis.from_url(settings.REDIS_URL, socket_connect_timeout=2, socket_timeout=2) as redis:
+            checks['redis'] = bool(await redis.ping())
+    except Exception:
+        checks['redis'] = False
+    ready = all(checks.values())
+    return JSONResponse({'status': 'READY' if ready else 'NOT_READY', 'checks': checks}, status_code=200 if ready else 503)
