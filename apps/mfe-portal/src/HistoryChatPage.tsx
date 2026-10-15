@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import type { RemoteAppProps } from '@adaptive-history/shared-types';
-import './HistoryChatPage.css';
+import './css/HistoryChatPage.css';
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
 import pattern from '../../shell/src/assets/figma-home/pattern.png';

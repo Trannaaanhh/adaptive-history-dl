@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import type { RemoteAppProps } from '@adaptive-history/shared-types';
-import './LessonDetailPage.css';
+import './css/LessonDetailPage.css';
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
 import pattern from '../../shell/src/assets/figma-home/pattern.png';

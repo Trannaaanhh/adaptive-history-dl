@@ -1,6 +1,6 @@
 import { useState, useRef, type ChangeEvent, type CSSProperties } from 'react';
 import type { RemoteAppProps } from '@adaptive-history/shared-types';
-import './ArtifactScannerPage.css';
+import './css/ArtifactScannerPage.css';
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
 import pattern from '../../shell/src/assets/figma-home/pattern.png';
