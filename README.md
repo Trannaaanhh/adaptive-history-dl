@@ -71,17 +71,30 @@ Hệ thống được thiết kế thành 3 phân hệ độc lập tương ứn
 
 Toàn bộ tài liệu chi tiết của dự án được lưu trữ và cập nhật đồng bộ trong thư mục `docs/`:
 
-1. 📘 [Tài liệu Đặc tả Yêu cầu SRS & Thiết kế Use Case Tuần 1 (Markdown)](docs/TUAN_1_SRS_VA_THIET_KE_USE_CASE.md)
-2. 📄 [Báo cáo SRS & Use Case xuất file Word chuẩn PTIT (Docx)](docs/TUAN_1_SRS_VA_THIET_KE_USE_CASE.docx)
-3. 🗄️ [Tài liệu Thiết kế CSDL & Đồ thị Tri thức Tuần 2 (Markdown)](docs/TUAN_2_THIET_KE_CSDL_VA_KNOWLEDGE_GRAPH.md)
-4. 📄 [Báo cáo Thiết kế CSDL Tuần 2 xuất file Word chuẩn PTIT (Docx)](docs/TUAN_2_THIET_KE_CSDL_VA_KNOWLEDGE_GRAPH.docx)
-5. 🗺️ [Hướng dẫn Trực quan Cây Tri Thức Lịch Sử Đổi Màu (React Flow)](docs/HUONG_DAN_CAY_TRI_THUC.md)
-6. 📅 [Kế hoạch Triển khai Đồ án Tốt nghiệp 12 Tuần](docs/KE_HOACH_TIEN_DO_12_TUAN.md)
-7. 🖼️ [Hình ảnh Giao diện Cây Tri Thức Lịch Sử](docs/assets/history_knowledge_tree_ui.jpg)
+1. 🚀 [**Hướng Dẫn Cài Đặt & Khởi Chạy Dự Án (Developer Manual)**](docs/HUONG_DAN_CHAY_DU_AN.md)
+2. 📘 [Tài liệu Đặc tả Yêu cầu SRS & Thiết kế Use Case Tuần 1 (Markdown)](docs/TUAN_1_SRS_VA_THIET_KE_USE_CASE.md) | [File Word (Docx)](docs/TUAN_1_SRS_VA_THIET_KE_USE_CASE.docx)
+3. 🗄️ [Tài liệu Thiết kế CSDL & Đồ thị Tri thức Tuần 2 (Markdown)](docs/TUAN_2_THIET_KE_CSDL_VA_KNOWLEDGE_GRAPH.md) | [File Word (Docx)](docs/TUAN_2_THIET_KE_CSDL_FULL_DETAIL.docx)
+4. 🏗️ [Tài liệu Thiết lập Monorepo & Hạ tầng Tuần 3 (Markdown)](docs/TUAN_3_THIET_LAP_MONOREPO_HA_TANG_VA_DU_LIEU.md) | [File Word (Docx)](docs/TUAN_3_THIET_LAP_MONOREPO_HA_TANG_VA_DU_LIEU.docx)
+5. 📚 [Cẩm nang Số hóa Dữ liệu SGK Lịch sử & Huấn luyện AI](docs/CAM_NANG_SO_HOA_DU_LIEU_SGK_VA_TRAINING_AI.md)
+6. 👥 [Tổng kết Tuần 3, Ma trận Input/Output & Phân công Nhóm 3 người](docs/TONG_KET_SESSION_TUAN_3_VA_PHAN_CONG_NHOM.md)
+7. 📅 [Kế hoạch Triển khai Đồ án Tốt nghiệp 12 Tuần](docs/KE_HOACH_TIEN_DO_12_TUAN.md)
+8. 🗺️ [Hướng dẫn Trực quan Cây Tri Thức Lịch Sử Đổi Màu (React Flow)](docs/HUONG_DAN_CAY_TRI_THUC.md)
 
 ---
 
-## 🛠️ 5. CÔNG NGHỆ CHÍNH
+## 🚀 5. KHỞI CHẠY NHANH (QUICKSTART)
+
+Chỉ với 1 câu lệnh duy nhất bằng Docker Compose:
+```bash
+docker compose up -d --build
+```
+- **Frontend Portal:** [http://localhost:3000](http://localhost:3000) (Demo tài khoản: `hocsinh1`, `giaovien1`, `admin` / pass: `123456`)
+- **API Swagger Core:** [http://localhost:8000/docs](http://localhost:8000/docs)
+- **AI Engine Swagger:** [http://localhost:8001/docs](http://localhost:8001/docs)
+
+---
+
+## 🛠️ 6. CÔNG NGHỆ CHÍNH
 
 - **Frontend:** Micro-frontends (Vite Module Federation), React, React Flow, Zustand, Vanilla CSS / Tailwind.
 - **Backend Core:** Python FastAPI, SQLAlchemy, Alembic, PostgreSQL, Redis, Celery.

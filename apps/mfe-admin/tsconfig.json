@@ -1,4 +1,24 @@
 {
+<<<<<<< HEAD
   "extends": "../shell/tsconfig.json",
   "include": ["src"]
+=======
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true
+  },
+  "include": [
+    "src"
+  ]
+>>>>>>> ed48c28f4f4389857470c8a511c1743982f658b8
 }

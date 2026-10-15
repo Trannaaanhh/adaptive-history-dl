@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 **/node_modules
 **/dist
 .git
@@ -6,3 +7,12 @@
 docs
 data
 services
+=======
+.git
+**/node_modules
+**/dist
+**/__pycache__
+**/.venv
+.env
+data/backups
+>>>>>>> ed48c28f4f4389857470c8a511c1743982f658b8

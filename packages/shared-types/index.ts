@@ -1,5 +1,11 @@
 export type UserRole = 'STUDENT' | 'TEACHER' | 'ADMIN';
 
+export interface RemoteAppProps {
+  role: UserRole;
+  activeTab: string;
+  onNavigate?: (tab: string) => void;
+}
+
 export interface User {
   id: string;
   username: string;
