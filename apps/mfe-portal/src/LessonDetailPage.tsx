@@ -1,137 +1,252 @@
-import { useState, type CSSProperties, type FormEvent } from 'react';
-import type { RemoteAppProps } from '@adaptive-history/shared-types';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import ReactMarkdown from 'react-markdown';
+import type { DemoAccount, GraphNode, Period, RemoteAppProps, TopicDetail } from '@adaptive-history/shared-types';
+import { getDemoAccount, getGraph, getTopic, listPeriods } from '@adaptive-history/shared-api';
+import paper from '../../shell/src/assets/figma-home/paper.png';
+import monument from '../../shell/src/assets/figma-home/monument.png';
+import drum from '../../shell/src/assets/figma-home/drum.png';
+import historyMotif from '../../shell/src/assets/figma-home/history-motif.png';
+import footerPattern from '../../shell/src/assets/figma-home/footer-pattern.png';
+import dienBienPhuPhoto from '../../shell/src/assets/figma-home/dien-bien-phu.png';
 import './LessonDetailPage.css';
 
-import paper from '../../shell/src/assets/figma-home/paper.png';
-import pattern from '../../shell/src/assets/figma-home/pattern.png';
-import historyMotif from '../../shell/src/assets/figma-home/history-motif.png';
-import drum from '../../shell/src/assets/figma-home/drum.png';
-import monument from '../../shell/src/assets/figma-home/monument.png';
-import footerPattern from '../../shell/src/assets/figma-home/footer-pattern.png';
-import dienBienPhu from '../../shell/src/assets/figma-home/dien-bien-phu.png';
-
 type LessonProps = Pick<RemoteAppProps, 'onNavigate'>;
+type PageState = 'loading' | 'ready' | 'error' | 'empty' | 'not-found';
+type TopicLink = { node: GraphNode; relation: string };
 
-const sections = [
-  ['summary', '01 · Bối cảnh'],
-  ['context', '02 · Diễn biến'],
-  ['campaign', '03 · Kết quả & ý nghĩa'],
-  ['sources', '04 · Tư liệu & ghi chú'],
-];
+function readTopicIdFromUrl(): string {
+  return new URLSearchParams(window.location.search).get('topicId')?.trim() ?? '';
+}
+
+function isNotFound(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'status' in error && error.status === 404;
+}
 
 export default function LessonDetailPage({ onNavigate }: LessonProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [mediaMode, setMediaMode] = useState<'audio' | 'video' | null>(null);
+  const [topicId, setTopicId] = useState(readTopicIdFromUrl);
+  const [topic, setTopic] = useState<TopicDetail | null>(null);
+  const [periodName, setPeriodName] = useState('');
+  const [prerequisites, setPrerequisites] = useState<TopicLink[]>([]);
+  const [pageState, setPageState] = useState<PageState>(topicId ? 'loading' : 'empty');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [studentAccount, setStudentAccount] = useState<DemoAccount | null>(null);
   const [note, setNote] = useState('');
-  const [noteMessage, setNoteMessage] = useState('');
-  const [quizMessage, setQuizMessage] = useState('');
 
-  const go = (tab: string) => {
-    const routes: Record<string, string> = { home: 'map', notebook: 'map', map: 'map', lessons: 'lessons', cat: 'cat', chat: 'chat', profile: 'profile' };
-    onNavigate?.(routes[tab] ?? tab);
-  };
+  useEffect(() => {
+    void getDemoAccount('STUDENT').then(setStudentAccount).catch(() => setStudentAccount(null));
+  }, []);
 
-  const saveNote = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!note.trim()) {
-      setNoteMessage('Hãy viết một ghi chú trước khi lưu.');
+  const loadLesson = useCallback(async () => {
+    const requestedId = readTopicIdFromUrl() || topicId;
+    if (!requestedId) {
+      setTopic(null);
+      setPageState('empty');
       return;
     }
-    localStorage.setItem('adaptive-history-dien-bien-note', note.trim());
-    setNoteMessage('Ghi chú đã được lưu trên thiết bị này.');
+
+    setTopicId(requestedId);
+    setPageState('loading');
+    setErrorMessage('');
+    try {
+      const detail = await getTopic(requestedId);
+      const [periods, graph] = await Promise.all([
+        listPeriods(),
+        getGraph({ period_id: detail.period_id }),
+      ]);
+      const nodeById = new Map(graph.nodes.map((node) => [node.id, node]));
+      setTopic(detail);
+      setPeriodName(periods.find((period: Period) => period.id === detail.period_id)?.name ?? '');
+      setPrerequisites(graph.edges
+        .filter((edge) => edge.target === requestedId)
+        .flatMap((edge) => {
+          const node = nodeById.get(edge.source);
+          return node ? [{ node, relation: edge.relation_type }] : [];
+        }));
+      setPageState('ready');
+    } catch (error) {
+      setTopic(null);
+      setPrerequisites([]);
+      if (isNotFound(error)) {
+        setPageState('not-found');
+      } else {
+        setErrorMessage(error instanceof Error ? error.message : 'Không thể tải bài học.');
+        setPageState('error');
+      }
+    }
+  }, [topicId]);
+
+  useEffect(() => { void loadLesson(); }, [loadLesson]);
+
+  useEffect(() => {
+    const syncTopicFromUrl = () => {
+      const nextId = readTopicIdFromUrl();
+      setTopicId(nextId);
+      if (!nextId) setPageState('empty');
+    };
+    window.addEventListener('popstate', syncTopicFromUrl);
+    return () => window.removeEventListener('popstate', syncTopicFromUrl);
+  }, []);
+
+  const goToMap = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('topicId');
+    window.history.replaceState(window.history.state, '', url);
+    onNavigate?.('map');
   };
 
-  const checkLesson = () => {
-    setQuizMessage('Bài học đã sẵn sàng. Chuyển sang phần kiểm tra thích ứng để luyện tập.');
-    window.setTimeout(() => go('cat'), 500);
+  const openRelatedTopic = (id: string) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('topicId', id);
+    window.history.pushState({ ...window.history.state, topicId: id }, '', url);
+    setTopicId(id);
   };
 
-  return <div className="lesson-page" style={{ '--lesson-paper': `url(${paper})`, '--lesson-pattern': `url(${pattern})`, '--lesson-footer': `url(${footerPattern})` } as CSSProperties}>
+  const sections = useMemo(() => splitLessonSections(topic?.content_markdown ?? ''), [topic?.content_markdown]);
+  const pageArt = {
+    '--lesson-paper': `url(${paper})`,
+    '--lesson-footer': `url(${footerPattern})`,
+  } as CSSProperties;
+  const jumpTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const quickLinks = [
+    ['Bản đồ tri thức', 'map'], ['Bài học', 'lessons'], ['Bài tập CAT', 'cat'],
+    ['Gia sư lịch sử', 'chat'], ['Sổ tay', 'notebook'],
+  ] as const;
+
+  return <div className="lesson-page" style={pageArt}>
     <header className="lesson-masthead">
       <img className="lesson-masthead__statue" src={monument} alt="Tượng đài lịch sử" />
       <img className="lesson-masthead__motif" src={historyMotif} alt="" />
       <img className="lesson-masthead__drum" src={drum} alt="Họa tiết trống đồng" />
-      <div className="lesson-masthead__inner"><p>CỔNG HỌC TẬP THÍCH ỨNG • LỊCH SỬ VIỆT NAM</p><h1>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h1><span>Hiểu quá khứ • Kết nối tri thức • Vững bước tương lai</span></div>
+      <div className="lesson-masthead__inner">
+        <p>CỔNG HỌC TẬP THÍCH ỨNG • LỊCH SỬ VIỆT NAM</p>
+        <h1>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h1>
+        <span>Hiểu quá khứ • Kết nối tri thức • Vững bước tương lai</span>
+      </div>
     </header>
-    <nav className={`lesson-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng học sinh">
-      <button className="lesson-nav__toggle" onClick={() => setMenuOpen(value => !value)} aria-expanded={menuOpen}><span aria-hidden="true">{menuOpen ? '×' : '☰'}</span> Điều hướng</button>
-      <div className="lesson-nav__items">{[['Trang chủ', 'home'], ['Bản đồ', 'map'], ['Bài học', 'lessons'], ['Bài tập', 'cat'], ['Gia sư', 'chat'], ['Sổ tay', 'notebook']].map(([label, tab]) => <button className={tab === 'lessons' ? 'is-current' : ''} key={tab} onClick={() => go(tab)}>{label}</button>)}</div>
+    <nav className="lesson-nav" aria-label="Điều hướng bài học">
+      <div className="lesson-nav__items">
+        {(['Trang chủ', 'Bản đồ', 'Bài học', 'Bài tập', 'Gia sư', 'Sổ tay'] as const).map((label, index) => {
+          const tabs = ['home', 'map', 'lessons', 'cat', 'chat', 'notebook'];
+          return <button key={label} type="button" className={index === 2 ? 'is-current' : ''}
+            onClick={() => index === 1 ? goToMap() : onNavigate?.(tabs[index])}>{label}</button>;
+        })}
+      </div>
     </nav>
+    <main className="lesson-content lesson-content--detail">
+      <p className="lesson-breadcrumb"><button type="button" onClick={() => onNavigate?.('home')}>Trang chủ</button> <span>/</span> <button type="button" onClick={goToMap}>Cổng học sinh</button> <span>/</span> Bài học</p>
 
-    <main className="lesson-content">
-      <p className="lesson-breadcrumb">Trang chủ / Cổng học sinh / Chiến thắng Điện Biên Phủ 1954</p>
-      <div className="lesson-heading"><h2>Chiến thắng Điện Biên Phủ 1954</h2><p>13/03/1954–07/05/1954 · Điện Biên · Bản tổng kết: 1945–1954</p></div>
-      <div className="lesson-layout">
-        <div className="lesson-main-column">
-          <section id="summary" className="lesson-panel">
-            <h3 className="lesson-panel__title">Tóm tắt bài học</h3>
-            <div className="lesson-panel__body lesson-summary">
-              <figure className="lesson-hero-image"><img src={dienBienPhu} alt="Chiến sĩ Việt Nam cắm cờ trên chiến trường Điện Biên Phủ" /><figcaption>Chiến sĩ Điện Biên trên chiến trường sau chiến thắng Điện Biên Phủ.</figcaption></figure>
-              <p className="lesson-lead">Sau 56 ngày đêm chiến đấu, quân đội Việt Nam đánh bại tập đoàn cứ điểm Điện Biên Phủ. Chiến thắng góp phần quyết định kết thúc cuộc kháng chiến chống thực dân Pháp, tạo cơ sở cho việc ký Hiệp định Genève.</p>
-              <div className="lesson-meta"><strong>Mastery 72%</strong><span>Đã học 8 phút</span><button className="lesson-button lesson-button--primary" onClick={checkLesson}>Làm kiểm tra CAT</button></div>
-              {quizMessage && <p className="lesson-status" role="status">{quizMessage}</p>}
-            </div>
-          </section>
+      {pageState === 'loading' && <div className="lesson-state" role="status">Đang tải bài học…</div>}
+      {pageState === 'error' && <div className="lesson-state lesson-state--error" role="alert"><p>{errorMessage}</p><button className="lesson-button lesson-button--primary" onClick={() => void loadLesson()}>Thử lại</button></div>}
+      {pageState === 'empty' && <div className="lesson-state"><h1>Chưa có bài học để hiển thị</h1><p>{topicId ? 'Không tìm thấy bài học này.' : 'Hãy chọn một chủ đề từ bản đồ tri thức.'}</p><button className="lesson-button lesson-button--primary" onClick={goToMap}>Quay lại bản đồ</button></div>}
+      {pageState === 'not-found' && <div className="lesson-state lesson-state--error" role="status"><span className="lesson-state__code">404</span><h1>Không tìm thấy bài học</h1><p>Chủ đề trong đường dẫn không tồn tại hoặc đã bị xóa.</p><button className="lesson-button lesson-button--primary" onClick={goToMap}>Quay lại bản đồ</button></div>}
 
-          <section id="context" className="lesson-panel">
-            <h3 className="lesson-panel__title">Bối cảnh &amp; nguyên nhân</h3>
-            <div className="lesson-panel__body lesson-prose">
-              <p>Trong kế hoạch Nava, Pháp xây dựng Điện Biên Phủ thành tập đoàn cứ điểm mạnh ở Tây Bắc, nhằm thu hút và tiêu diệt lực lượng chủ lực của Việt Nam.</p>
-              <p>Ta quyết định mở chiến dịch để tiêu diệt tập đoàn cứ điểm, giải phóng vùng Tây Bắc và tạo chuyển biến lớn cho cuộc kháng chiến. Phương châm tác chiến chuyển từ “đánh nhanh, thắng nhanh” sang “đánh chắc, tiến chắc”, bảo đảm an toàn cho lực lượng.</p>
-            </div>
-          </section>
-
-          <section id="campaign" className="lesson-panel">
-            <h3 className="lesson-panel__title">Diễn biến chính</h3>
-            <div className="lesson-panel__body">
-              <div className="lesson-phases">
-                <article><small>Đợt 1 · 13–17/03</small><h4>Tiến công phía Bắc</h4><p>Đánh các cứ điểm Him Lam, Độc Lập và Bản Kéo, phá vỡ hệ thống phòng ngự phía Bắc.</p></article>
-                <article><small>Đợt 2 · 30/03–26/04</small><h4>Siết chặt vòng vây</h4><p>Tiến công các cứ điểm phía Đông, phát triển chiến hào, không cho địch rút lui hoặc tiếp viện.</p></article>
-                <article><small>Đợt 3 · 01–07/05</small><h4>Tổng công kích</h4><p>Tổng công kích các cứ điểm còn lại. Ngày 07/05, chỉ huy Pháp ở Điện Biên Phủ đầu hàng, chiến dịch toàn thắng.</p></article>
-              </div>
-            </div>
-          </section>
-
-          <section className="lesson-panel">
-            <h3 className="lesson-panel__title">Kết quả &amp; ý nghĩa</h3>
-            <div className="lesson-panel__body lesson-prose lesson-outcomes">
-              <ul><li>Tiêu diệt và bắt sống lượng lớn quân địch, phá tan kế hoạch Nava.</li><li>Làm thay đổi cục diện chiến tranh, tạo điều kiện thuận lợi cho đàm phán Genève.</li><li>Cổ vũ phong trào giải phóng dân tộc và khẳng định ý chí độc lập của nhân dân Việt Nam.</li></ul>
-              <h4>Câu hỏi suy ngẫm</h4><p>Vì sao việc thay đổi phương châm tác chiến có ý nghĩa quan trọng đối với thắng lợi của chiến dịch?</p>
-            </div>
-          </section>
-
-          <section id="sources" className="lesson-panel">
-            <h3 className="lesson-panel__title">Tư liệu đa phương tiện</h3>
-            <div className="lesson-panel__body">
-              <div className="lesson-media-grid">
-                <article><strong>Ảnh · Hồi ký Điện Biên</strong><span>Ảnh tư liệu chiến trường · 01 ảnh</span><button className="lesson-button" onClick={() => setMediaMode('audio')}>Mở bài đọc</button></article>
-                <article><strong>Audio · 56 ngày đêm</strong><span>{mediaMode === 'audio' ? 'Chưa có tệp audio trong bộ tài nguyên hiện tại.' : '00:00 / 04:32'}</span><button className="lesson-button" onClick={() => setMediaMode('audio')}>{mediaMode === 'audio' ? 'Đã chọn audio' : 'Nghe thuyết minh'}</button></article>
-                <article><strong>Video · Diễn biến chiến dịch</strong><span>{mediaMode === 'video' ? 'Chưa có tệp video trong bộ tài nguyên hiện tại.' : 'Tư liệu lịch sử · 06:15'}</span><button className="lesson-button" onClick={() => setMediaMode('video')}>{mediaMode === 'video' ? 'Đã chọn video' : 'Xem video'}</button></article>
-              </div>
-              <p className="lesson-source-note">Ảnh minh họa được lưu trong tài nguyên dự án. Audio và video sẽ được bật khi có tệp nguồn phù hợp.</p>
-            </div>
-          </section>
-
-          <section className="lesson-panel">
-            <h3 className="lesson-panel__title">Ghi chú của em</h3>
-            <form className="lesson-panel__body lesson-note-form" onSubmit={saveNote}>
-              <label htmlFor="lesson-note">Ghi chú bài học</label>
-              <textarea id="lesson-note" value={note} onChange={event => setNote(event.target.value)} placeholder="Ghi lại bài học, mốc thời gian và kết quả chiến dịch Điện Biên Phủ..." rows={4} />
-              <div className="lesson-note-actions"><button type="submit" className="lesson-button lesson-button--primary">Lưu vào sổ tay</button><button type="button" className="lesson-button" onClick={checkLesson}>Làm kiểm tra</button></div>
-              {noteMessage && <p className="lesson-status" role="status">{noteMessage}</p>}
-            </form>
-          </section>
+      {pageState === 'ready' && topic && <>
+        <div className="lesson-heading">
+          <span className="lesson-heading__eyebrow">{periodName || 'Bài học lịch sử'}</span>
+          <h1>{topic.title}</h1>
+          <p><code>{topic.code}</code>{topic.event_date && <span>{topic.event_date}</span>}{topic.location && <span>{topic.location}</span>}{periodName && <span>{periodName}</span>}</p>
         </div>
 
-        <aside className="lesson-sidebar">
-          <section className="lesson-panel lesson-account"><h3 className="lesson-panel__title">Tài khoản</h3><div className="lesson-panel__body"><strong>Nguyễn Minh Anh</strong><b>Học sinh</b><span>THPT Nguyễn Du · Lớp 12A1</span><small>Dữ liệu minh họa · 12/10/2026</small><button className="lesson-button" onClick={() => go('profile')}>Hồ sơ &amp; bảo mật</button></div></section>
-          <section className="lesson-panel"><h3 className="lesson-panel__title">Trong bài này</h3><div className="lesson-panel__body lesson-toc">{sections.map(([id, label]) => <button key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{label}</button>)}</div></section>
-          <section className="lesson-panel"><h3 className="lesson-panel__title">Bài liên quan</h3><div className="lesson-panel__body lesson-related"><article><strong>Kế hoạch Nava 1953</strong><small>52% · Cần ôn</small><button onClick={() => setNote('Kế hoạch Nava: Pháp tập trung xây dựng tập đoàn cứ điểm Điện Biên Phủ.')}>Ôn 3 phút</button></article><article><strong>Tây Bắc 1952</strong><small>68% · Củng cố</small></article><article><strong>Hiệp định Genève 1954</strong><small>Khóa · Chưa đủ tiên quyết</small></article></div></section>
-          <section className="lesson-panel"><h3 className="lesson-panel__title">Truy cập nhanh</h3><div className="lesson-panel__body lesson-quick-links">{[['Bản đồ tri thức', 'map'], ['Bài học & CAT', 'lessons'], ['Ôn tập 3 phút', 'cat'], ['Quét ảnh tư liệu', 'scanner'], ['Gia sư & nhập vai', 'chat'], ['Sổ tay học tập', 'notebook'], ['Bài tập & tiến độ', 'cat']].map(([label, tab]) => <button key={label} onClick={() => go(tab)}>{label}<span aria-hidden="true">›</span></button>)}</div></section>
-        </aside>
-      </div>
+        <div className="lesson-layout">
+          <div className="lesson-main-column">
+          <section className="lesson-panel" aria-labelledby="lesson-summary-title">
+              <h2 id="lesson-summary-title" className="lesson-panel__title">Tóm tắt bài học</h2>
+              <div className="lesson-panel__body lesson-summary">
+                <p className="lesson-lead">{topic.summary}</p>
+                <div className="lesson-meta lesson-meta--placeholder">
+                  <div><span>Mức độ hiểu bài</span><strong>Chưa có dữ liệu</strong></div>
+                  <button type="button" className="lesson-button lesson-button--primary" disabled>Làm kiểm tra CAT</button>
+                </div>
+              </div>
+            </section>
+
+            <section id="lesson-context" className="lesson-panel" aria-labelledby="lesson-context-title">
+              <h2 id="lesson-context-title" className="lesson-panel__title">Bối cảnh &amp; Nguyên nhân</h2>
+              <div className="lesson-panel__body lesson-prose lesson-markdown">
+                {sections.context ? <ReactMarkdown>{sections.context}</ReactMarkdown> : <p className="lesson-empty-content">Chưa có nội dung bối cảnh.</p>}
+              </div>
+            </section>
+            <section id="lesson-events" className="lesson-panel" aria-labelledby="lesson-events-title">
+              <h2 id="lesson-events-title" className="lesson-panel__title">Diễn biến chính</h2>
+              <div className="lesson-panel__body lesson-prose lesson-markdown">
+                {sections.events ? <ReactMarkdown>{sections.events}</ReactMarkdown> : <p className="lesson-empty-content">Chưa có nội dung diễn biến.</p>}
+              </div>
+            </section>
+            <section id="lesson-result" className="lesson-panel" aria-labelledby="lesson-result-title">
+              <h2 id="lesson-result-title" className="lesson-panel__title">Kết quả &amp; Ý nghĩa</h2>
+              <div className="lesson-panel__body lesson-prose lesson-markdown">
+                {sections.result ? <ReactMarkdown>{sections.result}</ReactMarkdown> : <p className="lesson-empty-content">Chưa có nội dung kết quả và ý nghĩa.</p>}
+              </div>
+            </section>
+            <section id="lesson-media" className="lesson-panel" aria-labelledby="lesson-media-title">
+              <h2 id="lesson-media-title" className="lesson-panel__title">Tư liệu đa phương tiện</h2>
+              <div className="lesson-panel__body lesson-media-grid">
+                {topic.title.toLocaleLowerCase('vi').includes('điện biên phủ')
+                  ? <article><img src={dienBienPhuPhoto} alt="Tư liệu Chiến dịch Điện Biên Phủ" /><strong>Tư liệu Điện Biên Phủ</strong><span>Ảnh tư liệu đi kèm bài học.</span></article>
+                  : <p className="lesson-empty-content">Chưa có tư liệu đa phương tiện cho bài học này.</p>}
+              </div>
+            </section>
+            <section id="lesson-notes" className="lesson-panel" aria-labelledby="lesson-notes-title">
+              <h2 id="lesson-notes-title" className="lesson-panel__title">Ghi chú của em</h2>
+              <div className="lesson-panel__body lesson-note-form">
+                <label htmlFor="lesson-student-note">Ghi lại điều em muốn nhớ</label>
+                <textarea id="lesson-student-note" value={note} onChange={(event) => setNote(event.target.value)} placeholder="Viết ghi chú cho bài học này…" />
+                <small>Ghi chú đang ở phiên xem bài học này.</small>
+              </div>
+            </section>
+          </div>
+
+          <aside className="lesson-sidebar">
+            <section className="lesson-panel lesson-account" aria-labelledby="lesson-account-title">
+              <h2 id="lesson-account-title" className="lesson-panel__title">Tài khoản</h2>
+              <div className="lesson-panel__body"><strong>{studentAccount?.full_name ?? 'Nguyễn Minh Anh'}</strong><b>Học sinh</b><span>{studentAccount?.organization ?? 'THPT Nguyễn Du'}{studentAccount?.class_name ? ` • ${studentAccount.class_name}` : ''}</span><small>Dữ liệu tài khoản học tập</small><button type="button" className="lesson-button" onClick={() => onNavigate?.('profile')}>Hồ sơ &amp; bảo mật</button></div>
+            </section>
+            <section className="lesson-panel" aria-labelledby="lesson-toc-title">
+              <h2 id="lesson-toc-title" className="lesson-panel__title">Trong bài này</h2>
+              <div className="lesson-panel__body lesson-toc">
+                {[
+                  ['Tóm tắt bài học', 'lesson-summary-title'], ['Bối cảnh & nguyên nhân', 'lesson-context'],
+                  ['Diễn biến chính', 'lesson-events'], ['Kết quả & ý nghĩa', 'lesson-result'],
+                  ['Tư liệu đa phương tiện', 'lesson-media'], ['Ghi chú của em', 'lesson-notes'],
+                ].map(([label, id]) => <button type="button" key={id} onClick={() => jumpTo(id)}>{label}<span>›</span></button>)}
+              </div>
+            </section>
+            <section className="lesson-panel" aria-labelledby="lesson-related-title">
+              <h2 id="lesson-related-title" className="lesson-panel__title">Bài liên quan</h2>
+              <div className="lesson-panel__body lesson-related">
+                {prerequisites.length ? prerequisites.map(({ node }) => <article key={node.id}><strong>{node.title.normalize('NFC')}</strong><small>Bài cần học trước</small><button type="button" onClick={() => openRelatedTopic(node.id)}>Mở bài học →</button></article>) : <p className="lesson-related__empty">Chưa có chủ đề tiên quyết.</p>}
+              </div>
+            </section>
+            <section className="lesson-panel" aria-labelledby="lesson-quick-title">
+              <h2 id="lesson-quick-title" className="lesson-panel__title">Truy cập nhanh</h2>
+              <div className="lesson-panel__body lesson-quick-links">
+                {quickLinks.map(([label, tab]) => <button key={tab} type="button" onClick={() => tab === 'map' ? goToMap() : onNavigate?.(tab)}><span>{label}</span><span>→</span></button>)}
+              </div>
+            </section>
+          </aside>
+        </div>
+      </>}
     </main>
     <div className="lesson-footer-gap" />
-    <footer className="lesson-footer"><div><h2>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h2><p>Chương trình Lịch sử · 1945–1954 &amp; 1954–1975</p><p>Hướng dẫn sử dụng | Điều khoản | Chính sách bảo mật</p></div><div><h3>Ba cổng · Một hành trình tri thức</h3><p>Học sinh · Giáo viên · Quản trị viên</p><p>Học tập thích ứng và kết nối tri thức lịch sử</p></div></footer>
+    <footer className="lesson-footer"><div><h2>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h2><p>Chương trình Lịch sử • 1945–1954 &amp; 1954–1975</p><p>Hướng dẫn sử dụng | Điều khoản | Chính sách bảo mật</p></div><div><h3>Ba cổng • Một hành trình tri thức</h3><p>Học sinh • Giáo viên • Quản trị viên</p><p>Giao diện học tập theo chương trình Lịch sử Việt Nam</p></div></footer>
   </div>;
+}
+
+function splitLessonSections(markdown: string): { context: string; events: string; result: string } {
+  const sections = { context: '', events: '', result: '' };
+  const matches = [...markdown.matchAll(/^##\s+([^\r\n]+)\r?\n([\s\S]*?)(?=^##\s+|$)/gm)];
+  for (const match of matches) {
+    const heading = match[1].toLocaleLowerCase('vi');
+    if (heading.includes('bối cảnh') || heading.includes('nguyên nhân')) sections.context = match[2].trim();
+    else if (heading.includes('diễn biến')) sections.events = match[2].trim();
+    else if (heading.includes('kết quả') || heading.includes('ý nghĩa')) sections.result = match[2].trim();
+  }
+  if (!matches.length) sections.events = markdown;
+  return sections;
+}
+
+function relationLabel(relation: string): string {
+  if (relation === 'PREREQUISITE') return 'Bài cần học trước';
+  if (relation === 'CAUSAL') return 'Quan hệ nguyên nhân';
+  return 'Mốc thời gian liên tiếp';
 }

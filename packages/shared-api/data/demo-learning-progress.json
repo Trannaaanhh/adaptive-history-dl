@@ -1,0 +1,18 @@
+[
+  { "student_id": "student-minh-anh", "topic_id": "topic-cm-thang-tam-1945", "completion_percent": 92, "status": "mastered" },
+  { "student_id": "student-minh-anh", "topic_id": "topic-toan-quoc-khang-chien-1946", "completion_percent": 88, "status": "mastered" },
+  { "student_id": "student-minh-anh", "topic_id": "topic-viet-bac-1947", "completion_percent": 84, "status": "mastered" },
+  { "student_id": "student-minh-anh", "topic_id": "topic-bien-gioi-1950", "completion_percent": 81, "status": "mastered" },
+  { "student_id": "student-minh-anh", "topic_id": "topic-ke-hoach-nava-1953", "completion_percent": 52, "status": "reinforce" },
+  { "student_id": "student-minh-anh", "topic_id": "topic-dong-xuan-1953-1954", "completion_percent": 68, "status": "review" },
+  { "student_id": "student-minh-anh", "topic_id": "topic-dien-bien-phu-1954", "completion_percent": 72, "status": "review" },
+  { "student_id": "student-minh-anh", "topic_id": "topic-gionevo-1954", "completion_percent": null, "status": "locked" },
+  { "student_id": "student-minh-anh", "topic_id": "topic-dong-khoi-1959-1960", "completion_percent": 88, "status": "mastered" },
+  { "student_id": "student-minh-anh", "topic_id": "topic-chien-tranh-dac-biet-1961-1965", "completion_percent": 76, "status": "review" },
+  { "student_id": "student-minh-anh", "topic_id": "topic-ap-bac-1963", "completion_percent": 72, "status": "review" },
+  { "student_id": "student-minh-anh", "topic_id": "topic-chien-tranh-cuc-bo-1965-1968", "completion_percent": 65, "status": "review" },
+  { "student_id": "student-minh-anh", "topic_id": "topic-mau-than-1968", "completion_percent": 83, "status": "mastered" },
+  { "student_id": "student-minh-anh", "topic_id": "topic-viet-nam-hoa-1969-1973", "completion_percent": 54, "status": "reinforce" },
+  { "student_id": "student-minh-anh", "topic_id": "topic-pari-1973", "completion_percent": 79, "status": "review" },
+  { "student_id": "student-minh-anh", "topic_id": "topic-mua-xuan-1975", "completion_percent": 91, "status": "mastered" }
+]

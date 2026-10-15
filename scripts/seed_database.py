@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SEED_DIR = ROOT / 'data/seed'
 SPECS = [
  ('01_users_and_roles.json','users',['id','username','email','password_hash','full_name','role','avatar_url','is_active']),
- ('02_historical_periods.json','historical_periods',['id','name','start_year','end_year','description','order_index']),
- ('03_historical_topics.json','historical_topics',['id','period_id','code','title','summary','historical_date','importance_weight','pos_x','pos_y']),
- ('04_topic_relations.json','topic_relations',['id','source_topic_id','target_topic_id','relation_type','weight']),
+ ('02_historical_periods.json','historical_periods',['id','public_id','name','slug','start_year','end_year','description','order_index']),
+ ('03_historical_topics.json','historical_topics',['id','public_id','period_id','code','title','summary','content_markdown','historical_date','event_date','location','importance_weight','pos_x','pos_y','coordinate_x','coordinate_y']),
+ ('04_topic_relations.json','topic_relations',['id','public_id','source_topic_id','target_topic_id','relation_type','weight','min_mastery_required','description']),
  ('05_questions_and_options.json','questions',['id','topic_id','content','difficulty_level','irt_b','irt_a','irt_c','explanation','source_reference']),
  ('06_historical_artifacts.json','historical_artifacts',['id','name','era','location','description','audio_narrative_url','primary_image_url','linked_topic_id']),
  ('07_historical_personas.json','historical_personas',['id','name','title','avatar_url','system_prompt','voice_accent_code','is_active']),
@@ -31,15 +31,24 @@ def load_data(directory=SEED_DIR):
 
 def validate(data, release=False):
     ids={}
+    db_ids={}
     for _,table,columns in SPECS:
         rows=data[table]
         require(isinstance(rows,list),f'{table}: expected array')
         ids[table]=set()
+        db_ids[table]=set()
         for row in rows:
-            UUID(row['id'])
+            database_id=row.get('db_id',row['id'])
+            UUID(database_id)
             require(row['id'] not in ids[table],f'{table}: duplicate id {row["id"]}')
+            require(database_id not in db_ids[table],f'{table}: duplicate database id {database_id}')
             ids[table].add(row['id'])
+            db_ids[table].add(database_id)
             require(all(c in row for c in columns),f'{table}: missing columns')
+    require(len({p['slug'] for p in data['historical_periods']})==len(data['historical_periods']),'duplicate period slug')
+    require(len({p['public_id'] for p in data['historical_periods']})==len(data['historical_periods']),'duplicate period public id')
+    for table in ('historical_topics','topic_relations'):
+        require(len({row['public_id'] for row in data[table]})==len(data[table]),f'{table}: duplicate public id')
     for column in ('username','email'):
         values=[u[column] for u in data['users']]
         require(len(values)==len(set(values)),f'duplicate {column}')
@@ -47,11 +56,18 @@ def validate(data, release=False):
     require(len(codes)==len(set(codes)),'duplicate topic code')
     for t in data['historical_topics']:
         require(t['period_id'] in ids['historical_periods'],'unknown period')
+        require(bool(t['title'].strip()) and bool(t['summary'].strip()),'topic title and summary are required')
+        require(len(t['code'])<=50 and len(t['title'])<=200,'topic code or title exceeds contract length')
+        require(t.get('event_date') is None or len(t['event_date'])<=50,'event_date exceeds contract length')
+        require(t.get('location') is None or len(t['location'])<=150,'location exceeds contract length')
+        require(all(isinstance(t[key],(int,float)) and math.isfinite(t[key]) for key in ('coordinate_x','coordinate_y')),'invalid topic coordinates')
     graph={t:[] for t in ids['historical_topics']}
     edges=set()
     for r in data['topic_relations']:
         a,b=r['source_topic_id'],r['target_topic_id']
         require(a in graph and b in graph,'unknown edge endpoint')
+        require(r['relation_type'] in ('PREREQUISITE','CAUSAL','CHRONOLOGICAL'),'invalid relation type')
+        require(0 <= r['min_mastery_required'] <= 1,'invalid mastery threshold')
         require(a!=b and (a,b) not in edges,'duplicate edge or self loop')
         graph[a].append(b);edges.add((a,b))
     visited=set();active=set()
@@ -64,7 +80,7 @@ def validate(data, release=False):
     for node in graph:visit(node)
     option_ids=set();contents=set()
     for q in data['questions']:
-        require(q['topic_id'] in graph,'unknown question topic')
+        require(q['topic_id'] in db_ids['historical_topics'],'unknown question topic')
         require(q['content'].strip() not in contents,'duplicate question')
         contents.add(q['content'].strip())
         require(q['difficulty_level'] in ('EASY','MEDIUM','HARD'),'invalid difficulty')
@@ -84,7 +100,7 @@ def validate(data, release=False):
             require(bool(q['explanation'].strip()),'missing explanation')
             require(len(q['source_reference'])<=255,'source URL exceeds DB column')
     for artifact in data['historical_artifacts']:
-        require(artifact['linked_topic_id'] is None or artifact['linked_topic_id'] in graph,'unknown artifact topic')
+        require(artifact['linked_topic_id'] is None or artifact['linked_topic_id'] in db_ids['historical_topics'],'unknown artifact topic')
     if release:
         for table,fields in [('historical_artifacts',['audio_narrative_url','primary_image_url']),('historical_personas',['avatar_url'])]:
             for row in data[table]:
@@ -99,14 +115,20 @@ def validate(data, release=False):
         require(all(counts[t]==n for t,n in expected.items()),f'release counts mismatch: {counts}')
         by_topic=Counter(q['topic_id'] for q in data['questions'])
         require(Counter(by_topic.values())==Counter({7:8,8:8}),'expected eight topics with 7 questions and eight with 8')
-        for topic in graph:
-            require({q['difficulty_level'] for q in data['questions'] if q['topic_id']==topic}=={'EASY','MEDIUM','HARD'},'each topic needs three levels')
+        for topic in data['historical_topics']:
+            require({q['difficulty_level'] for q in data['questions'] if q['topic_id']==topic.get('db_id',topic['id'])}=={'EASY','MEDIUM','HARD'},'each topic needs three levels')
     return counts
 
 def rows_for(data):
+    database_columns={
+        'historical_periods': {'id':'db_id'},
+        'historical_topics': {'id':'db_id','period_id':'db_period_id'},
+        'topic_relations': {'id':'db_id','source_topic_id':'db_source_topic_id','target_topic_id':'db_target_topic_id'},
+    }
     for _,table,columns in SPECS:
         for row in data[table]:
-            yield table,columns,[row[c] for c in columns]
+            mapping=database_columns.get(table,{})
+            yield table,columns,[row[mapping.get(c,c)] for c in columns]
             if table=='questions':
                 for i,o in enumerate(row['options'],1):
                     yield 'question_options',['id','question_id','option_key','content','is_correct','order_index'],[o['id'],row['id'],o['option_key'],o['content'],o['is_correct'],i]
@@ -120,7 +142,12 @@ def literal(value):
 def export_sql(data):
     statements=['-- Generated from data/seed/*.json. Do not edit.','BEGIN;']
     for table,columns,values in rows_for(data):
-        statements.append(f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({', '.join(map(literal,values))}) ON CONFLICT DO NOTHING;")
+        insert=f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({', '.join(map(literal,values))})"
+        if table in ('historical_periods','historical_topics','topic_relations'):
+            updates=', '.join(f'{column}=EXCLUDED.{column}' for column in columns if column!='id')
+            statements.append(f"{insert} ON CONFLICT (id) DO UPDATE SET {updates};")
+        else:
+            statements.append(f"{insert} ON CONFLICT DO NOTHING;")
     return '\n'.join(statements+['COMMIT;',''])
 
 def apply(data):
@@ -142,7 +169,13 @@ def apply(data):
                         cur.execute(f'SELECT id FROM {table} WHERE {natural}=%s',(values[columns.index(natural)],))
                         found=cur.fetchone()
                         require(not found or str(found[0])==values[0],f'{table}: existing natural key uses a different UUID; review mapping before seeding')
-                    cur.execute(f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({', '.join(['%s']*len(values))}) ON CONFLICT DO NOTHING",values)
+                    placeholders = ', '.join(['%s']*len(values))
+                    if table in ('historical_periods','historical_topics','topic_relations'):
+                        updates = ', '.join(f'{column}=EXCLUDED.{column}' for column in columns if column != 'id')
+                        sql = f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({placeholders}) ON CONFLICT (id) DO UPDATE SET {updates}"
+                    else:
+                        sql = f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({placeholders}) ON CONFLICT DO NOTHING"
+                    cur.execute(sql,values)
                     inserted+=cur.rowcount
         return inserted
     finally:conn.close()

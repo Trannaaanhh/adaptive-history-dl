@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import List, Optional, Literal
 from uuid import UUID
 from datetime import datetime
 from pydantic import BaseModel, EmailStr, Field
@@ -56,6 +56,102 @@ class TopicNodeResponse(BaseModel):
 class KnowledgeGraphResponse(BaseModel):
     nodes: List[TopicNodeResponse]
     edges: List[TopicRelationResponse]
+
+
+# Module 2: Content & Knowledge Graph contract
+from pydantic import ConfigDict
+
+
+class PeriodWrite(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    name: str = Field(min_length=1, max_length=150)
+    slug: str = Field(min_length=1, max_length=150)
+    start_year: int
+    end_year: int
+    description: Optional[str] = None
+    order_index: int = 0
+
+class PeriodResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    name: str
+    slug: str
+    start_year: int
+    end_year: int
+    description: Optional[str] = None
+    order_index: int
+
+
+class TopicWrite(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    code: str = Field(min_length=1, max_length=50)
+    title: str = Field(min_length=1, max_length=200)
+    period_id: str = Field(min_length=1)
+    summary: str = Field(min_length=1)
+    content_markdown: Optional[str] = None
+    event_date: Optional[str] = Field(default=None, max_length=50)
+    location: Optional[str] = Field(default=None, max_length=150)
+    coordinate_x: Optional[float] = Field(default=None, allow_inf_nan=False)
+    coordinate_y: Optional[float] = Field(default=None, allow_inf_nan=False)
+
+
+class TopicResponse(BaseModel):
+    id: str
+    code: str
+    title: str
+    period_id: str
+    coordinate_x: float
+    coordinate_y: float
+    summary: str
+    content_markdown: Optional[str] = None
+    event_date: Optional[str] = None
+    location: Optional[str] = None
+
+
+class GraphNodeContract(BaseModel):
+    id: str
+    code: str
+    title: str
+    period_id: str
+    coordinate_x: float
+    coordinate_y: float
+
+
+class GraphEdgeContract(BaseModel):
+    id: str
+    source: str
+    target: str
+    relation_type: Literal["PREREQUISITE"]
+    min_mastery_required: float
+    description: Optional[str] = None
+
+
+class KnowledgeGraphContract(BaseModel):
+    nodes: List[GraphNodeContract]
+    edges: List[GraphEdgeContract]
+
+
+class RelationWrite(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    source: str = Field(min_length=1)
+    target: str = Field(min_length=1)
+    relation_type: Literal["PREREQUISITE"]
+    min_mastery_required: float = Field(default=0.6, ge=0, le=1, allow_inf_nan=False)
+    description: Optional[str] = None
+
+
+class RelationResponse(BaseModel):
+    id: str
+    source: str
+    target: str
+    relation_type: Literal["PREREQUISITE"]
+    min_mastery_required: float
+    description: Optional[str] = None
+
+
+class TopicPositionWrite(BaseModel):
+    coordinate_x: float = Field(allow_inf_nan=False)
+    coordinate_y: float = Field(allow_inf_nan=False)
 
 # CAT Schemas
 class StartCATRequest(BaseModel):

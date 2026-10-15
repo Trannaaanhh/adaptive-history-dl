@@ -1,107 +1,197 @@
 [
   {
-    "id": "e0101010-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "c1010101-cccc-cccc-cccc-cccccccccccc",
-    "target_topic_id": "c1020202-cccc-cccc-cccc-cccccccccccc",
+    "id": "relation-cm-thang-tam-toan-quoc-khang-chien",
+    "source_topic_id": "topic-cm-thang-tam-1945",
+    "target_topic_id": "topic-toan-quoc-khang-chien-1946",
     "relation_type": "PREREQUISITE",
-    "weight": 1.0
+    "weight": 1.0,
+    "public_id": "relation-cm-thang-tam-toan-quoc-khang-chien",
+    "min_mastery_required": 0.6,
+    "description": "Chính quyền cách mạng ra đời sau Cách mạng tháng Tám phải tổ chức kháng chiến để bảo vệ nền độc lập trước cuộc xâm lược trở lại của Pháp.",
+    "db_id": "e0101010-eeee-eeee-eeee-eeeeeeeeeeee",
+    "db_source_topic_id": "c1010101-cccc-cccc-cccc-cccccccccccc",
+    "db_target_topic_id": "c1020202-cccc-cccc-cccc-cccccccccccc"
   },
   {
-    "id": "e0202020-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "c1020202-cccc-cccc-cccc-cccccccccccc",
-    "target_topic_id": "c1030303-cccc-cccc-cccc-cccccccccccc",
+    "id": "relation-toan-quoc-khang-chien-viet-bac",
+    "source_topic_id": "topic-toan-quoc-khang-chien-1946",
+    "target_topic_id": "topic-viet-bac-1947",
     "relation_type": "PREREQUISITE",
-    "weight": 1.0
+    "weight": 1.0,
+    "public_id": "relation-toan-quoc-khang-chien-viet-bac",
+    "min_mastery_required": 0.6,
+    "description": "Chiến dịch Việt Bắc diễn ra trong quá trình cuộc kháng chiến toàn quốc chống Pháp đang được triển khai.",
+    "db_id": "e0202020-eeee-eeee-eeee-eeeeeeeeeeee",
+    "db_source_topic_id": "c1020202-cccc-cccc-cccc-cccccccccccc",
+    "db_target_topic_id": "c1030303-cccc-cccc-cccc-cccccccccccc"
   },
   {
-    "id": "e0303030-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "c1030303-cccc-cccc-cccc-cccccccccccc",
-    "target_topic_id": "c1040404-cccc-cccc-cccc-cccccccccccc",
+    "id": "relation-viet-bac-bien-gioi",
+    "source_topic_id": "topic-viet-bac-1947",
+    "target_topic_id": "topic-bien-gioi-1950",
     "relation_type": "PREREQUISITE",
-    "weight": 1.0
+    "weight": 1.0,
+    "public_id": "relation-viet-bac-bien-gioi",
+    "min_mastery_required": 0.6,
+    "description": "Sau thắng lợi bảo vệ căn cứ địa Việt Bắc, lực lượng kháng chiến tiếp tục phát triển và chủ động mở Chiến dịch Biên giới năm 1950.",
+    "db_id": "e0303030-eeee-eeee-eeee-eeeeeeeeeeee",
+    "db_source_topic_id": "c1030303-cccc-cccc-cccc-cccccccccccc",
+    "db_target_topic_id": "c1040404-cccc-cccc-cccc-cccccccccccc"
   },
   {
-    "id": "e0404040-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "c1040404-cccc-cccc-cccc-cccccccccccc",
-    "target_topic_id": "c1050505-cccc-cccc-cccc-cccccccccccc",
-    "relation_type": "LEADS_TO",
-    "weight": 1.0
-  },
-  {
-    "id": "e0505050-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "c1040404-cccc-cccc-cccc-cccccccccccc",
-    "target_topic_id": "c1060606-cccc-cccc-cccc-cccccccccccc",
-    "relation_type": "CAUSES",
-    "weight": 1.0
-  },
-  {
-    "id": "e0606060-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "c1050505-cccc-cccc-cccc-cccccccccccc",
-    "target_topic_id": "c1070707-cccc-cccc-cccc-cccccccccccc",
+    "id": "relation-bien-gioi-ke-hoach-nava",
+    "source_topic_id": "topic-bien-gioi-1950",
+    "target_topic_id": "topic-ke-hoach-nava-1953",
     "relation_type": "PREREQUISITE",
-    "weight": 1.0
+    "weight": 1.0,
+    "public_id": "relation-bien-gioi-ke-hoach-nava",
+    "min_mastery_required": 0.6,
+    "description": "Thế chủ động của cuộc kháng chiến sau Chiến dịch Biên giới góp phần làm thất bại các nỗ lực quân sự của Pháp, dẫn tới việc Pháp đề ra kế hoạch Nava.",
+    "db_id": "e0404040-eeee-eeee-eeee-eeeeeeeeeeee",
+    "db_source_topic_id": "c1040404-cccc-cccc-cccc-cccccccccccc",
+    "db_target_topic_id": "c1050505-cccc-cccc-cccc-cccccccccccc"
   },
   {
-    "id": "e0707070-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "c1060606-cccc-cccc-cccc-cccccccccccc",
-    "target_topic_id": "c1070707-cccc-cccc-cccc-cccccccccccc",
-    "relation_type": "CAUSES",
-    "weight": 1.0
-  },
-  {
-    "id": "e0808080-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "c1070707-cccc-cccc-cccc-cccccccccccc",
-    "target_topic_id": "c1080808-cccc-cccc-cccc-cccccccccccc",
-    "relation_type": "LEADS_TO",
-    "weight": 1.2
-  },
-  {
-    "id": "e0909090-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "d2010101-dddd-dddd-dddd-dddddddddddd",
-    "target_topic_id": "d2020202-dddd-dddd-dddd-dddddddddddd",
+    "id": "relation-nava-dong-xuan",
+    "source_topic_id": "topic-ke-hoach-nava-1953",
+    "target_topic_id": "topic-dong-xuan-1953-1954",
     "relation_type": "PREREQUISITE",
-    "weight": 1.0
+    "weight": 1.0,
+    "public_id": "relation-nava-dong-xuan",
+    "min_mastery_required": 0.6,
+    "description": "Các cuộc tiến công Đông–Xuân được mở để đối phó với kế hoạch Nava và buộc quân Pháp phân tán lực lượng.",
+    "db_id": "e0505050-eeee-eeee-eeee-eeeeeeeeeeee",
+    "db_source_topic_id": "c1050505-cccc-cccc-cccc-cccccccccccc",
+    "db_target_topic_id": "c1060606-cccc-cccc-cccc-cccccccccccc"
   },
   {
-    "id": "e1010101-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "d2020202-dddd-dddd-dddd-dddddddddddd",
-    "target_topic_id": "d2030303-dddd-dddd-dddd-dddddddddddd",
-    "relation_type": "LEADS_TO",
-    "weight": 1.0
-  },
-  {
-    "id": "e1111111-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "d2030303-dddd-dddd-dddd-dddddddddddd",
-    "target_topic_id": "d2040404-dddd-dddd-dddd-dddddddddddd",
+    "id": "relation-nava-dien-bien-phu",
+    "source_topic_id": "topic-ke-hoach-nava-1953",
+    "target_topic_id": "topic-dien-bien-phu-1954",
     "relation_type": "PREREQUISITE",
-    "weight": 1.0
+    "weight": 1.0,
+    "public_id": "relation-nava-dien-bien-phu",
+    "min_mastery_required": 0.6,
+    "description": "Kế hoạch Nava tập trung lực lượng ở Điện Biên Phủ, nơi trở thành mục tiêu của chiến dịch quyết chiến chiến lược.",
+    "db_id": "e0606060-eeee-eeee-eeee-eeeeeeeeeeee",
+    "db_source_topic_id": "c1050505-cccc-cccc-cccc-cccccccccccc",
+    "db_target_topic_id": "c1070707-cccc-cccc-cccc-cccccccccccc"
   },
   {
-    "id": "e1212121-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "d2040404-dddd-dddd-dddd-dddddddddddd",
-    "target_topic_id": "d2050505-dddd-dddd-dddd-dddddddddddd",
-    "relation_type": "LEADS_TO",
-    "weight": 1.0
-  },
-  {
-    "id": "e1313131-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "d2050505-dddd-dddd-dddd-dddddddddddd",
-    "target_topic_id": "d2060606-dddd-dddd-dddd-dddddddddddd",
-    "relation_type": "CAUSES",
-    "weight": 1.2
-  },
-  {
-    "id": "e1414141-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "d2060606-dddd-dddd-dddd-dddddddddddd",
-    "target_topic_id": "d2070707-dddd-dddd-dddd-dddddddddddd",
+    "id": "relation-dong-xuan-dien-bien-phu",
+    "source_topic_id": "topic-dong-xuan-1953-1954",
+    "target_topic_id": "topic-dien-bien-phu-1954",
     "relation_type": "PREREQUISITE",
-    "weight": 1.0
+    "weight": 1.0,
+    "public_id": "relation-dong-xuan-dien-bien-phu",
+    "min_mastery_required": 0.6,
+    "description": "Các thắng lợi và thế trận trong Đông–Xuân tạo điều kiện để quân ta mở Chiến dịch Điện Biên Phủ.",
+    "db_id": "e0707070-eeee-eeee-eeee-eeeeeeeeeeee",
+    "db_source_topic_id": "c1060606-cccc-cccc-cccc-cccccccccccc",
+    "db_target_topic_id": "c1070707-cccc-cccc-cccc-cccccccccccc"
   },
   {
-    "id": "e1515151-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "d2070707-dddd-dddd-dddd-dddddddddddd",
-    "target_topic_id": "d2080808-dddd-dddd-dddd-dddddddddddd",
-    "relation_type": "LEADS_TO",
-    "weight": 1.5
+    "id": "relation-dien-bien-phu-gionevo",
+    "source_topic_id": "topic-dien-bien-phu-1954",
+    "target_topic_id": "topic-gionevo-1954",
+    "relation_type": "PREREQUISITE",
+    "weight": 1.0,
+    "public_id": "relation-dien-bien-phu-gionevo",
+    "min_mastery_required": 0.6,
+    "description": "Thắng lợi Điện Biên Phủ tạo chuyển biến quyết định trên chiến trường và thúc đẩy việc ký Hiệp định Giơnevơ.",
+    "db_id": "e0808080-eeee-eeee-eeee-eeeeeeeeeeee",
+    "db_source_topic_id": "c1070707-cccc-cccc-cccc-cccccccccccc",
+    "db_target_topic_id": "c1080808-cccc-cccc-cccc-cccccccccccc"
+  },
+  {
+    "id": "relation-dong-khoi-chien-tranh-dac-biet",
+    "source_topic_id": "topic-dong-khoi-1959-1960",
+    "target_topic_id": "topic-chien-tranh-dac-biet-1961-1965",
+    "relation_type": "PREREQUISITE",
+    "weight": 1.0,
+    "public_id": "relation-dong-khoi-chien-tranh-dac-biet",
+    "min_mastery_required": 0.6,
+    "description": "Phong trào Đồng khởi đưa cách mạng miền Nam sang thế tiến công và tạo cơ sở cho cuộc đấu tranh chống Chiến tranh đặc biệt.",
+    "db_id": "e0909090-eeee-eeee-eeee-eeeeeeeeeeee",
+    "db_source_topic_id": "d2010101-dddd-dddd-dddd-dddddddddddd",
+    "db_target_topic_id": "d2020202-dddd-dddd-dddd-dddddddddddd"
+  },
+  {
+    "id": "relation-chien-tranh-dac-biet-ap-bac",
+    "source_topic_id": "topic-chien-tranh-dac-biet-1961-1965",
+    "target_topic_id": "topic-ap-bac-1963",
+    "relation_type": "PREREQUISITE",
+    "weight": 1.0,
+    "public_id": "relation-chien-tranh-dac-biet-ap-bac",
+    "min_mastery_required": 0.6,
+    "description": "Chiến thắng Ấp Bắc là sự kiện tiêu biểu giúp làm rõ quá trình đấu tranh chống chiến lược Chiến tranh đặc biệt.",
+    "db_id": "e1010101-eeee-eeee-eeee-eeeeeeeeeeee",
+    "db_source_topic_id": "d2020202-dddd-dddd-dddd-dddddddddddd",
+    "db_target_topic_id": "d2030303-dddd-dddd-dddd-dddddddddddd"
+  },
+  {
+    "id": "relation-chien-tranh-dac-biet-cuc-bo",
+    "source_topic_id": "topic-chien-tranh-dac-biet-1961-1965",
+    "target_topic_id": "topic-chien-tranh-cuc-bo-1965-1968",
+    "relation_type": "PREREQUISITE",
+    "weight": 1.0,
+    "public_id": "relation-chien-tranh-dac-biet-cuc-bo",
+    "min_mastery_required": 0.6,
+    "description": "Chiến lược Chiến tranh đặc biệt thất bại khiến Mỹ chuyển sang chiến lược Chiến tranh cục bộ.",
+    "db_id": "e1111111-eeee-eeee-eeee-eeeeeeeeeeee",
+    "db_source_topic_id": "d2020202-dddd-dddd-dddd-dddddddddddd",
+    "db_target_topic_id": "d2040404-dddd-dddd-dddd-dddddddddddd"
+  },
+  {
+    "id": "relation-chien-tranh-cuc-bo-mau-than",
+    "source_topic_id": "topic-chien-tranh-cuc-bo-1965-1968",
+    "target_topic_id": "topic-mau-than-1968",
+    "relation_type": "PREREQUISITE",
+    "weight": 1.0,
+    "public_id": "relation-chien-tranh-cuc-bo-mau-than",
+    "min_mastery_required": 0.6,
+    "description": "Tổng tiến công và nổi dậy Tết Mậu Thân là bước ngoặt trong cuộc đấu tranh chống Chiến tranh cục bộ.",
+    "db_id": "e1212121-eeee-eeee-eeee-eeeeeeeeeeee",
+    "db_source_topic_id": "d2040404-dddd-dddd-dddd-dddddddddddd",
+    "db_target_topic_id": "d2050505-dddd-dddd-dddd-dddddddddddd"
+  },
+  {
+    "id": "relation-mau-than-viet-nam-hoa",
+    "source_topic_id": "topic-mau-than-1968",
+    "target_topic_id": "topic-viet-nam-hoa-1969-1973",
+    "relation_type": "PREREQUISITE",
+    "weight": 1.0,
+    "public_id": "relation-mau-than-viet-nam-hoa",
+    "min_mastery_required": 0.6,
+    "description": "Sau bước ngoặt Mậu Thân và sức ép chiến tranh, Mỹ chuyển sang thực hiện chiến lược Việt Nam hóa chiến tranh.",
+    "db_id": "e1313131-eeee-eeee-eeee-eeeeeeeeeeee",
+    "db_source_topic_id": "d2050505-dddd-dddd-dddd-dddddddddddd",
+    "db_target_topic_id": "d2060606-dddd-dddd-dddd-dddddddddddd"
+  },
+  {
+    "id": "relation-viet-nam-hoa-pari",
+    "source_topic_id": "topic-viet-nam-hoa-1969-1973",
+    "target_topic_id": "topic-pari-1973",
+    "relation_type": "PREREQUISITE",
+    "weight": 1.0,
+    "public_id": "relation-viet-nam-hoa-pari",
+    "min_mastery_required": 0.6,
+    "description": "Thất bại của chiến lược Việt Nam hóa chiến tranh cùng thắng lợi ngoại giao dẫn tới việc ký Hiệp định Pari.",
+    "db_id": "e1414141-eeee-eeee-eeee-eeeeeeeeeeee",
+    "db_source_topic_id": "d2060606-dddd-dddd-dddd-dddddddddddd",
+    "db_target_topic_id": "d2070707-dddd-dddd-dddd-dddddddddddd"
+  },
+  {
+    "id": "relation-pari-mua-xuan-1975",
+    "source_topic_id": "topic-pari-1973",
+    "target_topic_id": "topic-mua-xuan-1975",
+    "relation_type": "PREREQUISITE",
+    "weight": 1.0,
+    "public_id": "relation-pari-mua-xuan-1975",
+    "min_mastery_required": 0.6,
+    "description": "Hiệp định Pari buộc Mỹ rút quân, tạo điều kiện cho cuộc Tổng tiến công và nổi dậy mùa Xuân 1975.",
+    "db_id": "e1515151-eeee-eeee-eeee-eeeeeeeeeeee",
+    "db_source_topic_id": "d2070707-dddd-dddd-dddd-dddddddddddd",
+    "db_target_topic_id": "d2080808-dddd-dddd-dddd-dddddddddddd"
   }
 ]

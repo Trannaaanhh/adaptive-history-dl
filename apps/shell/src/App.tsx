@@ -1,21 +1,45 @@
-import React, { useState } from 'react';
-import { RemoteView, ServiceStatus } from './RemoteView';
-import { 
-  Compass, BookOpen, BrainCircuit, Camera, MessageSquare, 
-  Layers, Users, ShieldAlert, BarChart3, CheckCircle2, 
-  Flame, Sparkles, Send, Award, UserRound, Activity
-} from 'lucide-react';
-
-import type {UserRole} from '@adaptive-history/shared-types';
+import { useState } from 'react';
+import type { UserRole } from '@adaptive-history/shared-types';
+import { RemoteView } from './RemoteView';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegistrationPage from './pages/RegistrationPage';
 import './pages/ProfileHost.css';
 
+type TabItem = { label: string; tab: string };
+
+const tabsByRole: Record<UserRole, TabItem[]> = {
+  STUDENT: [
+    { label: 'Trang chủ', tab: 'home' },
+    { label: 'Bản đồ tri thức', tab: 'map' },
+    { label: 'Bài học', tab: 'lessons' },
+    { label: 'Bài tập', tab: 'cat' },
+    { label: 'Gia sư', tab: 'chat' },
+    { label: 'Sổ tay', tab: 'notebook' },
+  ],
+  TEACHER: [
+    { label: 'Trang chủ', tab: 'home' },
+    { label: 'Báo cáo', tab: 'heatmap' },
+    { label: 'Sự kiện', tab: 'dag' },
+    { label: 'Câu hỏi', tab: 'bank' },
+    { label: 'Lớp học', tab: 'classes' },
+    { label: 'Tư liệu', tab: 'library' },
+  ],
+  ADMIN: [
+    { label: 'Trang chủ', tab: 'home' },
+    { label: 'Người dùng', tab: 'users' },
+    { label: 'Giám sát', tab: 'monitor' },
+    { label: 'Nhật ký', tab: 'audit' },
+    { label: 'An toàn', tab: 'guardrails' },
+  ],
+};
+
+const initialTopicId = new URLSearchParams(window.location.search).get('topicId')?.trim();
+
 export default function App() {
-  const [role, setRole] = useState<UserRole>('STUDENT');
-  const [activeTab, setActiveTab] = useState<string>('map');
-  const [showHome, setShowHome] = useState(true);
+  const [role, setRole] = useState<UserRole>(initialTopicId ? 'STUDENT' : 'TEACHER');
+  const [activeTab, setActiveTab] = useState(initialTopicId ? 'lessons' : 'dag');
+  const [showHome, setShowHome] = useState(!initialTopicId);
   const [showLogin, setShowLogin] = useState(false);
   const [showRegistration, setShowRegistration] = useState(false);
 
@@ -34,217 +58,78 @@ export default function App() {
     window.setTimeout(() => document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' }), 0);
   };
 
+  const chooseRole = (nextRole: UserRole) => {
+    setRole(nextRole);
+    setActiveTab(nextRole === 'STUDENT' ? 'map' : nextRole === 'TEACHER' ? 'dag' : 'users');
+    setShowHome(false);
+    setShowLogin(false);
+    setShowRegistration(false);
+  };
+
+  const chooseTab = (tab: string) => {
+    setActiveTab(tab);
+    if (tab === 'home') setShowHome(true);
+  };
+
   if (showRegistration) {
     return <RegistrationPage onHome={() => { setShowRegistration(false); setShowHome(true); }} onLogin={() => { setShowRegistration(false); setShowLogin(true); }} onOpenPortal={openPortal} onNavigateHome={navigateHomeSection} />;
   }
-
   if (showLogin) {
     return <LoginPage onHome={() => { setShowLogin(false); setShowHome(true); }} onRegister={() => { setShowLogin(false); setShowRegistration(true); }} onOpenPortal={openPortal} onNavigateHome={navigateHomeSection} />;
   }
-
   if (showHome) {
     return <HomePage onOpenPortal={openPortal} onOpenLogin={() => { setShowHome(false); setShowLogin(true); }} />;
   }
 
-  if (role === 'STUDENT' && ['map', 'lessons', 'cat', 'cat-result', 'result', 'assignments', 'progress', 'tasks', 'homework', 'cat-progress', 'review', 'review-3min', 'scanner', 'scan', 'chat', 'tutor', 'companion', 'notebook', 'notes', 'profile'].includes(activeTab)) {
-    return <div className="student-profile-host"><RemoteView role={role} activeTab={activeTab} onNavigate={setActiveTab} /></div>;
-  }
+  const supportedTabs: Record<UserRole, string[]> = {
+    STUDENT: ['map', 'lessons', 'cat', 'cat-result', 'result', 'assignments', 'progress', 'tasks', 'homework', 'cat-progress', 'review', 'review-3min', 'scanner', 'scan', 'chat', 'tutor', 'companion', 'notebook', 'notes', 'profile'],
+    TEACHER: ['dag', 'editor', 'bank', 'questions', 'question-bank', 'assistant', 'ai', 'tutor', 'tro-ly', 'classes', 'assign', 'assignment', 'lop-hoc', 'library', 'media', 'tu-lieu', 'heatmap', 'report', 'reports', 'bao-cao', 'tong-quan'],
+    ADMIN: ['users', 'rbac', 'tai-khoan', 'monitor', 'system', 'giam-sat', 'health', 'audit', 'logs', 'nhat-ky', 'guardrails', 'an-toan', 'safety'],
+  };
+  const selectedTab = tabsByRole[role].find((item) => item.tab === activeTab);
+  const canLoadRemote = supportedTabs[role].includes(activeTab);
 
-  if (role === 'TEACHER' && ['bank', 'questions', 'question-bank', 'assistant', 'ai', 'tutor', 'tro-ly', 'classes', 'assign', 'assignment', 'lop-hoc', 'library', 'media', 'tu-lieu', 'heatmap', 'report', 'reports', 'bao-cao', 'tong-quan'].includes(activeTab)) {
-    return <div className="student-profile-host"><RemoteView role={role} activeTab={activeTab} onNavigate={setActiveTab} /></div>;
-  }
+  return <div className="history-shell">
+    <header className="history-shell-banner">
+      <div className="history-shell-banner__copy">
+        <p>CỔNG HỌC TẬP THÍCH ỨNG • LỊCH SỬ VIỆT NAM</p>
+        <h1>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h1>
+        <span>Hiểu quá khứ • Kết nối tri thức • Vững bước tương lai</span>
+      </div>
+      <div className="history-shell-role-switcher" role="group" aria-label="Chuyển vai trò">
+        {([['STUDENT', 'Học Sinh'], ['TEACHER', 'Giáo Viên'], ['ADMIN', 'Quản Trị']] as const).map(([value, label]) =>
+          <button key={value} type="button" className={role === value ? 'is-active' : ''} onClick={() => chooseRole(value)} aria-pressed={role === value}>{label}</button>)}
+      </div>
+    </header>
 
-  if (role === 'ADMIN' && ['users', 'rbac', 'tai-khoan', 'monitor', 'system', 'giam-sat', 'health', 'audit', 'logs', 'nhat-ky', 'guardrails', 'an-toan', 'safety'].includes(activeTab)) {
-    return <div className="student-profile-host"><RemoteView role={role} activeTab={activeTab} onNavigate={setActiveTab} /></div>;
-  }
+    <nav className="history-shell-tabs" aria-label="Điều hướng cổng">
+      <div className="history-shell-tabs__inner">
+        {tabsByRole[role].map((item) => <button
+          key={item.tab}
+          type="button"
+          className={activeTab === item.tab ? 'is-active' : ''}
+          onClick={() => chooseTab(item.tab)}
+          aria-current={activeTab === item.tab ? 'page' : undefined}
+        >{item.label}</button>)}
+      </div>
+    </nav>
 
-  return (
-    <div className="shell-container">
-      {/* SIDEBAR NAVIGATION */}
-      <aside className="sidebar">
-        <div className="brand-badge">
-          <div className="brand-logo-box">LS</div>
-          <div>
-            <div className="brand-title">Lịch Sử Thích Ứng</div>
-            <div className="brand-subtitle">PTIT Deep Learning LMS</div>
-          </div>
-        </div>
+    <main className="history-shell-main">
+      {role === 'STUDENT' && activeTab === 'map'
+        ? <p className="history-shell-breadcrumb"><button type="button" onClick={() => chooseTab('home')}>Trang chủ</button><span>/</span>Cổng học sinh<span>/</span>Bản đồ tri thức của Minh Anh</p>
+        : <p className="history-shell-breadcrumb">Cổng {role === 'STUDENT' ? 'học sinh' : role === 'TEACHER' ? 'giáo viên' : 'quản trị'} <span>/</span> {selectedTab?.label ?? 'Sắp có'}</p>}
+      <section className="history-shell-content" aria-label={selectedTab?.label ?? 'Nội dung cổng'}>
+        {canLoadRemote
+          ? <RemoteView role={role} activeTab={activeTab} onNavigate={setActiveTab} />
+          : <div className="history-shell-coming-soon" role="status">Sắp có</div>}
+      </section>
+    </main>
 
-        {/* ROLE SWITCHER */}
-        <div>
-          <div style={{ fontSize: '0.72rem', color: 'var(--text-dim)', marginBottom: 6, fontWeight: 700 }}>
-            CHUYỂN VAI TRÒ DEMO (3 ACTORS)
-          </div>
-          <div className="role-switcher">
-            <button 
-              className={`role-tab-btn ${role === 'STUDENT' ? 'active' : ''}`}
-              onClick={() => { setRole('STUDENT'); setActiveTab('map'); }}
-            >
-              Học Sinh
-            </button>
-            <button 
-              className={`role-tab-btn ${role === 'TEACHER' ? 'active' : ''}`}
-              onClick={() => { setRole('TEACHER'); setActiveTab('dag'); }}
-            >
-              Giáo Viên
-            </button>
-            <button 
-              className={`role-tab-btn ${role === 'ADMIN' ? 'active' : ''}`}
-              onClick={() => { setRole('ADMIN'); setActiveTab('users'); }}
-            >
-              Quản Trị
-            </button>
-          </div>
-        </div>
-
-        {/* DYNAMIC NAV MENU ACCORDING TO ROLE */}
-        <nav className="nav-menu">
-          {role === 'STUDENT' && (
-            <>
-              <button 
-                className={`nav-item ${activeTab === 'map' ? 'active' : ''}`}
-                onClick={() => setActiveTab('map')}
-              >
-                <Compass size={18} /> Cây Tri Thức Đổi Màu
-              </button>
-              <button 
-                className={`nav-item ${activeTab === 'cat' ? 'active' : ''}`}
-                onClick={() => setActiveTab('cat')}
-              >
-                <BrainCircuit size={18} /> Kiểm Tra Thích Ứng (CAT)
-              </button>
-              <button 
-                className={`nav-item ${activeTab === 'scanner' ? 'active' : ''}`}
-                onClick={() => setActiveTab('scanner')}
-              >
-                <Camera size={18} /> Quét Ảnh Tư Liệu (RAG)
-              </button>
-              <button 
-                className={`nav-item ${activeTab === 'chat' ? 'active' : ''}`}
-                onClick={() => setActiveTab('chat')}
-              >
-                <MessageSquare size={18} /> Trợ Lý & Nhập Vai AI
-              </button>
-              <button className={`nav-item ${activeTab === 'profile' ? 'active' : ''}`} onClick={() => setActiveTab('profile')}>
-                <UserRound size={18} /> Hồ sơ & bảo mật
-              </button>
-            </>
-          )}
-
-          {role === 'TEACHER' && (
-            <>
-              <button 
-                className={`nav-item ${activeTab === 'assistant' ? 'active' : ''}`}
-                onClick={() => setActiveTab('assistant')}
-              >
-                <Sparkles size={18} /> Trợ Lý Sư Phạm (AI)
-              </button>
-              <button 
-                className={`nav-item ${activeTab === 'dag' ? 'active' : ''}`}
-                onClick={() => setActiveTab('dag')}
-              >
-                <Layers size={18} /> Quản Lý Cây Sự Kiện (DAG)
-              </button>
-              <button 
-                className={`nav-item ${activeTab === 'bank' ? 'active' : ''}`}
-                onClick={() => setActiveTab('bank')}
-              >
-                <BookOpen size={18} /> Ngân Hàng Câu Hỏi IRT
-              </button>
-              <button 
-                className={`nav-item ${activeTab === 'heatmap' ? 'active' : ''}`}
-                onClick={() => setActiveTab('heatmap')}
-              >
-                <BarChart3 size={18} /> Heatmap Độ Hiểu Bài Của Lớp
-              </button>
-              <button 
-                className={`nav-item ${activeTab === 'classes' || activeTab === 'assign' ? 'active' : ''}`}
-                onClick={() => setActiveTab('classes')}
-              >
-                <Send size={18} /> Lớp Học & Giao Bài
-              </button>
-              <button 
-                className={`nav-item ${activeTab === 'library' || activeTab === 'media' ? 'active' : ''}`}
-                onClick={() => setActiveTab('library')}
-              >
-                <Camera size={18} /> Thư Viện Tư Liệu
-              </button>
-            </>
-          )}
-
-          {role === 'ADMIN' && (
-            <>
-              <button 
-                className={`nav-item ${activeTab === 'monitor' || activeTab === 'system' ? 'active' : ''}`}
-                onClick={() => setActiveTab('monitor')}
-              >
-                <Activity size={18} /> Giám Sát Hệ Thống
-              </button>
-              <button 
-                className={`nav-item ${activeTab === 'users' ? 'active' : ''}`}
-                onClick={() => setActiveTab('users')}
-              >
-                <Users size={18} /> Quản Lý Người Dùng & RBAC
-              </button>
-              <button 
-                className={`nav-item ${activeTab === 'audit' ? 'active' : ''}`}
-                onClick={() => setActiveTab('audit')}
-              >
-                <BarChart3 size={18} /> Nhật Ký Hệ Thống (Audit Logs)
-              </button>
-              <button 
-                className={`nav-item ${activeTab === 'guardrails' ? 'active' : ''}`}
-                onClick={() => setActiveTab('guardrails')}
-              >
-                <ShieldAlert size={18} /> Hàng Rào Dữ Liệu Guardrails
-              </button>
-            </>
-          )}
-        </nav>
-
-        {/* USER PROFILE INFO */}
-        <div className="user-profile-strip">
-          <div className="avatar" />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: '0.85rem', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {role === 'STUDENT' ? 'Nguyễn Văn Hùng' : (role === 'TEACHER' ? 'Cô Trần Thị Thu Hà' : 'Quản Trị Viên PTIT')}
-            </div>
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-              {role === 'STUDENT' ? 'Học sinh Lớp 12A1' : (role === 'TEACHER' ? 'Giáo viên Lịch sử' : 'Super Admin')}
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      {/* MAIN VIEWPORT */}
-      <main className="main-content">
-        <header className="topbar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <button className="shell-home-button" onClick={() => setShowHome(true)}>Trang chủ</button>
-            <span style={{ fontSize: '1.05rem', fontWeight: 700 }}>
-              {role === 'STUDENT' && 'PHÂN HỆ HỌC SINH (STUDENT PORTAL)'}
-              {role === 'TEACHER' && 'PHÂN HỆ GIÁO VIÊN (TEACHER STUDIO)'}
-              {role === 'ADMIN' && 'PHÂN HỆ QUẢN TRỊ VIÊN (ADMIN CONSOLE)'}
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.78rem', color: '#10b981' }}>
-              
-              <ServiceStatus label="Core API" url={import.meta.env.VITE_CORE_API_URL || 'http://localhost:8000'} />
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.78rem', color: '#38bdf8' }}>
-              
-              <ServiceStatus label="AI Engine" url={import.meta.env.VITE_AI_ENGINE_URL || 'http://localhost:8001'} />
-            </div>
-          </div>
-        </header>
-
-        <section className="page-body">
-          <RemoteView role={role} activeTab={activeTab} />
-        </section>
-      </main>
-    </div>
-  );
+    <footer className="history-shell-footer">
+      <div className="history-shell-footer__inner">
+        <div><h2>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h2><p>Chương trình Lịch sử • 1945–1954 &amp; 1954–1975</p></div>
+        <p className="history-shell-footer__tagline">Ba cổng • Một hành trình tri thức</p>
+      </div>
+    </footer>
+  </div>;
 }
-

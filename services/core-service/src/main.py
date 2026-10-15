@@ -1,8 +1,10 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.middleware.cors import CORSMiddleware
 from src.core.config import settings
 from src.api.v1.auth import router as auth_router
-from src.api.v1.topics import router as topics_router
+from src.api.v1.topics import router as topics_router, chapter_router, lesson_router
 from src.api.v1.cat import router as cat_router
 from src.api.v1.personas import router as personas_router
 from src.api.v1.artifacts import router as artifacts_router
@@ -21,6 +23,36 @@ app = FastAPI(
     redoc_url=f"{settings.API_V1_STR}/redoc",
 )
 
+
+@app.exception_handler(RequestValidationError)
+async def module_two_validation_error(request: Request, exc: RequestValidationError):
+    module_two_paths = tuple(f"{settings.API_V1_STR}/{prefix}" for prefix in ("topics", "chapters", "lessons"))
+    if not request.url.path.startswith(module_two_paths):
+        return await request_validation_exception_handler(request, exc)
+    fields = {
+        "name": "Tên thời kỳ", "slug": "Slug", "start_year": "Năm bắt đầu",
+        "end_year": "Năm kết thúc", "title": "Tên bài học", "code": "Mã chủ đề",
+        "period_id": "Thời kỳ", "summary": "Tóm tắt", "content_markdown": "Nội dung Markdown",
+        "event_date": "Niên đại", "location": "Địa điểm", "coordinate_x": "Tọa độ X",
+        "coordinate_y": "Tọa độ Y", "source": "Chủ đề nguồn", "target": "Chủ đề đích",
+        "relation_type": "Loại quan hệ", "min_mastery_required": "Ngưỡng mastery",
+    }
+    issue = exc.errors()[0] if exc.errors() else {}
+    field = issue.get("loc", [None])[-1]
+    label = fields.get(str(field), "Dữ liệu")
+    error_type = issue.get("type")
+    if error_type == "missing" or (error_type == "string_too_short" and issue.get("ctx", {}).get("min_length") == 1):
+        message = f"{label} là bắt buộc."
+    elif error_type == "string_too_long":
+        limit = issue.get("ctx", {}).get("max_length")
+        message = f"{label} không được vượt quá {limit} ký tự." if limit else f"{label} quá dài."
+    elif error_type in ("greater_than_equal", "less_than_equal", "finite_number"):
+        message = f"{label} không hợp lệ."
+    else:
+        message = f"{label} không hợp lệ."
+    from fastapi.responses import JSONResponse
+    return JSONResponse(status_code=422, content={"detail": message, "field": str(field) if field else None})
+
 # Cấu hình CORS cho 4 Micro-frontends (Shell, Portal, Teacher, Admin)
 app.add_middleware(
     CORSMiddleware,
@@ -33,6 +65,8 @@ app.add_middleware(
 # Đăng ký các Router API
 app.include_router(auth_router, prefix=settings.API_V1_STR)
 app.include_router(topics_router, prefix=settings.API_V1_STR)
+app.include_router(chapter_router, prefix=settings.API_V1_STR)
+app.include_router(lesson_router, prefix=settings.API_V1_STR)
 app.include_router(cat_router, prefix=settings.API_V1_STR)
 app.include_router(personas_router, prefix=settings.API_V1_STR)
 app.include_router(artifacts_router, prefix=settings.API_V1_STR)

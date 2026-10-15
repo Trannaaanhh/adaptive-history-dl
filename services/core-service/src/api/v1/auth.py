@@ -22,7 +22,8 @@ async def register(user_in: UserCreate, db: AsyncSession = Depends(get_db)):
         email=user_in.email,
         password_hash=hashed_pw,
         full_name=user_in.full_name,
-        role=user_in.role.upper()
+        # Public registration must not grant TEACHER/ADMIN write privileges.
+        role="STUDENT"
     )
     db.add(user)
     await db.commit()
