@@ -1,11 +1,6 @@
 node_modules/
 dist/
 __pycache__/
-<<<<<<< HEAD
-*.pyc
-.venv/
-.env
-=======
 *.py[cod]
 .venv/
 venv/
@@ -15,4 +10,4 @@ venv/
 data/backups/
 .pytest_cache/
 *.tsbuildinfo
->>>>>>> ed48c28f4f4389857470c8a511c1743982f658b8
+.npm-cache/

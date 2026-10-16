@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import type { RoleAccount, UserRole } from '../../../packages/shared-types';
 
 export type Role = UserRole;

@@ -85,12 +85,13 @@ def validate(data, release=False):
             require(len(q['source_reference'])<=255,'source URL exceeds DB column')
     for artifact in data['historical_artifacts']:
         require(artifact['linked_topic_id'] is None or artifact['linked_topic_id'] in graph,'unknown artifact topic')
+    public_root = ROOT / 'apps/shell/public'
     for table,fields in [('historical_artifacts',['audio_narrative_url','primary_image_url']),('historical_personas',['avatar_url'])]:
         for row in data[table]:
             for field in fields:
                 value=row[field]
-                if value and value.startswith('/'):
-                    require((ROOT/'apps/shell/public'/value.lstrip('/')).is_file(),f'missing asset: {value}')
+                if value and value.startswith('/') and (release or public_root.is_dir()):
+                    require((public_root/value.lstrip('/')).is_file(),f'missing asset: {value}')
     counts={t:len(rows) for t,rows in data.items()}
     counts['question_options']=len(option_ids)
     if release:
@@ -143,6 +144,14 @@ def apply(data):
                         require(not found or str(found[0])==values[0],f'{table}: existing natural key uses a different UUID; review mapping before seeding')
                     cur.execute(f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({', '.join(['%s']*len(values))}) ON CONFLICT DO NOTHING",values)
                     inserted+=cur.rowcount
+                # A class code is required for public student registration.
+                cur.execute("""
+                    INSERT INTO classrooms (id, code, class_code, name, grade, school_year, teacher_id)
+                    SELECT %s, %s, %s, %s, %s, %s, id FROM users WHERE username = %s
+                    ON CONFLICT DO NOTHING
+                """, ('44444444-4444-4444-4444-444444444444', 'ND-12A1-2026',
+                      'ND-12A1-2026', '12A1', 12, '2026-2027', 'giaovien1'))
+                inserted += cur.rowcount
         return inserted
     finally:conn.close()
 

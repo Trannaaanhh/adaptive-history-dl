@@ -125,9 +125,9 @@ Hệ thống đã nạp sẵn 3 tài khoản đại diện cho **3 nhóm tác nh
 
 | Nhóm Người dùng (Actor) | Tên đăng nhập | Mật khẩu mặc định | Vai trò (Role) | Chức năng trải nghiệm |
 | :--- | :---: | :---: | :---: | :--- |
-| **👤 Học sinh (Student)** | `hocsinh1` | `123456` | `STUDENT` | Xem Cây tri thức đổi màu React Flow, làm bài kiểm tra thích ứng CAT, nhận bài ôn tập 3 phút, quét ảnh camera, chatbot nhân vật. |
-| **👨‍🏫 Giáo viên (Teacher)** | `giaovien1` | `123456` | `TEACHER` | Dựng cây sự kiện DAG, quản lý ngân hàng câu hỏi IRT, xem Heatmap độ hiểu bài của lớp, giao bài 1-click. |
-| **🛡️ Quản trị viên (Admin)** | `admin` | `123456` | `ADMIN` | Quản lý danh sách tài khoản, phân quyền RBAC, xem nhật ký Audit logs, cấu hình Guardrails chống AI bịa đặt. |
+| **👤 Học sinh (Student)** | `hocsinh1` | `secret` | `STUDENT` | Xem Cây tri thức đổi màu React Flow, làm bài kiểm tra thích ứng CAT, nhận bài ôn tập 3 phút, quét ảnh camera, chatbot nhân vật. |
+| **👨‍🏫 Giáo viên (Teacher)** | `giaovien1` | `secret` | `TEACHER` | Dựng cây sự kiện DAG, quản lý ngân hàng câu hỏi IRT, xem Heatmap độ hiểu bài của lớp, giao bài 1-click. |
+| **🛡️ Quản trị viên (Admin)** | `admin` | `secret` | `ADMIN` | Quản lý danh sách tài khoản, phân quyền RBAC, xem nhật ký Audit logs, cấu hình Guardrails chống AI bịa đặt. |
 
 ---
 

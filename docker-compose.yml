@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-=======
 name: adaptive-history
 x-backend-env: &backend-env
   POSTGRES_HOST: postgres
@@ -24,7 +22,6 @@ x-web: &web
     timeout: 3s
     retries: 10
 
->>>>>>> ed48c28f4f4389857470c8a511c1743982f658b8
 services:
   postgres:
     build: ./services/database
@@ -57,52 +54,6 @@ services:
       dockerfile: services/core-service/Dockerfile
     image: adaptive-history-core:week3
     restart: unless-stopped
-<<<<<<< HEAD
-    environment:
-      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-adaptive_admin}:${POSTGRES_PASSWORD_URLENCODED:-AdaptiveHistory%402026}@postgres:5432/${POSTGRES_DB:-adaptive_history_db}
-      - SYNC_DATABASE_URL=postgresql://${POSTGRES_USER:-adaptive_admin}:${POSTGRES_PASSWORD_URLENCODED:-AdaptiveHistory%402026}@postgres:5432/${POSTGRES_DB:-adaptive_history_db}
-      - REDIS_URL=redis://redis:6379/0
-      - CELERY_BROKER_URL=redis://redis:6379/1
-      - CELERY_RESULT_BACKEND=redis://redis:6379/2
-      - AI_ENGINE_URL=http://ai-engine:8001
-      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-ptit_adaptive_history_super_secret_jwt_key_2026}
-      - ENVIRONMENT=development
-    ports:
-      - "8000:8000"
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    networks:
-      - adaptive_net
-
-  # =========================================================================
-  # 4. Celery Worker (Xử lý tác vụ gom batch log tương tác, tính toán nền)
-  # =========================================================================
-  celery-worker:
-    build:
-      context: ./services/core-service
-      dockerfile: Dockerfile
-    container_name: adaptive_celery_worker
-    restart: unless-stopped
-    command: celery -A src.workers.celery_app worker --loglevel=info
-    environment:
-      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-adaptive_admin}:${POSTGRES_PASSWORD_URLENCODED:-AdaptiveHistory%402026}@postgres:5432/${POSTGRES_DB:-adaptive_history_db}
-      - REDIS_URL=redis://redis:6379/0
-      - CELERY_BROKER_URL=redis://redis:6379/1
-      - CELERY_RESULT_BACKEND=redis://redis:6379/2
-      - AI_ENGINE_URL=http://ai-engine:8001
-    depends_on:
-      - core-service
-      - redis
-    networks:
-      - adaptive_net
-
-  # =========================================================================
-  # 5. AI Engine Service (PyTorch GKT/SAKT, IRT CAT Engine, Vector Search)
-  # =========================================================================
-=======
     environment: *backend-env
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
@@ -114,18 +65,9 @@ services:
       timeout: 5s
       retries: 15
       start_period: 30s
->>>>>>> ed48c28f4f4389857470c8a511c1743982f658b8
   ai-engine:
     build: ./services/ai-engine
     restart: unless-stopped
-<<<<<<< HEAD
-    environment:
-      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-adaptive_admin}:${POSTGRES_PASSWORD_URLENCODED:-AdaptiveHistory%402026}@postgres:5432/${POSTGRES_DB:-adaptive_history_db}
-      - REDIS_URL=redis://redis:6379/0
-      - PORT=8001
-    ports:
-      - "8001:8001"
-=======
     ports: ["127.0.0.1:8001:8001"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/ready', timeout=4)"]
@@ -140,7 +82,6 @@ services:
     restart: unless-stopped
     environment: *backend-env
     command: ["celery", "-A", "src.workers.celery_app", "worker", "--loglevel=info", "--concurrency=2"]
->>>>>>> ed48c28f4f4389857470c8a511c1743982f658b8
     depends_on:
       core-service: {condition: service_healthy}
       redis: {condition: service_healthy}
@@ -152,20 +93,6 @@ services:
   frontend-shell:
     <<: *web
     build:
-<<<<<<< HEAD
-      context: .
-      dockerfile: apps/shell/Dockerfile
-    container_name: adaptive_frontend_shell
-    restart: unless-stopped
-    ports:
-      - "3000:3000"
-    environment:
-      - VITE_CORE_API_URL=http://localhost:8000
-      - VITE_AI_ENGINE_URL=http://localhost:8001
-    networks:
-      - adaptive_net
-
-=======
       <<: *frontend-build
       args:
         APP: shell
@@ -193,7 +120,6 @@ services:
       <<: *frontend-build
       args: {APP: mfe-admin}
     ports: ["127.0.0.1:3003:80"]
->>>>>>> ed48c28f4f4389857470c8a511c1743982f658b8
 volumes:
   postgres_data:
   redis_data:

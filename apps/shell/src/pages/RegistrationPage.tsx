@@ -1,6 +1,7 @@
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import { ChevronRight, Menu, X } from 'lucide-react';
 import type { UserRole } from '@adaptive-history/shared-types';
+import { api } from '../auth';
 import { SectionPanel } from '../components/SectionPanel';
 import './HomePage.css';
 import './RegistrationPage.css';
@@ -25,6 +26,8 @@ const navItems = [['Trang chủ', 'home'], ['Chương trình', 'curriculum'], ['
 export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavigateHome }: RegistrationPageProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notice, setNotice] = useState('');
+  const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
   const navigate = (target: string) => {
     setMenuOpen(false);
     if (target === 'home') { onHome(); return; }
@@ -32,14 +35,25 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
     if (target === 'portals') { onOpenPortal('STUDENT'); return; }
     onNavigateHome(target);
   };
-  const register = (event: FormEvent<HTMLFormElement>) => {
+  const register = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    setError(false);
+    const data = new FormData(form);
     if (data.get('password') !== data.get('confirmPassword')) {
+      setError(true);
       setNotice('Mật khẩu xác nhận chưa khớp. Vui lòng kiểm tra lại.');
       return;
     }
-    setNotice('Thông tin đã được kiểm tra ở giao diện. Tạo tài khoản sẽ khả dụng khi dịch vụ đăng ký được kết nối.');
+    setBusy(true);
+    try {
+      const email = String(data.get('email') || '').trim();
+      const username = String(data.get('username') || '').trim();
+      await api('/auth/register', { method: 'POST', body: JSON.stringify({ full_name: data.get('fullName'), username, email, class_code: data.get('classCode'), password: data.get('password') }) });
+      setNotice('Tạo tài khoản thành công. Chọn Đăng nhập để tiếp tục.');
+      form.reset();
+    } catch (cause) { setError(true); setNotice(cause instanceof Error ? cause.message : 'Không thể tạo tài khoản'); }
+    finally { setBusy(false); }
   };
 
   return (
@@ -58,18 +72,19 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
                   <label>Họ và tên*<input name="fullName" placeholder="Nguyễn Minh Anh" required /></label>
                   <label>Mã lớp*<input name="classCode" placeholder="ND-12A1-2026" required /><small>Nhập mã lớp do giáo viên cung cấp.</small></label>
                   <label>Email*<input name="email" type="email" placeholder="minhanh@nguyendv.edu.vn" required /></label>
-                  <div className="registration-class-hint"><strong>Mã lớp hợp lệ sẽ hiển thị thông tin lớp và giáo viên phụ trách.</strong><b>Vai trò: HỌC SINH</b><span>Em được truy cập bài học, bản đồ tri thức cá nhân, kiểm tra thích ứng và các chức năng hỗ trợ giáo viên cho phép.</span><small>Thông tin lớp sẽ được kiểm tra trước khi tài khoản được tạo.</small></div>
+                  <label>Tên đăng nhập*<input name="username" minLength={3} maxLength={50} autoComplete="username" placeholder="minhanh" required /></label>
+                  <div className="registration-class-hint"><strong>Mã lớp hợp lệ là điều kiện để tạo tài khoản.</strong><b>Vai trò: HỌC SINH</b><span>Em được truy cập bài học, bản đồ tri thức cá nhân, kiểm tra thích ứng và các chức năng hỗ trợ giáo viên cho phép.</span><small>Thông tin lớp sẽ được kiểm tra trước khi tài khoản được tạo.</small></div>
                   <label>Mật khẩu*<input name="password" type="password" minLength={8} placeholder="Ít nhất 8 ký tự" required /><small>Ít nhất 8 ký tự, gồm chữ và số.</small></label>
                   <label>Xác nhận mật khẩu*<input name="confirmPassword" type="password" minLength={8} placeholder="Nhập lại mật khẩu" required /></label>
                 </div>
                 <label className="registration-terms"><input type="checkbox" required /> Tôi đồng ý với Điều khoản sử dụng và Chính sách bảo mật.</label>
-                <div className="registration-actions"><button className="history-button history-button--solid" type="submit">Tạo tài khoản</button><button className="history-button history-button--outline" type="button" onClick={onLogin}>Đã có tài khoản? Đăng nhập</button></div>
-                {notice && <p className={`registration-notice ${notice.includes('chưa khớp') ? 'is-error' : ''}`} role="status">{notice}</p>}
+                <div className="registration-actions"><button className="history-button history-button--solid" type="submit" disabled={busy}>{busy ? 'Đang tạo…' : 'Tạo tài khoản'}</button><button className="history-button history-button--outline" type="button" onClick={onLogin}>Đã có tài khoản? Đăng nhập</button></div>
+                {notice && <p className={`registration-notice ${error ? 'is-error' : ''}`} role={error ? 'alert' : 'status'}>{notice}</p>}
               </form>
             </SectionPanel>
             <SectionPanel title="Sau khi đăng ký" className="registration-next">
-              <ol><li>Xác minh email</li><li>Vào lớp 12A1</li><li>Khám phá bản đồ tri thức</li></ol>
-              <p>Kiểm tra địa chỉ email thường xuyên để biết hướng dẫn tiếp theo. Em chỉ xem được lớp mình khi được giáo viên xác nhận.</p>
+              <ol><li>Tạo tài khoản</li><li>Đăng nhập</li><li>Khám phá bản đồ tri thức</li></ol>
+              <p>Sau khi tạo tài khoản, em có thể đăng nhập bằng tên đăng nhập hoặc email vừa đăng ký.</p>
               <div className="registration-next__note">Email đã tồn tại? Chọn đăng nhập hoặc khôi phục mật khẩu thay vì tạo tài khoản mới.</div>
             </SectionPanel>
           </div>

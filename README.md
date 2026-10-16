@@ -88,7 +88,7 @@ Chỉ với 1 câu lệnh duy nhất bằng Docker Compose:
 ```bash
 docker compose up -d --build
 ```
-- **Frontend Portal:** [http://localhost:3000](http://localhost:3000) (Demo tài khoản: `hocsinh1`, `giaovien1`, `admin` / pass: `123456`)
+- **Frontend Portal:** [http://localhost:3000](http://localhost:3000) (Demo tài khoản: `hocsinh1`, `giaovien1`, `admin` / pass: `secret`)
 - **API Swagger Core:** [http://localhost:8000/docs](http://localhost:8000/docs)
 - **AI Engine Swagger:** [http://localhost:8001/docs](http://localhost:8001/docs)
 

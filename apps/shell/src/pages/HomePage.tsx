@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type FormEvent } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { ArrowRight, BookOpen, Camera, ChevronRight, Map, Menu, X } from 'lucide-react';
 import { SectionPanel } from '../components/SectionPanel';
 import './HomePage.css';
@@ -39,19 +39,14 @@ const artifacts = ['Hầm De Castries • Điện Biên', 'Pháo cao xạ 37mm �
 export default function HomePage({ onOpenPortal, onOpenLogin }: HomePageProps) {
   const [modal, setModal] = useState<{ title: string; description: string; login?: boolean } | null>(null);
   const [mobileNav, setMobileNav] = useState(false);
-  const [loginMessage, setLoginMessage] = useState('');
   const [imageName, setImageName] = useState('');
 
   const openInfo = (title: string, description: string) => setModal({ title, description });
-  const openLogin = () => { setLoginMessage(''); setModal({ title: 'Đăng nhập cổng học tập', description: 'Đăng nhập theo vai trò được cấp.', login: true }); };
+  const openLogin = onOpenLogin;
   const handleNav = (target: string) => {
     setMobileNav(false);
     if (target === 'login') { onOpenLogin(); return; }
     document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-  const handleLogin = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setLoginMessage('Biểu mẫu giao diện đã được kiểm tra. Đăng nhập chưa kết nối dịch vụ xác thực.');
   };
 
   return (
@@ -193,7 +188,7 @@ export default function HomePage({ onOpenPortal, onOpenLogin }: HomePageProps) {
         <div><h3>Ba cổng • Một hành trình tri thức</h3><p>Học sinh • Giáo viên • Quản trị viên</p><p>Giao diện minh họa cho hoạt động học tập</p></div>
       </footer>
 
-      {modal && <div className="history-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setModal(null); }}><section className="history-modal" role="dialog" aria-modal="true" aria-labelledby="history-modal-title"><button className="history-modal__close" onClick={() => setModal(null)} aria-label="Đóng"><X /></button><span className="history-tag">HÀNH TRÌNH LỊCH SỬ VIỆT NAM</span><h2 id="history-modal-title">{modal.title}</h2><p>{modal.description}</p>{modal.login ? <form className="history-login-form" onSubmit={handleLogin}><label>Email<input type="email" required placeholder="ten@truong.edu.vn" /></label><label>Mật khẩu<input type="password" required minLength={6} placeholder="Nhập mật khẩu" /></label><button className="history-button history-button--solid" type="submit">Tiếp tục</button>{loginMessage && <p className="history-login-message" role="status">{loginMessage}</p>}</form> : <button className="history-button history-button--solid" onClick={() => setModal(null)}><BookOpen size={17} /> Đã hiểu</button>}</section></div>}
+      {modal && <div className="history-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setModal(null); }}><section className="history-modal" role="dialog" aria-modal="true" aria-labelledby="history-modal-title"><button className="history-modal__close" onClick={() => setModal(null)} aria-label="Đóng"><X /></button><span className="history-tag">HÀNH TRÌNH LỊCH SỬ VIỆT NAM</span><h2 id="history-modal-title">{modal.title}</h2><p>{modal.description}</p><button className="history-button history-button--solid" onClick={() => setModal(null)}><BookOpen size={17} /> Đã hiểu</button></section></div>}
     </div>
   );
 }

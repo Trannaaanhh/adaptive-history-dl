@@ -1,13 +1,3 @@
-<<<<<<< HEAD
-**/node_modules
-**/dist
-.git
-.env
-.venv
-docs
-data
-services
-=======
 .git
 **/node_modules
 **/dist
@@ -15,4 +5,4 @@ services
 **/.venv
 .env
 data/backups
->>>>>>> ed48c28f4f4389857470c8a511c1743982f658b8
+.npm-cache
