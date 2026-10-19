@@ -1,18 +1,10 @@
 FROM python:3.11-slim
-
-WORKDIR /app
-
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    libpq-dev \
-    curl \
-    && rm -rf /var/lib/apt/lists/*
-
-COPY requirements.txt .
+WORKDIR /workspace/services/core-service
+COPY services/core-service/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
-
-COPY . .
-
+COPY services/core-service/ ./
+COPY scripts/ /workspace/scripts/
+COPY data/ /workspace/data/
+ENV PYTHONUNBUFFERED=1
 EXPOSE 8000
-
-CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+CMD ["python", "bootstrap.py"]

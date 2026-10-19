@@ -3,12 +3,29 @@ from pydantic import BaseModel
 from typing import List, Dict, Any, Tuple, Optional
 from src.irt.cat_engine import IRTEngine3PL
 from src.guardrails.safety_checker import HistoricalSafetyGuardrails
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+import math
 
 app = FastAPI(
     title="Adaptive History DL - AI & Deep Learning Engine",
     version="1.0.0",
     description="Microservice AI: Động cơ IRT 3PL CAT, Deep Knowledge Tracing, Visual RAG & Guardrails (PTIT)"
 )
+
+app.add_middleware(CORSMiddleware, allow_origins=[
+    f'http://{host}:{port}' for host in ('localhost','127.0.0.1') for port in range(3000,3004)
+], allow_methods=['GET'], allow_headers=['*'])
+
+@app.get('/ready')
+async def readiness():
+    # IRT and regex guardrails do not currently depend on a database or GPU.
+    try:
+        theta, se = IRTEngine3PL.update_ability_eap([])
+        ready = math.isfinite(theta) and math.isfinite(se)
+    except Exception:
+        ready = False
+    return JSONResponse({'status': 'READY' if ready else 'NOT_READY', 'checks': {'irt': ready}}, status_code=200 if ready else 503)
 
 class EvaluateIRTRequest(BaseModel):
     current_theta: float

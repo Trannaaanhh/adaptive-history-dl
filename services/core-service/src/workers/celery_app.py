@@ -24,6 +24,8 @@ def recalculate_student_mastery(student_id: str, topic_id: str):
     Task chạy ngầm: Gom toàn bộ log tương tác của học sinh để cập nhật
     điểm số thành thạo bằng mô hình Deep Knowledge Tracing (PyTorch)
     """
-    print(f"[CELERY] Bắt đầu gom batch log và suy luận KT cho student {student_id}, topic {topic_id}")
-    # Gọi AI Engine :8001/predict-mastery
-    return {"status": "SUCCESS", "student_id": student_id, "topic_id": topic_id}
+    raise NotImplementedError('Knowledge Tracing được triển khai ở Tuần 6; chưa tính mastery.')
+
+@celery_app.task(name='tasks.ping')
+def ping(marker: str):
+    return {'status': 'OK', 'marker': marker}

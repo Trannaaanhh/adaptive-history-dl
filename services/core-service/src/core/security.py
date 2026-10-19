@@ -1,8 +1,15 @@
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Union, Any
+from uuid import UUID
+from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 from jose import jwt
 from passlib.context import CryptContext
 from src.core.config import settings
+from src.core.database import get_db
+from src.models.entities import User
 
 # Khởi tạo đối tượng mã hóa bcrypt
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -44,3 +51,28 @@ def decode_token(token: str) -> Optional[dict]:
         return payload
     except Exception:
         return None
+
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
+
+
+async def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: AsyncSession = Depends(get_db),
+) -> User:
+    payload = decode_token(token)
+    subject = payload.get("sub") if payload and payload.get("type") == "access" else None
+    try:
+        user_id = UUID(subject)
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Phiên đăng nhập không hợp lệ.", headers={"WWW-Authenticate": "Bearer"})
+    user = await db.scalar(select(User).where(User.id == user_id))
+    if user is None or not user.is_active:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Tài khoản không hợp lệ hoặc đã bị khóa.", headers={"WWW-Authenticate": "Bearer"})
+    return user
+
+
+async def require_teacher(user: User = Depends(get_current_user)) -> User:
+    if user.role != "TEACHER":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Bạn không có quyền thực hiện thao tác này.")
+    return user

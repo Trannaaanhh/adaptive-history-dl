@@ -1,6 +1,16 @@
 import os
 from pydantic_settings import BaseSettings
 from typing import List
+from sqlalchemy.engine import URL
+
+def database_url(driver: str) -> str:
+    return URL.create(driver,
+        username=os.getenv('POSTGRES_USER', 'adaptive_admin'),
+        password=os.getenv('POSTGRES_PASSWORD', 'AdaptiveHistory@2026'),
+        host=os.getenv('POSTGRES_HOST', 'localhost'),
+        port=int(os.getenv('POSTGRES_PORT', '5432')),
+        database=os.getenv('POSTGRES_DB', 'adaptive_history_db')
+    ).render_as_string(hide_password=False)
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "Adaptive History DL - Core API Service"
@@ -13,11 +23,11 @@ class Settings(BaseSettings):
     # Database
     DATABASE_URL: str = os.getenv(
         "DATABASE_URL", 
-        "postgresql+asyncpg://adaptive_admin:AdaptiveHistory@2026@localhost:5432/adaptive_history_db"
+        database_url('postgresql+asyncpg')
     )
     SYNC_DATABASE_URL: str = os.getenv(
         "SYNC_DATABASE_URL", 
-        "postgresql://adaptive_admin:AdaptiveHistory@2026@localhost:5432/adaptive_history_db"
+        database_url('postgresql+psycopg2')
     )
     
     # Redis & Celery
