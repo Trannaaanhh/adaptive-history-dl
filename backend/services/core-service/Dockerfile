@@ -1,0 +1,10 @@
+FROM python:3.11-slim
+WORKDIR /workspace/backend/services/core-service
+COPY backend/services/core-service/requirements.txt ./requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+COPY backend/services/core-service/ ./
+COPY backend/scripts/ /workspace/backend/scripts/
+COPY backend/data/ /workspace/backend/data/
+ENV PYTHONUNBUFFERED=1
+EXPOSE 8000
+CMD ["python", "bootstrap.py"]

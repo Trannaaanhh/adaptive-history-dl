@@ -13,7 +13,7 @@ x-backend-env: &backend-env
   ENVIRONMENT: development
 x-frontend-build: &frontend-build
   context: .
-  dockerfile: apps/shell/Dockerfile
+  dockerfile: frontend/apps/shell/Dockerfile
 x-web: &web
   restart: unless-stopped
   healthcheck:
@@ -24,7 +24,7 @@ x-web: &web
 
 services:
   postgres:
-    build: ./services/database
+    build: ./backend/services/database
     image: adaptive-history-postgres:16-postgis-pgvector
     restart: unless-stopped
     environment:
@@ -51,7 +51,7 @@ services:
   core-service:
     build:
       context: .
-      dockerfile: services/core-service/Dockerfile
+      dockerfile: backend/services/core-service/Dockerfile
     image: adaptive-history-core:week3
     restart: unless-stopped
     environment: *backend-env
@@ -66,7 +66,7 @@ services:
       retries: 15
       start_period: 30s
   ai-engine:
-    build: ./services/ai-engine
+    build: ./backend/services/ai-engine
     restart: unless-stopped
     ports: ["127.0.0.1:8001:8001"]
     healthcheck:
@@ -78,7 +78,7 @@ services:
     image: adaptive-history-core:week3
     build:
       context: .
-      dockerfile: services/core-service/Dockerfile
+      dockerfile: backend/services/core-service/Dockerfile
     restart: unless-stopped
     environment: *backend-env
     command: ["celery", "-A", "src.workers.celery_app", "worker", "--loglevel=info", "--concurrency=2"]
