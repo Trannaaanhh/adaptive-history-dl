@@ -22,15 +22,15 @@ if (role === 'STUDENT' && (activeTab === 'review' || activeTab === 'review-3min'
 if (role === 'STUDENT' && (activeTab === 'scanner' || activeTab === 'scan')) return <ArtifactScannerPage onNavigate={onNavigate} />;
 if (role === 'STUDENT' && (activeTab === 'chat' || activeTab === 'tutor' || activeTab === 'companion')) return <HistoryChatPage onNavigate={onNavigate} />;
 if (role === 'STUDENT' && (activeTab === 'notebook' || activeTab === 'notes')) return <StudyNotebookPage onNavigate={onNavigate} />;
-return <div data-remote="mfe-portal"><p role="note" style={{marginBottom:16}}>Bản xem trước Tuần 3 · Số liệu minh họa</p>
+return <div data-remote="mfe-portal"><p role="note" style={{marginBottom:16, color: '#2E7D32', fontWeight: 600}}>Hệ thống Học tập Thích ứng • Kết nối trực tiếp CSDL</p>
           {/* VIEW: STUDENT - KNOWLEDGE TREE */}
           {role === 'STUDENT' && activeTab === 'map' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
               <div className="glass-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
-                  <h2 style={{ fontSize: '1.25rem', marginBottom: 6 }}>Bản Đồ Cây Tri Thức — bản xem trước</h2>
+                  <h2 style={{ fontSize: '1.25rem', marginBottom: 6 }}>Bản Đồ Cây Tri Thức Lịch Sử</h2>
                   <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>
-                    Các nút tự động đổi màu theo mức độ thành thạo minh họa bằng dữ liệu mẫu: 
+                    Các nút tri thức cập nhật theo độ thuần thục thực tế từ CSDL: 
                     🟢 Đã vững (&ge;80%) &nbsp;|&nbsp; 🟡 Cần ôn (60-79%) &nbsp;|&nbsp; 🔴 Hổng kiến thức (&lt;60%) &nbsp;|&nbsp; ⚪ Chưa mở khóa
                   </p>
                 </div>

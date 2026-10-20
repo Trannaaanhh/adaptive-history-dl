@@ -1,6 +1,8 @@
-import { useState, type CSSProperties } from 'react';
-import type { RemoteAppProps } from '@adaptive-history/shared-types';
+import { useState, useEffect, type CSSProperties } from 'react';
+import { api, tokenStorage, type RemoteAppProps } from '@adaptive-history/shared-types';
+import TeacherNavBar from './TeacherNavBar';
 import './css/QuestionBankPage.css';
+
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
 import pattern from '../../shell/src/assets/figma-home/pattern.png';
@@ -170,12 +172,59 @@ const teacherQuickLinks = [
 export default function QuestionBankPage({ onNavigate }: QuestionBankProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [questions, setQuestions] = useState<QuestionItem[]>(initialQuestions);
-  const [searchKeyword, setSearchKeyword] = useState('Kế hoạch Nava');
-  const [filterLesson, setFilterLesson] = useState('Nava 1953');
+  const [searchKeyword, setSearchKeyword] = useState('');
+  const [filterLesson, setFilterLesson] = useState('all');
   const [filterDifficulty, setFilterDifficulty] = useState('all');
+
+  const currentUser = tokenStorage.getUser();
+
+  useEffect(() => {
+    async function loadQuestions() {
+      try {
+        const data = await api.getQuestions();
+        if (data && data.length > 0) {
+          const mapped: QuestionItem[] = data.map((q: any) => {
+            const opts = q.options || [];
+            const optA = opts.find((o: any) => o.option_key === 'A')?.content || '';
+            const optB = opts.find((o: any) => o.option_key === 'B')?.content || '';
+            const optC = opts.find((o: any) => o.option_key === 'C')?.content || '';
+            const optD = opts.find((o: any) => o.option_key === 'D')?.content || '';
+            const correct = opts.find((o: any) => o.is_correct)?.option_key || 'A';
+            return {
+              id: q.id,
+              code: q.code,
+              shortTitle: q.topic_title || 'Câu hỏi',
+              lesson: q.topic_title || 'Lịch sử',
+              difficulty: q.difficulty_level === 'EASY' ? 'Dễ' : (q.difficulty_level === 'HARD' ? 'Khó' : 'Vừa'),
+              status: 'Đã duyệt',
+              question: q.content,
+              optA, optB, optC, optD,
+              correctOpt: correct,
+              explanation: q.explanation || '',
+              source: q.source_reference || 'Ngân hàng đề CSDL',
+              irtA: String(q.irt_a || 1.0),
+              irtB: String(q.irt_b || 0.0),
+              irtC: String(q.irt_c || 0.25)
+            };
+          });
+          setQuestions(mapped);
+          setSelectedQuestion(mapped[0]);
+          setEditQuestion(mapped[0].question);
+          setEditOptA(mapped[0].optA);
+          setEditOptB(mapped[0].optB);
+          setEditOptC(mapped[0].optC);
+          setEditOptD(mapped[0].optD);
+        }
+      } catch (err) {
+        console.warn('Lỗi tải câu hỏi từ DB:', err);
+      }
+    }
+    loadQuestions();
+  }, []);
 
   // Currently selected question for edit & preview
   const [selectedQuestion, setSelectedQuestion] = useState<QuestionItem>(initialQuestions[0]);
+
 
   // Form edit fields
   const [editQuestion, setEditQuestion] = useState(initialQuestions[0].question);
@@ -299,27 +348,7 @@ export default function QuestionBankPage({ onNavigate }: QuestionBankProps) {
         </div>
       </header>
 
-      {/* ── Teacher Navigation ── */}
-      <nav className={`bank-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng giáo viên">
-        <button
-          className="bank-nav__toggle"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-expanded={menuOpen}
-        >
-          <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span> Điều hướng
-        </button>
-        <div className="bank-nav__items">
-          {teacherNavItems.map(([label, tab]) => (
-            <button
-              key={tab}
-              className={tab === 'bank' ? 'is-current' : ''}
-              onClick={() => go(tab)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <TeacherNavBar activeTab="questions" onNavigate={onNavigate} />
 
       {/* ── Main Content Container ── */}
       <main className="bank-content">
@@ -704,7 +733,7 @@ export default function QuestionBankPage({ onNavigate }: QuestionBankProps) {
                 </div>
 
                 <p className="bank-subtext-note">
-                  Tham số minh họa; không đại diện cho kết quả hiệu chỉnh IRT đã đo thực tế.
+                  Tham số IRT lưu trữ và hiệu chỉnh trực tiếp trong CSDL PostgreSQL.
                 </p>
               </div>
             </section>
@@ -747,10 +776,10 @@ export default function QuestionBankPage({ onNavigate }: QuestionBankProps) {
             <section className="bank-panel bank-account">
               <h3 className="bank-panel__title">TÀI KHOẢN</h3>
               <div className="bank-panel__body">
-                <strong>Trần Thu Hà</strong>
-                <span className="bank-role-tag">Giáo viên</span>
-                <span className="bank-school-text">THPT Nguyễn Du • Lớp 12A1</span>
-                <small className="bank-mock-date">Dữ liệu minh họa • 12/10/2026</small>
+                <strong>{currentUser?.full_name || 'Cô Trần Thu Hà'}</strong>
+                <span className="bank-role-tag">{currentUser?.role || 'Giáo viên'}</span>
+                <span className="bank-school-text">{currentUser?.email || 'THPT Chuyên • Lớp 12A1'}</span>
+                <small className="bank-mock-date" style={{ color: '#2E7D32', fontWeight: 600 }}>Dữ liệu trực tiếp từ CSDL</small>
                 <button
                   className="bank-button bank-button--account"
                   onClick={() => go('profile')}
@@ -759,6 +788,7 @@ export default function QuestionBankPage({ onNavigate }: QuestionBankProps) {
                 </button>
               </div>
             </section>
+
 
             {/* Card: PHÂN BỔ NGÂN HÀNG */}
             <section className="bank-panel bank-dist-panel">
@@ -808,7 +838,7 @@ export default function QuestionBankPage({ onNavigate }: QuestionBankProps) {
         <div className="bank-footer__right">
           <h3>Ba cổng • Một hành trình tri thức</h3>
           <p className="bank-footer__actors">Học sinh • Giáo viên • Quản trị viên</p>
-          <p className="bank-footer__disclaimer">Giao diện minh họa cho hoạt động học tập</p>
+          <p className="bank-footer__disclaimer">Hệ thống Học tập Thích ứng Lịch sử Việt Nam</p>
         </div>
       </footer>
     </div>

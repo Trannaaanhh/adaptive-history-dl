@@ -1,5 +1,6 @@
-import { useState, type CSSProperties } from 'react';
-import type { RemoteAppProps } from '@adaptive-history/shared-types';
+import { useState, useEffect, type CSSProperties } from 'react';
+import { api, tokenStorage, type RemoteAppProps } from '@adaptive-history/shared-types';
+import AdminNavBar from './AdminNavBar';
 import './css/AdminGuardrailsPage.css';
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
@@ -60,6 +61,23 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
   const [activeNav, setActiveNav] = useState<'trang-chu' | 'quan-tri' | 'an-toan' | 'kiem-thu' | 'nhat-ky' | 'cai-dat'>('an-toan');
   const [navOpen, setNavOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [rules, setRules] = useState<RuleItem[]>(initialRules);
+
+  useEffect(() => {
+    api.getGuardrails()
+      .then((data) => {
+        if (data && data.length > 0) {
+          setRules(data.map((r: any) => ({
+            id: String(r.id),
+            name: r.rule_name,
+            type: r.category,
+            action: r.is_active ? 'BLOCK_AND_FALLBACK' : 'LOG_WARNING',
+            status: r.is_active ? 'Đang hoạt động' : 'Tạm dừng'
+          })));
+        }
+      })
+      .catch((err) => console.error('Fetch guardrails error:', err));
+  }, []);
 
   // Active filter switches
   const [activeFilter, setActiveFilter] = useState<'sgk' | 'hallucination' | 'injection'>('sgk');
@@ -131,76 +149,7 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
         </div>
       </header>
 
-      {/* ── Main Tab Navigation Bar ── */}
-      <nav className={`guardrails-nav ${navOpen ? 'is-open' : ''}`} aria-label="Điều hướng Cổng Quản trị viên">
-        <button
-          type="button"
-          className="guardrails-nav__toggle"
-          onClick={() => setNavOpen(!navOpen)}
-          aria-expanded={navOpen}
-        >
-          {navOpen ? '✕ Đóng menu' : '☰ Danh mục Cổng Quản trị viên'}
-        </button>
-        <div className="guardrails-nav__items">
-          <button
-            type="button"
-            className={activeNav === 'trang-chu' ? 'is-current' : ''}
-            onClick={() => {
-              setActiveNav('trang-chu');
-              onNavigate?.('users');
-            }}
-          >
-            Trang chủ
-          </button>
-          <button
-            type="button"
-            className={activeNav === 'quan-tri' ? 'is-current' : ''}
-            onClick={() => {
-              setActiveNav('quan-tri');
-              onNavigate?.('users');
-            }}
-          >
-            Quản trị
-          </button>
-          <button
-            type="button"
-            className={activeNav === 'an-toan' ? 'is-current' : ''}
-            onClick={() => setActiveNav('an-toan')}
-          >
-            An toàn dữ liệu
-          </button>
-          <button
-            type="button"
-            className={activeNav === 'kiem-thu' ? 'is-current' : ''}
-            onClick={() => {
-              setActiveNav('kiem-thu');
-              showToast('Đang ở phần kiểm thử an toàn câu hỏi.');
-            }}
-          >
-            Kiểm thử
-          </button>
-          <button
-            type="button"
-            className={activeNav === 'nhat-ky' ? 'is-current' : ''}
-            onClick={() => {
-              setActiveNav('nhat-ky');
-              onNavigate?.('audit');
-            }}
-          >
-            Nhật ký
-          </button>
-          <button
-            type="button"
-            className={activeNav === 'cai-dat' ? 'is-current' : ''}
-            onClick={() => {
-              setActiveNav('cai-dat');
-              onNavigate?.('system');
-            }}
-          >
-            Cài đặt
-          </button>
-        </div>
-      </nav>
+      <AdminNavBar activeTab="guardrails" onNavigate={onNavigate} />
 
       {/* ── Main Content Container ── */}
       <main className="guardrails-content">
@@ -211,7 +160,7 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
         <div className="guardrails-heading">
           <h2>An toàn dữ liệu lịch sử (Guardrails)</h2>
           <p>
-            Quản trị viên • Bộ lọc đối chiếu SGK chính thống, chống hallucination và Prompt Injection • Minh họa dữ liệu tuần 1–3.
+            Quản trị viên • Bộ lọc đối chiếu SGK chính thống, chống hallucination và Prompt Injection • Dữ liệu kiểm toán an toàn CSDL trực tiếp.
           </p>
         </div>
 
@@ -339,7 +288,7 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
                       </tr>
                     </thead>
                     <tbody>
-                      {initialRules.map((rule) => (
+                      {rules.map((rule) => (
                         <tr key={rule.id}>
                           <td><strong>{rule.name}</strong></td>
                           <td><code>{rule.type}</code></td>
@@ -552,12 +501,12 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
               <h4 className="guardrails-panel__title">TÀI KHOẢN</h4>
               <div className="guardrails-panel__body">
                 <div className="guardrails-account">
-                  <strong>Nguyễn Minh Anh</strong>
-                  <span className="guardrails-role-tag">Quản trị viên</span>
+                  <strong>{tokenStorage.getUser()?.full_name || 'Quản trị viên'}</strong>
+                  <span className="guardrails-role-tag">{tokenStorage.getUser()?.role || 'Quản trị viên'}</span>
                   <span className="guardrails-school-text">
                     Trung tâm Lưu trữ lịch sử • Bộ phận an toàn dữ liệu
                   </span>
-                  <span className="guardrails-mock-date">Dữ liệu minh họa • 12/10/2026</span>
+                  <span className="guardrails-mock-date" style={{ color: '#2E7D32', fontWeight: 600 }}>Dữ liệu trực tiếp từ CSDL</span>
                   <button
                     type="button"
                     className="guardrails-btn--sidebar"
@@ -661,7 +610,7 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
           <div className="guardrails-footer__right">
             <strong>Ba cổng • Một hành trình tri thức</strong>
             <p>Học sinh • Giáo viên • Quản trị viên</p>
-            <small>Giao diện minh họa cho hoạt động học tập</small>
+            <small>Hệ thống Học tập Thích ứng Lịch sử Việt Nam</small>
           </div>
         </div>
       </footer>

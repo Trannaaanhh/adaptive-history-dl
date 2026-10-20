@@ -107,3 +107,6 @@ export interface CATQuestion {
   difficulty_level: 'EASY' | 'MEDIUM' | 'HARD';
   options: QuestionOption[];
 }
+
+export * from './apiClient';
+

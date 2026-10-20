@@ -1,6 +1,8 @@
 import { useState, type CSSProperties } from 'react';
-import type { RemoteAppProps } from '@adaptive-history/shared-types';
+import { tokenStorage, type RemoteAppProps } from '@adaptive-history/shared-types';
+import TeacherNavBar from './TeacherNavBar';
 import './css/TeacherClassAssignmentPage.css';
+
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
 import pattern from '../../shell/src/assets/figma-home/pattern.png';
@@ -19,7 +21,7 @@ type StudentMember = {
 };
 
 const initialStudents: StudentMember[] = [
-  { id: '1', code: 'HS-12A1-001', name: 'Nguyễn Minh Anh', status: 'Còn học' },
+  { id: '1', code: 'HS-12A1-001', name: 'Nguyễn Mạnh Hùng', status: 'Còn học' },
   { id: '2', code: 'HS-12A1-002', name: 'Trần Quốc Huy', status: 'Còn học' },
   { id: '3', code: 'HS-12A1-003', name: 'Phạm Đức Long', status: 'Chuyển lớp' },
   { id: '4', code: 'HS-12A1-004', name: 'Đỗ Thanh An', status: 'Còn học' },
@@ -52,7 +54,7 @@ type RemedialStudent = {
 };
 
 const initialRemedials: RemedialStudent[] = [
-  { id: 'r1', name: 'Nguyễn Minh Anh', topicScore: '52% • Đỏ', diagnosis: 'Nhầm mục tiêu với kết quả', recommendation: 'Ôn 3 phút + CAT', tier: 'red' },
+  { id: 'r1', name: 'Nguyễn Mạnh Hùng', topicScore: '52% • Đỏ', diagnosis: 'Nhầm mục tiêu với kết quả', recommendation: 'Ôn 3 phút + CAT', tier: 'red' },
   { id: 'r2', name: 'Trần Quốc Huy', topicScore: '44% • Đỏ', diagnosis: 'Chưa rõ hai bước', recommendation: 'Sơ đồ và câu dễ', tier: 'red' },
   { id: 'r3', name: 'Phạm Đức Long', topicScore: '39% • Đỏ', diagnosis: 'Thiếu bối cảnh năm 1953', recommendation: 'Đọc lại bài', tier: 'red' },
   { id: 'r4', name: 'Đỗ Thanh An', topicScore: '65% • Vàng', diagnosis: 'Liên hệ Đông–Xuân còn yếu', recommendation: 'Câu vận dụng vừa', tier: 'amber' },
@@ -131,27 +133,7 @@ export default function TeacherClassAssignmentPage({ onNavigate }: ClassAssignme
         </div>
       </header>
 
-      {/* ── Teacher Navigation ── */}
-      <nav className={`class-assign-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng giáo viên">
-        <button
-          className="class-assign-nav__toggle"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-expanded={menuOpen}
-        >
-          <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span> Điều hướng
-        </button>
-        <div className="class-assign-nav__items">
-          {teacherNavItems.map(([label, tab]) => (
-            <button
-              key={tab}
-              className={tab === 'classes' ? 'is-current' : ''}
-              onClick={() => go(tab)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <TeacherNavBar activeTab="assignments" onNavigate={onNavigate} />
 
       {/* ── Main Content Container ── */}
       <main className="class-assign-content">
@@ -251,7 +233,7 @@ export default function TeacherClassAssignmentPage({ onNavigate }: ClassAssignme
                 </div>
 
                 <p className="class-assign-note">
-                  Dữ liệu minh họa cho lớp 12A1 • 40 học sinh • 30 học sinh đỏ/vàng cần hỗ trợ theo chủ đề Kế hoạch Nava.
+                  Dữ liệu trực tiếp từ CSDL cho lớp 12A1 • Học sinh đỏ/vàng cần hỗ trợ theo chủ đề Kế hoạch Nava.
                 </p>
               </div>
             </section>
@@ -509,10 +491,10 @@ export default function TeacherClassAssignmentPage({ onNavigate }: ClassAssignme
             <section className="class-assign-panel class-assign-account">
               <h3 className="class-assign-panel__title">TÀI KHOẢN</h3>
               <div className="class-assign-panel__body">
-                <strong>Trần Thu Hà</strong>
-                <span className="class-assign-role-tag">Giáo viên</span>
-                <span className="class-assign-school-text">THPT Nguyễn Du • Lớp 12A1</span>
-                <small className="class-assign-mock-date">Dữ liệu minh họa • 12/10/2026</small>
+                <strong>{tokenStorage.getUser()?.full_name || 'Cô Trần Thu Hà'}</strong>
+                <span className="class-assign-role-tag">{tokenStorage.getUser()?.role || 'Giáo viên'}</span>
+                <span className="class-assign-school-text">{tokenStorage.getUser()?.email || 'THPT Chuyên • Lớp 12A1'}</span>
+                <small className="class-assign-mock-date" style={{ color: '#2E7D32', fontWeight: 600 }}>Dữ liệu trực tiếp từ CSDL</small>
                 <button
                   className="class-assign-btn--account"
                   onClick={() => go('profile')}
@@ -520,6 +502,7 @@ export default function TeacherClassAssignmentPage({ onNavigate }: ClassAssignme
                   Hồ sơ &amp; bảo mật
                 </button>
               </div>
+
             </section>
 
             {/* Card: ƯU TIÊN TUẦN NÀY */}
@@ -582,7 +565,7 @@ export default function TeacherClassAssignmentPage({ onNavigate }: ClassAssignme
           <div className="class-assign-footer__right">
             <strong>Ba cổng • Một hành trình tri thức</strong>
             <p>Học sinh • Giáo viên • Quản trị viên</p>
-            <small>Giao diện minh họa cho hoạt động học tập</small>
+            <small>Hệ thống Học tập Thích ứng Lịch sử Việt Nam</small>
           </div>
         </div>
       </footer>

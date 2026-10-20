@@ -136,13 +136,14 @@ def apply(data):
             with conn.cursor() as cur:
                 cur.execute("SELECT pg_advisory_xact_lock(310026)")
                 for table,columns,values in rows_for(data):
+                    clean_values = [json.dumps(v) if isinstance(v, (dict, list)) else v for v in values]
                     # A conflicting natural key with another UUID must not silently redirect references.
                     natural={'users':'username','historical_topics':'code'}.get(table)
                     if natural:
-                        cur.execute(f'SELECT id FROM {table} WHERE {natural}=%s',(values[columns.index(natural)],))
+                        cur.execute(f'SELECT id FROM {table} WHERE {natural}=%s',(clean_values[columns.index(natural)],))
                         found=cur.fetchone()
-                        require(not found or str(found[0])==values[0],f'{table}: existing natural key uses a different UUID; review mapping before seeding')
-                    cur.execute(f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({', '.join(['%s']*len(values))}) ON CONFLICT DO NOTHING",values)
+                        require(not found or str(found[0])==clean_values[0],f'{table}: existing natural key uses a different UUID; review mapping before seeding')
+                    cur.execute(f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({', '.join(['%s']*len(clean_values))}) ON CONFLICT DO NOTHING", clean_values)
                     inserted+=cur.rowcount
         return inserted
     finally:conn.close()

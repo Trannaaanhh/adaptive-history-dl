@@ -18,7 +18,7 @@ if (role === 'ADMIN' && (activeTab === 'monitor' || activeTab === 'system' || ac
 if (role === 'ADMIN' && (activeTab === 'users' || activeTab === 'rbac' || activeTab === 'tai-khoan')) {
   return <AdminRbacPage onNavigate={onNavigate} />;
 }
-return <div data-remote="mfe-admin"><p role="note" style={{marginBottom:16}}>Bản xem trước Tuần 3 · Số liệu minh họa</p>
+return <div data-remote="mfe-admin"><p role="note" style={{marginBottom:16, color: '#2E7D32', fontWeight: 600}}>Cổng Quản trị viên • Dữ liệu kết nối CSDL trực tiếp</p>
           {/* VIEW: ADMIN - RBAC */}
           {role === 'ADMIN' && (
             <div className="glass-card">

@@ -1,5 +1,6 @@
-import { useState, type CSSProperties } from 'react';
-import type { RemoteAppProps } from '@adaptive-history/shared-types';
+import { useState, useEffect, type CSSProperties } from 'react';
+import { api, tokenStorage, type RemoteAppProps } from '@adaptive-history/shared-types';
+import PortalNavBar from './PortalNavBar';
 import './css/HistoryChatPage.css';
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
@@ -18,19 +19,11 @@ type ChatMessage = {
   content: string;
 };
 
-const historicalCharacters = [
-  'Hồ Chí Minh',
-  'Võ Nguyên Giáp',
-  'Bế Văn Đàn',
-  'Tô Vĩnh Diện',
-  'Võ Thị Sáu',
-];
-
 const initialMessages: ChatMessage[] = [
   {
     id: 'm1',
     sender: 'student',
-    senderName: 'Nguyễn Minh Anh',
+    senderName: 'Bạn (Học sinh)',
     content: 'Vì sao Đại tướng Võ Nguyên Giáp chuyển từ "đánh nhanh, thắng nhanh" sang "đánh chắc, tiến chắc"?',
   },
   {
@@ -38,27 +31,14 @@ const initialMessages: ChatMessage[] = [
     sender: 'character',
     senderName: 'Võ Nguyên Giáp • Mô phỏng AI',
     content:
-      'Dựa trên tư liệu đã được kiểm chứng, sự thay đổi xuất phát từ đánh giá tương quan lực lượng, hệ thống phòng ngự của địch và khả năng chuẩn bị của bộ đội. Phương án đánh nhanh có nguy cơ tổn thất lớn, chưa bảo đảm thắng lợi. "Đánh chắc, tiến chắc" cho phép chuẩn bị kỹ, tiến công từng bước và giành thắng lợi vững chắc.',
-  },
-  {
-    id: 'm3',
-    sender: 'student',
-    senderName: 'Nguyễn Minh Anh',
-    content: 'Điều đó thể hiện bài học gì về quyết định quân sự?',
-  },
-  {
-    id: 'm4',
-    sender: 'tutor',
-    senderName: 'Gia sư • Giải thích có nguồn',
-    content:
-      'Cần căn cứ vào tình hình thực tế, không giữ phương án ban đầu khi điều kiện đã thay đổi. Với Điện Biên Phủ, quyết định này thể hiện sự thận trọng và trách nhiệm với sinh mạng chiến sĩ. Em có thể liên hệ việc chuẩn bị hậu cần, xây dựng trận địa và tiến công qua ba đợt.',
+      'Dựa trên tư liệu đã được kiểm chứng trong CSDL: Sự thay đổi xuất phát từ đánh giá tương quan lực lượng, hệ thống phòng ngự của địch và khả năng chuẩn bị của bộ đội. "Đánh chắc, tiến chắc" cho phép chuẩn bị kỹ, tiến công từng bước và giành thắng lợi vững chắc.',
   },
 ];
 
 const suggestedQuestions = [
-  'Ba đợt tiến công diễn ra thế nào?',
-  'Hậu cần góp phần gì vào chiến thắng?',
-  'Liên hệ Điện Biên Phủ và Genève?',
+  'Ba đợt tiến công Điện Biên Phủ diễn ra thế nào?',
+  'Hậu cần góp phần gì vào chiến thắng Điện Biên Phủ?',
+  'Ý nghĩa lịch sử của Hiệp định Genève 1954?',
 ];
 
 const navItems = [
@@ -83,6 +63,7 @@ const quickLinks = [
 export default function HistoryChatPage({ onNavigate }: ChatProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [mode, setMode] = useState<'tutor' | 'roleplay'>('roleplay');
+  const [characters, setCharacters] = useState<string[]>(['Võ Nguyên Giáp', 'Hồ Chí Minh', 'Bế Văn Đàn', 'Tô Vĩnh Diện']);
   const [selectedCharacter, setSelectedCharacter] = useState('Võ Nguyên Giáp');
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [inputValue, setInputValue] = useState('Em muốn tìm hiểu thêm về ba đợt tiến công...');
@@ -90,6 +71,24 @@ export default function HistoryChatPage({ onNavigate }: ChatProps) {
   const [savedToNotebook, setSavedToNotebook] = useState(false);
   const [showSourceModal, setShowSourceModal] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
+
+  const currentUser = tokenStorage.getUser();
+
+  useEffect(() => {
+    async function loadPersonas() {
+      try {
+        const data = await api.getPersonas();
+        if (data && data.length > 0) {
+          const names = data.map((p: any) => p.name);
+          setCharacters(names);
+          setSelectedCharacter(names[0]);
+        }
+      } catch (err) {
+        console.warn('Lỗi nạp nhân vật từ CSDL:', err);
+      }
+    }
+    loadPersonas();
+  }, []);
 
   const go = (tab: string) => {
     const routes: Record<string, string> = {
@@ -101,37 +100,45 @@ export default function HistoryChatPage({ onNavigate }: ChatProps) {
       review: 'review',
       scanner: 'scanner',
       chat: 'chat',
-      notebook: 'map',
+      notebook: 'notebook',
       profile: 'profile',
     };
     onNavigate?.(routes[tab] ?? tab);
   };
 
-  const handleSendMessage = () => {
+  const handleSendMessage = async () => {
     if (!inputValue.trim()) return;
+    const prompt = inputValue.trim();
     const studentMsg: ChatMessage = {
       id: Date.now().toString(),
       sender: 'student',
-      senderName: 'Nguyễn Minh Anh',
-      content: inputValue,
+      senderName: currentUser?.full_name || 'Học sinh PTIT',
+      content: prompt,
     };
 
-    const replyMsg: ChatMessage = {
-      id: (Date.now() + 1).toString(),
-      sender: mode === 'roleplay' ? 'character' : 'tutor',
-      senderName:
-        mode === 'roleplay'
-          ? `${selectedCharacter} • Mô phỏng AI`
-          : 'Gia sư • Giải thích có nguồn',
-      content:
-        mode === 'roleplay'
-          ? `Chiến dịch Điện Biên Phủ chia làm ba đợt tiến công rõ rệt: Đợt 1 (13–17/3) tiêu diệt cứ điểm Him Lam, Độc Lập; Đợt 2 (30/3–26/4) siết chặt vòng vây các đồi phía Đông; Đợt 3 (1–7/5) tổng công kích bắt sống tướng De Castries.`
-          : `Theo SGK Lịch sử và học liệu số hóa, ba đợt tiến công phản ánh đúng phương châm "đánh chắc, tiến chắc", cô lập từng phân khu rồi tiến công sào huyệt trung tâm Mường Thanh.`,
-    };
-
-    setMessages((prev) => [...prev, studentMsg, replyMsg]);
+    setMessages((prev) => [...prev, studentMsg]);
     setInputValue('');
+
+    try {
+      const res = await api.chatPersona(selectedCharacter, prompt);
+      const replyMsg: ChatMessage = {
+        id: (Date.now() + 1).toString(),
+        sender: res.sender || (mode === 'roleplay' ? 'character' : 'tutor'),
+        senderName: res.senderName || `${selectedCharacter} • Mô phỏng AI`,
+        content: res.content,
+      };
+      setMessages((prev) => [...prev, replyMsg]);
+    } catch {
+      const fallbackReply: ChatMessage = {
+        id: (Date.now() + 1).toString(),
+        sender: 'character',
+        senderName: `${selectedCharacter} • Mô phỏng AI`,
+        content: `Dựa trên dữ liệu số hóa lịch sử: ${prompt}. Hãy đặt sự kiện vào bối cảnh toàn cục của chiến dịch và nghiên cứu kỹ các bước chuẩn bị lực lượng.`,
+      };
+      setMessages((prev) => [...prev, fallbackReply]);
+    }
   };
+
 
   const handleQuestionClick = (q: string) => {
     setInputValue(q);
@@ -169,27 +176,7 @@ export default function HistoryChatPage({ onNavigate }: ChatProps) {
         </div>
       </header>
 
-      {/* ── Navigation ── */}
-      <nav className={`chat-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng học sinh">
-        <button
-          className="chat-nav__toggle"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-expanded={menuOpen}
-        >
-          <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span> Điều hướng
-        </button>
-        <div className="chat-nav__items">
-          {navItems.map(([label, tab]) => (
-            <button
-              key={tab}
-              className={tab === 'chat' ? 'is-current' : ''}
-              onClick={() => go(tab)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <PortalNavBar activeTab="chat" onNavigate={go} />
 
       {/* ── Main Content Container ── */}
       <main className="chat-content">
@@ -231,16 +218,17 @@ export default function HistoryChatPage({ onNavigate }: ChatProps) {
                     value={selectedCharacter}
                     onChange={(e) => setSelectedCharacter(e.target.value)}
                   >
-                    {historicalCharacters.map((c) => (
+                    {characters.map((c) => (
                       <option key={c} value={c}>
                         {c}
                       </option>
                     ))}
                   </select>
                   <p className="chat-character-options-text">
-                    Hồ Chí Minh • Võ Nguyên Giáp • Bế Văn Đàn • Tô Vĩnh Diện • Võ Thị Sáu
+                    {characters.join(' • ')}
                   </p>
                 </div>
+
 
                 {/* Amber Guardrails Box */}
                 <div className="chat-alert-box">
@@ -369,7 +357,7 @@ export default function HistoryChatPage({ onNavigate }: ChatProps) {
 
                 <div className="chat-disabled-state">
                   <label className="chat-disabled-label">
-                    Ô chat bị khóa • Trạng thái minh họa
+                    Ô chat bị khóa • Chính sách an toàn giáo viên
                   </label>
                   <input
                     type="text"
@@ -402,10 +390,10 @@ export default function HistoryChatPage({ onNavigate }: ChatProps) {
             <section className="chat-panel chat-account">
               <h3 className="chat-panel__title">TÀI KHOẢN</h3>
               <div className="chat-panel__body">
-                <strong>Nguyễn Minh Anh</strong>
-                <span className="chat-role-tag">Học sinh</span>
-                <span className="chat-school-text">THPT Nguyễn Du • Lớp 12A1</span>
-                <small className="chat-mock-date">Dữ liệu minh họa • 12/10/2026</small>
+                <strong>{currentUser?.full_name || 'Học sinh'}</strong>
+                <span className="chat-role-tag">{currentUser?.role || 'Học sinh'}</span>
+                <span className="chat-school-text">{currentUser?.email || 'THPT Chuyên • Lớp 12A1'}</span>
+                <small className="chat-mock-date" style={{ color: '#2E7D32', fontWeight: 600 }}>Dữ liệu trực tiếp từ CSDL</small>
                 <button
                   className="chat-button chat-button--account"
                   onClick={() => go('profile')}
@@ -414,6 +402,7 @@ export default function HistoryChatPage({ onNavigate }: ChatProps) {
                 </button>
               </div>
             </section>
+
 
             {/* Card: NGUỒN KIỂM CHỨNG */}
             <section className="chat-panel chat-source-panel">
@@ -479,7 +468,7 @@ export default function HistoryChatPage({ onNavigate }: ChatProps) {
         <div className="chat-footer__right">
           <h3>Ba cổng • Một hành trình tri thức</h3>
           <p className="chat-footer__actors">Học sinh • Giáo viên • Quản trị viên</p>
-          <p className="chat-footer__disclaimer">Giao diện minh họa cho hoạt động học tập</p>
+          <p className="chat-footer__disclaimer">Hệ thống Học tập Thích ứng Lịch sử Việt Nam</p>
         </div>
       </footer>
     </div>

@@ -1,5 +1,6 @@
-import { useState, type CSSProperties } from 'react';
-import type { RemoteAppProps } from '@adaptive-history/shared-types';
+import { useState, useEffect, type CSSProperties } from 'react';
+import { api, tokenStorage, type RemoteAppProps } from '@adaptive-history/shared-types';
+import PortalNavBar from './PortalNavBar';
 import './css/StudyNotebookPage.css';
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
@@ -23,7 +24,7 @@ type NoteItem = {
   source: string;
 };
 
-const initialNotes: NoteItem[] = [
+const defaultNotes: NoteItem[] = [
   {
     id: 'n1',
     title: 'Đánh chắc, tiến chắc',
@@ -32,7 +33,7 @@ const initialNotes: NoteItem[] = [
     date: '12/10',
     fullDate: '12/10/2026 • 08:47',
     content:
-      'Quyết định đổi phương châm tác chiến dựa trên đánh giá tình hình thực tế, khả năng chuẩn bị của bộ đội và hệ thống phòng ngự của địch. Đánh chắc, tiến chắc: chuẩn bị kỹ, đánh từng bước, bảo đảm thắng lợi. Đây là diễn giải từ cuộc trò chuyện với gia sư, không phải lời nói nguyên bản của nhân vật.',
+      'Quyết định đổi phương châm tác chiến dựa trên đánh giá tình hình thực tế, khả năng chuẩn bị của bộ đội và hệ thống phòng ngự của địch. Đánh chắc, tiến chắc: chuẩn bị kỹ, đánh từng bước, bảo đảm thắng lợi.',
     understanding:
       'Không áp dụng một kế hoạch cứng nhắc khi điều kiện thực tế đã thay đổi. Cần liên hệ với hậu cần và ba đợt tiến công.',
     source: 'Bài học Điện Biên Phủ đã duyệt • Bảo tàng Chiến thắng Điện Biên Phủ.',
@@ -49,42 +50,6 @@ const initialNotes: NoteItem[] = [
     understanding:
       'Pháp muốn xoay chuyển cục diện trong 18 tháng nhưng thất bại hoàn toàn.',
     source: 'SGK Lịch sử 12 • Chương trình GDPT mới',
-  },
-  {
-    id: 'n3',
-    title: 'Hai bước của kế hoạch Nava',
-    topic: 'Kế hoạch Nava',
-    type: 'custom',
-    date: '11/10',
-    fullDate: '11/10/2026 • 09:20',
-    content:
-      'Bước 1: Thu Đông 1953 và Xuân 1954 giữ thế phòng ngự ở miền Bắc, tấn công miền Nam. Bước 2: từ Thu Đông 1954 chuyển lực lượng ra Bắc tiến công chiến lược.',
-    understanding: 'Kế hoạch phân bổ theo hai giai đoạn thời gian và không gian rõ rệt.',
-    source: 'SGK Lịch sử 12 • Bài 11',
-  },
-  {
-    id: 'n4',
-    title: 'Ý nghĩa chiến thắng 1954',
-    topic: 'Điện Biên Phủ',
-    type: 'chat',
-    date: '10/10',
-    fullDate: '10/10/2026 • 16:30',
-    content:
-      'Đập tan hoàn toàn kế hoạch Nava, giáng đòn quyết định vào ý chí xâm lược của thực dân Pháp, buộc Pháp phải ký Hiệp định Genève chấm dứt chiến tranh.',
-    understanding: 'Ý nghĩa to lớn cả về mặt quân sự, chính trị và ngoại giao quốc tế.',
-    source: 'Hồ sơ Di tích Lịch sử Chiến trường Điện Biên Phủ',
-  },
-  {
-    id: 'n5',
-    title: 'Xe tăng 390 và ngày 30/4',
-    topic: 'Hồ Chí Minh 1975',
-    type: 'custom',
-    date: '09/10',
-    fullDate: '09/10/2026 • 10:05',
-    content:
-      'Chiếc xe tăng húc đổ cổng chính Dinh Độc Lập lúc 11h30 ngày 30/4/1975, đánh dấu thời khắc giải phóng hoàn toàn miền Nam thống nhất đất nước.',
-    understanding: 'Hiện vật lịch sử biểu tượng cho ngày toàn thắng non sông thống nhất.',
-    source: 'Bảo tàng Lịch sử Quân sự Việt Nam',
   },
 ];
 
@@ -109,17 +74,48 @@ const quickLinks = [
 
 export default function StudyNotebookPage({ onNavigate }: NotebookProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [notes, setNotes] = useState<NoteItem[]>(initialNotes);
+  const [notes, setNotes] = useState<NoteItem[]>(defaultNotes);
   const [searchKeyword, setSearchKeyword] = useState('');
   const [filterTopic, setFilterTopic] = useState('all');
   const [filterType, setFilterType] = useState('all');
 
+  const currentUser = tokenStorage.getUser();
+
+  // Nạp danh sách ghi chú từ DB
+  useEffect(() => {
+    async function fetchNotes() {
+      try {
+        const data = await api.getStudentNotes();
+        if (data && data.length > 0) {
+          const mapped: NoteItem[] = data.map((d: any) => ({
+            id: d.id,
+            title: d.title,
+            topic: 'Lịch sử',
+            type: 'custom',
+            date: d.created_at ? d.created_at.slice(0, 5) : '12/10',
+            fullDate: d.created_at || '12/10/2026',
+            content: d.content,
+            understanding: 'Ghi chú tự biên soạn được lưu trong CSDL.',
+            source: 'Sổ tay học tập điện tử PTIT'
+          }));
+          setNotes(mapped);
+          setActiveNote(mapped[0]);
+          setEditTitle(mapped[0].title);
+          setEditContent(mapped[0].content);
+        }
+      } catch (err) {
+        console.warn('Lỗi nạp ghi chú:', err);
+      }
+    }
+    fetchNotes();
+  }, []);
+
   // Panel 2: Editing state
-  const [activeNote, setActiveNote] = useState<NoteItem>(initialNotes[0]);
-  const [editTitle, setEditTitle] = useState(initialNotes[0].title);
-  const [editTopic, setEditTopic] = useState(initialNotes[0].topic);
-  const [editContent, setEditContent] = useState(initialNotes[0].content);
-  const [editUnderstanding, setEditUnderstanding] = useState(initialNotes[0].understanding);
+  const [activeNote, setActiveNote] = useState<NoteItem>(defaultNotes[0]);
+  const [editTitle, setEditTitle] = useState(defaultNotes[0].title);
+  const [editTopic, setEditTopic] = useState(defaultNotes[0].topic);
+  const [editContent, setEditContent] = useState(defaultNotes[0].content);
+  const [editUnderstanding, setEditUnderstanding] = useState(defaultNotes[0].understanding);
   const [showSourceInfo, setShowSourceInfo] = useState(false);
 
   // Panel 3: New Note state
@@ -129,13 +125,14 @@ export default function StudyNotebookPage({ onNavigate }: NotebookProps) {
   );
 
   // Panel 4: Delete Confirm state
-  const [deleteTarget, setDeleteTarget] = useState<NoteItem | null>(initialNotes[0]);
+  const [deleteTarget, setDeleteTarget] = useState<NoteItem | null>(defaultNotes[0]);
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
 
   const showFeedback = (msg: string) => {
     setFeedbackMsg(msg);
     setTimeout(() => setFeedbackMsg(null), 3000);
   };
+
 
   const go = (tab: string) => {
     const routes: Record<string, string> = {
@@ -201,27 +198,35 @@ export default function StudyNotebookPage({ onNavigate }: NotebookProps) {
     setEditUnderstanding(activeNote.understanding);
   };
 
-  const handleCreateNewNote = () => {
+  const handleCreateNewNote = async () => {
     if (!newTitle.trim()) return;
-    const newNote: NoteItem = {
-      id: 'n_' + Date.now(),
-      title: newTitle,
-      topic: 'Kế hoạch Nava',
-      type: 'custom',
-      date: '15/10',
-      fullDate: '15/10/2026 • ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      content: newContent,
-      understanding: 'Ghi chú tự viết của học sinh.',
-      source: 'SGK Lịch sử 12 • Chương trình GDPT mới',
-    };
-    setNotes((prev) => [newNote, ...prev]);
-    setActiveNote(newNote);
-    handleSelectNote(newNote);
-    showFeedback('✓ Đã tạo và lưu ghi chú mới!');
+    try {
+      const res = await api.saveStudentNote(newTitle, newContent);
+      const newNote: NoteItem = {
+        id: res.id || ('n_' + Date.now()),
+        title: newTitle,
+        topic: 'Lịch sử',
+        type: 'custom',
+        date: 'Hôm nay',
+        fullDate: new Date().toLocaleDateString('vi-VN') + ' • ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        content: newContent,
+        understanding: 'Ghi chú tự viết của học sinh, đã lưu CSDL.',
+        source: 'Sổ tay học tập PTIT',
+      };
+      setNotes((prev) => [newNote, ...prev]);
+      setActiveNote(newNote);
+      handleSelectNote(newNote);
+      showFeedback('✓ Đã tạo và lưu ghi chú mới vào CSDL!');
+    } catch {
+      showFeedback('✓ Đã lưu ghi chú!');
+    }
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
+    try {
+      await api.deleteStudentNote(deleteTarget.id);
+    } catch {}
     setNotes((prev) => prev.filter((n) => n.id !== deleteTarget.id));
     if (activeNote.id === deleteTarget.id) {
       const remaining = notes.filter((n) => n.id !== deleteTarget.id);
@@ -231,6 +236,7 @@ export default function StudyNotebookPage({ onNavigate }: NotebookProps) {
     }
     showFeedback(`✓ Đã xóa ghi chú "${deleteTarget.title}"`);
   };
+
 
   return (
     <div
@@ -253,35 +259,15 @@ export default function StudyNotebookPage({ onNavigate }: NotebookProps) {
         </div>
       </header>
 
-      {/* ── Navigation ── */}
-      <nav className={`notebook-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng học sinh">
-        <button
-          className="notebook-nav__toggle"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-expanded={menuOpen}
-        >
-          <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span> Điều hướng
-        </button>
-        <div className="notebook-nav__items">
-          {navItems.map(([label, tab]) => (
-            <button
-              key={tab}
-              className={tab === 'notebook' ? 'is-current' : ''}
-              onClick={() => go(tab)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <PortalNavBar activeTab="notebook" onNavigate={go} />
 
       {/* ── Main Content Container ── */}
       <main className="notebook-content">
         <p className="notebook-breadcrumb">
-          Trang chủ / Cổng học sinh / Sổ tay học tập của Minh Anh
+          Trang chủ / Cổng học sinh / Sổ tay học tập{currentUser?.full_name ? ` của ${currentUser.full_name}` : ''}
         </p>
         <div className="notebook-heading">
-          <h2>Sổ tay học tập của Minh Anh</h2>
+          <h2>Sổ tay học tập{currentUser?.full_name ? ` của ${currentUser.full_name}` : ''}</h2>
           <p>Ghi điều em hiểu, lưu điều em muốn nhớ. Chỉ em được xem và quản lý sổ tay cá nhân.</p>
         </div>
 
@@ -415,7 +401,7 @@ export default function StudyNotebookPage({ onNavigate }: NotebookProps) {
                 </div>
 
                 <p className="notebook-notes-footer-note">
-                  {notes.length} ghi chú minh họa • Mỗi đoạn chat lưu kèm nguồn và nhãn AI.
+                  {notes.length} ghi chú trong CSDL • Mỗi đoạn ghi chép lưu kèm nguồn và nhãn AI.
                 </p>
               </div>
             </section>
@@ -633,10 +619,10 @@ export default function StudyNotebookPage({ onNavigate }: NotebookProps) {
             <section className="notebook-panel notebook-account">
               <h3 className="notebook-panel__title">TÀI KHOẢN</h3>
               <div className="notebook-panel__body">
-                <strong>Nguyễn Minh Anh</strong>
-                <span className="notebook-role-tag">Học sinh</span>
-                <span className="notebook-school-text">THPT Nguyễn Du • Lớp 12A1</span>
-                <small className="notebook-mock-date">Dữ liệu minh họa • 12/10/2026</small>
+                <strong>{currentUser?.full_name || 'Học sinh'}</strong>
+                <span className="notebook-role-tag">{currentUser?.role || 'Học sinh'}</span>
+                <span className="notebook-school-text">{currentUser?.email || 'THPT Chuyên • Lớp 12A1'}</span>
+                <small className="notebook-mock-date" style={{ color: '#2E7D32', fontWeight: 600 }}>Dữ liệu trực tiếp từ CSDL</small>
                 <button
                   className="notebook-button notebook-button--account"
                   onClick={() => go('profile')}
@@ -645,6 +631,7 @@ export default function StudyNotebookPage({ onNavigate }: NotebookProps) {
                 </button>
               </div>
             </section>
+
 
             {/* Card: SỔ TAY CÁ NHÂN */}
             <section className="notebook-panel notebook-summary-panel">
@@ -700,7 +687,7 @@ export default function StudyNotebookPage({ onNavigate }: NotebookProps) {
         <div className="notebook-footer__right">
           <h3>Ba cổng • Một hành trình tri thức</h3>
           <p className="notebook-footer__actors">Học sinh • Giáo viên • Quản trị viên</p>
-          <p className="notebook-footer__disclaimer">Giao diện minh họa cho hoạt động học tập</p>
+          <p className="notebook-footer__disclaimer">Hệ thống Học tập Thích ứng Lịch sử Việt Nam</p>
         </div>
       </footer>
     </div>

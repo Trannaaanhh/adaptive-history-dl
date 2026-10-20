@@ -1,5 +1,6 @@
 import { useMemo, useState, useEffect, type CSSProperties } from 'react';
 import type { RemoteAppProps, HistoricalPeriod, TopicNode, TopicEdge } from '@adaptive-history/shared-types';
+import PortalNavBar from './PortalNavBar';
 import './css/KnowledgeMapPage.css';
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
@@ -163,25 +164,7 @@ export default function KnowledgeMapPage({ onNavigate }: MapProps) {
         </div>
       </header>
 
-      <nav className={`knowledge-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng học sinh">
-        <button className="knowledge-nav__toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen}>
-          <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span> Điều hướng
-        </button>
-        <div className="knowledge-nav__items">
-          {[
-            ['Trang chủ', 'home'],
-            ['Bản đồ tri thức', 'map'],
-            ['Bài học chi tiết', 'lessons'],
-            ['Kiểm tra CAT', 'cat'],
-            ['Gia sư AI', 'chat'],
-            ['Sổ tay', 'notebook']
-          ].map(([label, tab]) => (
-            <button key={tab} className={tab === 'map' ? 'is-current' : ''} onClick={() => jump(tab)}>
-              {label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <PortalNavBar activeTab="map" onNavigate={jump} />
 
       <main className="knowledge-content">
         <p className="knowledge-breadcrumb">Trang chủ / Cổng học sinh / Bản đồ tri thức tương tác</p>

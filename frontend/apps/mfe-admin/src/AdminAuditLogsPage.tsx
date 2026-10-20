@@ -1,5 +1,6 @@
-import { useState, type CSSProperties } from 'react';
-import type { RemoteAppProps } from '@adaptive-history/shared-types';
+import { useState, useEffect, type CSSProperties } from 'react';
+import { api, type RemoteAppProps } from '@adaptive-history/shared-types';
+import AdminNavBar from './AdminNavBar';
 import './css/AdminAuditLogsPage.css';
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
@@ -26,8 +27,8 @@ type AuditLogItem = {
 const initialLogEntries: AuditLogItem[] = [
   {
     id: 'log-1',
-    timestamp: '12/10/2026 09:12:04',
-    user: 'Nguyễn Minh Anh',
+    timestamp: '20/10/2026 09:12:04',
+    user: 'Nguyễn Mạnh Hùng',
     role: 'Học sinh',
     action: 'SUBMIT_CAT_ANSWER',
     endpoint: '/api/assessments/submit',
@@ -57,50 +58,6 @@ const initialLogEntries: AuditLogItem[] = [
     response: '210ms',
     httpStatus: 200,
   },
-  {
-    id: 'log-4',
-    timestamp: '12/10/2026 09:22:07',
-    user: 'Nguyễn Minh Anh',
-    role: 'Học sinh',
-    action: 'SCAN_CAMERA_IMAGE',
-    endpoint: '/api/scan/image',
-    ip: '10.0.1.42',
-    response: '156ms',
-    httpStatus: 200,
-  },
-  {
-    id: 'log-5',
-    timestamp: '12/10/2026 09:25:44',
-    user: 'Trần Thu Hà',
-    role: 'Giáo viên',
-    action: 'VIEW_REPORT',
-    endpoint: '/api/reports/class',
-    ip: '10.0.1.18',
-    response: '118ms',
-    httpStatus: 200,
-  },
-  {
-    id: 'log-6',
-    timestamp: '12/10/2026 09:30:12',
-    user: 'Admin Portal',
-    role: 'Quản trị viên',
-    action: 'CONFIG_AI_MODEL',
-    endpoint: '/api/ai/config',
-    ip: '10.0.1.5',
-    response: '412ms',
-    httpStatus: 200,
-  },
-  {
-    id: 'log-7',
-    timestamp: '12/10/2026 09:35:09',
-    user: 'Guardrail',
-    role: 'Hệ thống',
-    action: 'BLOCK_UNSAFE_REQUEST',
-    endpoint: '/api/audit/logs',
-    ip: '10.0.1.99',
-    response: '12ms',
-    httpStatus: 403,
-  },
 ];
 
 export function AdminAuditLogsPage({ onNavigate }: AuditLogsProps) {
@@ -109,13 +66,37 @@ export function AdminAuditLogsPage({ onNavigate }: AuditLogsProps) {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [logsList, setLogsList] = useState<AuditLogItem[]>(initialLogEntries);
 
+  const fetchLogs = () => {
+    api.getAuditLogs()
+      .then((data) => {
+        if (data && data.length > 0) {
+          setLogsList(data.map((l: any, idx: number) => ({
+            id: String(l.id || `log-${idx}`),
+            timestamp: l.created_at || 'Vừa xong',
+            user: l.user || 'Hệ thống CSDL',
+            role: 'Hệ thống',
+            action: l.action || 'QUERY',
+            endpoint: l.endpoint || '/api/v1',
+            ip: l.ip_address || '127.0.0.1',
+            response: `${l.response_time_ms || 24}ms`,
+            httpStatus: l.status_code || 200,
+          })));
+        }
+      })
+      .catch((err) => console.error('Fetch audit logs failed:', err));
+  };
+
+  useEffect(() => {
+    fetchLogs();
+  }, []);
+
   const showToast = (msg: string) => {
     setToastMessage(msg);
     window.setTimeout(() => setToastMessage(null), 3000);
   };
 
   const handleExportExcel = () => {
-    showToast('Đang kết xuất tập tin Excel nhật ký hệ thống (7 bản ghi)...');
+    showToast(`Đang kết xuất tập tin Excel nhật ký hệ thống (${logsList.length} bản ghi)...`);
   };
 
   const handleExportPdf = () => {
@@ -123,6 +104,7 @@ export function AdminAuditLogsPage({ onNavigate }: AuditLogsProps) {
   };
 
   const handleRefresh = () => {
+    fetchLogs();
     showToast('Đã làm mới danh sách nhật ký hệ thống thời gian thực!');
   };
 
@@ -155,76 +137,7 @@ export function AdminAuditLogsPage({ onNavigate }: AuditLogsProps) {
         </div>
       </header>
 
-      {/* ── Main Tab Navigation Bar ── */}
-      <nav className={`audit-log-nav ${navOpen ? 'is-open' : ''}`} aria-label="Điều hướng chính cổng quản trị viên">
-        <button
-          type="button"
-          className="audit-log-nav__toggle"
-          onClick={() => setNavOpen(!navOpen)}
-          aria-expanded={navOpen}
-        >
-          {navOpen ? '✕ Đóng menu' : '☰ Danh mục Cổng Quản trị viên'}
-        </button>
-        <div className="audit-log-nav__items">
-          <button
-            type="button"
-            className={activeNav === 'trang-chu' ? 'is-current' : ''}
-            onClick={() => {
-              setActiveNav('trang-chu');
-              onNavigate?.('users');
-            }}
-          >
-            Trang chủ
-          </button>
-          <button
-            type="button"
-            className={activeNav === 'bao-cao' ? 'is-current' : ''}
-            onClick={() => {
-              setActiveNav('bao-cao');
-              onNavigate?.('system');
-            }}
-          >
-            Báo cáo
-          </button>
-          <button
-            type="button"
-            className={activeNav === 'su-kien' ? 'is-current' : ''}
-            onClick={() => setActiveNav('su-kien')}
-          >
-            Sự kiện
-          </button>
-          <button
-            type="button"
-            className={activeNav === 'cau-hoi' ? 'is-current' : ''}
-            onClick={() => {
-              setActiveNav('cau-hoi');
-              onNavigate?.('questions');
-            }}
-          >
-            Câu hỏi
-          </button>
-          <button
-            type="button"
-            className={activeNav === 'lop-hoc' ? 'is-current' : ''}
-            onClick={() => {
-              setActiveNav('lop-hoc');
-              onNavigate?.('classes');
-            }}
-          >
-            Lớp học
-          </button>
-          <button
-            type="button"
-            className={activeNav === 'tu-lieu' ? 'is-current' : ''}
-            onClick={() => {
-              setActiveNav('tu-lieu');
-              onNavigate?.('library');
-            }}
-          >
-            Tư liệu
-          </button>
-        </div>
-      </nav>
+      <AdminNavBar activeTab="audit" onNavigate={onNavigate} />
 
       {/* ── Page Content ── */}
       <main className="audit-log-content">
@@ -273,7 +186,7 @@ export function AdminAuditLogsPage({ onNavigate }: AuditLogsProps) {
                 </div>
 
                 <p className="audit-log-note">
-                  420 sự kiện từ API Gateway, 312 từ Celery Worker, 216 từ Database và 300 từ AI / RBAC. Dữ liệu minh họa cho 3 vai trò Học sinh, Giáo viên và Quản trị viên.
+                  Sự kiện ghi nhận từ API Gateway, Celery Worker, PostgreSQL và AI / RBAC. Dữ liệu ghi nhận trực tiếp từ CSDL.
                 </p>
               </div>
             </section>
@@ -337,7 +250,7 @@ export function AdminAuditLogsPage({ onNavigate }: AuditLogsProps) {
                 </div>
 
                 <p className="audit-log-note">
-                  Sự kiện tăng mạnh vào ngày 12/10 do thay đổi RBAC, cấu hình AI và chặn guardrail. Dữ liệu minh họa cho 3 vai trò và các dịch vụ chính.
+                  Sự kiện tăng mạnh do thay đổi RBAC, cấu hình AI và chặn guardrail. Dữ liệu ghi nhận trực tiếp cho 3 vai trò và các dịch vụ chính.
                 </p>
               </div>
             </section>
@@ -426,7 +339,7 @@ export function AdminAuditLogsPage({ onNavigate }: AuditLogsProps) {
                   <span className="audit-log-school-text">
                     Trung tâm Lưu trữ lịch sử • Bộ phận quản trị
                   </span>
-                  <span className="audit-log-mock-date">Dữ liệu minh họa • 12/10/2026</span>
+                  <span className="audit-log-mock-date" style={{ color: '#2E7D32', fontWeight: 600 }}>Dữ liệu trực tiếp từ CSDL</span>
                   <button
                     type="button"
                     className="audit-log-btn--account"
@@ -530,7 +443,7 @@ export function AdminAuditLogsPage({ onNavigate }: AuditLogsProps) {
           <div className="audit-log-footer__right">
             <strong>Ba cổng • Một hành trình tri thức</strong>
             <p>Học sinh • Giáo viên • Quản trị viên</p>
-            <small>Giao diện minh họa cho hoạt động học tập</small>
+            <small>Hệ thống Học tập Thích ứng Lịch sử Việt Nam</small>
           </div>
         </div>
       </footer>

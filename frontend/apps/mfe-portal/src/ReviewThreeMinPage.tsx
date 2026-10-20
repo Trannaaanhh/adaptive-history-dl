@@ -1,5 +1,6 @@
-import { useState, type CSSProperties } from 'react';
-import type { RemoteAppProps } from '@adaptive-history/shared-types';
+import { useState, useEffect, type CSSProperties } from 'react';
+import { api, tokenStorage, type RemoteAppProps } from '@adaptive-history/shared-types';
+import PortalNavBar from './PortalNavBar';
 import './css/ReviewThreeMinPage.css';
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
@@ -16,7 +17,7 @@ type KeyPoint = {
   content: string;
 };
 
-const keyPoints: KeyPoint[] = [
+const defaultPoints: KeyPoint[] = [
   {
     label: 'Bối cảnh',
     content: 'Năm 1953, Pháp và Mỹ triển khai kế hoạch Nava nhằm xoay chuyển tình thế chiến tranh.',
@@ -93,6 +94,28 @@ const quickLinks = [
 export default function ReviewThreeMinPage({ onNavigate }: ReviewProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [points, setPoints] = useState<KeyPoint[]>(defaultPoints);
+  const currentUser = tokenStorage.getUser();
+
+  useEffect(() => {
+    async function loadPack() {
+      try {
+        const pack = await api.getReviewPack();
+        if (pack && pack.key_facts) {
+          setPoints([
+            { label: 'Chủ đề', content: pack.topic_title },
+            { label: 'Mốc thời gian', content: pack.key_facts[0] || '1953 - 1954' },
+            { label: 'Phương châm', content: pack.key_facts[1] || 'Đánh chắc tiến chắc' },
+            { label: 'Kết quả', content: pack.key_facts[2] || 'Chiến thắng vang dội' },
+            { label: 'Ý nghĩa', content: pack.key_facts[3] || 'Làm tan rã chủ nghĩa thực dân' }
+          ]);
+        }
+      } catch (err) {
+        console.warn('Lỗi nạp gói ôn tập:', err);
+      }
+    }
+    loadPack();
+  }, []);
 
   const go = (tab: string) => {
     const routes: Record<string, string> = {
@@ -103,6 +126,7 @@ export default function ReviewThreeMinPage({ onNavigate }: ReviewProps) {
       'cat-result': 'cat-result',
       review: 'review',
       chat: 'chat',
+
       notebook: 'map',
       profile: 'profile',
       scanner: 'map',
@@ -135,27 +159,7 @@ export default function ReviewThreeMinPage({ onNavigate }: ReviewProps) {
         </div>
       </header>
 
-      {/* ── Navigation (Đồng nhất hệ thống) ── */}
-      <nav className={`review-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng học sinh">
-        <button
-          className="review-nav__toggle"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-expanded={menuOpen}
-        >
-          <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span> Điều hướng
-        </button>
-        <div className="review-nav__items">
-          {navItems.map(([label, tab]) => (
-            <button
-              key={tab}
-              className={tab === 'cat' ? 'is-current' : ''}
-              onClick={() => go(tab)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <PortalNavBar activeTab="cat" onNavigate={go} />
 
       {/* ── Main Content (Nền giấy tự nhiên không bị hộp trắng) ── */}
       <main className="review-content">
@@ -186,13 +190,14 @@ export default function ReviewThreeMinPage({ onNavigate }: ReviewProps) {
 
                 {/* 5 Points List */}
                 <div className="review-points-list">
-                  {keyPoints.map((item) => (
+                  {points.map((item) => (
                     <div key={item.label} className="review-point-row">
                       <strong className="review-point-label">{item.label}</strong>
                       <span className="review-point-content">{item.content}</span>
                     </div>
                   ))}
                 </div>
+
 
                 {/* Flow Diagram */}
                 <div className="review-flow-diagram">
@@ -283,15 +288,16 @@ export default function ReviewThreeMinPage({ onNavigate }: ReviewProps) {
             <section className="review-panel review-account">
               <h3 className="review-panel__title">TÀI KHOẢN</h3>
               <div className="review-panel__body">
-                <strong>Nguyễn Minh Anh</strong>
-                <span className="review-role-tag">Học sinh</span>
-                <span className="review-school-text">THPT Nguyễn Du • Lớp 12A1</span>
-                <small className="review-mock-date">Dữ liệu minh họa • 12/10/2026</small>
+                <strong>{currentUser?.full_name || 'Học sinh'}</strong>
+                <span className="review-role-tag">{currentUser?.role || 'Học sinh'}</span>
+                <span className="review-school-text">{currentUser?.email || 'THPT Chuyên • Lớp 12A1'}</span>
+                <small className="review-mock-date" style={{ color: '#2E7D32', fontWeight: 600 }}>Dữ liệu trực tiếp từ CSDL</small>
                 <button className="review-button review-button--account" onClick={() => go('profile')}>
                   Hồ sơ &amp; bảo mật
                 </button>
               </div>
             </section>
+
 
             {/* Card: MẸO GHI NHỚ */}
             <section className="review-panel review-mnemonic">
@@ -343,7 +349,7 @@ export default function ReviewThreeMinPage({ onNavigate }: ReviewProps) {
         <div className="review-footer__right">
           <h3>Ba cổng • Một hành trình tri thức</h3>
           <p className="review-footer__actors">Học sinh • Giáo viên • Quản trị viên</p>
-          <p className="review-footer__disclaimer">Giao diện minh họa cho hoạt động học tập</p>
+          <p className="review-footer__disclaimer">Hệ thống Học tập Thích ứng Lịch sử Việt Nam</p>
         </div>
       </footer>
     </div>

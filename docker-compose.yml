@@ -10,6 +10,9 @@ x-backend-env: &backend-env
   CELERY_RESULT_BACKEND: redis://redis:6379/2
   AI_ENGINE_URL: http://ai-engine:8001
   JWT_SECRET_KEY: ${JWT_SECRET_KEY:-local-week3-demo-change-before-deployment}
+  BREVO_API_KEY: ${BREVO_API_KEY:-}
+  BREVO_SENDER_EMAIL: ${BREVO_SENDER_EMAIL:-support@adaptivehistory.edu.vn}
+  BREVO_SENDER_NAME: ${BREVO_SENDER_NAME:-Adaptive History LMS - Vietnam}
   ENVIRONMENT: development
 x-frontend-build: &frontend-build
   context: .
@@ -31,7 +34,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-adaptive_history_db}
       POSTGRES_USER: ${POSTGRES_USER:-adaptive_admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-AdaptiveHistory@2026}
-    ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]
+    ports: ["127.0.0.1:${POSTGRES_EXTERNAL_PORT:-5433}:5432"]
     volumes: ["postgres_data:/var/lib/postgresql/data"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-adaptive_admin} -d ${POSTGRES_DB:-adaptive_history_db}"]

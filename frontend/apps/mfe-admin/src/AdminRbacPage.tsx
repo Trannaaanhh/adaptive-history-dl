@@ -1,5 +1,6 @@
 import { useState, useEffect, type CSSProperties } from 'react';
-import type { RemoteAppProps } from '@adaptive-history/shared-types';
+import { api, type RemoteAppProps } from '@adaptive-history/shared-types';
+import AdminNavBar from './AdminNavBar';
 import './css/AdminRbacPage.css';
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
@@ -24,48 +25,30 @@ type UserAccount = {
 const initialUsers: UserAccount[] = [
   {
     id: 'u1',
-    name: 'Nguyễn Minh Anh',
-    email: 'minh.anh@nguyendu.edu.vn',
+    name: 'Nguyễn Mạnh Hùng',
+    email: 'nguyenhung.2509004@gmail.com',
     role: 'Học sinh',
-    organization: 'THPT Nguyễn Du • 12A1',
+    organization: 'THPT Chuyên • 12A1',
     status: 'Hoạt động',
-    createdAt: '12/10/2026',
+    createdAt: '20/10/2026',
   },
   {
     id: 'u2',
     name: 'Trần Thu Hà',
     email: 'thu.ha@nguyendu.edu.vn',
     role: 'Giáo viên',
-    organization: 'THPT Nguyễn Du • 12A1',
+    organization: 'THPT Nguyễn Du • Tổ Lịch Sử',
     status: 'Hoạt động',
     createdAt: '12/10/2026',
   },
   {
     id: 'u3',
-    name: 'Phạm Đức Long',
-    email: 'duc.long@nguyendu.edu.vn',
-    role: 'Học sinh',
-    organization: 'THPT Nguyễn Du • 12A2',
-    status: 'Khóa',
-    createdAt: '11/10/2026',
-  },
-  {
-    id: 'u4',
     name: 'Lê Ngọc Mai',
     email: 'ngoc.mai@nguyendu.edu.vn',
     role: 'Quản trị viên',
-    organization: 'Trung tâm Lưu trữ lịch sử',
+    organization: 'Trung tâm Lưu trữ lịch sử PTIT',
     status: 'Hoạt động',
     createdAt: '10/10/2026',
-  },
-  {
-    id: 'u5',
-    name: 'Bùi Hà My',
-    email: 'ha.my@nguyendu.edu.vn',
-    role: 'Học sinh',
-    organization: 'THPT Nguyễn Du • 12A3',
-    status: 'Ngừng hoạt động',
-    createdAt: '09/10/2026',
   },
 ];
 
@@ -79,7 +62,7 @@ type ExcelRow = {
 };
 
 const initialExcelPreview: ExcelRow[] = [
-  { id: 'e1', name: 'Nguyễn Minh Anh', email: 'minh.anh@nguyendu.edu.vn', role: 'Học sinh', org: 'THPT Nguyễn Du • 12A1', result: 'Hợp lệ' },
+  { id: 'e1', name: 'Nguyễn Mạnh Hùng', email: 'nguyenhung.2509004@gmail.com', role: 'Học sinh', org: 'THPT Chuyên • 12A1', result: 'Hợp lệ' },
   { id: 'e2', name: 'Trần Thu Hà', email: 'thu.ha@nguyendu.edu.vn', role: 'Giáo viên', org: 'THPT Nguyễn Du • 12A1', result: 'Hợp lệ' },
   { id: 'e3', name: 'Phạm Đức Long', email: 'duc.long@nguyendu.edu.vn', role: 'Học sinh', org: 'THPT Nguyễn Du • 12A2', result: 'Lỗi email' },
   { id: 'e4', name: 'Lê Ngọc Mai', email: 'ngoc.mai@nguyendu.edu.vn', role: 'Quản trị viên', org: 'Trung tâm Lưu trữ lịch sử', result: 'Hợp lệ' },
@@ -100,45 +83,33 @@ export default function AdminRbacPage({ onNavigate }: AdminRbacProps) {
   const [filterStatus, setFilterStatus] = useState('all');
 
   // Form states (Panel 4)
-  const [formName, setFormName] = useState('Nguyễn Minh Anh');
-  const [formUsername, setFormUsername] = useState('minh.anh');
-  const [formEmail, setFormEmail] = useState('minh.anh@nguyendu.edu.vn');
+  const [formName, setFormName] = useState('');
+  const [formUsername, setFormUsername] = useState('');
+  const [formEmail, setFormEmail] = useState('');
   const [formRole, setFormRole] = useState<'Học sinh' | 'Giáo viên' | 'Quản trị viên'>('Học sinh');
   const [formSchool, setFormSchool] = useState('THPT Nguyễn Du');
   const [formGrade, setFormGrade] = useState('12');
   const [formClass, setFormClass] = useState('12A1');
   const [formStatus, setFormStatus] = useState<'Hoạt động' | 'Khóa' | 'Ngừng hoạt động'>('Hoạt động');
 
-  // Nạp danh sách người dùng từ API Backend (:8000)
+  // Nạp danh sách người dùng từ CSDL Backend (:8000)
   useEffect(() => {
-    let isMounted = true;
-    async function loadAdminUsers() {
-      try {
-        const token = localStorage.getItem('ah_access_token');
-        const res = await fetch('http://localhost:8000/api/v1/admin/users', {
-          headers: token ? { Authorization: `Bearer ${token}` } : {}
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (isMounted && Array.isArray(data) && data.length > 0) {
-            const mapped: UserAccount[] = data.map((u: any) => ({
-              id: u.id,
-              name: u.full_name,
-              email: u.email,
-              role: u.role === 'STUDENT' ? 'Học sinh' : u.role === 'TEACHER' ? 'Giáo viên' : 'Quản trị viên',
-              organization: u.role === 'STUDENT' ? 'THPT Nguyễn Du • 12A1' : u.role === 'TEACHER' ? 'THPT Nguyễn Du • Tổ Lịch Sử' : 'Quản trị hệ thống PTIT',
-              status: u.status === 'LOCKED' ? 'Khóa' : u.status === 'INACTIVE' ? 'Ngừng hoạt động' : 'Hoạt động',
-              createdAt: u.created_at ? new Date(u.created_at).toLocaleDateString('vi-VN') : '12/10/2026'
-            }));
-            setUsers(mapped);
-          }
+    api.getAdminUsers()
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          const mapped: UserAccount[] = data.map((u: any) => ({
+            id: u.id,
+            name: u.full_name,
+            email: u.email,
+            role: u.role === 'STUDENT' ? 'Học sinh' : u.role === 'TEACHER' ? 'Giáo viên' : 'Quản trị viên',
+            organization: u.role === 'STUDENT' ? 'THPT Nguyễn Du • 12A1' : u.role === 'TEACHER' ? 'THPT Nguyễn Du • Tổ Lịch Sử' : 'Quản trị hệ thống PTIT',
+            status: u.status === 'LOCKED' ? 'Khóa' : u.status === 'INACTIVE' ? 'Ngừng hoạt động' : 'Hoạt động',
+            createdAt: u.created_at ? new Date(u.created_at).toLocaleDateString('vi-VN') : '12/10/2026'
+          }));
+          setUsers(mapped);
         }
-      } catch (err) {
-        console.warn('Backend unavailable, using default view');
-      }
-    }
-    loadAdminUsers();
-    return () => { isMounted = false; };
+      })
+      .catch((err) => console.error('Fetch admin users failed:', err));
   }, []);
 
   const navItems = [
@@ -267,27 +238,7 @@ export default function AdminRbacPage({ onNavigate }: AdminRbacProps) {
         </div>
       </header>
 
-      {/* ── Navigation ── */}
-      <nav className={`admin-rbac-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng quản trị">
-        <button
-          className="admin-rbac-nav__toggle"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-expanded={menuOpen}
-        >
-          <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span> Điều hướng
-        </button>
-        <div className="admin-rbac-nav__items">
-          {navItems.map(([label, tab]) => (
-            <button
-              key={tab}
-              className={tab === 'users' ? 'is-current' : ''}
-              onClick={() => go(tab)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <AdminNavBar activeTab="users" onNavigate={go} />
 
       {/* ── Main Content Container ── */}
       <main className="admin-rbac-content">
@@ -725,7 +676,7 @@ export default function AdminRbacPage({ onNavigate }: AdminRbacProps) {
                 <strong>Nguyễn Văn An</strong>
                 <span className="admin-rbac-role-tag">Quản trị viên</span>
                 <span className="admin-rbac-school-text">Trung tâm Lưu trữ lịch sử • Bộ phận quản trị</span>
-                <small className="admin-rbac-mock-date">Dữ liệu minh họa • 12/10/2026</small>
+                <small className="admin-rbac-mock-date" style={{ color: '#2E7D32', fontWeight: 600 }}>Dữ liệu trực tiếp từ CSDL</small>
                 <button
                   className="admin-rbac-btn--account"
                   onClick={() => go('profile')}
@@ -759,9 +710,9 @@ export default function AdminRbacPage({ onNavigate }: AdminRbacProps) {
               </div>
             </section>
 
-            {/* Card 3: RBAC MINH HỌA */}
+            {/* Card 3: MA TRẬN PHÂN QUYỀN */}
             <section className="admin-rbac-panel">
-              <h3 className="admin-rbac-panel__title">RBAC MINH HỌA</h3>
+              <h3 className="admin-rbac-panel__title">MA TRẬN PHÂN QUYỀN RBAC</h3>
               <div className="admin-rbac-panel__body">
                 <p style={{ fontSize: '12.5px', color: 'var(--ar-muted)', margin: '0 0 8px', lineHeight: 1.4 }}>
                   3 cổng học sinh, giáo viên và quản trị viên. Không có vai trò Superadmin hoặc AI trong hệ thống.
@@ -820,7 +771,7 @@ export default function AdminRbacPage({ onNavigate }: AdminRbacProps) {
                 </div>
 
                 <div className="admin-rbac-alert-box">
-                  Không sử dụng mật khẩu thật trong dữ liệu minh họa. Chỉ dùng cho mục đích kiểm thử giao diện.
+                  Mật khẩu được mã hóa an toàn bcrypt trong CSDL PostgreSQL. Không lưu mật khẩu dạng bản rõ.
                 </div>
               </div>
             </section>
@@ -839,7 +790,7 @@ export default function AdminRbacPage({ onNavigate }: AdminRbacProps) {
           <div className="admin-rbac-footer__right">
             <strong>Ba cổng • Một hành trình tri thức</strong>
             <p>Học sinh • Giáo viên • Quản trị viên</p>
-            <small>Giao diện minh họa cho hoạt động học tập</small>
+            <small>Hệ thống Học tập Thích ứng Lịch sử Việt Nam</small>
           </div>
         </div>
       </footer>

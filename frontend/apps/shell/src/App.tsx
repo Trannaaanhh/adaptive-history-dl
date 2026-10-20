@@ -113,7 +113,7 @@ export default function App() {
 
   // Render các Remote Micro-Frontends với Floating Session Bar
   const isStudentPortal = role === 'STUDENT' && ['map', 'lessons', 'cat', 'cat-result', 'result', 'assignments', 'progress', 'tasks', 'homework', 'cat-progress', 'review', 'review-3min', 'scanner', 'scan', 'chat', 'tutor', 'companion', 'notebook', 'notes', 'profile'].includes(activeTab);
-  const isTeacherPortal = role === 'TEACHER' && ['bank', 'questions', 'question-bank', 'assistant', 'ai', 'tutor', 'tro-ly', 'classes', 'assign', 'assignment', 'lop-hoc', 'library', 'media', 'tu-lieu', 'heatmap', 'report', 'reports', 'bao-cao', 'tong-quan'].includes(activeTab);
+  const isTeacherPortal = role === 'TEACHER' && ['bank', 'questions', 'question-bank', 'assistant', 'ai', 'ai-assistant', 'tutor', 'tro-ly', 'classes', 'overview', 'assignments', 'assign', 'assignment', 'lop-hoc', 'library', 'media', 'tu-lieu', 'heatmap', 'report', 'reports', 'bao-cao', 'tong-quan'].includes(activeTab);
   const isAdminPortal = role === 'ADMIN' && ['users', 'rbac', 'tai-khoan', 'monitor', 'system', 'giam-sat', 'health', 'audit', 'logs', 'nhat-ky', 'guardrails', 'an-toan', 'safety'].includes(activeTab);
 
   if (isStudentPortal || isTeacherPortal || isAdminPortal) {

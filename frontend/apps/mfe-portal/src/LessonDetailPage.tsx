@@ -1,5 +1,6 @@
 import { useState, useEffect, type CSSProperties, type FormEvent } from 'react';
 import type { RemoteAppProps, TopicDetail } from '@adaptive-history/shared-types';
+import PortalNavBar from './PortalNavBar';
 import './css/LessonDetailPage.css';
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
@@ -95,25 +96,7 @@ export default function LessonDetailPage({ onNavigate }: LessonProps) {
         </div>
       </header>
 
-      <nav className={`lesson-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng học sinh">
-        <button className="lesson-nav__toggle" onClick={() => setMenuOpen(v => !v)} aria-expanded={menuOpen}>
-          <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span> Điều hướng
-        </button>
-        <div className="lesson-nav__items">
-          {[
-            ['Trang chủ', 'home'],
-            ['Bản đồ tri thức', 'map'],
-            ['Bài học chi tiết', 'lessons'],
-            ['Kiểm tra CAT', 'cat'],
-            ['Gia sư AI', 'chat'],
-            ['Sổ tay', 'notebook']
-          ].map(([label, tab]) => (
-            <button key={tab} className={tab === 'lessons' ? 'is-current' : ''} onClick={() => go(tab)}>
-              {label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <PortalNavBar activeTab="lessons" onNavigate={go} />
 
       <main className="lesson-content">
         <p className="lesson-breadcrumb">

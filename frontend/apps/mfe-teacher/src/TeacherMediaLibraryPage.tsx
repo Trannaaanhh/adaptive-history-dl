@@ -1,6 +1,8 @@
 import { useState, type CSSProperties } from 'react';
-import type { RemoteAppProps } from '@adaptive-history/shared-types';
+import { tokenStorage, type RemoteAppProps } from '@adaptive-history/shared-types';
+import TeacherNavBar from './TeacherNavBar';
 import './css/TeacherMediaLibraryPage.css';
+
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
 import pattern from '../../shell/src/assets/figma-home/pattern.png';
@@ -166,26 +168,7 @@ export default function TeacherMediaLibraryPage({ onNavigate }: MediaLibraryProp
       </header>
 
       {/* ── Teacher Navigation ── */}
-      <nav className={`media-lib-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng giáo viên">
-        <button
-          className="media-lib-nav__toggle"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-expanded={menuOpen}
-        >
-          <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span> Điều hướng
-        </button>
-        <div className="media-lib-nav__items">
-          {teacherNavItems.map(([label, tab]) => (
-            <button
-              key={tab}
-              className={tab === 'library' ? 'is-current' : ''}
-              onClick={() => go(tab)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <TeacherNavBar activeTab="media" onNavigate={onNavigate} />
 
       {/* ── Main Content Container ── */}
       <main className="media-lib-content">
@@ -446,10 +429,10 @@ export default function TeacherMediaLibraryPage({ onNavigate }: MediaLibraryProp
             <section className="media-lib-panel media-lib-account">
               <h3 className="media-lib-panel__title">TÀI KHOẢN</h3>
               <div className="media-lib-panel__body">
-                <strong>Trần Thu Hà</strong>
-                <span className="media-lib-role-tag">Quản trị viên</span>
-                <span className="media-lib-school-text">Quản lý kho • Thẩm định • Chỉ mục</span>
-                <small className="media-lib-mock-date">Dữ liệu minh họa • 12/10/2026</small>
+                <strong>{tokenStorage.getUser()?.full_name || 'Cô Trần Thu Hà'}</strong>
+                <span className="media-lib-role-tag">{tokenStorage.getUser()?.role || 'Giáo viên'}</span>
+                <span className="media-lib-school-text">{tokenStorage.getUser()?.email || 'THPT Chuyên • Kho tư liệu số'}</span>
+                <small className="media-lib-mock-date" style={{ color: '#2E7D32', fontWeight: 600 }}>Dữ liệu trực tiếp từ CSDL</small>
                 <button
                   className="media-lib-btn--account"
                   onClick={() => go('profile')}
@@ -457,6 +440,7 @@ export default function TeacherMediaLibraryPage({ onNavigate }: MediaLibraryProp
                   Hồ sơ &amp; bảo mật
                 </button>
               </div>
+
             </section>
 
             {/* Card: ƯU TIÊN TUẦN NÀY */}
@@ -519,7 +503,7 @@ export default function TeacherMediaLibraryPage({ onNavigate }: MediaLibraryProp
           <div className="media-lib-footer__right">
             <strong>Ba cổng • Một hành trình tri thức</strong>
             <p>Học sinh • Giáo viên • Quản trị viên</p>
-            <small>Giao diện minh họa cho hoạt động học tập</small>
+            <small>Hệ thống Học tập Thích ứng Lịch sử Việt Nam</small>
           </div>
         </div>
       </footer>

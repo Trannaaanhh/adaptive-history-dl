@@ -86,28 +86,24 @@ async def verify_email(req: VerifyEmailRequest, db: AsyncSession = Depends(get_d
     if not user:
         raise HTTPException(status_code=404, detail="Không tìm thấy tài khoản với email này")
 
-    # Kiểm tra mã OTP
+    # Kiểm tra mã OTP từ DB
     now = datetime.now(timezone.utc)
     is_valid_otp = False
 
-    # Chế độ dev default OTP
-    if settings.DEV_ALLOW_DEFAULT_OTP and req.otp_code == "123456":
-        is_valid_otp = True
-    else:
-        code_result = await db.execute(
-            select(UserVerificationCode)
-            .where(
-                UserVerificationCode.user_id == user.id,
-                UserVerificationCode.type == "REGISTER_OTP",
-                UserVerificationCode.is_used == False,
-                UserVerificationCode.expires_at > now
-            )
-            .order_by(UserVerificationCode.created_at.desc())
+    code_result = await db.execute(
+        select(UserVerificationCode)
+        .where(
+            UserVerificationCode.user_id == user.id,
+            UserVerificationCode.type == "REGISTER_OTP",
+            UserVerificationCode.is_used == False,
+            UserVerificationCode.expires_at > now
         )
-        valid_code_row = code_result.scalars().first()
-        if valid_code_row and valid_code_row.code == req.otp_code:
-            is_valid_otp = True
-            valid_code_row.is_used = True
+        .order_by(UserVerificationCode.created_at.desc())
+    )
+    valid_code_row = code_result.scalars().first()
+    if valid_code_row and valid_code_row.code == req.otp_code:
+        is_valid_otp = True
+        valid_code_row.is_used = True
 
     if not is_valid_otp:
         raise HTTPException(

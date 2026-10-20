@@ -1,6 +1,8 @@
 import { useState, type CSSProperties } from 'react';
-import type { RemoteAppProps } from '@adaptive-history/shared-types';
+import { tokenStorage, type RemoteAppProps } from '@adaptive-history/shared-types';
+import PortalNavBar from './PortalNavBar';
 import './css/AssignmentsProgressPage.css';
+
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
 import pattern from '../../shell/src/assets/figma-home/pattern.png';
@@ -135,6 +137,8 @@ export default function AssignmentsProgressPage({ onNavigate }: AssignmentsProps
     return a.statusType === filterTab;
   });
 
+  const currentUser = tokenStorage.getUser();
+
   return (
     <div
       className="assign-page"
@@ -156,36 +160,16 @@ export default function AssignmentsProgressPage({ onNavigate }: AssignmentsProps
         </div>
       </header>
 
-      {/* ── Navigation ── */}
-      <nav className={`assign-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng học sinh">
-        <button
-          className="assign-nav__toggle"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-expanded={menuOpen}
-        >
-          <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span> Điều hướng
-        </button>
-        <div className="assign-nav__items">
-          {navItems.map(([label, tab]) => (
-            <button
-              key={tab}
-              className={tab === 'assignments' ? 'is-current' : ''}
-              onClick={() => go(tab)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <PortalNavBar activeTab="cat" onNavigate={go} />
 
       {/* ── Main Content Container ── */}
       <main className="assign-content">
         <p className="assign-breadcrumb">
-          Trang chủ / Cổng học sinh / Bài tập &amp; tiến độ của Minh Anh
+          Trang chủ / Cổng học sinh / Bài tập &amp; tiến độ{currentUser?.full_name ? ` của ${currentUser.full_name}` : ''}
         </p>
         <div className="assign-heading">
-          <h2>Bài tập &amp; tiến độ của Minh Anh</h2>
-          <p>Lớp 12A1 • Theo dõi bài cô Trần Thu Hà giao và bước tiến của riêng em. Dữ liệu minh họa.</p>
+          <h2>Bài tập &amp; tiến độ{currentUser?.full_name ? ` của ${currentUser.full_name}` : ''}</h2>
+          <p>Lớp 12A1 • Theo dõi bài tập được giao và tiến trình thực tế từ CSDL.</p>
         </div>
 
         <div className="assign-layout">
@@ -467,10 +451,10 @@ export default function AssignmentsProgressPage({ onNavigate }: AssignmentsProps
             <section className="assign-panel assign-account">
               <h3 className="assign-panel__title">TÀI KHOẢN</h3>
               <div className="assign-panel__body">
-                <strong>Nguyễn Minh Anh</strong>
-                <span className="assign-role-tag">Học sinh</span>
-                <span className="assign-school-text">THPT Nguyễn Du • Lớp 12A1</span>
-                <small className="assign-mock-date">Dữ liệu minh họa • 12/10/2026</small>
+                <strong>{currentUser?.full_name || 'Học sinh'}</strong>
+                <span className="assign-role-tag">{tokenStorage.getUser()?.role || 'Học sinh'}</span>
+                <span className="assign-school-text">{tokenStorage.getUser()?.email || 'THPT Chuyên • Lớp 12A1'}</span>
+                <small className="assign-mock-date" style={{ color: '#2E7D32', fontWeight: 600 }}>Dữ liệu trực tiếp từ CSDL</small>
                 <button
                   className="assign-button assign-button--account"
                   onClick={() => go('profile')}
@@ -479,6 +463,7 @@ export default function AssignmentsProgressPage({ onNavigate }: AssignmentsProps
                 </button>
               </div>
             </section>
+
 
             {/* Card: THÔNG BÁO */}
             <section className="assign-panel assign-notice-panel">
@@ -555,7 +540,7 @@ export default function AssignmentsProgressPage({ onNavigate }: AssignmentsProps
         <div className="assign-footer__right">
           <h3>Ba cổng • Một hành trình tri thức</h3>
           <p className="assign-footer__actors">Học sinh • Giáo viên • Quản trị viên</p>
-          <p className="assign-footer__disclaimer">Giao diện minh họa cho hoạt động học tập</p>
+          <p className="assign-footer__disclaimer">Hệ thống Học tập Thích ứng Lịch sử Việt Nam</p>
         </div>
       </footer>
     </div>

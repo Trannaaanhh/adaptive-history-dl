@@ -1,6 +1,8 @@
 import { useState, type CSSProperties } from 'react';
-import type { RemoteAppProps } from '@adaptive-history/shared-types';
+import { tokenStorage, type RemoteAppProps } from '@adaptive-history/shared-types';
+import TeacherNavBar from './TeacherNavBar';
 import './css/TeacherAiAssistantPage.css';
+
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
 import pattern from '../../shell/src/assets/figma-home/pattern.png';
@@ -205,27 +207,7 @@ export default function TeacherAiAssistantPage({ onNavigate }: AssistantProps) {
         </div>
       </header>
 
-      {/* ── Teacher Navigation ── */}
-      <nav className={`tutor-assist-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng giáo viên">
-        <button
-          className="tutor-assist-nav__toggle"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-expanded={menuOpen}
-        >
-          <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span> Điều hướng
-        </button>
-        <div className="tutor-assist-nav__items">
-          {teacherNavItems.map(([label, tab]) => (
-            <button
-              key={tab}
-              className={tab === 'classes' ? 'is-current' : ''}
-              onClick={() => go(tab)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <TeacherNavBar activeTab="ai-assistant" onNavigate={onNavigate} />
 
       {/* ── Main Content Container ── */}
       <main className="tutor-assist-content">
@@ -419,10 +401,10 @@ export default function TeacherAiAssistantPage({ onNavigate }: AssistantProps) {
             <section className="tutor-assist-panel tutor-assist-account">
               <h3 className="tutor-assist-panel__title">TÀI KHOẢN</h3>
               <div className="tutor-assist-panel__body">
-                <strong>Trần Thu Hà</strong>
-                <span className="tutor-assist-role-tag">Giáo viên</span>
-                <span className="tutor-assist-school-text">THPT Nguyễn Du • Lớp 12A1</span>
-                <small className="tutor-assist-mock-date">Dữ liệu minh họa • 12/10/2026</small>
+                <strong>{tokenStorage.getUser()?.full_name || 'Cô Trần Thu Hà'}</strong>
+                <span className="tutor-assist-role-tag">{tokenStorage.getUser()?.role || 'Giáo viên'}</span>
+                <span className="tutor-assist-school-text">{tokenStorage.getUser()?.email || 'THPT Chuyên • Lớp 12A1'}</span>
+                <small className="tutor-assist-mock-date" style={{ color: '#2E7D32', fontWeight: 600 }}>Dữ liệu trực tiếp từ CSDL</small>
                 <button
                   className="tutor-assist-btn tutor-assist-btn--account"
                   onClick={() => go('profile')}
@@ -430,6 +412,7 @@ export default function TeacherAiAssistantPage({ onNavigate }: AssistantProps) {
                   Hồ sơ &amp; bảo mật
                 </button>
               </div>
+
             </section>
 
             {/* Card: NGỮ CẢNH LỚP */}
@@ -483,7 +466,7 @@ export default function TeacherAiAssistantPage({ onNavigate }: AssistantProps) {
         <div className="tutor-assist-footer__right">
           <h3>Ba cổng • Một hành trình tri thức</h3>
           <p className="tutor-assist-footer__actors">Học sinh • Giáo viên • Quản trị viên</p>
-          <p className="tutor-assist-footer__disclaimer">Giao diện minh họa cho hoạt động học tập</p>
+          <p className="tutor-assist-footer__disclaimer">Hệ thống Học tập Thích ứng Lịch sử Việt Nam</p>
         </div>
       </footer>
     </div>

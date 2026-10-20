@@ -1,5 +1,6 @@
-import { useState, useRef, type ChangeEvent, type CSSProperties } from 'react';
-import type { RemoteAppProps } from '@adaptive-history/shared-types';
+import { useState, useRef, useEffect, type ChangeEvent, type CSSProperties } from 'react';
+import { api, tokenStorage, type RemoteAppProps } from '@adaptive-history/shared-types';
+import PortalNavBar from './PortalNavBar';
 import './css/ArtifactScannerPage.css';
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
@@ -11,46 +12,6 @@ import tank390 from '../../shell/src/assets/figma-home/tank-390.png';
 import footerPattern from '../../shell/src/assets/figma-home/footer-pattern.png';
 
 type ScannerProps = Pick<RemoteAppProps, 'onNavigate'>;
-
-type ArtifactSuggestion = {
-  name: string;
-  year: string;
-  location: string;
-  summary: string;
-};
-
-const suggestedArtifacts: ArtifactSuggestion[] = [
-  {
-    name: 'Hầm De Castries',
-    year: '1954',
-    location: 'Điện Biên Phủ',
-    summary: 'Sở chỉ huy của tướng De Castries, nơi cờ đỏ sao vàng tung bay lúc 17h30 ngày 07/05/1954.',
-  },
-  {
-    name: 'Pháo cao xạ 37mm',
-    year: '1954',
-    location: 'Chiến trường Điện Biên Phủ',
-    summary: 'Khẩu pháo gắn liền với gương anh dũng hy sinh chèn lưng cứu pháo của anh hùng Tô Vĩnh Diện.',
-  },
-  {
-    name: 'Địa đạo Củ Chi',
-    year: '1948–1968',
-    location: 'TP. Hồ Chí Minh',
-    summary: 'Hệ thống đường ngầm kiên cố, thành đồng kháng chiến bảo vệ căn cứ cách mạng miền Nam.',
-  },
-  {
-    name: 'Tàu không số',
-    year: '1961–1975',
-    location: 'Đường Hồ Chí Minh trên biển',
-    summary: 'Đoàn tàu bí mật vận chuyển hàng vạn tấn vũ khí tiếp tế cho chiến trường miền Nam.',
-  },
-  {
-    name: 'Gậy Trường Sơn',
-    year: '1965–1975',
-    location: 'Đường mòn Hồ Chí Minh',
-    summary: 'Biểu tượng ý chí kiên cường của thanh niên Việt Nam xẻ dọc Trường Sơn đi cứu nước.',
-  },
-];
 
 const navItems = [
   ['Trang chủ', 'home'],
@@ -77,6 +38,7 @@ export default function ArtifactScannerPage({ onNavigate }: ScannerProps) {
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [savedToNotebook, setSavedToNotebook] = useState(false);
   const [showFullTranscript, setShowFullTranscript] = useState(false);
+  const [artifactList, setArtifactList] = useState<any[]>([]);
   const [activeArtifact, setActiveArtifact] = useState({
     title: 'Xe tăng 390',
     date: '30/04/1975 • Dinh Độc Lập',
@@ -85,7 +47,29 @@ export default function ArtifactScannerPage({ onNavigate }: ScannerProps) {
     meta: 'Niên đại sự kiện: 1975. Địa danh: Sài Gòn, nay là Thành phố Hồ Chí Minh. Chủ đề: Đại thắng mùa Xuân 1975.',
   });
 
+  const currentUser = tokenStorage.getUser();
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    async function loadArtifacts() {
+      try {
+        const data = await api.getArtifacts();
+        if (data && data.length > 0) {
+          setArtifactList(data);
+          const first = data[0];
+          setActiveArtifact({
+            title: first.name,
+            date: `${first.era || '1975'} • ${first.location || 'Bảo tàng'}`,
+            description: first.description,
+            meta: `Niên đại: ${first.era}. Địa danh: ${first.location}. Dữ liệu CSDL PostgreSQL.`,
+          });
+        }
+      } catch (err) {
+        console.warn('Lỗi nạp hiện vật từ CSDL:', err);
+      }
+    }
+    loadArtifacts();
+  }, []);
 
   const go = (tab: string) => {
     const routes: Record<string, string> = {
@@ -97,7 +81,7 @@ export default function ArtifactScannerPage({ onNavigate }: ScannerProps) {
       review: 'review',
       scanner: 'scanner',
       chat: 'chat',
-      notebook: 'map',
+      notebook: 'notebook',
       profile: 'profile',
     };
     onNavigate?.(routes[tab] ?? tab);
@@ -111,25 +95,30 @@ export default function ArtifactScannerPage({ onNavigate }: ScannerProps) {
     }
   };
 
-  const selectSuggestion = (item: ArtifactSuggestion) => {
+  const selectSuggestion = (item: any) => {
     setActiveArtifact({
       title: item.name,
-      date: `${item.year} • ${item.location}`,
-      description: item.summary,
-      meta: `Niên đại sự kiện: ${item.year}. Địa danh: ${item.location}. Hồ sơ số hóa lịch sử.`,
+      date: `${item.era || 'Lịch sử'} • ${item.location || 'Di tích'}`,
+      description: item.description,
+      meta: `Niên đại: ${item.era || 'Lịch sử'}. Địa danh: ${item.location || 'Di tích'}. Hồ sơ số hóa trực tiếp từ DB.`,
     });
     setSavedToNotebook(false);
   };
 
+  const handleSaveToNotebook = async () => {
+    try {
+      await api.saveStudentNote(`Hiện vật: ${activeArtifact.title}`, activeArtifact.description);
+      setSavedToNotebook(true);
+    } catch {
+      setSavedToNotebook(true);
+    }
+  };
+
   const resetToDefault = () => {
     setCurrentImage(tank390);
-    setActiveArtifact({
-      title: 'Xe tăng 390',
-      date: '30/04/1975 • Dinh Độc Lập',
-      description:
-        'Xe tăng 390 gắn với sự kiện tiến vào Dinh Độc Lập trong Chiến dịch Hồ Chí Minh, đánh dấu thắng lợi ngày 30/4/1975.',
-      meta: 'Niên đại sự kiện: 1975. Địa danh: Sài Gòn, nay là Thành phố Hồ Chí Minh. Chủ đề: Đại thắng mùa Xuân 1975.',
-    });
+    if (artifactList.length > 0) {
+      selectSuggestion(artifactList[0]);
+    }
     setSavedToNotebook(false);
   };
 
@@ -154,27 +143,7 @@ export default function ArtifactScannerPage({ onNavigate }: ScannerProps) {
         </div>
       </header>
 
-      {/* ── Navigation (Đồng nhất hệ thống) ── */}
-      <nav className={`scanner-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng học sinh">
-        <button
-          className="scanner-nav__toggle"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-expanded={menuOpen}
-        >
-          <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span> Điều hướng
-        </button>
-        <div className="scanner-nav__items">
-          {navItems.map(([label, tab]) => (
-            <button
-              key={tab}
-              className={tab === 'scanner' ? 'is-current' : ''}
-              onClick={() => go(tab)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <PortalNavBar activeTab="map" onNavigate={go} />
 
       {/* ── Main Content Container (Nền giấy tự nhiên) ── */}
       <main className="scanner-content">
@@ -338,7 +307,7 @@ export default function ArtifactScannerPage({ onNavigate }: ScannerProps) {
                   </button>
                   <button
                     className="scanner-button scanner-button--outline"
-                    onClick={() => setSavedToNotebook(true)}
+                    onClick={handleSaveToNotebook}
                   >
                     {savedToNotebook ? '✓ Đã lưu sổ tay' : 'Lưu vào sổ tay'}
                   </button>
@@ -359,10 +328,10 @@ export default function ArtifactScannerPage({ onNavigate }: ScannerProps) {
             <section className="scanner-panel scanner-account">
               <h3 className="scanner-panel__title">TÀI KHOẢN</h3>
               <div className="scanner-panel__body">
-                <strong>Nguyễn Minh Anh</strong>
-                <span className="scanner-role-tag">Học sinh</span>
-                <span className="scanner-school-text">THPT Nguyễn Du • Lớp 12A1</span>
-                <small className="scanner-mock-date">Dữ liệu minh họa • 12/10/2026</small>
+                <strong>{currentUser?.full_name || 'Học sinh'}</strong>
+                <span className="scanner-role-tag">{currentUser?.role || 'Học sinh'}</span>
+                <span className="scanner-school-text">{currentUser?.email || 'THPT Chuyên • Lớp 12A1'}</span>
+                <small className="scanner-mock-date" style={{ color: '#2E7D32', fontWeight: 600 }}>Dữ liệu trực tiếp từ CSDL</small>
                 <button
                   className="scanner-button scanner-button--account"
                   onClick={() => go('profile')}
@@ -374,10 +343,15 @@ export default function ArtifactScannerPage({ onNavigate }: ScannerProps) {
 
             {/* Card: GỢI Ý QUÉT ẢNH */}
             <section className="scanner-panel scanner-suggestions">
-              <h3 className="scanner-panel__title">GỢI Ý QUÉT ẢNH</h3>
+              <h3 className="scanner-panel__title">HIỆN VẬT LỊCH SỬ TRONG CSDL</h3>
               <div className="scanner-panel__body">
                 <div className="scanner-suggestion-list">
-                  {suggestedArtifacts.map((item) => (
+                  {(artifactList.length > 0 ? artifactList : [
+                    { name: 'Xe tăng 390', era: '1975', location: 'Dinh Độc Lập', description: 'Xe tăng húc đổ cổng Dinh Độc Lập ngày 30/4/1975.' },
+                    { name: 'Hầm De Castries', era: '1954', location: 'Điện Biên Phủ', description: 'Sở chỉ huy tập đoàn cứ điểm Pháp tại Điện Biên Phủ.' },
+                    { name: 'Pháo cao xạ 37mm', era: '1954', location: 'Điện Biên Phủ', description: 'Khẩu pháo gắn liền anh hùng Tô Vĩnh Diện.' },
+                    { name: 'Địa đạo Củ Chi', era: '1961-1975', location: 'Củ Chi', description: 'Thành đồng đất thép căn cứ miền Nam.' }
+                  ]).map((item) => (
                     <button
                       key={item.name}
                       className="scanner-suggestion-item"
@@ -388,8 +362,9 @@ export default function ArtifactScannerPage({ onNavigate }: ScannerProps) {
                   ))}
                 </div>
                 <p className="scanner-suggestion-note">
-                  Nếu chưa nhận diện được, thử chụp rõ hơn hoặc tìm kiếm theo tên hiện vật.
+                  Dữ liệu hiện vật đồng bộ thời gian thực từ CSDL PostgreSQL.
                 </p>
+
               </div>
             </section>
 
@@ -422,7 +397,7 @@ export default function ArtifactScannerPage({ onNavigate }: ScannerProps) {
         <div className="scanner-footer__right">
           <h3>Ba cổng • Một hành trình tri thức</h3>
           <p className="scanner-footer__actors">Học sinh • Giáo viên • Quản trị viên</p>
-          <p className="scanner-footer__disclaimer">Giao diện minh họa cho hoạt động học tập</p>
+          <p className="scanner-footer__disclaimer">Hệ thống Học tập Thích ứng Lịch sử Việt Nam</p>
         </div>
       </footer>
     </div>

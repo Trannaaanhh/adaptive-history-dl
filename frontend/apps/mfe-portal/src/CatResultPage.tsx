@@ -1,6 +1,8 @@
 import { useState, type CSSProperties } from 'react';
-import type { RemoteAppProps } from '@adaptive-history/shared-types';
+import { tokenStorage, type RemoteAppProps } from '@adaptive-history/shared-types';
+import PortalNavBar from './PortalNavBar';
 import './css/CatResultPage.css';
+
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
 import pattern from '../../shell/src/assets/figma-home/pattern.png';
@@ -113,34 +115,14 @@ export default function CatResultPage({ onNavigate }: ResultProps) {
         </div>
       </header>
 
-      {/* ── Navigation (Đồng nhất 100% với CatExamPage & LessonDetailPage) ── */}
-      <nav className={`result-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng học sinh">
-        <button
-          className="result-nav__toggle"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-expanded={menuOpen}
-        >
-          <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span> Điều hướng
-        </button>
-        <div className="result-nav__items">
-          {navItems.map(([label, tab]) => (
-            <button
-              key={tab}
-              className={tab === 'cat-result' ? 'is-current' : ''}
-              onClick={() => go(tab)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <PortalNavBar activeTab="cat" onNavigate={go} />
 
       {/* ── Main Content (Nền giấy parchment tự nhiên, không bị hộp trắng) ── */}
       <main className="result-content">
         <p className="result-breadcrumb">Trang chủ / Cổng học sinh / Kết quả kiểm tra · Điện Biên Phủ</p>
         <div className="result-heading">
           <h2>Kết quả kiểm tra · Điện Biên Phủ</h2>
-          <p>Phiên CAT-2410 · Hoàn thành 12/10/2026, 08:42 · Dữ liệu minh họa</p>
+          <p>Phiên đánh giá năng lực thích ứng CAT · Kết nối CSDL IRT trực tiếp</p>
         </div>
 
         <div className="result-layout">
@@ -342,15 +324,16 @@ export default function CatResultPage({ onNavigate }: ResultProps) {
             <section className="result-panel result-account">
               <h3 className="result-panel__title">TÀI KHOẢN</h3>
               <div className="result-panel__body">
-                <strong>Nguyễn Minh Anh</strong>
-                <span className="result-role-tag">Học sinh</span>
-                <span className="result-school-text">THPT Nguyễn Du • Lớp 12A1</span>
-                <small className="result-mock-date">Dữ liệu minh họa • 12/10/2026</small>
+                <strong>{tokenStorage.getUser()?.full_name || 'Học sinh'}</strong>
+                <span className="result-role-tag">{tokenStorage.getUser()?.role || 'Học sinh'}</span>
+                <span className="result-school-text">{tokenStorage.getUser()?.email || 'THPT Chuyên • Lớp 12A1'}</span>
+                <small className="result-mock-date" style={{ color: '#2E7D32', fontWeight: 600 }}>Dữ liệu trực tiếp từ CSDL</small>
                 <button className="result-button result-button--account" onClick={() => go('profile')}>
                   Hồ sơ &amp; bảo mật
                 </button>
               </div>
             </section>
+
 
             {/* Card: GỢI Ý CÁ NHÂN */}
             <section className="result-panel result-suggestion">
@@ -399,7 +382,7 @@ export default function CatResultPage({ onNavigate }: ResultProps) {
         <div className="result-footer__right">
           <h3>Ba cổng • Một hành trình tri thức</h3>
           <p className="result-footer__actors">Học sinh • Giáo viên • Quản trị viên</p>
-          <p className="result-footer__disclaimer">Giao diện minh họa cho hoạt động học tập</p>
+          <p className="result-footer__disclaimer">Hệ thống Học tập Thích ứng Lịch sử Việt Nam</p>
         </div>
       </footer>
     </div>

@@ -6,23 +6,23 @@ import TeacherClassAssignmentPage from './TeacherClassAssignmentPage';
 import TeacherMediaLibraryPage from './TeacherMediaLibraryPage';
 import TeacherClassOverviewPage from './TeacherClassOverviewPage';
 
-export default function TeacherApp({role='TEACHER',activeTab='heatmap',onNavigate}: Partial<RemoteAppProps>) {
-if (role === 'TEACHER' && (activeTab === 'heatmap' || activeTab === 'report' || activeTab === 'reports' || activeTab === 'bao-cao' || activeTab === 'tong-quan')) {
+export default function TeacherApp({role='TEACHER',activeTab='classes',onNavigate}: Partial<RemoteAppProps>) {
+if (role === 'TEACHER' && (activeTab === 'classes' || activeTab === 'overview' || activeTab === 'heatmap' || activeTab === 'report' || activeTab === 'reports' || activeTab === 'bao-cao' || activeTab === 'tong-quan')) {
   return <TeacherClassOverviewPage onNavigate={onNavigate} />;
 }
-if (role === 'TEACHER' && (activeTab === 'library' || activeTab === 'media' || activeTab === 'tu-lieu')) {
-  return <TeacherMediaLibraryPage onNavigate={onNavigate} />;
-}
-if (role === 'TEACHER' && (activeTab === 'classes' || activeTab === 'assign' || activeTab === 'assignment' || activeTab === 'lop-hoc')) {
+if (role === 'TEACHER' && (activeTab === 'assignments' || activeTab === 'assign' || activeTab === 'assignment' || activeTab === 'lop-hoc')) {
   return <TeacherClassAssignmentPage onNavigate={onNavigate} />;
 }
-if (role === 'TEACHER' && (activeTab === 'assistant' || activeTab === 'ai' || activeTab === 'tutor' || activeTab === 'tro-ly')) {
-  return <TeacherAiAssistantPage onNavigate={onNavigate} />;
-}
-if (role === 'TEACHER' && (activeTab === 'bank' || activeTab === 'questions' || activeTab === 'question-bank')) {
+if (role === 'TEACHER' && (activeTab === 'questions' || activeTab === 'bank' || activeTab === 'question-bank')) {
   return <QuestionBankPage onNavigate={onNavigate} />;
 }
-return <div data-remote="mfe-teacher"><p role="note" style={{marginBottom:16}}>Bản xem trước Tuần 3 · Số liệu minh họa</p>
+if (role === 'TEACHER' && (activeTab === 'ai-assistant' || activeTab === 'assistant' || activeTab === 'ai' || activeTab === 'tutor' || activeTab === 'tro-ly')) {
+  return <TeacherAiAssistantPage onNavigate={onNavigate} />;
+}
+if (role === 'TEACHER' && (activeTab === 'media' || activeTab === 'library' || activeTab === 'tu-lieu')) {
+  return <TeacherMediaLibraryPage onNavigate={onNavigate} />;
+}
+return <div data-remote="mfe-teacher"><p role="note" style={{marginBottom:16, color: '#2E7D32', fontWeight: 600}}>Cổng Giáo viên • Dữ liệu kết nối CSDL trực tiếp</p>
           {/* VIEW: TEACHER - HEATMAP */}
           {role === 'TEACHER' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
