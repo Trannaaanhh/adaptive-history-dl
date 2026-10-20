@@ -5,8 +5,12 @@ import TeacherAiAssistantPage from './TeacherAiAssistantPage';
 import TeacherClassAssignmentPage from './TeacherClassAssignmentPage';
 import TeacherMediaLibraryPage from './TeacherMediaLibraryPage';
 import TeacherClassOverviewPage from './TeacherClassOverviewPage';
+import TeacherKnowledgeGraphPage from './TeacherKnowledgeGraphPage';
 
 export default function TeacherApp({role='TEACHER',activeTab='heatmap',onNavigate}: Partial<RemoteAppProps>) {
+if (role === 'TEACHER' && activeTab === 'dag') {
+  return <TeacherKnowledgeGraphPage />;
+}
 if (role === 'TEACHER' && (activeTab === 'heatmap' || activeTab === 'report' || activeTab === 'reports' || activeTab === 'bao-cao' || activeTab === 'tong-quan')) {
   return <TeacherClassOverviewPage onNavigate={onNavigate} />;
 }

@@ -1,7 +1,7 @@
 [
   {
     "id": "4b60ae50-46cf-402b-8a4f-67de89c8d01d",
-    "topic_id": "c1010101-cccc-cccc-cccc-cccccccccccc",
+    "topic_id": "c1090909-cccc-cccc-cccc-cccccccccccc",
     "content": "Bản Tuyên ngôn Độc lập khai sinh nước Việt Nam Dân chủ Cộng hòa được Chủ tịch Hồ Chí Minh đọc vào ngày nào?",
     "difficulty_level": "EASY",
     "irt_b": -1.2,
@@ -519,7 +519,7 @@
   },
   {
     "id": "89249f77-85f2-4484-ba8c-0f01cc2c2fe0",
-    "topic_id": "d2010101-dddd-dddd-dddd-dddddddddddd",
+    "topic_id": "c1101010-cccc-cccc-cccc-cccccccccccc",
     "content": "Nghị quyết Trung ương nào của Đảng đã mở đường cho phong trào Đồng Khởi bùng nổ?",
     "difficulty_level": "MEDIUM",
     "irt_b": 0.5,
@@ -630,7 +630,7 @@
   },
   {
     "id": "8ab2f1df-d403-417f-a1d8-6fcb9870ea5a",
-    "topic_id": "d2050505-dddd-dddd-dddd-dddddddddddd",
+    "topic_id": "c1161616-cccc-cccc-cccc-cccccccccccc",
     "content": "Trận 'Điện Biên Phủ trên không' cuối năm 1972 diễn ra trong bao nhiêu ngày đêm?",
     "difficulty_level": "EASY",
     "irt_b": -1.0,

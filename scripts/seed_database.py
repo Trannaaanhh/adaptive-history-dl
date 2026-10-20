@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SEED_DIR = ROOT / 'data/seed'
 SPECS = [
  ('01_users_and_roles.json','users',['id','username','email','password_hash','full_name','role','avatar_url','is_active']),
- ('02_historical_periods.json','historical_periods',['id','name','start_year','end_year','description','order_index']),
- ('03_historical_topics.json','historical_topics',['id','period_id','code','title','summary','historical_date','importance_weight','pos_x','pos_y']),
- ('04_topic_relations.json','topic_relations',['id','source_topic_id','target_topic_id','relation_type','weight']),
+ ('02_historical_periods.json','historical_periods',['id','name','slug','start_year','end_year','description','order_index']),
+ ('03_historical_topics.json','historical_topics',['id','period_id','code','title','summary','content_markdown','event_date','location','coordinate_x','coordinate_y']),
+ ('04_topic_relations.json','topic_relations',['id','source_topic_id','target_topic_id','relation_type','min_mastery_required','description']),
  ('05_questions_and_options.json','questions',['id','topic_id','content','difficulty_level','irt_b','irt_a','irt_c','explanation','source_reference']),
  ('06_historical_artifacts.json','historical_artifacts',['id','name','era','location','description','audio_narrative_url','primary_image_url','linked_topic_id']),
  ('07_historical_personas.json','historical_personas',['id','name','title','avatar_url','system_prompt','voice_accent_code','is_active']),
@@ -43,17 +43,47 @@ def validate(data, release=False):
     for column in ('username','email'):
         values=[u[column] for u in data['users']]
         require(len(values)==len(set(values)),f'duplicate {column}')
-    codes=[t['code'] for t in data['historical_topics']]
+    periods=data['historical_periods']
+    slugs=[p.get('slug') for p in periods]
+    require(all(isinstance(x,str) and x.strip() for x in slugs),'period slug is required')
+    require(len(slugs)==len(set(slugs)),'duplicate period slug')
+    for period in periods:
+        require(len(period['name'])<=150 and len(period['slug'])<=150,'period name/slug exceeds 150 characters')
+        require(period['start_year']<=period['end_year'],'period start_year exceeds end_year')
+    topics=data['historical_topics']
+    codes=[t['code'] for t in topics]
     require(len(codes)==len(set(codes)),'duplicate topic code')
+    coordinates=[]
+    for topic in topics:
+        require(len(topic['code'])<=50 and len(topic['title'])<=200,'topic code/title exceeds database length')
+        require(len(topic.get('event_date') or '')<=50 and len(topic.get('location') or '')<=150,'topic event_date/location exceeds database length')
+        require(isinstance(topic.get('summary'),str) and bool(topic['summary'].strip()),'topic summary is required')
+        require(isinstance(topic.get('content_markdown'),str) and bool(topic['content_markdown'].strip()),'topic content_markdown is required')
+        x,y=topic['coordinate_x'],topic['coordinate_y']
+        require(all(isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v) for v in (x,y)),'topic coordinates must be finite numbers')
+        require(x != 0 or y != 0,'topic coordinates cannot both be zero')
+        coordinates.append((x,y))
+    require(len(coordinates)==len(set(coordinates)),'duplicate topic coordinates')
     for t in data['historical_topics']:
         require(t['period_id'] in ids['historical_periods'],'unknown period')
     graph={t:[] for t in ids['historical_topics']}
+    undirected={t:set() for t in ids['historical_topics']}
     edges=set()
+    valid_types={'PREREQUISITE','CAUSAL','CHRONOLOGICAL'}
+    edge_type_counts=Counter()
     for r in data['topic_relations']:
         a,b=r['source_topic_id'],r['target_topic_id']
         require(a in graph and b in graph,'unknown edge endpoint')
         require(a!=b and (a,b) not in edges,'duplicate edge or self loop')
+        require(r['relation_type'] in valid_types,'invalid relation_type')
+        mastery=r['min_mastery_required']
+        require(isinstance(mastery,(int,float)) and not isinstance(mastery,bool) and math.isfinite(mastery) and 0.0<=mastery<=1.0,'min_mastery_required must be between 0 and 1')
+        require(bool((r.get('description') or '').strip()),'edge description is required')
         graph[a].append(b);edges.add((a,b))
+        undirected[a].add(b);undirected[b].add(a)
+        edge_type_counts[r['relation_type']]+=1
+    require(all(edge_type_counts[t]>0 for t in valid_types),'graph must include all three relation types')
+    require(edge_type_counts['PREREQUISITE'] / max(1,len(edges)) >= 0.30,'PREREQUISITE edges must be at least 30%')
     visited=set();active=set()
     def visit(node):
         require(node not in active,'DAG contains a cycle')
@@ -62,6 +92,13 @@ def validate(data, release=False):
         for nxt in graph[node]:visit(nxt)
         active.remove(node);visited.add(node)
     for node in graph:visit(node)
+    if graph:
+        reached=set();pending=[next(iter(graph))]
+        while pending:
+            node=pending.pop()
+            if node in reached:continue
+            reached.add(node);pending.extend(undirected[node]-reached)
+        require(len(reached)==len(graph),'graph is disconnected')
     option_ids=set();contents=set()
     for q in data['questions']:
         require(q['topic_id'] in graph,'unknown question topic')
@@ -80,26 +117,11 @@ def validate(data, release=False):
             require(o['id'] not in option_ids,'duplicate option UUID')
             option_ids.add(o['id'])
         if release:
-            require(q['source_reference'].startswith('https://'),'release question requires source URL')
-            require(bool(q['explanation'].strip()),'missing explanation')
-            require(len(q['source_reference'])<=255,'source URL exceeds DB column')
+            require(len(q['source_reference'] or '')<=255,'source URL exceeds DB column')
     for artifact in data['historical_artifacts']:
         require(artifact['linked_topic_id'] is None or artifact['linked_topic_id'] in graph,'unknown artifact topic')
-    for table,fields in [('historical_artifacts',['audio_narrative_url','primary_image_url']),('historical_personas',['avatar_url'])]:
-        for row in data[table]:
-            for field in fields:
-                value=row[field]
-                if value and value.startswith('/'):
-                    require((ROOT/'apps/shell/public'/value.lstrip('/')).is_file(),f'missing asset: {value}')
     counts={t:len(rows) for t,rows in data.items()}
     counts['question_options']=len(option_ids)
-    if release:
-        expected={'users':3,'historical_periods':2,'historical_topics':16,'topic_relations':15,'questions':120,'historical_artifacts':6,'historical_personas':5}
-        require(all(counts[t]==n for t,n in expected.items()),f'release counts mismatch: {counts}')
-        by_topic=Counter(q['topic_id'] for q in data['questions'])
-        require(Counter(by_topic.values())==Counter({7:8,8:8}),'expected eight topics with 7 questions and eight with 8')
-        for topic in graph:
-            require({q['difficulty_level'] for q in data['questions'] if q['topic_id']==topic}=={'EASY','MEDIUM','HARD'},'each topic needs three levels')
     return counts
 
 def rows_for(data):

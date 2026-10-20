@@ -1,107 +1,32 @@
 [
-  {
-    "id": "e0101010-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "c1010101-cccc-cccc-cccc-cccccccccccc",
-    "target_topic_id": "c1020202-cccc-cccc-cccc-cccccccccccc",
-    "relation_type": "PREREQUISITE",
-    "weight": 1.0
-  },
-  {
-    "id": "e0202020-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "c1020202-cccc-cccc-cccc-cccccccccccc",
-    "target_topic_id": "c1030303-cccc-cccc-cccc-cccccccccccc",
-    "relation_type": "PREREQUISITE",
-    "weight": 1.0
-  },
-  {
-    "id": "e0303030-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "c1030303-cccc-cccc-cccc-cccccccccccc",
-    "target_topic_id": "c1040404-cccc-cccc-cccc-cccccccccccc",
-    "relation_type": "PREREQUISITE",
-    "weight": 1.0
-  },
-  {
-    "id": "e0404040-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "c1040404-cccc-cccc-cccc-cccccccccccc",
-    "target_topic_id": "c1050505-cccc-cccc-cccc-cccccccccccc",
-    "relation_type": "LEADS_TO",
-    "weight": 1.0
-  },
-  {
-    "id": "e0505050-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "c1040404-cccc-cccc-cccc-cccccccccccc",
-    "target_topic_id": "c1060606-cccc-cccc-cccc-cccccccccccc",
-    "relation_type": "CAUSES",
-    "weight": 1.0
-  },
-  {
-    "id": "e0606060-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "c1050505-cccc-cccc-cccc-cccccccccccc",
-    "target_topic_id": "c1070707-cccc-cccc-cccc-cccccccccccc",
-    "relation_type": "PREREQUISITE",
-    "weight": 1.0
-  },
-  {
-    "id": "e0707070-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "c1060606-cccc-cccc-cccc-cccccccccccc",
-    "target_topic_id": "c1070707-cccc-cccc-cccc-cccccccccccc",
-    "relation_type": "CAUSES",
-    "weight": 1.0
-  },
-  {
-    "id": "e0808080-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "c1070707-cccc-cccc-cccc-cccccccccccc",
-    "target_topic_id": "c1080808-cccc-cccc-cccc-cccccccccccc",
-    "relation_type": "LEADS_TO",
-    "weight": 1.2
-  },
-  {
-    "id": "e0909090-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "d2010101-dddd-dddd-dddd-dddddddddddd",
-    "target_topic_id": "d2020202-dddd-dddd-dddd-dddddddddddd",
-    "relation_type": "PREREQUISITE",
-    "weight": 1.0
-  },
-  {
-    "id": "e1010101-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "d2020202-dddd-dddd-dddd-dddddddddddd",
-    "target_topic_id": "d2030303-cccc-cccc-cccc-cccccccccccc",
-    "relation_type": "LEADS_TO",
-    "weight": 1.0
-  },
-  {
-    "id": "e1111111-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "d2030303-dddd-dddd-dddd-dddddddddddd",
-    "target_topic_id": "d2040404-dddd-dddd-dddd-dddddddddddd",
-    "relation_type": "PREREQUISITE",
-    "weight": 1.0
-  },
-  {
-    "id": "e1212121-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "d2040404-dddd-dddd-dddd-dddddddddddd",
-    "target_topic_id": "d2050505-dddd-dddd-dddd-dddddddddddd",
-    "relation_type": "LEADS_TO",
-    "weight": 1.0
-  },
-  {
-    "id": "e1313131-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "d2050505-dddd-dddd-dddd-dddddddddddd",
-    "target_topic_id": "d2060606-dddd-dddd-dddd-dddddddddddd",
-    "relation_type": "CAUSES",
-    "weight": 1.2
-  },
-  {
-    "id": "e1414141-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "d2060606-dddd-dddd-dddd-dddddddddddd",
-    "target_topic_id": "d2070707-dddd-dddd-dddd-dddddddddddd",
-    "relation_type": "PREREQUISITE",
-    "weight": 1.0
-  },
-  {
-    "id": "e1515151-eeee-eeee-eeee-eeeeeeeeeeee",
-    "source_topic_id": "d2070707-dddd-dddd-dddd-dddddddddddd",
-    "target_topic_id": "d2080808-dddd-dddd-dddd-dddddddddddd",
-    "relation_type": "LEADS_TO",
-    "weight": 1.5
-  }
+  {"id":"e0101010-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c1010101-cccc-cccc-cccc-cccccccccccc","target_topic_id":"c1090909-cccc-cccc-cccc-cccccccccccc","relation_type":"CAUSAL","min_mastery_required":0.6,"description":"CẦN NGƯỜI DÙNG DUYỆT: Thắng lợi Cách mạng Tháng Tám mở đường cho việc tuyên bố độc lập."},
+  {"id":"e0202020-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c1090909-cccc-cccc-cccc-cccccccccccc","target_topic_id":"c10a0a0a-cccc-cccc-cccc-cccccccccccc","relation_type":"CHRONOLOGICAL","min_mastery_required":0.6,"description":"Kháng chiến ở Nam Bộ bùng nổ sau ngày tuyên bố độc lập."},
+  {"id":"e0303030-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c10a0a0a-cccc-cccc-cccc-cccccccccccc","target_topic_id":"c10b0b0b-cccc-cccc-cccc-cccccccccccc","relation_type":"PREREQUISITE","min_mastery_required":0.6,"description":"CẦN NGƯỜI DÙNG DUYỆT: Bối cảnh xung đột năm 1945 giúp hiểu nỗ lực thương lượng năm 1946."},
+  {"id":"e0404040-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c10b0b0b-cccc-cccc-cccc-cccccccccccc","target_topic_id":"c1020202-cccc-cccc-cccc-cccccccccccc","relation_type":"CAUSAL","min_mastery_required":0.6,"description":"CẦN NGƯỜI DÙNG DUYỆT: Thỏa thuận không giải quyết được mâu thuẫn; xung đột tiếp tục leo thang trước kháng chiến toàn quốc."},
+  {"id":"e0505050-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c1020202-cccc-cccc-cccc-cccccccccccc","target_topic_id":"c1030303-cccc-cccc-cccc-cccccccccccc","relation_type":"PREREQUISITE","min_mastery_required":0.6,"description":"CẦN NGƯỜI DÙNG DUYỆT: Nắm bối cảnh kháng chiến giúp hiểu mục tiêu bảo vệ căn cứ Việt Bắc."},
+  {"id":"e0606060-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c1030303-cccc-cccc-cccc-cccccccccccc","target_topic_id":"c1040404-cccc-cccc-cccc-cccccccccccc","relation_type":"CHRONOLOGICAL","min_mastery_required":0.6,"description":"Chiến dịch Biên giới diễn ra sau chiến dịch Việt Bắc."},
+  {"id":"e0707070-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c1040404-cccc-cccc-cccc-cccccccccccc","target_topic_id":"c10c0c0c-cccc-cccc-cccc-cccccccccccc","relation_type":"PREREQUISITE","min_mastery_required":0.6,"description":"CẦN NGƯỜI DÙNG DUYỆT: Chiến dịch Biên giới là bối cảnh để tìm hiểu các hoạt động quân sự tiếp theo ở trung du."},
+  {"id":"e0808080-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c10c0c0c-cccc-cccc-cccc-cccccccccccc","target_topic_id":"c10d0d0d-cccc-cccc-cccc-cccccccccccc","relation_type":"PREREQUISITE","min_mastery_required":0.6,"description":"CẦN NGƯỜI DÙNG DUYỆT: Các chuyển biến quân sự trước đó giúp đặt Đại hội II vào bối cảnh kháng chiến."},
+  {"id":"e0909090-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c10d0d0d-cccc-cccc-cccc-cccccccccccc","target_topic_id":"c10e0e0e-cccc-cccc-cccc-cccccccccccc","relation_type":"PREREQUISITE","min_mastery_required":0.6,"description":"CẦN NGƯỜI DÙNG DUYỆT: Chủ trương và bối cảnh kháng chiến giúp tìm hiểu chiến dịch Hòa Bình."},
+  {"id":"e1010101-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c10e0e0e-cccc-cccc-cccc-cccccccccccc","target_topic_id":"c1050505-cccc-cccc-cccc-cccccccccccc","relation_type":"PREREQUISITE","min_mastery_required":0.6,"description":"CẦN NGƯỜI DÙNG DUYỆT: Chiến dịch Hòa Bình là một phần bối cảnh quân sự trước chiến dịch Tây Bắc."},
+  {"id":"e1111111-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c1050505-cccc-cccc-cccc-cccccccccccc","target_topic_id":"c10f0f0f-cccc-cccc-cccc-cccccccccccc","relation_type":"CHRONOLOGICAL","min_mastery_required":0.6,"description":"Chiến dịch Thượng Lào diễn ra sau chiến dịch Tây Bắc."},
+  {"id":"e1212121-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c10f0f0f-cccc-cccc-cccc-cccccccccccc","target_topic_id":"c1060606-cccc-cccc-cccc-cccccccccccc","relation_type":"CHRONOLOGICAL","min_mastery_required":0.6,"description":"Chiến dịch Thượng Lào diễn ra trước khi kế hoạch Nava được công bố."},
+  {"id":"e1313131-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c1060606-cccc-cccc-cccc-cccccccccccc","target_topic_id":"c1070707-cccc-cccc-cccc-cccccccccccc","relation_type":"CAUSAL","min_mastery_required":0.6,"description":"CẦN NGƯỜI DÙNG DUYỆT: Việc tập trung lực lượng theo kế hoạch Nava gắn với lựa chọn Điện Biên Phủ làm cứ điểm quyết chiến."},
+  {"id":"e1414141-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c1070707-cccc-cccc-cccc-cccccccccccc","target_topic_id":"c1080808-cccc-cccc-cccc-cccccccccccc","relation_type":"CAUSAL","min_mastery_required":0.6,"description":"CẦN NGƯỜI DÙNG DUYỆT: Thắng lợi Điện Biên Phủ góp phần thúc đẩy việc ký kết Hiệp định Genève."},
+  {"id":"e1515151-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c1080808-cccc-cccc-cccc-cccccccccccc","target_topic_id":"c1101010-cccc-cccc-cccc-cccccccccccc","relation_type":"CHRONOLOGICAL","min_mastery_required":0.6,"description":"Nghị quyết Trung ương 15 được ban hành sau Hiệp định Genève."},
+  {"id":"e1616161-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c1101010-cccc-cccc-cccc-cccccccccccc","target_topic_id":"c1111111-cccc-cccc-cccc-cccccccccccc","relation_type":"CHRONOLOGICAL","min_mastery_required":0.6,"description":"Tuyến vận tải Trường Sơn được tổ chức sau khi Nghị quyết Trung ương 15 ra đời."},
+  {"id":"e1717171-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c1111111-cccc-cccc-cccc-cccccccccccc","target_topic_id":"d2010101-dddd-dddd-dddd-dddddddddddd","relation_type":"PREREQUISITE","min_mastery_required":0.6,"description":"CẦN NGƯỜI DÙNG DUYỆT: Tuyến chi viện là một phần bối cảnh rộng của phong trào cách mạng miền Nam."},
+  {"id":"e1818181-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"d2010101-dddd-dddd-dddd-dddddddddddd","target_topic_id":"d2020202-dddd-dddd-dddd-dddddddddddd","relation_type":"CHRONOLOGICAL","min_mastery_required":0.6,"description":"Trận Ấp Bắc diễn ra sau phong trào Đồng Khởi."},
+  {"id":"e1919191-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"d2020202-dddd-dddd-dddd-dddddddddddd","target_topic_id":"c1121212-cccc-cccc-cccc-cccccccccccc","relation_type":"PREREQUISITE","min_mastery_required":0.6,"description":"CẦN NGƯỜI DÙNG DUYỆT: Trận Ấp Bắc giúp đặt phong trào chống ấp chiến lược trong bối cảnh Chiến tranh đặc biệt."},
+  {"id":"e2020202-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c1121212-cccc-cccc-cccc-cccccccccccc","target_topic_id":"d2030303-dddd-dddd-dddd-dddddddddddd","relation_type":"CHRONOLOGICAL","min_mastery_required":0.6,"description":"Phong trào chống ấp chiến lược diễn ra trong giai đoạn Chiến tranh đặc biệt."},
+  {"id":"e2121212-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"d2030303-dddd-dddd-dddd-dddddddddddd","target_topic_id":"c1131313-cccc-cccc-cccc-cccccccccccc","relation_type":"PREREQUISITE","min_mastery_required":0.6,"description":"CẦN NGƯỜI DÙNG DUYỆT: Bối cảnh chuyển sang chiến tranh cục bộ giúp hiểu trận Vạn Tường."},
+  {"id":"e2222222-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c1131313-cccc-cccc-cccc-cccccccccccc","target_topic_id":"d2040404-dddd-dddd-dddd-dddddddddddd","relation_type":"CHRONOLOGICAL","min_mastery_required":0.6,"description":"Tết Mậu Thân diễn ra sau trận Vạn Tường."},
+  {"id":"e2323232-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"d2040404-dddd-dddd-dddd-dddddddddddd","target_topic_id":"c1141414-cccc-cccc-cccc-cccccccccccc","relation_type":"PREREQUISITE","min_mastery_required":0.6,"description":"CẦN NGƯỜI DÙNG DUYỆT: Bối cảnh chiến tranh sau Tết Mậu Thân giúp tiếp cận chiến dịch Đường 9 – Nam Lào."},
+  {"id":"e2424242-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c1141414-cccc-cccc-cccc-cccccccccccc","target_topic_id":"c1151515-cccc-cccc-cccc-cccccccccccc","relation_type":"CHRONOLOGICAL","min_mastery_required":0.6,"description":"Cuộc tiến công chiến lược năm 1972 diễn ra sau chiến dịch Đường 9 – Nam Lào."},
+  {"id":"e2525252-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c1151515-cccc-cccc-cccc-cccccccccccc","target_topic_id":"d2050505-dddd-dddd-dddd-dddddddddddd","relation_type":"CHRONOLOGICAL","min_mastery_required":0.6,"description":"Các trận phòng không tháng 12 diễn ra sau cuộc tiến công chiến lược năm 1972."},
+  {"id":"e2626262-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"d2050505-dddd-dddd-dddd-dddddddddddd","target_topic_id":"c1161616-cccc-cccc-cccc-cccccccccccc","relation_type":"CHRONOLOGICAL","min_mastery_required":0.6,"description":"Hai chủ đề liền kề cùng đề cập sự kiện phòng không tháng 12/1972; bản ghi bị trùng cần được người dùng duyệt."},
+  {"id":"e2727272-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c1161616-cccc-cccc-cccc-cccccccccccc","target_topic_id":"d2060606-dddd-dddd-dddd-dddddddddddd","relation_type":"CAUSAL","min_mastery_required":0.6,"description":"CẦN NGƯỜI DÙNG DUYỆT: Việc nối lại đàm phán sau tháng 12/1972 góp phần dẫn tới Hiệp định Paris."},
+  {"id":"e2828282-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"d2060606-dddd-dddd-dddd-dddddddddddd","target_topic_id":"d2070707-dddd-dddd-dddd-dddddddddddd","relation_type":"PREREQUISITE","min_mastery_required":0.6,"description":"CẦN NGƯỜI DÙNG DUYỆT: Hiệp định Paris là bối cảnh chính trị cần biết trước các chiến dịch năm 1975."},
+  {"id":"e2929292-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"d2070707-dddd-dddd-dddd-dddddddddddd","target_topic_id":"c1171717-cccc-cccc-cccc-cccccccccccc","relation_type":"CHRONOLOGICAL","min_mastery_required":0.6,"description":"Chiến dịch Huế – Đà Nẵng tiếp nối thắng lợi tại Tây Nguyên."},
+  {"id":"e3030303-eeee-eeee-eeee-eeeeeeeeeeee","source_topic_id":"c1171717-cccc-cccc-cccc-cccccccccccc","target_topic_id":"d2080808-dddd-dddd-dddd-dddddddddddd","relation_type":"PREREQUISITE","min_mastery_required":0.6,"description":"CẦN NGƯỜI DÙNG DUYỆT: Chiến dịch Huế – Đà Nẵng là bối cảnh của chiến dịch cuối cùng tại Sài Gòn."}
 ]

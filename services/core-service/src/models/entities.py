@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timezone
 from sqlalchemy import (
     Column, String, Boolean, Integer, Float, Text, ForeignKey, 
-    DateTime, BigInteger, CheckConstraint
+    DateTime, BigInteger, CheckConstraint, UniqueConstraint
 )
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import relationship
@@ -78,40 +78,53 @@ class HistoricalPeriod(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name = Column(String(150), nullable=False)
+    slug = Column(String(150), unique=True, nullable=False, index=True)
+    public_id = Column(String(180), unique=True, nullable=False, default=lambda context: f"period-{context.get_current_parameters()['slug']}")
     start_year = Column(Integer, nullable=False)
     end_year = Column(Integer, nullable=False)
     description = Column(Text, nullable=True)
-    order_index = Column(Integer, nullable=False, default=1)
+    order_index = Column(Integer, nullable=False, default=0, server_default="0")
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
-    topics = relationship("HistoricalTopic", back_populates="period", cascade="all, delete-orphan")
+    topics = relationship("HistoricalTopic", back_populates="period", passive_deletes=True)
 
 class HistoricalTopic(Base):
     __tablename__ = "historical_topics"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    period_id = Column(UUID(as_uuid=True), ForeignKey("historical_periods.id", ondelete="CASCADE"), nullable=False)
+    period_id = Column(UUID(as_uuid=True), ForeignKey("historical_periods.id", ondelete="RESTRICT"), nullable=False)
     code = Column(String(50), unique=True, nullable=False, index=True)
+    public_id = Column(String(180), unique=True, nullable=False, default=lambda context: "topic-" + context.get_current_parameters()["code"].removeprefix("TOPIC_").lower().replace("_", "-"))
     title = Column(String(200), nullable=False)
-    summary = Column(Text, nullable=True)
-    historical_date = Column(String(100), nullable=True) # "1954-05-07"
-    importance_weight = Column(Float, default=1.0)
-    pos_x = Column(Float, default=0.0) # Vị trí vẽ trên React Flow
-    pos_y = Column(Float, default=0.0)
+    summary = Column(Text, nullable=False)
+    content_markdown = Column(Text, nullable=True)
+    event_date = Column(String(50), nullable=True)
+    location = Column(String(150), nullable=True)
+    coordinate_x = Column(Float, nullable=False, default=0.0, server_default="0")
+    coordinate_y = Column(Float, nullable=False, default=0.0, server_default="0")
+    created_by = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     period = relationship("HistoricalPeriod", back_populates="topics")
-    questions = relationship("Question", back_populates="topic", cascade="all, delete-orphan")
-    mastery_scores = relationship("StudentTopicMastery", back_populates="topic", cascade="all, delete-orphan")
+    questions = relationship("Question", back_populates="topic", passive_deletes=True)
+    mastery_scores = relationship("StudentTopicMastery", back_populates="topic", passive_deletes=True)
 
 class TopicRelation(Base):
     __tablename__ = "topic_relations"
+    __table_args__ = (
+        UniqueConstraint("source_topic_id", "target_topic_id", name="uq_topic_relation"),
+        CheckConstraint("source_topic_id <> target_topic_id", name="chk_no_self_loop"),
+        CheckConstraint("relation_type IN ('PREREQUISITE','CAUSAL','CHRONOLOGICAL')", name="chk_topic_relation_type"),
+        CheckConstraint("min_mastery_required BETWEEN 0 AND 1", name="chk_relation_mastery_range"),
+    )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    source_topic_id = Column(UUID(as_uuid=True), ForeignKey("historical_topics.id", ondelete="CASCADE"), nullable=False)
-    target_topic_id = Column(UUID(as_uuid=True), ForeignKey("historical_topics.id", ondelete="CASCADE"), nullable=False)
-    relation_type = Column(String(50), default="PREREQUISITE") # PREREQUISITE, CAUSES, LEADS_TO
-    weight = Column(Float, default=1.0)
+    public_id = Column(String(180), unique=True, nullable=False, default=lambda: "relation-" + uuid.uuid4().hex)
+    source_topic_id = Column(UUID(as_uuid=True), ForeignKey("historical_topics.id", ondelete="RESTRICT"), nullable=False)
+    target_topic_id = Column(UUID(as_uuid=True), ForeignKey("historical_topics.id", ondelete="RESTRICT"), nullable=False)
+    relation_type = Column(String(50), nullable=False, default="PREREQUISITE", server_default="PREREQUISITE")
+    min_mastery_required = Column(Float, nullable=False, default=0.60, server_default="0.60")
+    description = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
 # ==============================================================================
@@ -122,7 +135,7 @@ class Question(Base):
     __tablename__ = "questions"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    topic_id = Column(UUID(as_uuid=True), ForeignKey("historical_topics.id", ondelete="CASCADE"), nullable=False)
+    topic_id = Column(UUID(as_uuid=True), ForeignKey("historical_topics.id", ondelete="RESTRICT"), nullable=False)
     content = Column(Text, nullable=False)
     difficulty_level = Column(String(20), default="MEDIUM") # EASY, MEDIUM, HARD
     irt_b = Column(Float, nullable=False, default=0.0) # Độ khó (-3 đến +3)
@@ -157,7 +170,7 @@ class CATSession(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     student_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
-    target_topic_id = Column(UUID(as_uuid=True), ForeignKey("historical_topics.id", ondelete="CASCADE"), nullable=True)
+    target_topic_id = Column(UUID(as_uuid=True), ForeignKey("historical_topics.id", ondelete="RESTRICT"), nullable=True)
     session_type = Column(String(30), default="ADAPTIVE_TEST")
     started_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     completed_at = Column(DateTime(timezone=True), nullable=True)
@@ -191,7 +204,7 @@ class StudentTopicMastery(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     student_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
-    topic_id = Column(UUID(as_uuid=True), ForeignKey("historical_topics.id", ondelete="CASCADE"), nullable=False)
+    topic_id = Column(UUID(as_uuid=True), ForeignKey("historical_topics.id", ondelete="RESTRICT"), nullable=False)
     mastery_score = Column(Float, nullable=False, default=0.0) # 0.0 -> 1.0 (0% -> 100%)
     color_status = Column(String(10), default="GRAY") # GREEN, YELLOW, RED, GRAY
     last_assessment_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))

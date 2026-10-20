@@ -1,7 +1,14 @@
 from datetime import datetime, timedelta, timezone
-from typing import Optional, Union, Any
+from typing import Optional, Union, Any, Callable
+from uuid import UUID
 from jose import jwt
 from passlib.context import CryptContext
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from src.core.database import get_db
+from src.models.entities import User
 from src.core.config import settings
 
 # Khởi tạo đối tượng mã hóa bcrypt
@@ -44,3 +51,40 @@ def decode_token(token: str) -> Optional[dict]:
         return payload
     except Exception:
         return None
+
+
+_bearer = HTTPBearer(auto_error=False)
+
+
+async def get_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
+    db: AsyncSession = Depends(get_db),
+) -> User:
+    unauthorized = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Thông tin xác thực không hợp lệ",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        raise unauthorized
+    payload = decode_token(credentials.credentials)
+    subject = payload.get("sub") if payload else None
+    try:
+        user_id = UUID(subject)
+    except (TypeError, ValueError):
+        raise unauthorized
+    user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none()
+    if user is None or not user.is_active:
+        raise unauthorized
+    return user
+
+
+def require_role(*roles: str) -> Callable:
+    allowed = {role.upper() for role in roles}
+
+    async def dependency(user: User = Depends(get_current_user)) -> User:
+        if str(user.role).upper() not in allowed:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Bạn không có quyền thực hiện thao tác này")
+        return user
+
+    return dependency

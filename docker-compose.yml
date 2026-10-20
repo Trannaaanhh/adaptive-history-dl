@@ -107,19 +107,16 @@ services:
     build:
       <<: *frontend-build
       args: {APP: mfe-portal}
-    ports: ["127.0.0.1:3001:80"]
   mfe-teacher:
     <<: *web
     build:
       <<: *frontend-build
       args: {APP: mfe-teacher}
-    ports: ["127.0.0.1:3002:80"]
   mfe-admin:
     <<: *web
     build:
       <<: *frontend-build
       args: {APP: mfe-admin}
-    ports: ["127.0.0.1:3003:80"]
 volumes:
   postgres_data:
   redis_data:

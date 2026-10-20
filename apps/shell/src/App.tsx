@@ -13,6 +13,14 @@ import RegistrationPage from './pages/RegistrationPage';
 import './pages/ProfileHost.css';
 
 export default function App() {
+  const portalRoute = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  const embeddedPortal = portalRoute === '/student'
+    ? { title: 'Cổng học sinh', src: '/student/' }
+    : portalRoute === '/teacher'
+      ? { title: 'Cổng giáo viên', src: '/teacher/?tab=dag' }
+      : portalRoute === '/admin'
+        ? { title: 'Cổng quản trị viên', src: '/admin/' }
+        : null;
   const [role, setRole] = useState<UserRole>('STUDENT');
   const [activeTab, setActiveTab] = useState<string>('map');
   const [showHome, setShowHome] = useState(true);
@@ -20,11 +28,7 @@ export default function App() {
   const [showRegistration, setShowRegistration] = useState(false);
 
   const openPortal = (nextRole: UserRole) => {
-    setRole(nextRole);
-    setActiveTab(nextRole === 'STUDENT' ? 'map' : nextRole === 'TEACHER' ? 'dag' : 'users');
-    setShowLogin(false);
-    setShowRegistration(false);
-    setShowHome(false);
+    window.location.assign(`${window.location.origin}/${nextRole.toLowerCase()}`);
   };
 
   const navigateHomeSection = (section: string) => {
@@ -33,6 +37,10 @@ export default function App() {
     setShowHome(true);
     window.setTimeout(() => document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' }), 0);
   };
+
+  if (embeddedPortal) {
+    return <iframe title={embeddedPortal.title} src={embeddedPortal.src} style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', border: 0, display: 'block' }} />;
+  }
 
   if (showRegistration) {
     return <RegistrationPage onHome={() => { setShowRegistration(false); setShowHome(true); }} onLogin={() => { setShowRegistration(false); setShowLogin(true); }} onOpenPortal={openPortal} onNavigateHome={navigateHomeSection} />;
