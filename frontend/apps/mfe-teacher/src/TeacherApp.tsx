@@ -71,7 +71,7 @@ export default function TeacherApp({
       activeTab === 'knowledge-graph' ||
       activeTab === 'cay-su-kien')
   ) {
-    return <CurriculumApp role={role} activeTab={activeTab} onNavigate={onNavigate} />;
+    return <CurriculumApp embeddedInShell={true} />;
   }
 
   return <TeacherClassOverviewPage onNavigate={onNavigate} />;

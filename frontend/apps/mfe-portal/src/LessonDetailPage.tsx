@@ -68,7 +68,7 @@ export default function LessonDetailPage({ onNavigate }: LessonProps) {
   };
 
   // Tách nội dung Markdown thành các phần (01. Bối cảnh, 02. Diễn biến, 03. Kết quả, 04. Bài học)
-  const parseMarkdownSections = (md?: string) => {
+  const parseMarkdownSections = (md?: string | null) => {
     if (!md) return { context: '', campaign: '', outcomes: '', lessons: '' };
     const parts = md.split(/##\s+/);
     let context = '', campaign = '', outcomes = '', lessons = '';

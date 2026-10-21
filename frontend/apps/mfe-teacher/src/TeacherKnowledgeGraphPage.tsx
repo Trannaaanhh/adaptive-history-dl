@@ -38,7 +38,7 @@ export default function TeacherKnowledgeGraphPage() {
     setTopics(nextTopics);
     setRelations(nextRelations);
     setGraph(nextGraph);
-    const activePeriod = nextPeriods.find(period => period.id === periodId) || nextPeriods[0];
+    const activePeriod = nextPeriods.find((period: PeriodDto) => period.id === periodId) || nextPeriods[0];
     setPeriodId(activePeriod?.id || '');
     if (activePeriod) setPeriodForm({ name: activePeriod.name, slug: activePeriod.slug, start_year: activePeriod.start_year, end_year: activePeriod.end_year, description: activePeriod.description || '', order_index: activePeriod.order_index });
   };
