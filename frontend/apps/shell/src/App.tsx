@@ -21,6 +21,9 @@ export default function App() {
   const [showLogin, setShowLogin] = useState(false);
   const [showRegistration, setShowRegistration] = useState(false);
 
+  const [loginNotice, setLoginNotice] = useState<{ text: string; isError: boolean } | null>(null);
+  const [targetLoginRole, setTargetLoginRole] = useState<UserRole | null>(null);
+
   // Sync role if currentUser changes
   useEffect(() => {
     if (currentUser?.role) {
@@ -28,16 +31,35 @@ export default function App() {
     }
   }, [currentUser]);
 
-  const openPortal = (nextRole: UserRole) => {
-    // Cập nhật session user nếu có
+  const openPortal = (targetRole: UserRole) => {
+    // Cập nhật session user nếu có từ storage
     const user = tokenStorage.getUser();
-    if (user) {
-      setCurrentUser(user);
-      setRole(user.role);
-    } else {
-      setRole(nextRole);
+    if (!user) {
+      // BẮT BUỘC ĐĂNG NHẬP: Chưa đăng nhập tuyệt đối không được vào cổng chức năng!
+      const roleLabel = targetRole === 'TEACHER' ? 'Giáo viên' : targetRole === 'ADMIN' ? 'Quản trị viên' : 'Học sinh';
+      setLoginNotice({
+        text: `⚠️ Bắt buộc đăng nhập: Bạn cần đăng nhập tài khoản ${roleLabel} để truy cập không gian chức năng này.`,
+        isError: true
+      });
+      setTargetLoginRole(targetRole);
+      setShowLogin(true);
+      setShowRegistration(false);
+      setShowHome(false);
+      return;
     }
-    setActiveTab(nextRole === 'STUDENT' ? 'map' : nextRole === 'TEACHER' ? 'dag' : 'users');
+
+    // Đã đăng nhập: Kiểm tra phân quyền RBAC nghiêm ngặt
+    if (user.role !== targetRole) {
+      const userRoleLabel = user.role === 'TEACHER' ? 'Giáo viên' : user.role === 'ADMIN' ? 'Quản trị viên' : 'Học sinh';
+      const targetRoleLabel = targetRole === 'TEACHER' ? 'Giáo viên' : targetRole === 'ADMIN' ? 'Quản trị viên' : 'Học sinh';
+      alert(`⚠️ Truy cập bị từ chối (RBAC): Bạn đang đăng nhập tài khoản [${userRoleLabel} - ${user.full_name}]. Không thể truy cập cổng [${targetRoleLabel}]. Vui lòng đăng xuất và đăng nhập tài khoản ${targetRoleLabel}.`);
+      return;
+    }
+
+    // Xác thực thành công đúng vai trò
+    setCurrentUser(user);
+    setRole(user.role);
+    setActiveTab(user.role === 'STUDENT' ? 'map' : user.role === 'TEACHER' ? 'classes' : 'users');
     setShowLogin(false);
     setShowRegistration(false);
     setShowHome(false);
@@ -48,6 +70,8 @@ export default function App() {
     tokenStorage.clearSession();
     setCurrentUser(null);
     setRole('STUDENT');
+    setLoginNotice(null);
+    setTargetLoginRole(null);
     setShowHome(true);
     setShowLogin(false);
     setShowRegistration(false);
@@ -98,6 +122,8 @@ export default function App() {
         onRegister={() => { setShowLogin(false); setShowRegistration(true); }} 
         onOpenPortal={openPortal} 
         onNavigateHome={navigateHomeSection} 
+        initialNotice={loginNotice}
+        targetRole={targetLoginRole}
       />
     );
   }
@@ -107,6 +133,19 @@ export default function App() {
       <HomePage 
         onOpenPortal={openPortal} 
         onOpenLogin={() => { setShowHome(false); setShowLogin(true); }} 
+      />
+    );
+  }
+
+  // Bảo vệ: Nếu chưa đăng nhập mà không ở trang Home/Register thì bắt buộc chuyển sang Login
+  if (!currentUser) {
+    return (
+      <LoginPage 
+        onHome={() => { setShowLogin(false); setShowHome(true); }} 
+        onRegister={() => { setShowLogin(false); setShowRegistration(true); }} 
+        onOpenPortal={openPortal} 
+        onNavigateHome={navigateHomeSection} 
+        initialNotice={{ text: '⚠️ Bạn chưa đăng nhập. Vui lòng đăng nhập để tiếp tục.', isError: true }}
       />
     );
   }
