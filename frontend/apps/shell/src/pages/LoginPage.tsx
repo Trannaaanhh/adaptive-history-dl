@@ -19,6 +19,8 @@ type LoginPageProps = {
   onRegister: () => void;
   onOpenPortal: (role: UserRole) => void;
   onNavigateHome: (section: string) => void;
+  initialNotice?: { text: string; isError: boolean } | null;
+  targetRole?: UserRole | null;
 };
 
 const navItems = [
@@ -26,14 +28,30 @@ const navItems = [
   ['Tư liệu', 'artifacts'], ['Cổng học tập', 'portals'], ['Đăng nhập', 'login'],
 ] as const;
 
-export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigateHome }: LoginPageProps) {
+export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigateHome, initialNotice, targetRole }: LoginPageProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [loginNotice, setLoginNotice] = useState<{ text: string; isError: boolean } | null>(null);
+  const [loginNotice, setLoginNotice] = useState<{ text: string; isError: boolean } | null>(() => {
+    if (initialNotice) return initialNotice;
+    if (targetRole === 'TEACHER') {
+      return { text: '⚠️ Yêu cầu đăng nhập tài khoản Giáo viên để truy cập cổng sư phạm.', isError: true };
+    }
+    if (targetRole === 'ADMIN') {
+      return { text: '⚠️ Yêu cầu đăng nhập tài khoản Quản trị viên để truy cập bảng điều khiển hệ thống.', isError: true };
+    }
+    return null;
+  });
   const [loading, setLoading] = useState(false);
 
-  // Form states
-  const [usernameInput, setUsernameInput] = useState('');
-  const [passwordInput, setPasswordInput] = useState('');
+  // Form states - Tự động điền tài khoản mẫu phù hợp với targetRole nếu có
+  const [usernameInput, setUsernameInput] = useState(() => {
+    if (targetRole === 'TEACHER') return 'giaovien1';
+    if (targetRole === 'ADMIN') return 'admin';
+    return '';
+  });
+  const [passwordInput, setPasswordInput] = useState(() => {
+    if (targetRole === 'TEACHER' || targetRole === 'ADMIN') return 'Password@123';
+    return '';
+  });
 
   const navigate = (target: string) => {
     setMenuOpen(false);
@@ -223,18 +241,18 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
                 </form>
 
                 <div className="login-role-guide">
-                  <h3>Tự điều hướng theo vai trò</h3>
-                  <button onClick={() => onOpenPortal('STUDENT')}>
-                    <strong>Học sinh (Student)</strong>
-                    <span>→ Cây tri thức DAG, kiểm tra thích ứng CAT</span>
+                  <h3>Tài khoản mẫu theo vai trò (Bấm để điền)</h3>
+                  <button type="button" onClick={() => fillSampleAccount('hocsinh1', 'Password@123')}>
+                    <strong>🎓 Học sinh (hocsinh1)</strong>
+                    <span>→ Điền tài khoản • Bản đồ DAG, bài tập thích ứng CAT</span>
                   </button>
-                  <button onClick={() => onOpenPortal('TEACHER')}>
-                    <strong>Giáo viên (Teacher)</strong>
-                    <span>→ Tổng quan lớp, ngân hàng đề &amp; AI trợ lý</span>
+                  <button type="button" onClick={() => fillSampleAccount('giaovien1', 'Password@123')}>
+                    <strong>👩‍🏫 Giáo viên (giaovien1)</strong>
+                    <span>→ Điền tài khoản • Tổng quan lớp, ngân hàng đề IRT</span>
                   </button>
-                  <button onClick={() => onOpenPortal('ADMIN')}>
-                    <strong>Quản trị viên (Admin)</strong>
-                    <span>→ Quản lý tài khoản, phân quyền RBAC &amp; Audit Logs</span>
+                  <button type="button" onClick={() => fillSampleAccount('admin', 'Password@123')}>
+                    <strong>🛡️ Quản trị viên (admin)</strong>
+                    <span>→ Điền tài khoản • Quản lý tài khoản, RBAC, Audit Logs</span>
                   </button>
                 </div>
               </div>
@@ -245,9 +263,9 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
             <SectionPanel title="Truy cập nhanh" className="quick-access">
               <div className="quick-access__links">
                 <button onClick={() => onNavigateHome('curriculum')}>Chương trình Lịch sử <ChevronRight size={15} /></button>
-                <button onClick={() => onOpenPortal('STUDENT')}>Cổng học sinh <ChevronRight size={15} /></button>
-                <button onClick={() => onOpenPortal('TEACHER')}>Cổng giáo viên <ChevronRight size={15} /></button>
-                <button onClick={() => onOpenPortal('ADMIN')}>Cổng quản trị <ChevronRight size={15} /></button>
+                <button type="button" onClick={() => fillSampleAccount('hocsinh1', 'Password@123')}>Cổng học sinh (Điền mẫu) <ChevronRight size={15} /></button>
+                <button type="button" onClick={() => fillSampleAccount('giaovien1', 'Password@123')}>Cổng giáo viên (Điền mẫu) <ChevronRight size={15} /></button>
+                <button type="button" onClick={() => fillSampleAccount('admin', 'Password@123')}>Cổng quản trị (Điền mẫu) <ChevronRight size={15} /></button>
                 <button onClick={() => onNavigateHome('guide')}>Hướng dẫn sử dụng <ChevronRight size={15} /></button>
               </div>
             </SectionPanel>
