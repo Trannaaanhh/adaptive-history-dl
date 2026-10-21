@@ -1,239 +1,337 @@
-from typing import List, Optional
+import logging
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from sqlalchemy import exists, or_, select, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
-from sqlalchemy import func
 
 from src.core.database import get_db
 from src.core.security import require_role
-from src.models.entities import (
-    HistoricalPeriod, HistoricalTopic, TopicRelation, 
-    StudentTopicMastery, Question, User
+from src.models.entities import HistoricalPeriod, HistoricalTopic, TopicRelation, User
+from src.schemas.content_graph import (
+    GraphEdge,
+    GraphNode,
+    KnowledgeGraphResponse,
+    PeriodCreate,
+    PeriodResponse,
+    PeriodUpdate,
+    RelationCreate,
+    RelationResponse,
+    RelationUpdate,
+    TopicCreate,
+    TopicDetail,
+    TopicListItem,
+    TopicPositionPatch,
+    TopicUpdate,
 )
-from src.schemas.dtos import (
-    KnowledgeGraphResponse, TopicNodeResponse, TopicRelationResponse,
-    HistoricalPeriodResponse, TopicDetailResponse, PrerequisiteInfo,
-    TopicCreateRequest, TopicUpdateRequest
+from src.services.content_graph import (
+    build_graph,
+    ensure_acyclic,
+    get_graph_cache,
+    invalidate_graph_cache,
+    read_graph_cache,
+    write_graph_cache,
 )
 
-router = APIRouter(prefix="/topics", tags=["Knowledge Graph & Map"])
+logger = logging.getLogger(__name__)
+router = APIRouter(prefix="/topics", tags=["Content & Knowledge Graph"])
+teacher_only = require_role("TEACHER")
 
-@router.get("/periods", response_model=List[HistoricalPeriodResponse])
-async def list_historical_periods(db: AsyncSession = Depends(get_db)):
-    """Lấy danh sách các thời kỳ lịch sử (1945–1954 và 1954–1975)."""
-    result = await db.execute(select(HistoricalPeriod).order_by(HistoricalPeriod.order_index))
-    return result.scalars().all()
 
-@router.get("", response_model=List[TopicNodeResponse])
-async def list_topics(
-    period_id: Optional[UUID] = Query(None, description="Lọc theo thời kỳ lịch sử"),
-    db: AsyncSession = Depends(get_db)
-):
-    """Lấy danh sách các chủ đề lịch sử."""
-    stmt = select(HistoricalTopic).order_by(HistoricalTopic.pos_y, HistoricalTopic.pos_x)
-    if period_id:
-        stmt = stmt.where(HistoricalTopic.period_id == period_id)
-    result = await db.execute(stmt)
-    topics = result.scalars().all()
-    return [
-        TopicNodeResponse(
-            id=t.id,
-            code=t.code,
-            title=t.title,
-            summary=t.summary,
-            historical_date=t.historical_date,
-            pos_x=t.pos_x,
-            pos_y=t.pos_y,
-            period_id=t.period_id,
-            mastery_score=0.0,
-            color_status="GRAY"
-        )
-        for t in topics
-    ]
+async def _commit(db: AsyncSession, detail: str = "Dữ liệu bị trùng hoặc đang được tham chiếu") -> None:
+    try:
+        await db.commit()
+    except IntegrityError as exc:
+        await db.rollback()
+        logger.info("Content graph integrity conflict: %s", type(exc).__name__)
+        raise HTTPException(status_code=409, detail=detail) from exc
+
+
+async def _period_or_404(db: AsyncSession, period_id: UUID) -> HistoricalPeriod:
+    row = await db.get(HistoricalPeriod, period_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy thời kỳ")
+    return row
+
+
+async def _topic_or_404(db: AsyncSession, topic_id: UUID) -> HistoricalTopic:
+    row = await db.get(HistoricalTopic, topic_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy chủ đề")
+    return row
+
+
+async def _relation_or_404(db: AsyncSession, relation_id: UUID) -> TopicRelation:
+    row = await db.get(TopicRelation, relation_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy quan hệ")
+    return row
+
+
+async def _check_topic_exists(db: AsyncSession, topic_id: UUID) -> None:
+    if await db.get(HistoricalTopic, topic_id) is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy chủ đề nguồn hoặc đích")
+
+
+async def _topic_references(db: AsyncSession, topic_id: UUID) -> list[str]:
+    ref = await db.execute(
+        select(exists().where(or_(
+            TopicRelation.source_topic_id == topic_id,
+            TopicRelation.target_topic_id == topic_id,
+        )))
+    )
+    if ref.scalar():
+        return ["topic_relations"]
+
+    # These tables are intentionally not mapped as ORM models in this module.
+    references = (
+        ("topic_multimedia", "topic_id"),
+        ("questions", "topic_id"),
+        ("cat_sessions", "target_topic_id"),
+        ("student_topic_mastery", "topic_id"),
+        ("remedial_packages", "topic_id"),
+    )
+    found = []
+    for table, column in references:
+        try:
+            result = await db.execute(
+                text(f"SELECT EXISTS (SELECT 1 FROM {table} WHERE {column} = :topic_id)"),
+                {"topic_id": topic_id},
+            )
+            if result.scalar():
+                found.append(table)
+        except Exception:
+            # A missing optional table is not treated as a reference; the FK remains the final guard.
+            logger.warning("Reference check failed for %s", table, exc_info=True)
+            await db.rollback()
+    return found
+
+
+async def _ensure_acyclic(
+    db: AsyncSession, source: UUID, target: UUID, exclude_edge_id: UUID | None = None
+) -> None:
+    query = select(TopicRelation.source_topic_id, TopicRelation.target_topic_id)
+    if exclude_edge_id is not None:
+        query = query.where(TopicRelation.id != exclude_edge_id)
+    edges = (await db.execute(query)).all()
+    try:
+        ensure_acyclic(edges, source, target)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
 
 @router.get("/graph", response_model=KnowledgeGraphResponse)
 async def get_knowledge_graph(
-    period_id: Optional[UUID] = Query(None, description="Lọc đồ thị theo thời kỳ"),
-    student_id: Optional[UUID] = Query(None, description="UUID của học sinh để lấy màu sắc bản đồ"),
+    db: AsyncSession = Depends(get_db),
+    cache=Depends(get_graph_cache),
+):
+    cached = await read_graph_cache(cache)
+    if cached is not None:
+        return cached
+    graph = await build_graph(db)
+    await write_graph_cache(cache, graph)
+    return graph
+
+
+@router.get("/periods", response_model=list[PeriodResponse])
+async def list_periods(
     db: AsyncSession = Depends(get_db)
 ):
-    """Lấy nodes và edges của Cây tri thức DAG, kết hợp điểm mastery score nếu có."""
-    # Lấy topics
-    stmt = select(HistoricalTopic).order_by(HistoricalTopic.pos_y, HistoricalTopic.pos_x)
-    if period_id:
-        stmt = stmt.where(HistoricalTopic.period_id == period_id)
-    topic_res = await db.execute(stmt)
-    topics = topic_res.scalars().all()
-    topic_ids = {t.id for t in topics}
+    return (await db.execute(select(HistoricalPeriod).order_by(HistoricalPeriod.order_index, HistoricalPeriod.start_year))).scalars().all()
 
-    # Lấy relations (edges)
-    rel_res = await db.execute(select(TopicRelation))
-    all_relations = rel_res.scalars().all()
-    # Chỉ giữ các cạnh có cả source và target nằm trong danh sách topics đang truy vấn
-    filtered_relations = [
-        r for r in all_relations
-        if r.source_topic_id in topic_ids and r.target_topic_id in topic_ids
-    ]
 
-    # Lấy mastery scores nếu có student_id
-    mastery_dict = {}
-    if student_id:
-        mastery_res = await db.execute(
-            select(StudentTopicMastery).where(StudentTopicMastery.student_id == student_id)
-        )
-        for m in mastery_res.scalars().all():
-            mastery_dict[m.topic_id] = (m.mastery_score, m.color_status)
+@router.post("/periods", response_model=PeriodResponse, status_code=status.HTTP_201_CREATED)
+async def create_period(
+    payload: PeriodCreate,
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(teacher_only),
+    cache=Depends(get_graph_cache),
+):
+    row = HistoricalPeriod(**payload.model_dump())
+    db.add(row)
+    await _commit(db, "Slug thời kỳ đã tồn tại")
+    await db.refresh(row)
+    await invalidate_graph_cache(cache)
+    return row
 
-    nodes = []
-    for t in topics:
-        score, color = mastery_dict.get(t.id, (0.0, "GRAY"))
-        nodes.append(TopicNodeResponse(
-            id=t.id,
-            code=t.code,
-            title=t.title,
-            summary=t.summary,
-            historical_date=t.historical_date,
-            pos_x=t.pos_x,
-            pos_y=t.pos_y,
-            period_id=t.period_id,
-            mastery_score=score,
-            color_status=color
-        ))
 
-    edges = [
-        TopicRelationResponse(
-            source_topic_id=r.source_topic_id,
-            target_topic_id=r.target_topic_id,
-            relation_type=r.relation_type,
-            weight=r.weight
-        )
-        for r in filtered_relations
-    ]
+@router.put("/periods/{period_id}", response_model=PeriodResponse)
+async def update_period(
+    period_id: UUID,
+    payload: PeriodUpdate,
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(teacher_only),
+    cache=Depends(get_graph_cache),
+):
+    row = await _period_or_404(db, period_id)
+    for key, value in payload.model_dump().items():
+        setattr(row, key, value)
+    await _commit(db, "Slug thời kỳ đã tồn tại")
+    await db.refresh(row)
+    await invalidate_graph_cache(cache)
+    return row
 
-    return KnowledgeGraphResponse(nodes=nodes, edges=edges)
 
-@router.get("/{topic_id}", response_model=TopicDetailResponse)
-async def get_topic_detail(topic_id: UUID, db: AsyncSession = Depends(get_db)):
-    """Lấy toàn bộ chi tiết bài học Markdown, các điều kiện tiên quyết và số lượng câu hỏi."""
-    result = await db.execute(select(HistoricalTopic).where(HistoricalTopic.id == topic_id))
-    topic = result.scalars().first()
-    if not topic:
-        raise HTTPException(status_code=404, detail="Không tìm thấy chủ đề lịch sử này")
+@router.delete("/periods/{period_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_period(
+    period_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(teacher_only),
+    cache=Depends(get_graph_cache),
+):
+    row = await _period_or_404(db, period_id)
+    has_topics = await db.scalar(select(exists().where(HistoricalTopic.period_id == period_id)))
+    if has_topics:
+        raise HTTPException(status_code=409, detail="Không thể xóa thời kỳ: historical_topics còn chủ đề")
+    await db.delete(row)
+    await _commit(db, "Không thể xóa thời kỳ do historical_topics đang tham chiếu")
+    await invalidate_graph_cache(cache)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
-    # Lấy danh sách các chủ đề tiên quyết (prerequisites)
-    prereq_stmt = (
-        select(HistoricalTopic.id, HistoricalTopic.code, HistoricalTopic.title, TopicRelation.relation_type)
-        .join(TopicRelation, TopicRelation.source_topic_id == HistoricalTopic.id)
-        .where(TopicRelation.target_topic_id == topic_id)
-    )
-    prereq_res = await db.execute(prereq_stmt)
-    prerequisites = [
-        PrerequisiteInfo(
-            id=row[0],
-            code=row[1],
-            title=row[2],
-            relation_type=row[3]
-        )
-        for row in prereq_res.all()
-    ]
 
-    # Đếm số lượng câu hỏi liên quan
-    q_count_stmt = select(func.count(Question.id)).where(Question.topic_id == topic_id)
-    q_count_res = await db.execute(q_count_stmt)
-    questions_count = q_count_res.scalar() or 0
+@router.get("/relations", response_model=list[RelationResponse])
+async def list_relations(
+    db: AsyncSession = Depends(get_db)
+):
+    return (await db.execute(select(TopicRelation).order_by(TopicRelation.id))).scalars().all()
 
-    return TopicDetailResponse(
-        id=topic.id,
-        period_id=topic.period_id,
-        code=topic.code,
-        title=topic.title,
-        summary=topic.summary,
-        content_markdown=topic.content_markdown,
-        historical_date=topic.historical_date,
-        importance_weight=topic.importance_weight,
-        pos_x=topic.pos_x,
-        pos_y=topic.pos_y,
-        prerequisites=prerequisites,
-        questions_count=questions_count
-    )
 
-@router.post("", response_model=TopicNodeResponse)
+@router.post("/relations", response_model=RelationResponse, status_code=status.HTTP_201_CREATED)
+async def create_relation(
+    payload: RelationCreate,
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(teacher_only),
+    cache=Depends(get_graph_cache),
+):
+    await _check_topic_exists(db, payload.source_topic_id)
+    await _check_topic_exists(db, payload.target_topic_id)
+    await _ensure_acyclic(db, payload.source_topic_id, payload.target_topic_id)
+    row = TopicRelation(**payload.model_dump())
+    db.add(row)
+    await _commit(db, "Cặp chủ đề này đã có quan hệ")
+    await db.refresh(row)
+    await invalidate_graph_cache(cache)
+    return row
+
+
+@router.put("/relations/{relation_id}", response_model=RelationResponse)
+async def update_relation(
+    relation_id: UUID,
+    payload: RelationUpdate,
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(teacher_only),
+    cache=Depends(get_graph_cache),
+):
+    row = await _relation_or_404(db, relation_id)
+    await _check_topic_exists(db, payload.source_topic_id)
+    await _check_topic_exists(db, payload.target_topic_id)
+    await _ensure_acyclic(db, payload.source_topic_id, payload.target_topic_id, relation_id)
+    for key, value in payload.model_dump().items():
+        setattr(row, key, value)
+    await _commit(db, "Cặp chủ đề này đã có quan hệ")
+    await db.refresh(row)
+    await invalidate_graph_cache(cache)
+    return row
+
+
+@router.delete("/relations/{relation_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_relation(
+    relation_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(teacher_only),
+    cache=Depends(get_graph_cache),
+):
+    row = await _relation_or_404(db, relation_id)
+    await db.delete(row)
+    await _commit(db)
+    await invalidate_graph_cache(cache)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("", response_model=list[TopicListItem])
+async def list_topics(
+    period_id: UUID | None = Query(None),
+    db: AsyncSession = Depends(get_db),
+):
+    query = select(HistoricalTopic).join(HistoricalPeriod).order_by(HistoricalPeriod.order_index, HistoricalTopic.code)
+    if period_id is not None:
+        await _period_or_404(db, period_id)
+        query = query.where(HistoricalTopic.period_id == period_id)
+    return (await db.execute(query)).scalars().all()
+
+
+@router.get("/{topic_id}", response_model=TopicDetail)
+async def get_topic(
+    topic_id: UUID,
+    db: AsyncSession = Depends(get_db),
+):
+    return await _topic_or_404(db, topic_id)
+
+
+@router.post("", response_model=TopicDetail, status_code=status.HTTP_201_CREATED)
 async def create_topic(
-    req: TopicCreateRequest,
-    current_user: User = Depends(require_role(["TEACHER", "ADMIN"])),
-    db: AsyncSession = Depends(get_db)
+    payload: TopicCreate,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(teacher_only),
+    cache=Depends(get_graph_cache),
 ):
-    """Giáo viên hoặc Admin tạo mới chủ đề lịch sử."""
-    existing = await db.execute(select(HistoricalTopic).where(HistoricalTopic.code == req.code))
-    if existing.scalars().first():
-        raise HTTPException(status_code=400, detail="Mã chủ đề đã tồn tại")
+    await _period_or_404(db, payload.period_id)
+    row = HistoricalTopic(**payload.model_dump(), created_by=user.id)
+    db.add(row)
+    await _commit(db, "Mã chủ đề đã tồn tại")
+    await db.refresh(row)
+    await invalidate_graph_cache(cache)
+    return row
 
-    topic = HistoricalTopic(
-        period_id=req.period_id,
-        code=req.code,
-        title=req.title,
-        summary=req.summary,
-        content_markdown=req.content_markdown,
-        historical_date=req.historical_date,
-        importance_weight=req.importance_weight,
-        pos_x=req.pos_x,
-        pos_y=req.pos_y
-    )
-    db.add(topic)
-    await db.commit()
-    await db.refresh(topic)
 
-    return TopicNodeResponse(
-        id=topic.id,
-        code=topic.code,
-        title=topic.title,
-        summary=topic.summary,
-        historical_date=topic.historical_date,
-        pos_x=topic.pos_x,
-        pos_y=topic.pos_y,
-        period_id=topic.period_id,
-        mastery_score=0.0,
-        color_status="GRAY"
-    )
-
-@router.put("/{topic_id}", response_model=TopicDetailResponse)
+@router.put("/{topic_id}", response_model=TopicDetail)
 async def update_topic(
     topic_id: UUID,
-    req: TopicUpdateRequest,
-    current_user: User = Depends(require_role(["TEACHER", "ADMIN"])),
-    db: AsyncSession = Depends(get_db)
+    payload: TopicUpdate,
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(teacher_only),
+    cache=Depends(get_graph_cache),
 ):
-    """Cập nhật thông tin chủ đề / vị trí node trên đồ thị."""
-    result = await db.execute(select(HistoricalTopic).where(HistoricalTopic.id == topic_id))
-    topic = result.scalars().first()
-    if not topic:
-        raise HTTPException(status_code=404, detail="Không tìm thấy chủ đề")
+    row = await _topic_or_404(db, topic_id)
+    await _period_or_404(db, payload.period_id)
+    for key, value in payload.model_dump().items():
+        setattr(row, key, value)
+    await _commit(db, "Mã chủ đề đã tồn tại")
+    await db.refresh(row)
+    await invalidate_graph_cache(cache)
+    return row
 
-    if req.title is not None: topic.title = req.title
-    if req.summary is not None: topic.summary = req.summary
-    if req.content_markdown is not None: topic.content_markdown = req.content_markdown
-    if req.historical_date is not None: topic.historical_date = req.historical_date
-    if req.importance_weight is not None: topic.importance_weight = req.importance_weight
-    if req.pos_x is not None: topic.pos_x = req.pos_x
-    if req.pos_y is not None: topic.pos_y = req.pos_y
 
-    await db.commit()
-    await db.refresh(topic)
-    return await get_topic_detail(topic_id, db)
+@router.patch("/{topic_id}/position", response_model=TopicDetail)
+async def patch_topic_position(
+    topic_id: UUID,
+    payload: TopicPositionPatch,
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(teacher_only),
+    cache=Depends(get_graph_cache),
+):
+    row = await _topic_or_404(db, topic_id)
+    row.coordinate_x = payload.coordinate_x
+    row.coordinate_y = payload.coordinate_y
+    await _commit(db)
+    await db.refresh(row)
+    await invalidate_graph_cache(cache)
+    return row
 
-@router.delete("/{topic_id}")
+
+@router.delete("/{topic_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_topic(
     topic_id: UUID,
-    current_user: User = Depends(require_role(["TEACHER", "ADMIN"])),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(teacher_only),
+    cache=Depends(get_graph_cache),
 ):
-    """Xóa chủ đề khỏi hệ thống."""
-    result = await db.execute(select(HistoricalTopic).where(HistoricalTopic.id == topic_id))
-    topic = result.scalars().first()
-    if not topic:
-        raise HTTPException(status_code=404, detail="Không tìm thấy chủ đề")
-
-    await db.delete(topic)
-    await db.commit()
-    return {"success": True, "message": "Đã xóa chủ đề thành công"}
+    row = await _topic_or_404(db, topic_id)
+    references = await _topic_references(db, topic_id)
+    if references:
+        raise HTTPException(status_code=409, detail="Không thể xóa chủ đề: còn tham chiếu ở " + ", ".join(references))
+    await db.delete(row)
+    await _commit(db)
+    await invalidate_graph_cache(cache)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
