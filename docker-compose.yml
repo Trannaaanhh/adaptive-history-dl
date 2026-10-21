@@ -1,146 +1,130 @@
-version: '3.8'
+name: adaptive-history
+x-backend-env: &backend-env
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: 5432
+  POSTGRES_DB: ${POSTGRES_DB:-adaptive_history_db}
+  POSTGRES_USER: ${POSTGRES_USER:-adaptive_admin}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-AdaptiveHistory@2026}
+  REDIS_URL: redis://redis:6379/0
+  CELERY_BROKER_URL: redis://redis:6379/1
+  CELERY_RESULT_BACKEND: redis://redis:6379/2
+  AI_ENGINE_URL: http://ai-engine:8001
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY:-local-week3-demo-change-before-deployment}
+  BREVO_API_KEY: ${BREVO_API_KEY:-}
+  BREVO_SENDER_EMAIL: ${BREVO_SENDER_EMAIL:-support@adaptivehistory.edu.vn}
+  BREVO_SENDER_NAME: ${BREVO_SENDER_NAME:-Adaptive History LMS - Vietnam}
+  ENVIRONMENT: development
+x-frontend-build: &frontend-build
+  context: .
+  dockerfile: frontend/apps/shell/Dockerfile
+x-web: &web
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+    interval: 10s
+    timeout: 3s
+    retries: 10
 
 services:
-  # =========================================================================
-  # 1. Cơ sở dữ liệu quan hệ PostgreSQL 16 tích hợp pgvector
-  # =========================================================================
   postgres:
-    build:
-      context: ./services/database
-      dockerfile: Dockerfile
+    build: ./backend/services/database
     image: adaptive-history-postgres:16-postgis-pgvector
-    container_name: adaptive_postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-adaptive_history_db}
       POSTGRES_USER: ${POSTGRES_USER:-adaptive_admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-AdaptiveHistory@2026}
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+    ports: ["127.0.0.1:${POSTGRES_EXTERNAL_PORT:-5433}:5432"]
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./data/init-scripts:/docker-entrypoint-initdb.d:ro
-    networks:
-      - adaptive_net
+      - ./backend/data/init-scripts:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-adaptive_admin} -d ${POSTGRES_DB:-adaptive_history_db}"]
       interval: 5s
       timeout: 5s
-      retries: 5
-
-  # =========================================================================
-  # 2. Redis Cache & Message Broker cho Celery
-  # =========================================================================
+      retries: 20
   redis:
     image: redis:7-alpine
-    container_name: adaptive_redis
     restart: unless-stopped
-    ports:
-      - "${REDIS_PORT:-6379}:6379"
-    volumes:
-      - redis_data:/data
-    networks:
-      - adaptive_net
+    ports: ["127.0.0.1:${REDIS_PORT:-6379}:6379"]
+    volumes: ["redis_data:/data"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
-      timeout: 5s
-      retries: 5
-
-  # =========================================================================
-  # 3. Core Backend Service (FastAPI - Nghiệp vụ LMS, Auth, CAT, RBAC)
-  # =========================================================================
+      timeout: 3s
+      retries: 10
   core-service:
     build:
-      context: ./services/core-service
-      dockerfile: Dockerfile
-    container_name: adaptive_core_service
+      context: .
+      dockerfile: backend/services/core-service/Dockerfile
+    image: adaptive-history-core:week3
     restart: unless-stopped
-    environment:
-      - DATABASE_URL=${DATABASE_URL:-postgresql+asyncpg://${POSTGRES_USER:-adaptive_admin}:AdaptiveHistory%402026@postgres:5432/${POSTGRES_DB:-adaptive_history_db}}
-      - SYNC_DATABASE_URL=${SYNC_DATABASE_URL:-postgresql://${POSTGRES_USER:-adaptive_admin}:AdaptiveHistory%402026@postgres:5432/${POSTGRES_DB:-adaptive_history_db}}
-      - REDIS_URL=redis://redis:6379/0
-      - CELERY_BROKER_URL=redis://redis:6379/1
-      - CELERY_RESULT_BACKEND=redis://redis:6379/2
-      - AI_ENGINE_URL=http://ai-engine:8001
-      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-ptit_adaptive_history_super_secret_jwt_key_2026}
-      - ENVIRONMENT=development
-    ports:
-      - "8000:8000"
+    environment: *backend-env
+    ports: ["127.0.0.1:8000:8000"]
     depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    networks:
-      - adaptive_net
-
-  # =========================================================================
-  # 4. Celery Worker (Xử lý tác vụ gom batch log tương tác, tính toán nền)
-  # =========================================================================
-  celery-worker:
-    build:
-      context: ./services/core-service
-      dockerfile: Dockerfile
-    container_name: adaptive_celery_worker
-    restart: unless-stopped
-    command: celery -A src.workers.celery_app worker --loglevel=info
-    environment:
-      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-adaptive_admin}:${POSTGRES_PASSWORD:-AdaptiveHistory@2026}@postgres:5432/${POSTGRES_DB:-adaptive_history_db}
-      - REDIS_URL=redis://redis:6379/0
-      - CELERY_BROKER_URL=redis://redis:6379/1
-      - CELERY_RESULT_BACKEND=redis://redis:6379/2
-      - AI_ENGINE_URL=http://ai-engine:8001
-    depends_on:
-      - core-service
-      - redis
-    networks:
-      - adaptive_net
-
-  # =========================================================================
-  # 5. AI Engine Service (PyTorch GKT/SAKT, IRT CAT Engine, Vector Search)
-  # =========================================================================
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
   ai-engine:
-    build:
-      context: ./services/ai-engine
-      dockerfile: Dockerfile
-    container_name: adaptive_ai_engine
+    build: ./backend/services/ai-engine
     restart: unless-stopped
-    environment:
-      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-adaptive_admin}:${POSTGRES_PASSWORD:-AdaptiveHistory@2026}@postgres:5432/${POSTGRES_DB:-adaptive_history_db}
-      - REDIS_URL=redis://redis:6379/0
-      - PORT=8001
-    ports:
-      - "8001:8001"
+    ports: ["127.0.0.1:8001:8001"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/ready', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  celery-worker:
+    image: adaptive-history-core:week3
+    build:
+      context: .
+      dockerfile: backend/services/core-service/Dockerfile
+    restart: unless-stopped
+    environment: *backend-env
+    command: ["celery", "-A", "src.workers.celery_app", "worker", "--loglevel=info", "--concurrency=2"]
     depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - adaptive_net
-
-  # =========================================================================
-  # 6. Frontend Host Shell (Micro-frontends Container)
-  # =========================================================================
+      core-service: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A src.workers.celery_app inspect ping --destination celery@$$HOSTNAME --timeout 4"]
+      interval: 20s
+      timeout: 8s
+      retries: 10
   frontend-shell:
+    <<: *web
     build:
-      context: ./apps/shell
-      dockerfile: Dockerfile
-    container_name: adaptive_frontend_shell
-    restart: unless-stopped
-    ports:
-      - "3000:3000"
-    environment:
-      - VITE_CORE_API_URL=http://localhost:8000
-      - VITE_AI_ENGINE_URL=http://localhost:8001
-    networks:
-      - adaptive_net
-
+      <<: *frontend-build
+      args:
+        APP: shell
+        VITE_CORE_API_URL: ${VITE_CORE_API_URL:-http://localhost:8000}
+        VITE_AI_ENGINE_URL: ${VITE_AI_ENGINE_URL:-http://localhost:8001}
+        VITE_PORTAL_URL: ${VITE_PORTAL_URL:-http://localhost:3001/assets/remoteEntry.js}
+        VITE_TEACHER_URL: ${VITE_TEACHER_URL:-http://localhost:3002/assets/remoteEntry.js}
+        VITE_ADMIN_URL: ${VITE_ADMIN_URL:-http://localhost:3003/assets/remoteEntry.js}
+    ports: ["127.0.0.1:3000:80"]
+  mfe-portal:
+    <<: *web
+    build:
+      <<: *frontend-build
+      args: {APP: mfe-portal}
+    ports: ["127.0.0.1:3001:80"]
+  mfe-teacher:
+    <<: *web
+    build:
+      <<: *frontend-build
+      args: {APP: mfe-teacher}
+    ports: ["127.0.0.1:3002:80"]
+  mfe-admin:
+    <<: *web
+    build:
+      <<: *frontend-build
+      args: {APP: mfe-admin}
+    ports: ["127.0.0.1:3003:80"]
 volumes:
   postgres_data:
-    driver: local
   redis_data:
-    driver: local
-
-networks:
-  adaptive_net:
-    driver: bridge

@@ -1,0 +1,123 @@
+from datetime import datetime, timedelta, timezone
+from typing import Optional, Union, Any, List
+from uuid import UUID
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from jose import jwt, JWTError
+from passlib.context import CryptContext
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
+
+from src.core.config import settings
+from src.core.database import get_db
+from src.models.entities import User
+
+# Khởi tạo đối tượng mã hóa bcrypt
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+# HTTP Bearer Token security scheme
+security_bearer = HTTPBearer(auto_error=False)
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    """Kiểm tra mật khẩu nhập vào khớp với mật khẩu đã băm"""
+    return pwd_context.verify(plain_password, hashed_password)
+
+def get_password_hash(password: str) -> str:
+    """Băm mật khẩu sử dụng bcrypt"""
+    return pwd_context.hash(password)
+
+def create_access_token(subject: Union[str, Any], expires_delta: Optional[timedelta] = None) -> str:
+    """Tạo Access Token JWT ngắn hạn"""
+    if expires_delta:
+        expire = datetime.now(timezone.utc) + expires_delta
+    else:
+        expire = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+    
+    to_encode = {"exp": expire, "sub": str(subject), "type": "access"}
+    encoded_jwt = jwt.encode(to_encode, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
+    return encoded_jwt
+
+def create_refresh_token(subject: Union[str, Any], expires_delta: Optional[timedelta] = None) -> str:
+    """Tạo Refresh Token JWT dài hạn"""
+    if expires_delta:
+        expire = datetime.now(timezone.utc) + expires_delta
+    else:
+        expire = datetime.now(timezone.utc) + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
+        
+    to_encode = {"exp": expire, "sub": str(subject), "type": "refresh"}
+    encoded_jwt = jwt.encode(to_encode, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
+    return encoded_jwt
+
+def decode_token(token: str) -> Optional[dict]:
+    """Giải mã và kiểm tra tính hợp lệ của token"""
+    try:
+        payload = jwt.decode(token, settings.JWT_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])
+        return payload
+    except Exception:
+        return None
+
+async def get_current_user(
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security_bearer),
+    db: AsyncSession = Depends(get_db)
+) -> User:
+    """Dependency trích xuất và xác thực User từ Bearer Token."""
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Phiên đăng nhập không hợp lệ hoặc đã hết hạn",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    if not credentials:
+        raise credentials_exception
+
+    token = credentials.credentials
+    payload = decode_token(token)
+    if not payload or payload.get("type") != "access":
+        raise credentials_exception
+
+    user_id_str = payload.get("sub")
+    if not user_id_str:
+        raise credentials_exception
+
+    try:
+        user_uuid = UUID(user_id_str)
+    except ValueError:
+        raise credentials_exception
+
+    result = await db.execute(select(User).where(User.id == user_uuid))
+    user = result.scalars().first()
+
+    if not user:
+        raise credentials_exception
+    if not user.is_active or user.status == "LOCKED":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Tài khoản này đã bị khóa hoặc ngừng hoạt động"
+        )
+    return user
+
+def require_role(allowed_roles: List[str]):
+    """RBAC Guard: Chỉ cho phép các vai trò được chỉ định."""
+    async def role_checker(current_user: User = Depends(get_current_user)) -> User:
+        user_role = (current_user.role or "").upper()
+        allowed = [r.upper() for r in allowed_roles]
+        if user_role not in allowed and "ADMIN" not in allowed and user_role != "ADMIN":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Bạn không có quyền thực hiện thao tác này. Yêu cầu một trong các quyền: {', '.join(allowed_roles)}"
+            )
+        return current_user
+    return role_checker
+
+def require_permission(permission_key: str):
+    """Guard kiểm tra cờ quyền chi tiết trong permissions JSON."""
+    async def permission_checker(current_user: User = Depends(get_current_user)) -> User:
+        if (current_user.role or "").upper() == "ADMIN":
+            return current_user
+        perms = current_user.permissions or {}
+        if not perms.get(permission_key, False):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Tài khoản của bạn chưa được cấp quyền: {permission_key}"
+            )
+        return current_user
+    return permission_checker

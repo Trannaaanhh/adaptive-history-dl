@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "workspaces": [
-    "apps/*",
-    "packages/*"
+    "frontend/apps/*",
+    "frontend/packages/*"
   ],
   "scripts": {
     "dev": "node scripts/frontend.mjs",
