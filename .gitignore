@@ -150,3 +150,8 @@ $RECYCLE.BIN/
 *.swo
 *~
 .fleet/
+
+# Local Module 4 reports
+/docs/MODULE4_CAT.md
+/docs/MODULE4_FINAL_REVIEW.md
+/docs/module4-cat-simulation.json
