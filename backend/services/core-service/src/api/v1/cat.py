@@ -1,181 +1,212 @@
-import math
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
-from sqlalchemy.orm import selectinload
-from uuid import UUID
+﻿"""Authenticated CAT API. Row locks cover validate -> AI -> append -> next item."""
 from datetime import datetime, timezone
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select, or_
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.exc import IntegrityError
 
 from src.core.database import get_db
-from src.models.entities import CATSession, UserInteraction, Question, QuestionOption, StudentTopicMastery
-from src.schemas.dtos import (
-    StartCATRequest, CATNextQuestionResponse, SubmitAnswerRequest, 
-    SubmitAnswerResponse, QuestionDTO, OptionDTO
+from src.core.security import get_current_user
+from src.models.entities import CATSession, UserInteraction, User, HistoricalTopic
+from src.schemas.cat import (
+    StartCATRequest, CATNextQuestionResponse, SubmitAnswerRequest, SubmitAnswerResponse,
+    CATResultResponse, CATResultItem,
+)
+from src.services.cat_ai import CATAIClient, get_cat_ai
+from src.services.cat_service import (
+    ENGINE_VERSION, owned_session, state, candidates, calculation_payload, submit_response,
 )
 
 router = APIRouter(prefix="/cat", tags=["Computerized Adaptive Testing (CAT)"])
 
-def calculate_3pl_prob(theta: float, a: float, b: float, c: float) -> float:
-    """Tính xác suất làm đúng theo mô hình 3PL IRT"""
-    exponent = -1.7 * a * (theta - b)
-    exponent = max(min(exponent, 20.0), -20.0) # Tránh tràn số
-    return c + (1.0 - c) / (1.0 + math.exp(exponent))
+
+def selected_answer(row):
+    return (row.question_snapshot or {}).get('selected_option_id') or str(row.selected_option_id)
+
+
+async def resolve_topic(db, identifier):
+    if identifier is None:
+        return None
+    try:
+        topic_uuid = UUID(identifier)
+        condition = HistoricalTopic.id == topic_uuid
+    except ValueError:
+        # Public URLs use topic-... while assessment FKs use the canonical UUID.
+        code = "TOPIC_" + identifier.removeprefix("topic-").replace("-", "_").upper()
+        condition = or_(HistoricalTopic.code == identifier, HistoricalTopic.code == code)
+    topic = (await db.execute(select(HistoricalTopic).where(condition))).scalars().first()
+    if topic is None:
+        raise HTTPException(404, "Không tìm thấy chủ đề kiểm tra")
+    return topic.id
+
 
 @router.post("/start", response_model=CATNextQuestionResponse)
 async def start_cat_session(
-    student_id: UUID,
     payload: StartCATRequest,
-    db: AsyncSession = Depends(get_db)
+    student_id: UUID | None = None,  # legacy query accepted; identity always comes from JWT
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+    ai: CATAIClient = Depends(get_cat_ai),
 ):
-    # Khởi tạo phiên thi thích ứng
-    session = CATSession(
-        student_id=student_id,
-        target_topic_id=payload.topic_id,
-        initial_theta=0.0,
-        status="IN_PROGRESS"
-    )
-    db.add(session)
-    await db.commit()
-    await db.refresh(session)
+    if user.role.upper() != "STUDENT":
+        raise HTTPException(403, "Chỉ học sinh được bắt đầu bài kiểm tra")
+    if student_id is not None and student_id != user.id:
+        raise HTTPException(403, "Không được tạo phiên cho học sinh khác")
+    try:
+        # Serializes duplicate starts for the same student across all workers.
+        await db.execute(select(User.id).where(User.id == user.id).with_for_update())
+        topic_id = await resolve_topic(db, payload.topic_id)
+        if payload.request_id:
+            existing = (await db.execute(select(CATSession).where(
+                CATSession.student_id == user.id, CATSession.start_request_id == payload.request_id
+            ))).scalars().first()
+            if existing:
+                if (existing.target_topic_id != topic_id or existing.irt_model != payload.irt_model
+                        or existing.min_questions != payload.min_questions or existing.max_questions != payload.max_questions
+                        or existing.precision_threshold != payload.precision_threshold):
+                    raise HTTPException(409, "Mã bắt đầu phiên đã được dùng với cấu hình khác")
+                return state(existing)
+        bank = await candidates(db, topic_id, [], payload.irt_model)
+        if len(bank) < payload.min_questions:
+            raise HTTPException(422, f"Ngân hàng chỉ có {len(bank)} câu hợp lệ trong phạm vi này; cần tối thiểu {payload.min_questions} câu.")
+        session = CATSession(
+            student_id=user.id, target_topic_id=topic_id, initial_theta=0.0, final_theta=0.0,
+            standard_error=1.0, total_questions_answered=0, status="IN_PROGRESS",
+            engine_version=ENGINE_VERSION, start_request_id=payload.request_id,
+            irt_model=payload.irt_model, min_questions=payload.min_questions,
+            max_questions=payload.max_questions, precision_threshold=payload.precision_threshold,
+            prior_mean=0.0, prior_std=1.0,
+        )
+        calculation = await ai.step(calculation_payload(session, [], bank))
+        if calculation.stop_reason is not None:
+            raise HTTPException(502, "AI Engine trả trạng thái khởi tạo không hợp lệ")
+        session.pending_question_id = UUID(calculation.selected_question_id)
+        session.pending_snapshot = bank[calculation.selected_question_id]
+        db.add(session)
+        await db.flush()
+        result = state(session)
+        await db.commit()
+        return result
+    except Exception:
+        await db.rollback()
+        raise
 
-    # Lấy câu hỏi đầu tiên mức độ Trung bình (b gần 0.0)
-    query = select(Question).options(selectinload(Question.options))
-    if payload.topic_id:
-        query = query.where(Question.topic_id == payload.topic_id)
-    
-    res = await db.execute(query.order_by(Question.irt_b.asc()).limit(5))
-    questions = res.scalars().all()
-    if not questions:
-        raise HTTPException(status_code=404, detail="Chưa có câu hỏi nào trong ngân hàng đề")
-
-    first_q = questions[0]
-    q_dto = QuestionDTO(
-        id=first_q.id,
-        content=first_q.content,
-        difficulty_level=first_q.difficulty_level,
-        options=[OptionDTO(id=o.id, option_key=o.option_key, content=o.content) for o in first_q.options]
-    )
-
-    return CATNextQuestionResponse(
-        session_id=session.id,
-        step_number=1,
-        current_theta=0.0,
-        question=q_dto,
-        is_completed=False,
-        message="Phiên làm bài thích ứng CAT đã bắt đầu"
-    )
 
 @router.post("/submit", response_model=SubmitAnswerResponse)
 async def submit_cat_answer(
     payload: SubmitAnswerRequest,
-    db: AsyncSession = Depends(get_db)
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+    ai: CATAIClient = Depends(get_cat_ai),
 ):
-    # Kiểm tra session
-    s_res = await db.execute(select(CATSession).where(CATSession.id == payload.session_id))
-    session = s_res.scalars().first()
-    if not session or session.status != "IN_PROGRESS":
-        raise HTTPException(status_code=400, detail="Phiên làm bài không hợp lệ hoặc đã kết thúc")
-
-    # Kiểm tra đáp án
-    opt_res = await db.execute(select(QuestionOption).where(QuestionOption.id == payload.selected_option_id))
-    option = opt_res.scalars().first()
-    if not option:
-        raise HTTPException(status_code=404, detail="Không tìm thấy phương án đã chọn")
-
-    is_correct = option.is_correct
-
-    # Lấy thông tin câu hỏi
-    q_res = await db.execute(
-        select(Question).options(selectinload(Question.options)).where(Question.id == payload.question_id)
-    )
-    question = q_res.scalars().first()
-
-    # Cập nhật ước lượng năng lực theta thích ứng đơn giản
-    current_theta = session.final_theta if session.final_theta is not None else session.initial_theta
-    delta = 0.4 if is_correct else -0.4
-    new_theta = max(min(current_theta + delta, 3.0), -3.0)
-
-    # Ghi log tương tác
-    interaction = UserInteraction(
-        session_id=session.id,
-        student_id=session.student_id,
-        question_id=payload.question_id,
-        selected_option_id=payload.selected_option_id,
-        is_correct=is_correct,
-        response_time_seconds=payload.response_time_seconds,
-        current_theta_estimate=new_theta,
-        step_number=session.total_questions_answered + 1
-    )
-    db.add(interaction)
-
-    session.total_questions_answered += 1
-    session.final_theta = new_theta
-
-    # Điều kiện dừng CAT: làm đủ 5 câu
-    is_finished = session.total_questions_answered >= 5
-    next_q_dto = None
-
-    if is_finished:
-        session.status = "COMPLETED"
-        session.completed_at = datetime.now(timezone.utc)
-        
-        # Cập nhật mastery score cho topic nếu có
-        if session.target_topic_id:
-            mastery_percent = max(min((new_theta + 3.0) / 6.0, 1.0), 0.0)
-            color = "GREEN" if mastery_percent >= 0.8 else ("YELLOW" if mastery_percent >= 0.6 else "RED")
-            
-            m_res = await db.execute(
-                select(StudentTopicMastery).where(
-                    (StudentTopicMastery.student_id == session.student_id) &
-                    (StudentTopicMastery.topic_id == session.target_topic_id)
-                )
-            )
-            mastery = m_res.scalars().first()
-            if not mastery:
-                mastery = StudentTopicMastery(
-                    student_id=session.student_id,
-                    topic_id=session.target_topic_id,
-                    mastery_score=mastery_percent,
-                    color_status=color
-                )
-                db.add(mastery)
-            else:
-                mastery.mastery_score = mastery_percent
-                mastery.color_status = color
-    else:
-        # Chọn câu tiếp theo có độ khó b gần với new_theta nhất mà chưa làm
-        done_q_ids_res = await db.execute(
-            select(UserInteraction.question_id).where(UserInteraction.session_id == session.id)
+    try:
+        session = await owned_session(db, payload.session_id, user.id, lock=True)
+        history_rows = (await db.execute(select(UserInteraction).where(
+            UserInteraction.session_id == session.id
+        ).order_by(UserInteraction.step_number))).scalars().all()
+        # Check idempotency before completion: retrying the final answer is safe.
+        if payload.submission_id:
+            reused = next((row for row in history_rows if row.submission_id == payload.submission_id), None)
+            if reused and (reused.question_id != payload.question_id or selected_answer(reused) != str(payload.selected_option_id)):
+                raise HTTPException(409, "Mã nộp bài đã được dùng cho đáp án khác")
+        previous = next((row for row in history_rows if row.question_id == payload.question_id), None)
+        if previous:
+            if selected_answer(previous) != str(payload.selected_option_id):
+                raise HTTPException(409, "Câu hỏi đã được trả lời; không thể đổi đáp án")
+            replay = SubmitAnswerResponse.model_validate(previous.response_snapshot)
+            # Stored responses made before interim-score redaction must not leak
+            # an old theta/SD when a student retries an existing submission.
+            if not replay.is_finished:
+                replay.new_theta_estimate = replay.posterior_sd = None
+                replay.session.current_theta = replay.session.posterior_sd = replay.session.standard_error = None
+                replay.precision_reached = replay.session.precision_reached = False
+            return replay
+        if session.status != "IN_PROGRESS":
+            raise HTTPException(409, "Phiên CAT đã kết thúc")
+        if session.pending_question_id != payload.question_id or not session.pending_snapshot:
+            raise HTTPException(409, "Chỉ được nộp câu hỏi đang được giao trong phiên")
+        snapshot = {**session.pending_snapshot, 'selected_option_id': str(payload.selected_option_id)}
+        if str(payload.selected_option_id) not in {option['id'] for option in snapshot['question']['options']}:
+            raise HTTPException(422, "Phương án không thuộc câu hỏi đang làm")
+        correct = str(payload.selected_option_id) == snapshot['correct_option_id']
+        history = [(row.question_snapshot['irt_parameters'], row.is_correct) for row in history_rows]
+        history.append((snapshot['irt_parameters'], correct))
+        answered_ids = [row.question_id for row in history_rows] + [payload.question_id]
+        bank = await candidates(db, session.target_topic_id, answered_ids, session.irt_model)
+        # No DB mutation before the remote call succeeds; timeout leaves the pending item intact.
+        calculation = await ai.step(calculation_payload(session, history, bank))
+        interaction = UserInteraction(
+            session_id=session.id, student_id=user.id, question_id=payload.question_id,
+            selected_option_id=payload.selected_option_id, is_correct=correct,
+            response_time_seconds=payload.response_time_seconds, current_theta_estimate=calculation.theta_estimate,
+            step_number=len(history), engine_version=ENGINE_VERSION, submission_id=payload.submission_id,
+            posterior_sd=calculation.posterior_sd, question_snapshot=snapshot,
         )
-        done_ids = done_q_ids_res.scalars().all()
-
-        next_q_query = select(Question).options(selectinload(Question.options)).where(
-            ~Question.id.in_(done_ids)
-        )
-        if session.target_topic_id:
-            next_q_query = next_q_query.where(Question.topic_id == session.target_topic_id)
-
-        next_res = await db.execute(next_q_query.limit(10))
-        available_questions = next_res.scalars().all()
-        if available_questions:
-            # Sắp xếp theo khoảng cách tới new_theta
-            best_q = min(available_questions, key=lambda q: abs(q.irt_b - new_theta))
-            next_q_dto = QuestionDTO(
-                id=best_q.id,
-                content=best_q.content,
-                difficulty_level=best_q.difficulty_level,
-                options=[OptionDTO(id=o.id, option_key=o.option_key, content=o.content) for o in best_q.options]
-            )
-        else:
-            is_finished = True
+        session.total_questions_answered = len(history)
+        session.final_theta = calculation.theta_estimate
+        session.standard_error = calculation.posterior_sd
+        session.stop_reason = calculation.stop_reason
+        if calculation.stop_reason:
             session.status = "COMPLETED"
+            session.completed_at = datetime.now(timezone.utc)
+            session.pending_question_id = None
+            session.pending_snapshot = None
+        else:
+            session.pending_question_id = UUID(calculation.selected_question_id)
+            session.pending_snapshot = bank[calculation.selected_question_id]
+        response = submit_response(session)
+        interaction.response_snapshot = response.model_dump(mode='json')
+        db.add(interaction)
+        await db.commit()
+        return response
+    except IntegrityError as exc:
+        await db.rollback()
+        raise HTTPException(409, "Đáp án đang hoặc đã được ghi nhận. Vui lòng tải lại phiên.") from exc
+    except Exception:
+        await db.rollback()
+        raise
 
-    await db.commit()
 
-    return SubmitAnswerResponse(
-        is_correct=is_correct,
-        explanation=question.explanation if question else None,
-        new_theta_estimate=new_theta,
-        is_finished=is_finished,
-        next_question=next_q_dto
-    )
+@router.get("/sessions/active", response_model=CATNextQuestionResponse | None)
+async def active_session(topic_id: str | None = None, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    topic_uuid = await resolve_topic(db, topic_id)
+    statement = select(CATSession).where(CATSession.student_id == user.id, CATSession.status == 'IN_PROGRESS',
+                                         CATSession.engine_version == ENGINE_VERSION)
+    statement = statement.where(CATSession.target_topic_id == topic_uuid)
+    session = (await db.execute(statement.order_by(CATSession.started_at.desc()).limit(1))).scalars().first()
+    return state(session) if session else None
+
+
+@router.get("/sessions/latest", response_model=CATNextQuestionResponse | None)
+async def latest_session(user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    session = (await db.execute(select(CATSession).where(
+        CATSession.student_id == user.id, CATSession.status == 'COMPLETED', CATSession.engine_version == ENGINE_VERSION
+    ).order_by(CATSession.completed_at.desc()).limit(1))).scalars().first()
+    return state(session) if session else None
+
+
+@router.get("/sessions/{session_id}", response_model=CATNextQuestionResponse)
+async def get_session(session_id: UUID, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    return state(await owned_session(db, session_id, user.id))
+
+
+@router.get("/sessions/{session_id}/result", response_model=CATResultResponse)
+async def get_result(session_id: UUID, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    session = await owned_session(db, session_id, user.id)
+    if session.status != 'COMPLETED':
+        raise HTTPException(409, "Kết quả và đáp án chỉ hiển thị khi phiên CAT đã hoàn thành")
+    rows = (await db.execute(select(UserInteraction).where(UserInteraction.session_id == session.id)
+                            .order_by(UserInteraction.step_number))).scalars().all()
+    items = [CATResultItem(
+        step_number=row.step_number, question=row.question_snapshot['question'],
+        topic_title=row.question_snapshot.get('topic_title'), selected_option_id=selected_answer(row),
+        correct_option_id=row.question_snapshot['correct_option_id'], is_correct=row.is_correct,
+        explanation=row.question_snapshot.get('explanation'), response_time_seconds=row.response_time_seconds,
+        theta=row.current_theta_estimate, posterior_sd=row.posterior_sd,
+        irt_parameters=row.question_snapshot['irt_parameters'],
+    ) for row in rows]
+    return CATResultResponse(session=state(session), started_at=session.started_at, completed_at=session.completed_at,
+        correct_count=sum(row.is_correct for row in rows),
+        total_response_time_seconds=sum(row.response_time_seconds for row in rows), items=items)

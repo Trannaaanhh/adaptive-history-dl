@@ -41,6 +41,16 @@ body:has(.lesson-page) .page-body { padding: 0; }
 .lesson-status { margin:10px 0 0; padding:9px 11px; border:1px solid #a7cba5; border-radius:8px; background:#e9f5e8; color:#3e6a42; font-size:12px; line-height:1.45; }
 .lesson-prose { font-size:15px; line-height:1.65; }.lesson-prose p { margin:0 0 13px; }.lesson-prose p:last-child { margin-bottom:0; }.lesson-prose ul { margin:0 0 17px; padding-left:22px; }.lesson-prose li { margin:0 0 8px; }.lesson-prose h4 { margin:15px 0 6px; font-size:15px; }
 .lesson-phases { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.lesson-slideshow { margin: 20px 0; padding: 18px; border: 1px solid var(--lesson-border); border-radius: 12px; background: rgba(255, 251, 242, .8); }
+.lesson-slideshow:focus-visible, .lesson-slideshow button:focus-visible { outline: 3px solid var(--lesson-red); outline-offset: 3px; }
+.lesson-slideshow__slide { min-height: 210px; overflow-wrap: anywhere; }
+.lesson-slideshow__slide small { color: var(--lesson-red); font-size: 12px; font-weight: 700; }
+.lesson-slideshow__slide h4 { margin: 14px 0 12px; color: var(--lesson-red-dark); font-size: 20px; line-height: 1.4; }
+.lesson-slideshow__controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.lesson-slideshow__steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.lesson-slideshow__steps button { width: 32px; height: 32px; border: 1px solid var(--lesson-border); border-radius: 50%; background: transparent; color: var(--lesson-ink); cursor: pointer; }
+.lesson-slideshow__steps button[aria-current="step"] { background: var(--lesson-red); color: var(--lesson-cream); border-color: var(--lesson-red); }
+@media (max-width: 560px) { .lesson-slideshow { padding: 12px; }.lesson-slideshow__controls { flex-wrap: wrap; }.lesson-slideshow__steps { order: 3; flex-basis: 100%; }.lesson-slideshow__slide h4 { font-size: 18px; } }
 .lesson-phases article { min-width:0; padding:13px 13px 15px; border:1px solid #d1c8ba; border-radius:9px; background:rgba(255,255,255,.4); }
 .lesson-phases small { color:var(--lesson-red); font-size:12px; font-weight:700; }.lesson-phases h4 { margin:13px 0 8px; font-size:17px; }.lesson-phases p { margin:0; color:#514a42; font-size:13px; line-height:1.55; }
 .lesson-media-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }

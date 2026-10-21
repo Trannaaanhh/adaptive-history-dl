@@ -304,3 +304,4 @@ export interface TopicPositionUpdatePayload {
 }
 
 export * from './apiClient';
+export * from './cat';

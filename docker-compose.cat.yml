@@ -1,0 +1,12 @@
+# Apply the reviewed Alembic migration explicitly before starting this overlay.
+# Unlike the baseline bootstrap, this entry point never re-seeds existing data.
+services:
+  core-service:
+    command: [uvicorn, 'src.main:app', --host, 0.0.0.0, --port, '8000']
+    environment:
+      CAT_AI_TIMEOUT_SECONDS: ${CAT_AI_TIMEOUT_SECONDS:-5}
+      CAT_AI_RETRIES: ${CAT_AI_RETRIES:-1}
+    depends_on:
+      ai-engine: {condition: service_healthy}
+  ai-engine:
+    command: [uvicorn, 'src.main:app', --host, 0.0.0.0, --port, '8001']

@@ -45,7 +45,8 @@ const viteMeta = import.meta as ImportMeta & { env?: Record<string, string | und
 const apiBase = (viteMeta.env?.VITE_CORE_API_URL || 'http://localhost:8000').replace(/\/$/, '');
 
 function bearerToken() {
-  return localStorage.getItem('access_token')
+  return localStorage.getItem('ah_access_token')
+    || localStorage.getItem('access_token')
     || localStorage.getItem('adaptive-history-access-token')
     || localStorage.getItem('token');
 }

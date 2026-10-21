@@ -13,6 +13,9 @@ import AssignmentsProgressPage from './AssignmentsProgressPage';
 
 export default function PortalApp({role='STUDENT',activeTab='map',onNavigate}: Partial<RemoteAppProps>) {
 const topicIdFromUrl = new URLSearchParams(window.location.search).get('topicId')?.trim();
+const catView = new URLSearchParams(window.location.search).get('catView');
+if (role === 'STUDENT' && activeTab === 'map' && catView === 'exam') return <CatExamPage onNavigate={onNavigate} />;
+if (role === 'STUDENT' && activeTab === 'map' && catView === 'result') return <CatResultPage onNavigate={onNavigate} />;
 if (role === 'STUDENT' && activeTab === 'profile') return <ProfileSecurityPage onNavigate={onNavigate} />;
 if (role === 'STUDENT' && activeTab === 'map' && topicIdFromUrl) return <LessonDetailPage onNavigate={onNavigate} />;
 if (role === 'STUDENT' && activeTab === 'map') return <KnowledgeMapPage onNavigate={onNavigate} />;

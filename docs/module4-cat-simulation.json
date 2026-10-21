@@ -1,0 +1,478 @@
+{
+  "seed": 20261021,
+  "prior": {
+    "mean": 0,
+    "std": 1
+  },
+  "config": {
+    "min_questions": 5,
+    "max_questions": 20,
+    "precision_threshold": 0.35,
+    "uncertainty": "posterior_sd"
+  },
+  "note": "Simulation only. Seed parameters are assumed; synthetic bank is generated solely for simulation.",
+  "scenarios": [
+    {
+      "bank": "repository_seed_assumed",
+      "bank_size": 20,
+      "model": "2PL",
+      "metrics": [
+        {
+          "true_theta": -2,
+          "sessions": 100,
+          "bias": 0.24019730126172395,
+          "rmse": 0.41928198691792123,
+          "mean_questions": 19.46,
+          "mean_posterior_sd": 0.43584056666153836,
+          "precision_reached_rate": 0.08,
+          "stop_reasons": {
+            "PRECISION_REACHED": 8,
+            "MAX_QUESTIONS": 92,
+            "BANK_EXHAUSTED": 0
+          }
+        },
+        {
+          "true_theta": -1,
+          "sessions": 100,
+          "bias": 0.13079612285467232,
+          "rmse": 0.3925110967431647,
+          "mean_questions": 12.86,
+          "mean_posterior_sd": 0.34921105142072945,
+          "precision_reached_rate": 0.9,
+          "stop_reasons": {
+            "PRECISION_REACHED": 90,
+            "MAX_QUESTIONS": 10,
+            "BANK_EXHAUSTED": 0
+          }
+        },
+        {
+          "true_theta": 0,
+          "sessions": 100,
+          "bias": -0.0058296389804734705,
+          "rmse": 0.3077148447315446,
+          "mean_questions": 8.8,
+          "mean_posterior_sd": 0.34145090110381277,
+          "precision_reached_rate": 1.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 100,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 0
+          }
+        },
+        {
+          "true_theta": 1,
+          "sessions": 100,
+          "bias": -0.15095112930734797,
+          "rmse": 0.3341231375034548,
+          "mean_questions": 7.27,
+          "mean_posterior_sd": 0.3404390410573033,
+          "precision_reached_rate": 0.99,
+          "stop_reasons": {
+            "PRECISION_REACHED": 99,
+            "MAX_QUESTIONS": 1,
+            "BANK_EXHAUSTED": 0
+          }
+        },
+        {
+          "true_theta": 2,
+          "sessions": 100,
+          "bias": -0.14883802671257895,
+          "rmse": 0.3546414231210016,
+          "mean_questions": 17.97,
+          "mean_posterior_sd": 0.4036546421588589,
+          "precision_reached_rate": 0.2,
+          "stop_reasons": {
+            "PRECISION_REACHED": 20,
+            "MAX_QUESTIONS": 80,
+            "BANK_EXHAUSTED": 0
+          }
+        }
+      ]
+    },
+    {
+      "bank": "repository_seed_assumed",
+      "bank_size": 20,
+      "model": "3PL",
+      "metrics": [
+        {
+          "true_theta": -2,
+          "sessions": 100,
+          "bias": 0.47104697331221296,
+          "rmse": 0.5655171435995223,
+          "mean_questions": 20.0,
+          "mean_posterior_sd": 0.5044624881146756,
+          "precision_reached_rate": 0.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 0,
+            "MAX_QUESTIONS": 100,
+            "BANK_EXHAUSTED": 0
+          }
+        },
+        {
+          "true_theta": -1,
+          "sessions": 100,
+          "bias": 0.15013616402864272,
+          "rmse": 0.3932884696093118,
+          "mean_questions": 20.0,
+          "mean_posterior_sd": 0.4426023764387935,
+          "precision_reached_rate": 0.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 0,
+            "MAX_QUESTIONS": 100,
+            "BANK_EXHAUSTED": 0
+          }
+        },
+        {
+          "true_theta": 0,
+          "sessions": 100,
+          "bias": -0.0489268034713783,
+          "rmse": 0.3582529816379427,
+          "mean_questions": 19.5,
+          "mean_posterior_sd": 0.3840662861527269,
+          "precision_reached_rate": 0.19,
+          "stop_reasons": {
+            "PRECISION_REACHED": 19,
+            "MAX_QUESTIONS": 81,
+            "BANK_EXHAUSTED": 0
+          }
+        },
+        {
+          "true_theta": 1,
+          "sessions": 100,
+          "bias": -0.15932667284474034,
+          "rmse": 0.3924536212182462,
+          "mean_questions": 18.98,
+          "mean_posterior_sd": 0.3754091426497497,
+          "precision_reached_rate": 0.29,
+          "stop_reasons": {
+            "PRECISION_REACHED": 29,
+            "MAX_QUESTIONS": 71,
+            "BANK_EXHAUSTED": 0
+          }
+        },
+        {
+          "true_theta": 2,
+          "sessions": 100,
+          "bias": -0.2519301723337398,
+          "rmse": 0.41817414564027633,
+          "mean_questions": 20.0,
+          "mean_posterior_sd": 0.46752977252162403,
+          "precision_reached_rate": 0.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 0,
+            "MAX_QUESTIONS": 100,
+            "BANK_EXHAUSTED": 0
+          }
+        }
+      ]
+    },
+    {
+      "bank": "synthetic_wide_bank",
+      "bank_size": 155,
+      "model": "2PL",
+      "metrics": [
+        {
+          "true_theta": -2,
+          "sessions": 100,
+          "bias": 0.1694339296168362,
+          "rmse": 0.3757619390473967,
+          "mean_questions": 7.14,
+          "mean_posterior_sd": 0.3270181795704866,
+          "precision_reached_rate": 1.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 100,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 0
+          }
+        },
+        {
+          "true_theta": -1,
+          "sessions": 100,
+          "bias": 0.09534841974436561,
+          "rmse": 0.323465892781374,
+          "mean_questions": 5.87,
+          "mean_posterior_sd": 0.32352996066945894,
+          "precision_reached_rate": 1.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 100,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 0
+          }
+        },
+        {
+          "true_theta": 0,
+          "sessions": 100,
+          "bias": 0.0020524604841007737,
+          "rmse": 0.31115468647222416,
+          "mean_questions": 5.02,
+          "mean_posterior_sd": 0.3299193941509832,
+          "precision_reached_rate": 1.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 100,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 0
+          }
+        },
+        {
+          "true_theta": 1,
+          "sessions": 100,
+          "bias": -0.07710766500836402,
+          "rmse": 0.34158302312400446,
+          "mean_questions": 5.82,
+          "mean_posterior_sd": 0.3250757262606315,
+          "precision_reached_rate": 1.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 100,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 0
+          }
+        },
+        {
+          "true_theta": 2,
+          "sessions": 100,
+          "bias": -0.16361610788704029,
+          "rmse": 0.38374316355027743,
+          "mean_questions": 7.07,
+          "mean_posterior_sd": 0.32705463192967626,
+          "precision_reached_rate": 1.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 100,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 0
+          }
+        }
+      ]
+    },
+    {
+      "bank": "synthetic_wide_bank",
+      "bank_size": 155,
+      "model": "3PL",
+      "metrics": [
+        {
+          "true_theta": -2,
+          "sessions": 100,
+          "bias": 0.3361865330937188,
+          "rmse": 0.5567793087358057,
+          "mean_questions": 11.16,
+          "mean_posterior_sd": 0.33867118187175116,
+          "precision_reached_rate": 0.99,
+          "stop_reasons": {
+            "PRECISION_REACHED": 99,
+            "MAX_QUESTIONS": 1,
+            "BANK_EXHAUSTED": 0
+          }
+        },
+        {
+          "true_theta": -1,
+          "sessions": 100,
+          "bias": 0.08040043501824695,
+          "rmse": 0.3589102874163359,
+          "mean_questions": 10.01,
+          "mean_posterior_sd": 0.33745885181950164,
+          "precision_reached_rate": 1.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 100,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 0
+          }
+        },
+        {
+          "true_theta": 0,
+          "sessions": 100,
+          "bias": 0.02344584072567297,
+          "rmse": 0.31358282684944194,
+          "mean_questions": 10.05,
+          "mean_posterior_sd": 0.33709510444301055,
+          "precision_reached_rate": 1.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 100,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 0
+          }
+        },
+        {
+          "true_theta": 1,
+          "sessions": 100,
+          "bias": -0.17023955761567472,
+          "rmse": 0.3596984417460368,
+          "mean_questions": 10.75,
+          "mean_posterior_sd": 0.3392680933401946,
+          "precision_reached_rate": 1.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 100,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 0
+          }
+        },
+        {
+          "true_theta": 2,
+          "sessions": 100,
+          "bias": -0.2028703160724119,
+          "rmse": 0.351855441478029,
+          "mean_questions": 13.5,
+          "mean_posterior_sd": 0.33447627922384227,
+          "precision_reached_rate": 1.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 100,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 0
+          }
+        }
+      ]
+    },
+    {
+      "bank": "repository_seed_limited_8_items",
+      "bank_size": 8,
+      "model": "2PL",
+      "metrics": [
+        {
+          "true_theta": -2,
+          "sessions": 100,
+          "bias": 0.6114766055287046,
+          "rmse": 0.6858952340751742,
+          "mean_questions": 8.0,
+          "mean_posterior_sd": 0.5705011538956145,
+          "precision_reached_rate": 0.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 0,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 100
+          }
+        },
+        {
+          "true_theta": -1,
+          "sessions": 100,
+          "bias": 0.14294217132069179,
+          "rmse": 0.4243302280029027,
+          "mean_questions": 8.0,
+          "mean_posterior_sd": 0.4951950546067135,
+          "precision_reached_rate": 0.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 0,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 100
+          }
+        },
+        {
+          "true_theta": 0,
+          "sessions": 100,
+          "bias": -0.028627215958122197,
+          "rmse": 0.3749203360327096,
+          "mean_questions": 8.0,
+          "mean_posterior_sd": 0.42191461384713863,
+          "precision_reached_rate": 0.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 0,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 100
+          }
+        },
+        {
+          "true_theta": 1,
+          "sessions": 100,
+          "bias": -0.21344131801178165,
+          "rmse": 0.39725903840078336,
+          "mean_questions": 8.0,
+          "mean_posterior_sd": 0.4157289148171291,
+          "precision_reached_rate": 0.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 0,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 100
+          }
+        },
+        {
+          "true_theta": 2,
+          "sessions": 100,
+          "bias": -0.38291246258939127,
+          "rmse": 0.4841448139304291,
+          "mean_questions": 8.0,
+          "mean_posterior_sd": 0.5003088643795978,
+          "precision_reached_rate": 0.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 0,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 100
+          }
+        }
+      ]
+    },
+    {
+      "bank": "repository_seed_limited_8_items",
+      "bank_size": 8,
+      "model": "3PL",
+      "metrics": [
+        {
+          "true_theta": -2,
+          "sessions": 100,
+          "bias": 0.9449040030462557,
+          "rmse": 1.0291285921058884,
+          "mean_questions": 8.0,
+          "mean_posterior_sd": 0.6178740487587132,
+          "precision_reached_rate": 0.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 0,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 100
+          }
+        },
+        {
+          "true_theta": -1,
+          "sessions": 100,
+          "bias": 0.24878293294114828,
+          "rmse": 0.5171150465326168,
+          "mean_questions": 8.0,
+          "mean_posterior_sd": 0.6013404940886659,
+          "precision_reached_rate": 0.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 0,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 100
+          }
+        },
+        {
+          "true_theta": 0,
+          "sessions": 100,
+          "bias": 0.023351390652793996,
+          "rmse": 0.5078522398931756,
+          "mean_questions": 8.0,
+          "mean_posterior_sd": 0.5749086643014178,
+          "precision_reached_rate": 0.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 0,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 100
+          }
+        },
+        {
+          "true_theta": 1,
+          "sessions": 100,
+          "bias": -0.18282901426335535,
+          "rmse": 0.5095616339361032,
+          "mean_questions": 8.0,
+          "mean_posterior_sd": 0.5620107498253111,
+          "precision_reached_rate": 0.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 0,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 100
+          }
+        },
+        {
+          "true_theta": 2,
+          "sessions": 100,
+          "bias": -0.6099027108470517,
+          "rmse": 0.6888482272275513,
+          "mean_questions": 8.0,
+          "mean_posterior_sd": 0.6292908716832338,
+          "precision_reached_rate": 0.0,
+          "stop_reasons": {
+            "PRECISION_REACHED": 0,
+            "MAX_QUESTIONS": 0,
+            "BANK_EXHAUSTED": 100
+          }
+        }
+      ]
+    }
+  ]
+}

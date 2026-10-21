@@ -2,7 +2,7 @@ import { useState } from 'react';
 import navDetail from './assets/nav-detail.svg';
 import './css/TeacherNavBar.css';
 
-export type TeacherNavTab = 'home' | 'classes' | 'assignments' | 'questions' | 'ai-assistant' | 'media';
+export type TeacherNavTab = 'home' | 'classes' | 'dag' | 'assignments' | 'questions' | 'ai-assistant' | 'media';
 
 interface TeacherNavBarProps {
   activeTab: TeacherNavTab;
@@ -11,11 +11,11 @@ interface TeacherNavBarProps {
 
 const teacherNavItems: Array<[string, TeacherNavTab]> = [
   ['Trang chủ', 'home'],
-  ['Tổng quan lớp', 'classes'],
-  ['Giao bài tập', 'assignments'],
-  ['Ngân hàng đề', 'questions'],
-  ['Trợ lý AI', 'ai-assistant'],
-  ['Kho tư liệu', 'media'],
+  ['Báo cáo', 'classes'],
+  ['Sự kiện', 'dag'],
+  ['Câu hỏi', 'questions'],
+  ['Lớp học', 'assignments'],
+  ['Tư liệu', 'media'],
 ];
 
 export default function TeacherNavBar({ activeTab, onNavigate }: TeacherNavBarProps) {
@@ -51,6 +51,7 @@ export default function TeacherNavBar({ activeTab, onNavigate }: TeacherNavBarPr
               key={tab}
               type="button"
               className={`history-nav__item ${isActive ? 'is-active' : ''}`}
+              aria-current={isActive ? 'page' : undefined}
               onClick={() => handleClick(tab)}
             >
               {isActive && <img src={navDetail} alt="" />}

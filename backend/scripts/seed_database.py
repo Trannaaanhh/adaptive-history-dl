@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SEED_DIR = ROOT / 'data/seed'
 SPECS = [
  ('01_users_and_roles.json','users',['id','username','email','password_hash','full_name','role','avatar_url','is_active','is_verified','permissions']),
- ('02_historical_periods.json','historical_periods',['id','name','start_year','end_year','description','order_index']),
+ ('02_historical_periods.json','historical_periods',['id','name','start_year','end_year','description','order_index','slug','public_id']),
  ('03_historical_topics.json','historical_topics',['id','period_id','code','title','summary','content_markdown','historical_date','importance_weight','pos_x','pos_y']),
  ('04_topic_relations.json','topic_relations',['id','source_topic_id','target_topic_id','relation_type','weight']),
  ('05_questions_and_options.json','questions',['id','topic_id','content','difficulty_level','irt_b','irt_a','irt_c','explanation','source_reference']),

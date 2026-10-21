@@ -1,5 +1,6 @@
 import os
 from pydantic_settings import BaseSettings
+from pydantic import Field
 from typing import List
 from sqlalchemy.engine import URL
 
@@ -43,6 +44,8 @@ class Settings(BaseSettings):
     
     # AI Engine URL
     AI_ENGINE_URL: str = os.getenv("AI_ENGINE_URL", "http://localhost:8001")
+    CAT_AI_TIMEOUT_SECONDS: float = Field(default=5.0, gt=0, le=30)
+    CAT_AI_RETRIES: int = Field(default=1, ge=0, le=2)
     
     # Brevo Transactional Email
     BREVO_API_KEY: str = os.getenv("BREVO_API_KEY", "")

@@ -6,7 +6,6 @@ import TeacherClassAssignmentPage from './TeacherClassAssignmentPage';
 import TeacherMediaLibraryPage from './TeacherMediaLibraryPage';
 import TeacherClassOverviewPage from './TeacherClassOverviewPage';
 import TeacherKnowledgeGraphPage from './TeacherKnowledgeGraphPage';
-import CurriculumApp from './App';
 
 export default function TeacherApp({
   role = 'TEACHER',
@@ -71,7 +70,7 @@ export default function TeacherApp({
       activeTab === 'knowledge-graph' ||
       activeTab === 'cay-su-kien')
   ) {
-    return <CurriculumApp embeddedInShell={true} />;
+    return <TeacherKnowledgeGraphPage onNavigate={onNavigate} currentUser={currentUser} />;
   }
 
   return <TeacherClassOverviewPage onNavigate={onNavigate} />;

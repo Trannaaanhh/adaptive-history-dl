@@ -16,8 +16,10 @@ import './pages/ProfileHost.css';
 export default function App() {
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => tokenStorage.getUser());
   const [role, setRole] = useState<UserRole>(() => currentUser?.role || 'STUDENT');
-  const [activeTab, setActiveTab] = useState<string>('map');
-  const [showHome, setShowHome] = useState(true);
+  const catView = new URLSearchParams(window.location.search).get('catView');
+  const resumeCat = currentUser?.role === 'STUDENT' && (catView === 'exam' || catView === 'result');
+  const [activeTab, setActiveTab] = useState<string>(resumeCat ? (catView === 'result' ? 'cat-result' : 'cat') : 'map');
+  const [showHome, setShowHome] = useState(!resumeCat);
   const [showLogin, setShowLogin] = useState(false);
   const [showRegistration, setShowRegistration] = useState(false);
 
@@ -30,6 +32,35 @@ export default function App() {
       setRole(currentUser.role);
     }
   }, [currentUser]);
+
+  // Support direct URL navigation (e.g. /teacher or /teacher/dag)
+  useEffect(() => {
+    const path = window.location.pathname;
+    if (path.startsWith('/teacher')) {
+      const user = tokenStorage.getUser();
+      if (!user) {
+        setTargetLoginRole('TEACHER');
+        setLoginNotice({
+          text: 'Vui lòng đăng nhập tài khoản Giáo viên để truy cập cổng giáo viên.',
+          isError: false
+        });
+        setShowLogin(true);
+        setShowHome(false);
+      } else if (user.role === 'TEACHER') {
+        setCurrentUser(user);
+        setRole('TEACHER');
+        setShowHome(false);
+        setShowLogin(false);
+        if (path.includes('/dag') || path.includes('/editor') || path.includes('/su-kien')) {
+          setActiveTab('dag');
+        } else {
+          setActiveTab('classes');
+        }
+      } else {
+        openPortal('TEACHER');
+      }
+    }
+  }, []);
 
   const openPortal = (targetRole: UserRole) => {
     // Cập nhật session user nếu có từ storage
@@ -94,6 +125,10 @@ export default function App() {
       handleLogout();
     } else {
       setActiveTab(tab);
+      if (role === 'TEACHER') {
+        const p = tab === 'classes' ? '/teacher' : `/teacher/${tab}`;
+        window.history.pushState(null, '', p);
+      }
     }
   };
 
@@ -151,9 +186,9 @@ export default function App() {
   }
 
   // Render các Remote Micro-Frontends với Floating Session Bar
-  const isStudentPortal = role === 'STUDENT' && ['map', 'lessons', 'cat', 'cat-result', 'result', 'assignments', 'progress', 'tasks', 'homework', 'cat-progress', 'review', 'review-3min', 'scanner', 'scan', 'chat', 'tutor', 'companion', 'notebook', 'notes', 'profile'].includes(activeTab);
-  const isTeacherPortal = role === 'TEACHER' && ['bank', 'questions', 'question-bank', 'assistant', 'ai', 'ai-assistant', 'tutor', 'tro-ly', 'classes', 'overview', 'assignments', 'assign', 'assignment', 'lop-hoc', 'library', 'media', 'tu-lieu', 'heatmap', 'report', 'reports', 'bao-cao', 'tong-quan'].includes(activeTab);
-  const isAdminPortal = role === 'ADMIN' && ['users', 'rbac', 'tai-khoan', 'monitor', 'system', 'giam-sat', 'health', 'audit', 'logs', 'nhat-ky', 'guardrails', 'an-toan', 'safety'].includes(activeTab);
+  const isStudentPortal = role === 'STUDENT';
+  const isTeacherPortal = role === 'TEACHER';
+  const isAdminPortal = role === 'ADMIN';
 
   if (isStudentPortal || isTeacherPortal || isAdminPortal) {
     return (
@@ -272,7 +307,7 @@ export default function App() {
             </button>
             <button 
               className={`role-tab-btn ${role === 'TEACHER' ? 'active' : ''}`}
-              onClick={() => { setRole('TEACHER'); setActiveTab('dag'); }}
+              onClick={() => { setRole('TEACHER'); setActiveTab('classes'); }}
             >
               Giáo Viên
             </button>

@@ -49,6 +49,18 @@ test-results/
 playwright-report/
 blob-report/
 .playwright/
+playwright/.auth/
+*.har
+
+# Generated review, test and browser artifacts (never source assets)
+/output/
+/artifacts/
+/screenshots/
+/*-before.png
+/*-after.png
+/debug-*.png
+/screenshot*.png
+/screenshot*.jpg
 
 # Frontend Caches & Linter Caches
 .vite/
@@ -70,6 +82,10 @@ celerybeat.pid
 .env
 .env.*
 !.env.example
+!.env.*.example
+/secrets/
+/.secrets/
+service-account*.json
 *.pem
 *.key
 *.cert
@@ -86,6 +102,9 @@ data/backups/
 *.db
 *.db-journal
 *.db-wal
+*.sql.gz
+*.sql.zip
+*.backup
 
 # ==============================================================================
 # Logs & Process Files

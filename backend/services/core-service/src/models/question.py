@@ -17,6 +17,8 @@ class Question(Base):
     irt_b = Column(Float, nullable=False, default=0.0) # Độ khó (-3 đến +3)
     irt_a = Column(Float, nullable=False, default=1.0) # Độ phân biệt (0.5 đến 2.5)
     irt_c = Column(Float, nullable=False, default=0.25) # Độ đoán mò (0.2 đến 0.25)
+    irt_parameter_status = Column(String(20), nullable=False, default='ASSUMED', server_default='ASSUMED')
+    irt_calibration_note = Column(Text, nullable=True)
     explanation = Column(Text, nullable=True)
     source_reference = Column(String(255), nullable=True)
     is_active = Column(Boolean, default=True)
