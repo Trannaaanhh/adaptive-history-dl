@@ -5,7 +5,7 @@ import AdminSystemMonitorPage from './AdminSystemMonitorPage';
 import { AdminAuditLogsPage } from './AdminAuditLogsPage';
 import { AdminGuardrailsPage } from './AdminGuardrailsPage';
 
-export default function AdminApp({role='ADMIN',activeTab='users',onNavigate}: Partial<RemoteAppProps>) {
+export default function AdminApp({role='ADMIN',activeTab='users',onNavigate,currentUser}: Partial<RemoteAppProps>) {
 if (role === 'ADMIN' && (activeTab === 'guardrails' || activeTab === 'an-toan' || activeTab === 'safety')) {
   return <AdminGuardrailsPage onNavigate={onNavigate} />;
 }
@@ -16,7 +16,7 @@ if (role === 'ADMIN' && (activeTab === 'monitor' || activeTab === 'system' || ac
   return <AdminSystemMonitorPage onNavigate={onNavigate} />;
 }
 if (role === 'ADMIN' && (activeTab === 'users' || activeTab === 'rbac' || activeTab === 'tai-khoan')) {
-  return <AdminRbacPage onNavigate={onNavigate} />;
+  return <AdminRbacPage onNavigate={onNavigate} currentUser={currentUser} />;
 }
 return <div data-remote="mfe-admin"><p role="note" style={{marginBottom:16, color: '#2E7D32', fontWeight: 600}}>Cổng Quản trị viên • Dữ liệu kết nối CSDL trực tiếp</p>
           {/* VIEW: ADMIN - RBAC */}
