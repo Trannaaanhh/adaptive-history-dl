@@ -10,7 +10,7 @@ import drum from '../../shell/src/assets/figma-home/drum.png';
 import monument from '../../shell/src/assets/figma-home/monument.png';
 import footerPattern from '../../shell/src/assets/figma-home/footer-pattern.png';
 
-type AdminRbacProps = Pick<RemoteAppProps, 'onNavigate'>;
+type AdminRbacProps = Pick<RemoteAppProps, 'onNavigate' | 'currentUser'>;
 
 type UserAccount = {
   id: string;
@@ -68,7 +68,7 @@ const initialExcelPreview: ExcelRow[] = [
   { id: 'e4', name: 'Lê Ngọc Mai', email: 'ngoc.mai@nguyendu.edu.vn', role: 'Quản trị viên', org: 'Trung tâm Lưu trữ lịch sử', result: 'Hợp lệ' },
 ];
 
-export default function AdminRbacPage({ onNavigate }: AdminRbacProps) {
+export default function AdminRbacPage({ onNavigate, currentUser }: AdminRbacProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
@@ -673,9 +673,9 @@ export default function AdminRbacPage({ onNavigate }: AdminRbacProps) {
             <section className="admin-rbac-panel admin-rbac-account">
               <h3 className="admin-rbac-panel__title">TÀI KHOẢN</h3>
               <div className="admin-rbac-panel__body">
-                <strong>Nguyễn Văn An</strong>
-                <span className="admin-rbac-role-tag">Quản trị viên</span>
-                <span className="admin-rbac-school-text">Trung tâm Lưu trữ lịch sử • Bộ phận quản trị</span>
+                <strong>{currentUser?.full_name || 'Quản Trị Viên Hệ Thống PTIT'}</strong>
+                <span className="admin-rbac-role-tag">{currentUser?.role === 'ADMIN' ? 'Quản trị viên' : 'Quản trị viên'}</span>
+                <span className="admin-rbac-school-text">{currentUser?.email || 'admin@ptit.edu.vn'}</span>
                 <small className="admin-rbac-mock-date" style={{ color: '#2E7D32', fontWeight: 600 }}>Dữ liệu trực tiếp từ CSDL</small>
                 <button
                   className="admin-rbac-btn--account"

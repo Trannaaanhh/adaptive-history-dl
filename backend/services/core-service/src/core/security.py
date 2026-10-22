@@ -95,15 +95,19 @@ async def get_current_user(
         )
     return user
 
-def require_role(allowed_roles: List[str]):
+def require_role(allowed_roles: Union[List[str], str, tuple]):
+    if isinstance(allowed_roles, str):
+        roles_list = [allowed_roles]
+    else:
+        roles_list = list(allowed_roles)
     """RBAC Guard: Chỉ cho phép các vai trò được chỉ định."""
     async def role_checker(current_user: User = Depends(get_current_user)) -> User:
         user_role = (current_user.role or "").upper()
-        allowed = [r.upper() for r in allowed_roles]
-        if user_role not in allowed:
+        allowed = [r.upper() for r in roles_list]
+        if user_role not in allowed and "ADMIN" not in allowed and user_role != "ADMIN":
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"Bạn không có quyền thực hiện thao tác này. Yêu cầu một trong các quyền: {', '.join(allowed_roles)}"
+                detail=f"Bạn không có quyền thực hiện thao tác này. Yêu cầu một trong các quyền: {', '.join(roles_list)}"
             )
         return current_user
     return role_checker

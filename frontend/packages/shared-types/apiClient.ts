@@ -1,3 +1,5 @@
+import type { CATConfig, CATSessionState, CATSubmitResponse, CATResult } from './cat';
+
 /**
  * Adaptive History LMS - Shared Unified API Client (Pure Live Flow)
  * Dùng chung cho tất cả Micro-frontends (shell, mfe-portal, mfe-teacher, mfe-admin).
@@ -99,24 +101,29 @@ export const api = {
   getTopicDetail: (topicId: string) => apiFetch<any>(`/api/v1/topics/${topicId}`),
 
   // CAT Engine
-  startCat: (topicId?: string, studentId?: string) => {
-    const defaultStudentId = studentId || 'a0000000-0000-0000-0000-000000000001';
-    return apiFetch<any>(`/api/v1/cat/start?student_id=${defaultStudentId}`, {
+  startCat: (topicId?: string, studentId?: string, config: Partial<CATConfig> = {}, requestId?: string) => {
+    return apiFetch<CATSessionState>(`/api/v1/cat/start${studentId ? `?student_id=${encodeURIComponent(studentId)}` : ''}`, {
       method: 'POST',
-      body: JSON.stringify({ topic_id: topicId || null })
+      body: JSON.stringify({ ...config, topic_id: topicId || null, request_id: requestId })
     });
   },
-  submitCat: (sessionId: string, questionId: string, optionId: string, seconds: number = 30) => {
-    return apiFetch<any>('/api/v1/cat/submit', {
+  submitCat: (sessionId: string, questionId: string, optionId: string, seconds: number = 30, submissionId?: string) => {
+    return apiFetch<CATSubmitResponse>('/api/v1/cat/submit', {
       method: 'POST',
       body: JSON.stringify({
         session_id: sessionId,
         question_id: questionId,
         selected_option_id: optionId,
-        response_time_seconds: seconds
+        response_time_seconds: seconds,
+        submission_id: submissionId
       })
     });
   },
+
+  getCatSession: (id: string) => apiFetch<CATSessionState>(`/api/v1/cat/sessions/${encodeURIComponent(id)}`),
+  getActiveCat: (topicId?: string) => apiFetch<CATSessionState | null>(`/api/v1/cat/sessions/active${topicId ? `?topic_id=${encodeURIComponent(topicId)}` : ''}`),
+  getLatestCat: () => apiFetch<CATSessionState | null>('/api/v1/cat/sessions/latest'),
+  getCatResult: (id: string) => apiFetch<CATResult>(`/api/v1/cat/sessions/${encodeURIComponent(id)}/result`),
 
   // Artifacts & Scanner
   getArtifacts: () => apiFetch<any[]>('/api/v1/artifacts'),

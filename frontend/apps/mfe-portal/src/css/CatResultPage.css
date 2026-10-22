@@ -3,6 +3,16 @@
 body:has(.result-page) .page-body {
   padding: 0;
 }
+.cat-result-message { padding:20px; border:1px solid #c3423f; border-radius:12px; margin-block:20px; }
+.cat-result-message button { margin:8px; }
+.cat-result-note { color:#665d51; font-size:14px; line-height:1.6; }
+.cat-result-items { display:grid; gap:18px; }
+.cat-result-item { padding:16px; border:1px solid #c9c4ba; border-radius:12px; overflow-wrap:anywhere; }
+.cat-result-item h3 { font-size:18px; line-height:1.5; margin:0 0 10px; }
+.cat-result-item p { line-height:1.6; }
+.result-page .result-panel { margin-top:22px; }
+.result-page button:focus-visible { outline:3px solid #8b6530; outline-offset:3px; }
+@media(max-width:560px) { .result-page .result-stats { grid-template-columns:1fr; } }
 
 .result-page {
   --result-red: #c3423f;

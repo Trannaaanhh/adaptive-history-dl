@@ -1,6 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800;900&display=swap');
 
 body:has(.cat-page) .page-body { padding:0; }
+.cat-page progress { width:100%; accent-color:#c3423f; }
+.cat-page button:disabled { opacity:.6; cursor:wait; transform:none; }
+.cat-page button:focus-visible { outline:3px solid #8b6530; outline-offset:3px; }
+.cat-page [role="alert"] { margin-bottom:20px; overflow-wrap:anywhere; }
 .cat-page { --cat-red:#c3423f; --cat-red-dark:#a83230; --cat-cream:#ffe5b2; --cat-ink:#211b16; --cat-muted:#746a5f; --cat-border:rgba(116,111,102,.48); position:relative; min-height:100vh; overflow:hidden; color:var(--cat-ink); background:#f7f0e4 var(--cat-paper) center/cover fixed; font-family:Roboto,Arial,sans-serif; }
 .cat-page *, .cat-page *::before, .cat-page *::after { box-sizing:border-box; }
 .cat-masthead { height:268px; position:relative; overflow:hidden; background:var(--cat-red); color:var(--cat-cream); }

@@ -1,4 +1,4 @@
-from typing import List, Optional, Dict, Any
+﻿from typing import List, Optional, Dict, Any
 from uuid import UUID
 from datetime import datetime
 from pydantic import BaseModel, EmailStr, Field
@@ -146,37 +146,4 @@ class KnowledgeGraphResponse(BaseModel):
 # CAT SCHEMAS
 # ==============================================================================
 
-class StartCATRequest(BaseModel):
-    topic_id: Optional[UUID] = None
-
-class OptionDTO(BaseModel):
-    id: UUID
-    option_key: str
-    content: str
-
-class QuestionDTO(BaseModel):
-    id: UUID
-    content: str
-    difficulty_level: str
-    options: List[OptionDTO]
-
-class CATNextQuestionResponse(BaseModel):
-    session_id: UUID
-    step_number: int
-    current_theta: float
-    question: Optional[QuestionDTO] = None
-    is_completed: bool = False
-    message: Optional[str] = None
-
-class SubmitAnswerRequest(BaseModel):
-    session_id: UUID
-    question_id: UUID
-    selected_option_id: UUID
-    response_time_seconds: int
-
-class SubmitAnswerResponse(BaseModel):
-    is_correct: bool
-    explanation: Optional[str] = None
-    new_theta_estimate: float
-    is_finished: bool
-    next_question: Optional[QuestionDTO] = None
+from src.schemas.cat import (StartCATRequest, OptionDTO, QuestionDTO, CATNextQuestionResponse, SubmitAnswerRequest, SubmitAnswerResponse)

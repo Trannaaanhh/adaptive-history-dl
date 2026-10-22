@@ -1,14 +1,7 @@
-import { useState, useEffect, type CSSProperties } from 'react';
+import { useState, useEffect } from 'react';
 import { api, tokenStorage, type RemoteAppProps } from '@adaptive-history/shared-types';
-import TeacherNavBar from './TeacherNavBar';
+import TeacherPageFrame from './components/TeacherPageFrame';
 import './css/TeacherClassOverviewPage.css';
-
-import paper from '../../shell/src/assets/figma-home/paper.png';
-import pattern from '../../shell/src/assets/figma-home/pattern.png';
-import historyMotif from '../../shell/src/assets/figma-home/history-motif.png';
-import drum from '../../shell/src/assets/figma-home/drum.png';
-import monument from '../../shell/src/assets/figma-home/monument.png';
-import footerPattern from '../../shell/src/assets/figma-home/footer-pattern.png';
 
 type OverviewProps = Pick<RemoteAppProps, 'onNavigate'>;
 
@@ -23,9 +16,12 @@ type HeatmapRow = {
 };
 
 const initialHeatmapData: HeatmapRow[] = [
-  { id: 'hs-1', name: 'Nguyễn Mạnh Hùng', august: 92, border: 81, northwest: 68, nava: 52, dienBien: 72 },
-  { id: 'hs-2', name: 'Trần Quốc Huy', august: 85, border: 76, northwest: 62, nava: 44, dienBien: 61 },
+  { id: 'hs-1', name: 'Nguyễn Minh Anh', august: 92, border: 81, northwest: 68, nava: 52, dienBien: 72 },
+  { id: 'hs-2', name: 'Trần Quốc Huy', august: 83, border: 76, northwest: 62, nava: 44, dienBien: 61 },
   { id: 'hs-3', name: 'Phạm Đức Long', august: 75, border: 63, northwest: 55, nava: 39, dienBien: 54 },
+  { id: 'hs-4', name: 'Đỗ Thanh An', august: 88, border: 82, northwest: 71, nava: 65, dienBien: 76 },
+  { id: 'hs-5', name: 'Bùi Hà My', august: 91, border: 84, northwest: 74, nava: 67, dienBien: 79 },
+  { id: 'hs-6', name: 'Lê Ngọc Mai', august: 96, border: 92, northwest: 87, nava: 81, dienBien: 90 },
 ];
 
 type SupportStudentItem = {
@@ -40,7 +36,7 @@ type SupportStudentItem = {
 const supportStudents: SupportStudentItem[] = [
   {
     id: 's1',
-    name: 'Nguyễn Mạnh Hùng',
+    name: 'Nguyễn Minh Anh',
     score: '52% • Đỏ',
     tier: 'red',
     diagnosis: 'Nhầm mục tiêu với kết quả',
@@ -115,8 +111,9 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
   const [heatmapData, setHeatmapData] = useState<HeatmapRow[]>(initialHeatmapData);
   const [supportList, setSupportList] = useState<SupportStudentItem[]>(supportStudents);
 
-  const [classFilter, setClassFilter] = useState('12A1 • THPT Chuyên •');
-  const [timeFilter, setTimeFilter] = useState('Học kỳ hiện tại •');
+  const [classFilter, setClassFilter] = useState('12A1 · THPT Nguyễn Du');
+  const [timeFilter, setTimeFilter] = useState('05–12/10/2026');
+  const [hasLiveHeatmap, setHasLiveHeatmap] = useState(false);
 
   const currentUser = tokenStorage.getUser();
 
@@ -126,6 +123,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
         const data = await api.getTeacherOverview();
         if (data && data.heatmap && data.heatmap.length > 0) {
           setHeatmapData(data.heatmap);
+          setHasLiveHeatmap(true);
         }
         if (data && data.support_students && data.support_students.length > 0) {
           setSupportList(data.support_students);
@@ -167,42 +165,18 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
 
   const handleAssignRedYellow = () => {
     showToast('Đang mở 1-Click giao bài tập củng cố Kế hoạch Nava cho 30 học sinh đỏ & vàng...');
-    onNavigate?.('classes');
+    onNavigate?.('assignments');
   };
 
-  const cssVariables = {
-    '--tc-paper': `url(${paper})`,
-    '--tc-pattern': `url(${pattern})`,
-    '--tc-motif': `url(${historyMotif})`,
-    '--tc-drum': `url(${drum})`,
-    '--tc-monument': `url(${monument})`,
-    '--tc-footer': `url(${footerPattern})`,
-  } as CSSProperties;
-
   return (
-    <div className="teacher-overview-page" style={cssVariables}>
+    <TeacherPageFrame className="teacher-overview-page" activeTab="classes" onNavigate={onNavigate}>
       {toastMessage && (
         <div className="teacher-overview-toast" role="status" aria-live="polite">
           {toastMessage}
         </div>
       )}
 
-      {/* ── Masthead Banner ── */}
-      <header className="teacher-overview-masthead">
-        <img className="teacher-overview-masthead__statue" src={monument} alt="Tượng đài lịch sử" />
-        <img className="teacher-overview-masthead__motif" src={historyMotif} alt="Họa tiết chìm" />
-        <img className="teacher-overview-masthead__drum" src={drum} alt="Trống đồng Đông Sơn" />
-        <div className="teacher-overview-masthead__inner">
-          <p>CỔNG HỌC TẬP THÍCH ỨNG • LỊCH SỬ VIỆT NAM</p>
-          <h1>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h1>
-          <span>Hiểu quá khứ • Kết nối tri thức • Vững bước tương lai</span>
-        </div>
-      </header>
-
-      <TeacherNavBar activeTab="classes" onNavigate={onNavigate} />
-
-      {/* ── Main Content Container ── */}
-      <main className="teacher-overview-content">
+      <main className="teacher-overview-content teacher-sheet">
         <div className="teacher-overview-breadcrumb">
           Trang chủ / Cổng giáo viên / Tổng quan lớp & báo cáo học tập
         </div>
@@ -210,7 +184,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
         <div className="teacher-overview-heading">
           <h2>Tổng quan lớp & báo cáo học tập</h2>
           <p>
-            Lớp 12A1 • Chẩn đoán theo chủ đề, không dùng mastery để xếp loại học sinh. Dữ liệu trực tiếp từ CSDL.
+            Lớp 12A1 · 40 học sinh · Chẩn đoán theo chủ đề, không dùng mastery để xếp loại học sinh. Các chỉ số tổng quan là dữ liệu minh họa.
           </p>
         </div>
 
@@ -263,6 +237,14 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                     onClick={handleRefresh}
                   >
                     Làm mới báo cáo
+                  </button>
+                  <button
+                    type="button"
+                    className="teacher-overview-btn teacher-overview-btn--solid"
+                    style={{ marginLeft: 'auto', background: '#b84037', color: '#fff', fontWeight: 700 }}
+                    onClick={() => onNavigate?.('dag')}
+                  >
+                    Biên soạn cây sự kiện →
                   </button>
                 </div>
 
@@ -384,7 +366,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                 </div>
 
                 <p className="teacher-overview-note">
-                  Học sinh trong CSDL • Chọn ô đỏ xem lỗi và lịch sử CAT của chủ đề.
+                  {hasLiveHeatmap ? 'Heatmap cập nhật từ dữ liệu lớp' : `${heatmapData.length}/40 học sinh minh họa`} · Chọn ô để xem thông tin theo chủ đề.
                 </p>
               </div>
             </section>
@@ -513,39 +495,39 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                       strokeWidth="2.5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      points="75,88 200,76 330,66 460,60 580,46"
+                      points="75,116 200,84 330,58 460,42 580,10"
                     />
 
                     {/* Nodes and Labels */}
                     {/* 14/09 - 48% */}
                     <circle cx="75" cy="88" r="3.5" fill="#c3423f" />
-                    <text x="75" y="78" textAnchor="middle" fill="#a83230" fontSize="11" fontWeight="800">48%</text>
+                    <text x="75" y="103" textAnchor="middle" fill="#a83230" fontSize="11" fontWeight="800">48%</text>
                     <text x="75" y="130" textAnchor="middle" fill="#746a5f" fontSize="11">14/09</text>
 
                     {/* 21/09 - 54% */}
                     <circle cx="200" cy="76" r="3.5" fill="#c3423f" />
-                    <text x="200" y="66" textAnchor="middle" fill="#a83230" fontSize="11" fontWeight="800">54%</text>
+                    <text x="200" y="71" textAnchor="middle" fill="#a83230" fontSize="11" fontWeight="800">54%</text>
                     <text x="200" y="130" textAnchor="middle" fill="#746a5f" fontSize="11">21/09</text>
 
                     {/* 28/09 - 59% */}
                     <circle cx="330" cy="66" r="3.5" fill="#c3423f" />
-                    <text x="330" y="56" textAnchor="middle" fill="#a83230" fontSize="11" fontWeight="800">59%</text>
+                    <text x="330" y="45" textAnchor="middle" fill="#a83230" fontSize="11" fontWeight="800">59%</text>
                     <text x="330" y="130" textAnchor="middle" fill="#746a5f" fontSize="11">28/09</text>
 
                     {/* 05/10 - 62% */}
                     <circle cx="460" cy="60" r="3.5" fill="#c3423f" />
-                    <text x="460" y="50" textAnchor="middle" fill="#a83230" fontSize="11" fontWeight="800">62%</text>
+                    <text x="460" y="29" textAnchor="middle" fill="#a83230" fontSize="11" fontWeight="800">62%</text>
                     <text x="460" y="130" textAnchor="middle" fill="#746a5f" fontSize="11">05/10</text>
 
                     {/* 12/10 - 68% */}
                     <circle cx="580" cy="46" r="3.5" fill="#c3423f" />
-                    <text x="580" y="36" textAnchor="middle" fill="#a83230" fontSize="11" fontWeight="800">68%</text>
+                    <text x="580" y="7" textAnchor="middle" fill="#a83230" fontSize="11" fontWeight="800">68%</text>
                     <text x="580" y="130" textAnchor="middle" fill="#746a5f" fontSize="11">12/10</text>
                   </svg>
                 </div>
 
                 <p className="teacher-overview-note">
-                  Mastery trung bình lớp từ 62% lên 68% trong tuần. Đối chiếu cùng nhóm học sinh và chủ đề trước khi điền giới.
+                  Mastery trung bình lớp từ 62% lên 68% trong tuần. Đối chiếu cùng nhóm học sinh và chủ đề trước khi diễn giải.
                 </p>
               </div>
             </section>
@@ -560,8 +542,8 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                 <div className="teacher-overview-account">
                   <strong>{currentUser?.full_name || 'Trần Thu Hà'}</strong>
                   <span className="teacher-overview-role-tag">{currentUser?.role || 'Giáo viên'}</span>
-                  <span className="teacher-overview-school-text">{currentUser?.email || 'THPT Chuyên • Lớp 12A1'}</span>
-                  <span className="teacher-overview-mock-date" style={{ color: '#2E7D32', fontWeight: 600 }}>Dữ liệu trực tiếp từ CSDL</span>
+                  <span className="teacher-overview-school-text">{currentUser?.email || 'THPT Nguyễn Du · Lớp 12A1'}</span>
+                  <span className="teacher-overview-mock-date">Dữ liệu minh họa · 12/10/2026</span>
                   <button
                     type="button"
                     className="teacher-overview-btn--sidebar"
@@ -585,7 +567,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                 <button
                   type="button"
                   className="teacher-overview-btn--sidebar"
-                  onClick={() => onNavigate?.('classes')}
+                  onClick={() => onNavigate?.('assignments')}
                 >
                   Theo dõi bài giao
                 </button>
@@ -608,7 +590,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                   <button
                     type="button"
                     className="teacher-overview-quick-btn"
-                    onClick={() => showToast('Mở Cây sự kiện lịch sử (DAG)...')}
+                    onClick={() => onNavigate?.('dag')}
                   >
                     <span>Cây sự kiện</span>
                     <span>→</span>
@@ -632,7 +614,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                   <button
                     type="button"
                     className="teacher-overview-quick-btn"
-                    onClick={() => onNavigate?.('classes')}
+                    onClick={() => onNavigate?.('assignments')}
                   >
                     <span>Lớp học & giao bài</span>
                     <span>→</span>
@@ -652,22 +634,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
         </div>
       </main>
 
-      {/* ── Footer ── */}
-      <footer className="teacher-overview-footer">
-        <div className="teacher-overview-footer__inner">
-          <div className="teacher-overview-footer__left">
-            <h3>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h3>
-            <p>Chương trình Lịch sử • 1945–1954 & 1954–1975</p>
-            <span>Hướng dẫn sử dụng | Điều khoản | Chính sách bảo mật</span>
-          </div>
-          <div className="teacher-overview-footer__right">
-            <strong>Ba cổng • Một hành trình tri thức</strong>
-            <p>Học sinh • Giáo viên • Quản trị viên</p>
-            <small>Hệ thống Học tập Thích ứng Lịch sử Việt Nam</small>
-          </div>
-        </div>
-      </footer>
-    </div>
+    </TeacherPageFrame>
   );
 }
 

@@ -1,13 +1,157 @@
+# ==============================================================================
+# Dependencies
+# ==============================================================================
 node_modules/
+.pnpm-store/
+
+# ==============================================================================
+# Production & Build Artifacts
+# ==============================================================================
 dist/
+build/
+*.egg-info/
+.eggs/
+
+# ==============================================================================
+# Python & Bytecode Cache
+# ==============================================================================
 __pycache__/
 *.py[cod]
+*$py.class
+*.so
+.Python
+
+# ==============================================================================
+# Virtual Environments
+# ==============================================================================
 .venv/
 venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# ==============================================================================
+# Testing & Code Quality
+# ==============================================================================
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.hypothesis/
+
+# Playwright E2E Testing
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+playwright/.auth/
+*.har
+
+# Generated review, test and browser artifacts (never source assets)
+/output/
+/artifacts/
+/screenshots/
+/*-before.png
+/*-after.png
+/debug-*.png
+/screenshot*.png
+/screenshot*.jpg
+
+# Frontend Caches & Linter Caches
+.vite/
+.cache/
+coverage/
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+
+# ==============================================================================
+# Celery & Background Workers
+# ==============================================================================
+celerybeat-schedule*
+celerybeat.pid
+
+# ==============================================================================
+# Environment Variables & Secrets
+# ==============================================================================
 .env
 .env.*
 !.env.example
+!.env.*.example
+/secrets/
+/.secrets/
+service-account*.json
+*.pem
+*.key
+*.cert
+*.crt
+
+# ==============================================================================
+# Database Local Files & Backups
+# ==============================================================================
 data/backups/
-.pytest_cache/
-*.tsbuildinfo
-.npm-cache/
+*.dump
+*.bak
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.sql.gz
+*.sql.zip
+*.backup
+
+# ==============================================================================
+# Logs & Process Files
+# ==============================================================================
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.pid
+
+# ==============================================================================
+# Temporary Files
+# ==============================================================================
+*.tmp
+*.temp
+tmp/
+temp/
+
+# ==============================================================================
+# OS & Editor Files
+# ==============================================================================
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+ehthumbs.db
+ehthumbs_vista.db
+desktop.ini
+$RECYCLE.BIN/
+
+# Editors & IDEs
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+.fleet/
+
+# Local Module 4 reports
+/docs/MODULE4_CAT.md
+/docs/MODULE4_FINAL_REVIEW.md
+/docs/module4-cat-simulation.json

@@ -12,6 +12,7 @@ class HistoricalPeriod(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name = Column(String(150), nullable=False)
+    slug = Column(String(150), nullable=True)
     start_year = Column(Integer, nullable=False)
     end_year = Column(Integer, nullable=False)
     description = Column(Text, nullable=True)
@@ -30,9 +31,14 @@ class HistoricalTopic(Base):
     summary = Column(Text, nullable=True)
     content_markdown = Column(Text, nullable=True)
     historical_date = Column(String(100), nullable=True) # "1954-05-07"
+    event_date = Column(String(50), nullable=True)
+    location = Column(String(150), nullable=True)
     importance_weight = Column(Float, default=1.0)
     pos_x = Column(Float, default=0.0) # Vị trí vẽ trên React Flow
     pos_y = Column(Float, default=0.0)
+    coordinate_x = Column(Float, default=0.0)
+    coordinate_y = Column(Float, default=0.0)
+    created_by = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     period = relationship("HistoricalPeriod", back_populates="topics")
@@ -45,6 +51,8 @@ class TopicRelation(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     source_topic_id = Column(UUID(as_uuid=True), ForeignKey("historical_topics.id", ondelete="CASCADE"), nullable=False)
     target_topic_id = Column(UUID(as_uuid=True), ForeignKey("historical_topics.id", ondelete="CASCADE"), nullable=False)
-    relation_type = Column(String(50), default="PREREQUISITE") # PREREQUISITE, CAUSES, LEADS_TO
+    relation_type = Column(String(50), default="PREREQUISITE") # PREREQUISITE, CAUSAL, CHRONOLOGICAL
     weight = Column(Float, default=1.0)
+    min_mastery_required = Column(Float, default=0.60)
+    description = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))

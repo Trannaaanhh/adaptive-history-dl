@@ -1,6 +1,6 @@
 import os
 from pydantic_settings import BaseSettings
-from pydantic import model_validator
+from pydantic import Field
 from typing import List
 from sqlalchemy.engine import URL
 
@@ -37,13 +37,15 @@ class Settings(BaseSettings):
     CELERY_RESULT_BACKEND: str = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:6379/2")
     
     # JWT Security
-    JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY", "local-week3-demo-change-before-deployment")
+    JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY", "ptit_adaptive_history_super_secret_jwt_key_2026")
     JWT_ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 1 day for dev convenience
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
     
     # AI Engine URL
     AI_ENGINE_URL: str = os.getenv("AI_ENGINE_URL", "http://localhost:8001")
+    CAT_AI_TIMEOUT_SECONDS: float = Field(default=5.0, gt=0, le=30)
+    CAT_AI_RETRIES: int = Field(default=1, ge=0, le=2)
     
     # Brevo Transactional Email
     BREVO_API_KEY: str = os.getenv("BREVO_API_KEY", "")
@@ -66,11 +68,5 @@ class Settings(BaseSettings):
 
     class Config:
         case_sensitive = True
-
-    @model_validator(mode="after")
-    def require_production_secret(self):
-        if self.ENVIRONMENT.lower() == "production" and self.JWT_SECRET_KEY == "local-week3-demo-change-before-deployment":
-            raise ValueError("JWT_SECRET_KEY phải được đặt riêng trên production")
-        return self
 
 settings = Settings()

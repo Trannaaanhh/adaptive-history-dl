@@ -23,11 +23,15 @@ export const tokenStorage = {
   },
   saveSession: (tokens: AuthTokens) => {
     localStorage.setItem(ACCESS_TOKEN_KEY, tokens.access_token);
+    localStorage.setItem('access_token', tokens.access_token);
+    localStorage.setItem('adaptive_history_access_token', tokens.access_token);
     localStorage.setItem(REFRESH_TOKEN_KEY, tokens.refresh_token);
     localStorage.setItem(USER_KEY, JSON.stringify(tokens.user));
   },
   clearSession: () => {
     localStorage.removeItem(ACCESS_TOKEN_KEY);
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('adaptive_history_access_token');
     localStorage.removeItem(REFRESH_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
   }

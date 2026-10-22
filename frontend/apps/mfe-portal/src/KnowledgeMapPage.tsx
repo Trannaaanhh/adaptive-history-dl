@@ -1,6 +1,8 @@
 import { useMemo, useState, useEffect, type CSSProperties } from 'react';
-import type { RemoteAppProps, HistoricalPeriod, TopicNode, TopicEdge } from '@adaptive-history/shared-types';
+import type { RemoteAppProps, HistoricalPeriod } from '@adaptive-history/shared-types';
 import PortalNavBar from './PortalNavBar';
+import StudentKnowledgeCanvas from './StudentKnowledgeCanvas';
+import { normalizeMapTopics, type MapTopic, type MapTopicInput, type MapEdgeInput } from './knowledgeGraph';
 import './css/KnowledgeMapPage.css';
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
@@ -25,15 +27,16 @@ const fallbackResistance = [
   { id: 'c1080808-cccc-cccc-cccc-cccccccccccc', code: 'TOPIC_FR_08', title: 'Hiệp định Genève', historical_date: '1954-07-21', mastery_score: 0, pos_x: 590, pos_y: 480, summary: 'Công nhận độc lập, chủ quyền, thống nhất và toàn vẹn lãnh thổ Việt Nam.' },
 ];
 
+const fallbackEdges: MapEdgeInput[] = [[0, 1], [1, 2], [1, 3], [2, 3], [3, 4], [3, 6], [4, 6], [5, 6], [6, 7]]
+  .map(([from, to]) => ({ source: fallbackResistance[from].id, target: fallbackResistance[to].id }));
+
 export default function KnowledgeMapPage({ onNavigate }: MapProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [period, setPeriod] = useState<'1945–1954' | '1954–1975'>('1945–1954');
   const [periodsList, setPeriodsList] = useState<HistoricalPeriod[]>([]);
-  const [nodes, setNodes] = useState<any[]>(fallbackResistance);
-  const [edges, setEdges] = useState<any[]>([]);
+  const [nodes, setNodes] = useState<MapTopic[]>(() => normalizeMapTopics(fallbackResistance));
+  const [edges, setEdges] = useState<MapEdgeInput[]>(fallbackEdges);
   const [selectedId, setSelectedId] = useState<string>('c1070707-cccc-cccc-cccc-cccccccccccc');
-  const [zoom, setZoom] = useState(1);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [apiError, setApiError] = useState<string | null>(null);
 
   // Fetch danh sách thời kỳ từ Backend FastAPI (:8000)
@@ -71,27 +74,23 @@ export default function KnowledgeMapPage({ onNavigate }: MapProps) {
         const periodParam = matchedPeriod ? `?period_id=${matchedPeriod.id}` : '';
         const res = await fetch(`${API_BASE_URL}/api/v1/topics/graph${periodParam}`);
         
-        if (res.ok) {
-          const data = await res.json();
-          if (isMounted && data.nodes && data.nodes.length > 0) {
-            // Chuẩn hóa tọa độ cho view 900x720
-            const normalizedNodes = data.nodes.map((n: any, idx: number) => ({
-              ...n,
-              // Sử dụng tọa độ từ DB hoặc bố trí lưới đẹp mắt
-              x: n.pos_x > 0 ? (n.pos_x <= 200 ? 50 : n.pos_x <= 400 ? 320 : 590) : (idx % 3) * 270 + 50,
-              y: n.pos_y > 0 ? (n.pos_y <= 200 ? 50 : n.pos_y <= 500 ? 265 : 480) : Math.floor(idx / 3) * 215 + 50,
-              year: n.historical_date ? n.historical_date.split('-')[0] : '1954',
-              mastery: n.mastery_score ? Math.round(n.mastery_score * 100) : (idx % 2 === 0 ? 85 : 65)
-            }));
-            setNodes(normalizedNodes);
-            setEdges(data.edges || []);
-            if (!normalizedNodes.some((n: any) => n.id === selectedId)) {
-              setSelectedId(normalizedNodes[normalizedNodes.length > 6 ? 6 : 0].id);
-            }
-          }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data: { nodes: MapTopicInput[]; edges: MapEdgeInput[] } = await res.json();
+        if (isMounted) {
+          // Current API returns all periods; retain the original coordinates from the teacher.
+          const periodNodes = data.nodes.filter(node => matchedPeriod
+            ? node.period_id === matchedPeriod.id
+            : node.code.startsWith(period === '1945–1954' ? 'TOPIC_FR_' : 'TOPIC_US_'));
+          const normalizedNodes = normalizeMapTopics(periodNodes);
+          setNodes(normalizedNodes);
+          setEdges(data.edges || []);
+          setSelectedId(current => normalizedNodes.some(node => node.id === current)
+            ? current : normalizedNodes[0]?.id ?? '');
         }
       } catch (err: any) {
         if (isMounted) {
+          setNodes(period === '1945–1954' ? normalizeMapTopics(fallbackResistance) : []);
+          setEdges(period === '1945–1954' ? fallbackEdges : []);
           setApiError(`Lưu ý: Không kết nối được Backend (${API_BASE_URL}/api/v1/topics/graph). Vui lòng kiểm tra Docker container core-service.`);
         }
       } finally {
@@ -104,27 +103,21 @@ export default function KnowledgeMapPage({ onNavigate }: MapProps) {
 
   const selected = useMemo(() => {
     return nodes.find(node => node.id === selectedId) ?? nodes[0] ?? {
-      id: 'default',
-      title: 'Chiến dịch Điện Biên Phủ',
-      year: '1954',
-      historical_date: '1954-05-07',
-      mastery: 72,
-      summary: 'Chiến thắng lừng lẫy năm châu, chấn động địa cầu.'
+      id: '',
+      title: 'Chưa có chủ đề',
+      year: '',
+      historical_date: '',
+      mastery: null,
+      summary: 'Chưa có dữ liệu cho giai đoạn này.'
     };
   }, [nodes, selectedId]);
 
   const masteryLabel = (value: number | null) => {
-    if (value === null || value === 0) return 'Khóa';
+    if (value === null) return 'Chưa đánh giá';
+    if (value === 0) return 'Khóa';
     if (value >= 80) return 'Vững';
     if (value >= 60) return 'Củng cố';
     return 'Cần ôn';
-  };
-
-  const masteryClass = (value: number | null) => {
-    if (value === null || value === 0) return 'locked';
-    if (value >= 80) return 'strong';
-    if (value >= 60) return 'review';
-    return 'weak';
   };
 
   const jump = (tab: string) => onNavigate?.(tab);
@@ -138,18 +131,6 @@ export default function KnowledgeMapPage({ onNavigate }: MapProps) {
     localStorage.setItem('ah_selected_topic_id', topicId);
     jump('cat');
   };
-
-  // Tính toán đường nối SVG từ edges nhận được hoặc lưới mặc định
-  const connections = useMemo(() => {
-    if (edges.length > 0) {
-      return edges.map(e => {
-        const fromIdx = nodes.findIndex(n => n.id === e.source_topic_id);
-        const toIdx = nodes.findIndex(n => n.id === e.target_topic_id);
-        return [fromIdx, toIdx];
-      }).filter(([f, t]) => f >= 0 && t >= 0);
-    }
-    return [[0, 1], [1, 2], [1, 3], [2, 3], [3, 4], [3, 6], [4, 6], [5, 6], [6, 7]];
-  }, [edges, nodes]);
 
   return (
     <div className="knowledge-page" style={{ '--knowledge-paper': `url(${paper})`, '--knowledge-pattern': `url(${pattern})`, '--knowledge-footer': `url(${footerPattern})` } as CSSProperties}>
@@ -191,46 +172,22 @@ export default function KnowledgeMapPage({ onNavigate }: MapProps) {
                   <button className={period === '1954–1975' ? 'selected' : ''} onClick={() => setPeriod('1954–1975')}>
                     1954–1975 (Kháng chiến chống Mỹ)
                   </button>
-                  <span className="knowledge-control-divider" />
-                  <button className="knowledge-zoom-value" aria-label="Mức thu phóng">{Math.round(zoom * 100)}%</button>
-                  <button aria-label="Thu nhỏ" onClick={() => setZoom(v => Math.max(.75, +(v - .1).toFixed(1)))}>−</button>
-                  <button aria-label="Phóng to" onClick={() => setZoom(v => Math.min(1.25, +(v + .1).toFixed(1)))}>＋</button>
-                  <button className="knowledge-fit" onClick={() => setZoom(1)}>Về trung tâm</button>
                 </div>
 
-                <div className="knowledge-map-viewport">
-                  <div className="knowledge-map-canvas" style={{ transform: `scale(${zoom})` }}>
-                    <svg className="knowledge-connectors" viewBox="0 0 900 720" preserveAspectRatio="none" aria-hidden="true">
-                      {connections.map(([from, to], i) => {
-                        const a = nodes[from];
-                        const b = nodes[to];
-                        if (!a || !b) return null;
-                        const x1 = a.x + 125;
-                        const y1 = a.y + 54;
-                        const x2 = b.x + 125;
-                        const y2 = b.y + 54;
-                        const mid = (y1 + y2) / 2;
-                        return <path key={`${from}-${to}-${i}`} d={`M ${x1} ${y1} V ${mid} H ${x2} V ${y2}`} />;
-                      })}
-                    </svg>
-
-                    {nodes.map(node => (
-                      <button
-                        key={node.id}
-                        className={`knowledge-node ${masteryClass(node.mastery)} ${selected.id === node.id ? 'is-active' : ''}`}
-                        style={{ left: node.x, top: node.y }}
-                        onClick={() => setSelectedId(node.id)}
-                        aria-pressed={selected.id === node.id}
-                      >
-                        <span>
-                          <strong>{node.title}</strong>
-                          <small>{node.year || (node.historical_date ? node.historical_date.split('-')[0] : '')}</small>
-                        </span>
-                        <b>{node.mastery === null || node.mastery === 0 ? 'Khóa' : `${node.mastery}%`}</b>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                {loading ? (
+                  <p role="status">Đang tải bản đồ tri thức...</p>
+                ) : nodes.length === 0 ? (
+                  <p role="status">Chưa có chủ đề trong giai đoạn này.</p>
+                ) : (
+                  <StudentKnowledgeCanvas
+                    key={period}
+                    topics={nodes}
+                    relations={edges}
+                    selectedId={selected.id}
+                    onSelect={setSelectedId}
+                  />
+                )}
+                <p className="knowledge-map-caption">Kéo nền để di chuyển · Kéo nút để sắp xếp · Cuộn để thu phóng · Nút vừa khung để xem toàn bộ</p>
 
                 <div className="knowledge-legend">
                   <span><i className="strong" /> ≥80% · Vững</span>
@@ -241,7 +198,7 @@ export default function KnowledgeMapPage({ onNavigate }: MapProps) {
 
                 <p className="knowledge-map-note">
                   Đang chọn: <strong>{selected.title}</strong> ({selected.historical_date || selected.year}) · 
-                  {selected.mastery === null || selected.mastery === 0 
+                  {selected.mastery === null ? ' Chưa có dữ liệu đánh giá.' : selected.mastery === 0
                     ? ' Cần hoàn thành các chủ đề tiên quyết để mở khóa.' 
                     : ` Mức độ làm chủ ${selected.mastery}% (${masteryLabel(selected.mastery)}).`}
                 </p>
@@ -277,6 +234,7 @@ export default function KnowledgeMapPage({ onNavigate }: MapProps) {
                   <button
                     className="history-button history-button--solid"
                     style={{ flex: 1, minHeight: 38, fontSize: 12 }}
+                    disabled={!selected.id || loading}
                     onClick={() => handleOpenLesson(selected.id)}
                   >
                     📖 Đọc bài học chi tiết
@@ -284,6 +242,7 @@ export default function KnowledgeMapPage({ onNavigate }: MapProps) {
                   <button
                     className="history-button history-button--outline"
                     style={{ flex: 1, minHeight: 38, fontSize: 12 }}
+                    disabled={!selected.id || loading}
                     onClick={() => handleOpenCat(selected.id)}
                   >
                     🎯 Kiểm tra CAT

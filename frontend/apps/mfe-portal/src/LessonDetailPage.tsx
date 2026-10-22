@@ -1,6 +1,8 @@
 import { useState, useEffect, type CSSProperties, type FormEvent } from 'react';
 import type { RemoteAppProps, TopicDetail } from '@adaptive-history/shared-types';
 import PortalNavBar from './PortalNavBar';
+import TimelineSlideshow from './TimelineSlideshow';
+import { buildTimelineSlides, parseMarkdownSections } from './lessonTimeline';
 import './css/LessonDetailPage.css';
 
 import paper from '../../shell/src/assets/figma-home/paper.png';
@@ -17,7 +19,6 @@ const API_BASE_URL = (import.meta as any).env?.VITE_CORE_API_URL || 'http://loca
 const DEFAULT_TOPIC_ID = 'c1070707-cccc-cccc-cccc-cccccccccccc'; // Điện Biên Phủ
 
 export default function LessonDetailPage({ onNavigate }: LessonProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [topicId, setTopicId] = useState<string>(() => {
     return localStorage.getItem('ah_selected_topic_id') || DEFAULT_TOPIC_ID;
   });
@@ -35,6 +36,7 @@ export default function LessonDetailPage({ onNavigate }: LessonProps) {
     let isMounted = true;
     async function fetchLesson() {
       setLoading(true);
+      setLesson(null);
       try {
         const res = await fetch(`${API_BASE_URL}/api/v1/topics/${topicId}`);
         if (res.ok) {
@@ -67,21 +69,8 @@ export default function LessonDetailPage({ onNavigate }: LessonProps) {
     window.setTimeout(() => go('cat'), 500);
   };
 
-  // Tách nội dung Markdown thành các phần (01. Bối cảnh, 02. Diễn biến, 03. Kết quả, 04. Bài học)
-  const parseMarkdownSections = (md?: string) => {
-    if (!md) return { context: '', campaign: '', outcomes: '', lessons: '' };
-    const parts = md.split(/##\s+/);
-    let context = '', campaign = '', outcomes = '', lessons = '';
-    for (const part of parts) {
-      if (part.includes('Bối cảnh')) context = part.replace(/01\.\s*Bối cảnh[^\n]*\n/, '').trim();
-      else if (part.includes('Diễn biến')) campaign = part.replace(/02\.\s*Diễn biến[^\n]*\n/, '').trim();
-      else if (part.includes('Kết quả')) outcomes = part.replace(/03\.\s*Kết quả[^\n]*\n/, '').trim();
-      else if (part.includes('Bài học') || part.includes('Tư liệu')) lessons = part.replace(/04\.\s*Bài học[^\n]*\n/, '').trim();
-    }
-    return { context, campaign, outcomes, lessons };
-  };
-
   const sections = parseMarkdownSections(lesson?.content_markdown);
+  const timelineSlides = buildTimelineSlides(sections.campaign, lesson?.summary);
 
   return (
     <div className="lesson-page" style={{ '--lesson-paper': `url(${paper})`, '--lesson-pattern': `url(${pattern})`, '--lesson-footer': `url(${footerPattern})` } as CSSProperties}>
@@ -125,6 +114,12 @@ export default function LessonDetailPage({ onNavigate }: LessonProps) {
                 <p className="lesson-lead">
                   {lesson?.summary || 'Chiến dịch lịch sử đỉnh cao, đập tan tập đoàn cứ điểm mạnh nhất Đông Dương của thực dân Pháp.'}
                 </p>
+
+                {loading || (lesson && lesson.id !== topicId) ? (
+                  <p role="status">Đang tải các mốc sự kiện...</p>
+                ) : (
+                  <TimelineSlideshow key={topicId} slides={timelineSlides} />
+                )}
 
                 {sections.context && (
                   <div style={{ whiteSpace: 'pre-line', marginTop: 12, lineHeight: 1.6, color: '#3f3830' }}>

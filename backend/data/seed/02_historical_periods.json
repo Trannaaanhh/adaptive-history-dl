@@ -1,18 +1,24 @@
 [
   {
     "id": "a1111111-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-    "name": "Kháng chiến chống thực dân Pháp (1945 - 1954)",
+    "name": "Kháng chiến chống thực dân Pháp (1945–1954)",
     "start_year": 1945,
     "end_year": 1954,
-    "description": "Giai đoạn toàn dân kháng chiến bảo vệ nền độc lập non trẻ sau Cách mạng Tháng Tám, kết thúc bằng chiến thắng lừng lẫy năm châu Điện Biên Phủ và Hiệp định Genève.",
-    "order_index": 1
+    "description": null,
+    "order_index": 0,
+    "public_id": "period-khang-chien-chong-phap-1945-1954",
+    "slug": "khang-chien-chong-phap-1945-1954",
+    "db_id": "a1111111-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
   },
   {
     "id": "b2222222-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
-    "name": "Kháng chiến chống Mỹ cứu nước (1954 - 1975)",
+    "name": "Kháng chiến chống đế quốc Mỹ (1954–1975)",
     "start_year": 1954,
     "end_year": 1975,
-    "description": "Giai đoạn cả nước đồng lòng đánh bại các chiến lược chiến tranh của đế quốc Mỹ, giải phóng hoàn toàn miền Nam, thống nhất non sông bằng Chiến dịch Hồ Chí Minh 1975.",
-    "order_index": 2
+    "description": null,
+    "order_index": 1,
+    "public_id": "period-khang-chien-chong-my-1954-1975",
+    "slug": "khang-chien-chong-my-1954-1975",
+    "db_id": "b2222222-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
   }
 ]

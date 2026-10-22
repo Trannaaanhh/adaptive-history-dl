@@ -1,16 +1,23 @@
 from typing import List, Optional
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from typing import Literal
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 
 from src.core.database import get_db
-from src.core.security import require_role
-from src.models.entities import Question, QuestionOption, HistoricalTopic, User
+from src.core.security import get_current_user
+from src.models.entities import Question, QuestionOption, HistoricalTopic, User, CATSession, UserInteraction
 
 router = APIRouter(prefix="/questions", tags=["Question Bank Management"])
+
+
+async def question_manager(user: User = Depends(get_current_user)):
+    if user.role.upper() not in ('TEACHER', 'ADMIN'):
+        raise HTTPException(403, 'Chỉ giáo viên và quản trị viên được truy cập ngân hàng đáp án')
+    return user
 
 class OptionInput(BaseModel):
     option_key: str
@@ -18,18 +25,34 @@ class OptionInput(BaseModel):
     is_correct: bool = False
 
 class QuestionInput(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     topic_id: UUID
     content: str
     difficulty_level: str = "MEDIUM" # EASY, MEDIUM, HARD
-    irt_a: float = 1.0
-    irt_b: float = 0.0
-    irt_c: float = 0.25
+    irt_a: float = Field(default=1.0, gt=0, le=10)
+    irt_b: float = Field(default=0.0, ge=-8, le=8)
+    irt_c: float = Field(default=0.25, ge=0, lt=1)
+    irt_parameter_status: Literal['ASSUMED', 'CALIBRATED'] = 'ASSUMED'
+    irt_calibration_note: str | None = None
     explanation: Optional[str] = None
     source_reference: Optional[str] = None
-    options: List[OptionInput]
+    options: List[OptionInput] = Field(min_length=2, max_length=8)
+
+    @model_validator(mode='after')
+    def validate_item(self):
+        if not self.content.strip() or any(not option.content.strip() for option in self.options):
+            raise ValueError('Nội dung câu hỏi và phương án không được rỗng')
+        if sum(option.is_correct for option in self.options) != 1:
+            raise ValueError('Mỗi câu hỏi phải có đúng một đáp án đúng')
+        if len({option.option_key.strip().upper() for option in self.options}) != len(self.options):
+            raise ValueError('Ký hiệu phương án không được trùng')
+        if self.irt_parameter_status == 'CALIBRATED' and not (self.irt_calibration_note or '').strip():
+            raise ValueError('Tham số đã hiệu chỉnh cần ghi rõ nguồn hiệu chỉnh')
+        return self
 
 @router.get("")
 async def list_questions(
+    current_user: User = Depends(question_manager),
     topic_id: Optional[UUID] = Query(None),
     difficulty: Optional[str] = Query(None),
     search: Optional[str] = Query(None),
@@ -60,6 +83,8 @@ async def list_questions(
             "irt_a": q.irt_a,
             "irt_b": q.irt_b,
             "irt_c": q.irt_c,
+            "irt_parameter_status": q.irt_parameter_status,
+            "irt_calibration_note": q.irt_calibration_note,
             "explanation": q.explanation,
             "source_reference": q.source_reference,
             "options": [
@@ -78,10 +103,12 @@ async def list_questions(
 @router.post("")
 async def create_question(
     payload: QuestionInput,
-    current_user: User = Depends(require_role(["TEACHER", "ADMIN"])),
+    current_user: User = Depends(question_manager),
     db: AsyncSession = Depends(get_db)
 ):
     """Giáo viên hoặc Admin thêm câu hỏi mới vào ngân hàng đề."""
+    if await db.get(HistoricalTopic, payload.topic_id) is None:
+        raise HTTPException(404, 'Không tìm thấy chủ đề câu hỏi')
     q = Question(
         topic_id=payload.topic_id,
         content=payload.content,
@@ -89,6 +116,8 @@ async def create_question(
         irt_a=payload.irt_a,
         irt_b=payload.irt_b,
         irt_c=payload.irt_c,
+        irt_parameter_status=payload.irt_parameter_status,
+        irt_calibration_note=payload.irt_calibration_note,
         explanation=payload.explanation,
         source_reference=payload.source_reference
     )
@@ -110,13 +139,17 @@ async def create_question(
 @router.delete("/{question_id}")
 async def delete_question(
     question_id: UUID,
-    current_user: User = Depends(require_role(["TEACHER", "ADMIN"])),
+    current_user: User = Depends(question_manager),
     db: AsyncSession = Depends(get_db)
 ):
     res = await db.execute(select(Question).where(Question.id == question_id))
     q = res.scalars().first()
     if not q:
         raise HTTPException(status_code=404, detail="Không tìm thấy câu hỏi")
+    used = (await db.execute(select(UserInteraction.id).where(UserInteraction.question_id == question_id).limit(1))).first()
+    pending = (await db.execute(select(CATSession.id).where(CATSession.pending_question_id == question_id).limit(1))).first()
+    if used or pending:
+        raise HTTPException(409, 'Câu hỏi đã được sử dụng trong CAT; hãy ngừng kích hoạt thay vì xóa lịch sử')
     await db.delete(q)
     await db.commit()
     return {"success": True, "message": "Đã xóa câu hỏi"}

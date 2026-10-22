@@ -1,0 +1,12 @@
+{
+  "name": "@adaptive-history/shared-api",
+  "version": "1.0.0",
+  "private": true,
+  "main": "client.ts",
+  "types": "client.ts",
+  "scripts": {
+    "build": "tsc --noEmit --skipLibCheck --target ES2022 --module ESNext --moduleResolution Bundler --resolveJsonModule client.ts",
+    "typecheck": "npm run build"
+  },
+  "devDependencies": { "typescript": "5.4.5" }
+}
