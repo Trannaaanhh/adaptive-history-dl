@@ -5,7 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-StopReason = Literal['PRECISION_REACHED', 'MAX_QUESTIONS', 'BANK_EXHAUSTED']
+StopReason = Literal['PRECISION_REACHED', 'MAX_QUESTIONS', 'BANK_EXHAUSTED', 'MANUAL_FINISH']
 
 
 class CATConfig(BaseModel):
@@ -64,6 +64,10 @@ class SubmitAnswerRequest(BaseModel):
     selected_option_id: UUID
     response_time_seconds: int = Field(ge=0, le=86400, strict=True)
     submission_id: UUID | None = None
+
+
+class FinishCATRequest(BaseModel):
+    session_id: UUID
 
 
 class SubmitAnswerResponse(BaseModel):

@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { ArrowRight, BookOpen, Camera, ChevronRight, Map, Menu, X } from 'lucide-react';
 import { SectionPanel } from '../components/SectionPanel';
+import type { AuthUser } from '@adaptive-history/shared-types';
 import './HomePage.css';
 
 import paper from '../assets/figma-home/paper.png';
@@ -15,7 +16,11 @@ import footerPattern from '../assets/figma-home/footer-pattern.png';
 import navDetail from '../assets/figma-home/nav-detail.svg';
 
 type Role = 'STUDENT' | 'TEACHER' | 'ADMIN';
-type HomePageProps = { onOpenPortal: (role: Role) => void; onOpenLogin: () => void };
+type HomePageProps = {
+  onOpenPortal: (role: Role) => void;
+  onOpenLogin: () => void;
+  currentUser: AuthUser | null;
+};
 
 const navItems = [
   ['Trang chủ', 'home'], ['Chương trình', 'curriculum'], ['Bài nổi bật', 'featured'],
@@ -36,7 +41,7 @@ const periods = [
 
 const artifacts = ['Hầm De Castries • Điện Biên', 'Pháo cao xạ 37mm • Kháng chiến', 'Địa đạo Củ Chi • Thành đồng', 'Tàu không số • Đường Hồ Chí Minh trên biển', 'Gậy Trường Sơn • Hành trình tiếp viện'];
 
-export default function HomePage({ onOpenPortal, onOpenLogin }: HomePageProps) {
+export default function HomePage({ onOpenPortal, onOpenLogin, currentUser }: HomePageProps) {
   const [modal, setModal] = useState<{ title: string; description: string; login?: boolean } | null>(null);
   const [mobileNav, setMobileNav] = useState(false);
   const [imageName, setImageName] = useState('');
@@ -45,7 +50,11 @@ export default function HomePage({ onOpenPortal, onOpenLogin }: HomePageProps) {
   const openLogin = onOpenLogin;
   const handleNav = (target: string) => {
     setMobileNav(false);
-    if (target === 'login') { onOpenLogin(); return; }
+    if (target === 'login') {
+      if (currentUser) onOpenPortal(currentUser.role);
+      else onOpenLogin();
+      return;
+    }
     document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -71,7 +80,7 @@ export default function HomePage({ onOpenPortal, onOpenLogin }: HomePageProps) {
         <div className="history-nav__items">
           {navItems.map(([label, target], index) => (
             <button className={`history-nav__item ${index === 0 ? 'is-active' : ''}`} key={target} onClick={() => handleNav(target)}>
-              {index === 0 && <img src={navDetail} alt="" />}{label}
+              {index === 0 && <img src={navDetail} alt="" />}{target === 'login' && currentUser ? 'Cổng của tôi' : label}
             </button>
           ))}
         </div>
@@ -131,7 +140,7 @@ export default function HomePage({ onOpenPortal, onOpenLogin }: HomePageProps) {
               <p className="history-adaptive-copy">Không học theo một lộ trình cứng nhắc. Bản đồ cá nhân gợi ý bài tiếp theo khi kiến thức tiên quyết đạt từ 60%. Gia sư hỗ trợ theo quyền do giáo viên cấp.</p>
               <div className="history-actions">
                 <button className="history-button history-button--solid" onClick={() => onOpenPortal('STUDENT')}>Bắt đầu học tập</button>
-                <button className="history-button history-button--outline" onClick={openLogin}>Đăng ký học sinh</button>
+                {!currentUser && <button className="history-button history-button--outline" onClick={openLogin}>Đăng ký học sinh</button>}
               </div>
             </SectionPanel>
 
@@ -160,7 +169,7 @@ export default function HomePage({ onOpenPortal, onOpenLogin }: HomePageProps) {
                 ['Giáo viên', 'Lớp học • Nội dung • Báo cáo', 'TEACHER'],
                 ['Quản trị viên', 'Tài khoản • Hệ thống • AI', 'ADMIN'],
               ] as const).map(([role, description, key]) => <div className="history-portal" key={key}><strong>{role}</strong><span>{description}</span><button className="history-button history-button--solid" onClick={() => onOpenPortal(key)}>Vào cổng {role.toLowerCase()}</button></div>)}
-              <p className="history-caption">Đăng nhập để tự điều hướng theo vai trò được cấp.</p>
+              <p className="history-caption">{currentUser ? `Bạn đang đăng nhập với vai trò ${currentUser.role}.` : 'Đăng nhập để tự điều hướng theo vai trò được cấp.'}</p>
             </SectionPanel>
             <SectionPanel id="sources" title="Nguồn học liệu">
               <h3 className="history-side-heading">Học từ nguồn chuẩn</h3>

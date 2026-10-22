@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import navDetail from './assets/nav-detail.svg';
 import './css/PortalNavBar.css';
 
@@ -21,6 +21,19 @@ const portalNavItems: Array<[string, PortalNavTab]> = [
 
 export default function PortalNavBar({ activeTab, onNavigate }: PortalNavBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const slotRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const updatePinned = () => setPinned((slotRef.current?.getBoundingClientRect().top ?? 1) <= 0);
+    updatePinned();
+    window.addEventListener('scroll', updatePinned, { passive: true });
+    window.addEventListener('resize', updatePinned);
+    return () => {
+      window.removeEventListener('scroll', updatePinned);
+      window.removeEventListener('resize', updatePinned);
+    };
+  }, []);
 
   const handleClick = (tab: PortalNavTab) => {
     setMenuOpen(false);
@@ -32,7 +45,8 @@ export default function PortalNavBar({ activeTab, onNavigate }: PortalNavBarProp
   };
 
   return (
-    <nav className={`history-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng học sinh">
+    <div className="history-nav-slot" ref={slotRef}>
+    <nav className={`history-nav ${menuOpen ? 'is-open' : ''} ${pinned ? 'is-pinned' : ''}`} aria-label="Điều hướng học sinh">
       <button
         type="button"
         className="history-nav__toggle"
@@ -61,5 +75,6 @@ export default function PortalNavBar({ activeTab, onNavigate }: PortalNavBarProp
         })}
       </div>
     </nav>
+    </div>
   );
 }

@@ -17,6 +17,7 @@ export default function CatExamPage({ onNavigate }: CatProps) {
   const [selected, setSelected] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [finishing, setFinishing] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [seconds, setSeconds] = useState(0);
@@ -100,6 +101,23 @@ export default function CatExamPage({ onNavigate }: CatProps) {
     }
   }
 
+  async function finishExam() {
+    if (!session || session.is_completed || submitting || finishing || busy.current) return;
+    busy.current = true;
+    setFinishing(true);
+    setError('');
+    try {
+      const completed = await api.finishCat(session.session_id);
+      accept(completed);
+      navigateCat('cat-result', onNavigate, completed.session_id);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Không kết thúc được bài kiểm tra.');
+    } finally {
+      busy.current = false;
+      setFinishing(false);
+    }
+  }
+
   return (
     <div className="cat-page" style={{
       '--cat-paper': `url(${paper})`,
@@ -130,7 +148,7 @@ export default function CatExamPage({ onNavigate }: CatProps) {
         </div>}
         <div className="cat-layout">
           <div className="cat-main-column">
-            <section className="cat-panel cat-question-panel" aria-busy={loading || submitting}>
+            <section className="cat-panel cat-question-panel" aria-busy={loading || submitting || finishing}>
               <h3 className="cat-panel__title">Câu hỏi thích ứng</h3>
               <div className="cat-panel__body">
                 {loading ? <p role="status">Đang tải phiên kiểm tra…</p>
@@ -155,15 +173,19 @@ export default function CatExamPage({ onNavigate }: CatProps) {
                       {question.options.map(option => <button
                         type="button" role="radio" aria-checked={selected === option.id} key={option.id}
                         className={`cat-option ${selected === option.id ? 'is-selected' : ''}`}
-                        disabled={submitting} onClick={() => setSelected(option.id)}>
+                        disabled={submitting || finishing} onClick={() => setSelected(option.id)}>
                         <span className="cat-option__key"><i aria-hidden="true">{selected === option.id ? '●' : '○'}</i> {option.option_key}</span>
                         <span>{option.content}</span>
                       </button>)}
                     </div>
                     <div className="cat-actions">
-                      <button className="cat-button cat-button--primary" disabled={!selected || submitting} onClick={() => void submitAnswer()}>
+                      <button className="cat-button cat-button--primary" disabled={!selected || submitting || finishing} onClick={() => void submitAnswer()}>
                         {submitting ? 'Đang ghi nhận…' : 'Nộp đáp án'}
                       </button>
+                      {session.total_questions_answered >= session.config.min_questions &&
+                        <button className="cat-button" disabled={submitting || finishing} onClick={() => void finishExam()}>
+                          {finishing ? 'Đang kết thúc…' : 'Kết thúc và xem kết quả'}
+                        </button>}
                     </div>
                     <p className="cat-selection-note">Đáp án và giải thích được hiển thị sau khi kết thúc bài kiểm tra.</p>
                   </> : !error && <p>Chưa có câu hỏi. Hãy thử tải lại phiên.</p>}

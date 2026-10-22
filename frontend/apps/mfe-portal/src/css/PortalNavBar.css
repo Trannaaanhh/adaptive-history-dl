@@ -1,6 +1,10 @@
 /* ==============================================================================
    PortalNavBar.css - Thanh điều hướng cờ đỏ đồng nhất 100% theo phong cách Figma
    ============================================================================== */
+.history-nav-slot {
+  height: 109px;
+}
+
 .history-nav {
   position: relative;
   z-index: 10;
@@ -8,6 +12,23 @@
   height: 109px;
   margin: 0 auto;
   padding-top: 18px;
+}
+
+.history-nav-slot > .history-nav.is-pinned {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  width: 100%;
+  margin: 0;
+  background: #f7f0e4 url('../../../shell/src/assets/figma-home/paper.png') center / cover;
+  box-shadow: 0 3px 12px rgba(40, 26, 19, .16);
+}
+
+.history-nav-slot > .history-nav.is-pinned .history-nav__items {
+  width: min(1600px, 100%);
+  margin: 0 auto;
 }
 
 .history-nav__items {
@@ -78,11 +99,21 @@
 }
 
 @media (max-width: 1024px) {
+  .history-nav-slot {
+    height: auto;
+    min-height: 62px;
+  }
+  .history-nav-slot:has(> .history-nav.is-pinned) {
+    height: 62px;
+  }
   .history-nav {
     width: 100%;
     height: auto;
     min-height: 62px;
     padding: 8px 16px;
+    background: #f2e7d4;
+  }
+  .history-nav-slot > .history-nav.is-pinned {
     background: #f2e7d4;
   }
   .history-nav__toggle {

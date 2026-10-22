@@ -5,6 +5,7 @@ const owner = () => tokenStorage.getUser<AuthUser>()?.id ?? 'anonymous';
 const key = (topic?: string) => `ah_cat:${owner()}:${topic || 'all'}`;
 
 export const stopLabels: Record<CATStopReason, string> = {
+  MANUAL_FINISH: 'Đã kết thúc bài kiểm tra theo yêu cầu',
   PRECISION_REACHED: 'Đạt độ chính xác yêu cầu',
   MAX_QUESTIONS: 'Đạt số câu tối đa',
   BANK_EXHAUSTED: 'Đã hết câu hỏi hợp lệ trong phạm vi kiểm tra',
@@ -32,7 +33,8 @@ export function restoreOrStartCat(topic?: string, fresh = false): Promise<CATSes
     // Resolve a possibly committed start before an older URL/storage session.
     // Retrying must reuse the same idempotency key even for a fresh-start click.
     const pendingRequest = localStorage.getItem(requestKey);
-    if (pendingRequest) return api.startCat(topic, undefined, {}, pendingRequest);
+    const config = topic ? { min_questions: 1, max_questions: 10 } : {};
+    if (pendingRequest) return api.startCat(topic, undefined, config, pendingRequest);
     if (!fresh) {
       const id = new URLSearchParams(window.location.search).get('catSession') || localStorage.getItem(scope);
       if (id) return api.getCatSession(id);
@@ -41,7 +43,7 @@ export function restoreOrStartCat(topic?: string, fresh = false): Promise<CATSes
     }
     const requestId = crypto.randomUUID();
     localStorage.setItem(requestKey, requestId);
-    return api.startCat(topic, undefined, {}, requestId);
+    return api.startCat(topic, undefined, config, requestId);
   })().then(session => {
     rememberCat(session, topic);
     localStorage.removeItem(`${scope}:start_request`);

@@ -110,6 +110,10 @@ export default function App() {
 
   const handleNavigate = (tab: string) => {
     if (tab === 'home') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('catView');
+      url.searchParams.delete('catSession');
+      window.history.replaceState(null, '', url);
       setShowHome(true);
       setShowLogin(false);
       setShowRegistration(false);
@@ -168,6 +172,7 @@ export default function App() {
       <HomePage 
         onOpenPortal={openPortal} 
         onOpenLogin={() => { setShowHome(false); setShowLogin(true); }} 
+        currentUser={currentUser}
       />
     );
   }

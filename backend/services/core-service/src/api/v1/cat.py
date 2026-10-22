@@ -1,5 +1,6 @@
 ﻿"""Authenticated CAT API. Row locks cover validate -> AI -> append -> next item."""
 from datetime import datetime, timezone
+import logging
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -11,7 +12,7 @@ from src.core.database import get_db
 from src.core.security import get_current_user
 from src.models.entities import CATSession, UserInteraction, User, HistoricalTopic
 from src.schemas.cat import (
-    StartCATRequest, CATNextQuestionResponse, SubmitAnswerRequest, SubmitAnswerResponse,
+    StartCATRequest, CATNextQuestionResponse, SubmitAnswerRequest, SubmitAnswerResponse, FinishCATRequest,
     CATResultResponse, CATResultItem,
 )
 from src.services.cat_ai import CATAIClient, get_cat_ai
@@ -20,6 +21,16 @@ from src.services.cat_service import (
 )
 
 router = APIRouter(prefix="/cat", tags=["Computerized Adaptive Testing (CAT)"])
+logger = logging.getLogger(__name__)
+
+
+def enqueue_encoding(student_id):
+    # Preserve the committed answer even if Redis is temporarily unavailable.
+    try:
+        from src.workers.celery_app import encode_interaction_batches
+        encode_interaction_batches.delay(str(student_id))
+    except Exception:
+        logger.exception("Could not queue interaction encoding for student %s", student_id)
 
 
 def selected_answer(row):
@@ -94,7 +105,8 @@ async def start_cat_session(
         raise
 
 
-@router.post("/submit", response_model=SubmitAnswerResponse)
+@router.post("/submit", response_model=SubmitAnswerResponse, include_in_schema=False)
+@router.post("/submit-answer", response_model=SubmitAnswerResponse)
 async def submit_cat_answer(
     payload: SubmitAnswerRequest,
     user: User = Depends(get_current_user),
@@ -115,6 +127,8 @@ async def submit_cat_answer(
         if previous:
             if selected_answer(previous) != str(payload.selected_option_id):
                 raise HTTPException(409, "Câu hỏi đã được trả lời; không thể đổi đáp án")
+            if session.status == "COMPLETED":
+                return submit_response(session)
             replay = SubmitAnswerResponse.model_validate(previous.response_snapshot)
             # Stored responses made before interim-score redaction must not leak
             # an old theta/SD when a student retries an existing submission.
@@ -160,10 +174,39 @@ async def submit_cat_answer(
         interaction.response_snapshot = response.model_dump(mode='json')
         db.add(interaction)
         await db.commit()
+        enqueue_encoding(user.id)
         return response
     except IntegrityError as exc:
         await db.rollback()
         raise HTTPException(409, "Đáp án đang hoặc đã được ghi nhận. Vui lòng tải lại phiên.") from exc
+    except Exception:
+        await db.rollback()
+        raise
+
+
+@router.post("/finish", response_model=CATNextQuestionResponse)
+async def finish_cat_session(
+    payload: FinishCATRequest,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    try:
+        session = await owned_session(db, payload.session_id, user.id, lock=True)
+        if session.status == "COMPLETED":
+            return state(session)
+        if session.status != "IN_PROGRESS":
+            raise HTTPException(409, "Phiên CAT không còn hoạt động")
+        if session.total_questions_answered < session.min_questions:
+            raise HTTPException(409, f"Cần trả lời ít nhất {session.min_questions} câu trước khi kết thúc")
+        session.status = "COMPLETED"
+        session.stop_reason = "MANUAL_FINISH"
+        session.completed_at = datetime.now(timezone.utc)
+        session.pending_question_id = None
+        session.pending_snapshot = None
+        result = state(session)
+        await db.commit()
+        enqueue_encoding(user.id)
+        return result
     except Exception:
         await db.rollback()
         raise

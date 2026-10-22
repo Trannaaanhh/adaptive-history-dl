@@ -9,7 +9,7 @@
   --history-border: rgba(116, 111, 102, .5);
   position: relative;
   min-height: 100vh;
-  overflow: hidden;
+  overflow: clip;
   background-color: #f7f0e4;
   background-image: var(--paper-image);
   background-size: cover;
@@ -31,6 +31,8 @@
 .history-masthead__motif { position: absolute; width: 1000px; height: 1000px; object-fit: contain; right: 14%; top: -610px; opacity: .08; }
 .history-masthead__drum { position: absolute; width: 714px; height: 714px; object-fit: contain; right: max(calc((100vw - 1920px) / 2 - 137px), -137px); top: -223px; opacity: .88; }
 .history-nav { position: relative; z-index: 3; width: min(1600px, 100%); height: 109px; margin: 0 auto; padding-top: 18px; }
+.history-home > .history-nav { position: sticky; top: 0; z-index: 1000; width: 100%; margin: 0; background: #f7f0e4 var(--paper-image) center / cover; box-shadow: 0 3px 12px rgba(40, 26, 19, .16); }
+.history-home > .history-nav .history-nav__items { width: min(1600px, 100%); margin: 0 auto; }
 .history-nav__items { height: 91px; display: grid; grid-template-columns: repeat(6, 218px); align-items: center; }
 .history-nav__item { position: relative; min-width: 0; height: 91px; display: flex; justify-content: center; align-items: center; padding: 12px 8px; background: transparent; color: #17130f; font: 600 24px 'Plus Jakarta Sans', sans-serif; white-space: nowrap; border: none; cursor: pointer; }
 .history-nav__item img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; z-index: -1; }

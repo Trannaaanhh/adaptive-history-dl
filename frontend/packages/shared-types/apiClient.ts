@@ -108,7 +108,7 @@ export const api = {
     });
   },
   submitCat: (sessionId: string, questionId: string, optionId: string, seconds: number = 30, submissionId?: string) => {
-    return apiFetch<CATSubmitResponse>('/api/v1/cat/submit', {
+    return apiFetch<CATSubmitResponse>('/api/v1/cat/submit-answer', {
       method: 'POST',
       body: JSON.stringify({
         session_id: sessionId,
@@ -120,6 +120,10 @@ export const api = {
     });
   },
 
+  finishCat: (sessionId: string) => apiFetch<CATSessionState>('/api/v1/cat/finish', {
+    method: 'POST',
+    body: JSON.stringify({ session_id: sessionId })
+  }),
   getCatSession: (id: string) => apiFetch<CATSessionState>(`/api/v1/cat/sessions/${encodeURIComponent(id)}`),
   getActiveCat: (topicId?: string) => apiFetch<CATSessionState | null>(`/api/v1/cat/sessions/active${topicId ? `?topic_id=${encodeURIComponent(topicId)}` : ''}`),
   getLatestCat: () => apiFetch<CATSessionState | null>('/api/v1/cat/sessions/latest'),

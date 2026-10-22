@@ -4,7 +4,7 @@ COPY package.json package-lock.json ./
 COPY frontend/apps/ ./frontend/apps/
 COPY frontend/packages/ ./frontend/packages/
 COPY scripts/frontend.mjs ./scripts/frontend.mjs
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline --fetch-retries=1 --fetch-timeout=30000
 ARG APP=shell
 ARG VITE_CORE_API_URL=http://localhost:8000
 ARG VITE_AI_ENGINE_URL=http://localhost:8001

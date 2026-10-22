@@ -1,5 +1,7 @@
 import os
 from celery import Celery
+from src.core.config import settings
+from src.services.interaction_batches import build_student_batches
 
 REDIS_BROKER = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/1")
 REDIS_BACKEND = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:6379/2")
@@ -29,3 +31,10 @@ def recalculate_student_mastery(student_id: str, topic_id: str):
 @celery_app.task(name='tasks.ping')
 def ping(marker: str):
     return {'status': 'OK', 'marker': marker}
+
+
+@celery_app.task(name='tasks.encode_interaction_batches', autoretry_for=(OSError,),
+                 retry_backoff=True, retry_kwargs={'max_retries': 3})
+def encode_interaction_batches(student_id: str):
+    """Store the student's current CAT sequences as padded integer batches."""
+    return build_student_batches(student_id, settings.SYNC_DATABASE_URL)

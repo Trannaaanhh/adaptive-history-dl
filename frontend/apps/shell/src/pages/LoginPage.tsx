@@ -217,21 +217,21 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       <button
                         type="button"
-                        onClick={() => fillSampleAccount('hocsinh1', 'Password@123')}
+                        onClick={() => fillSampleAccount('hocsinh1', 'secret')}
                         style={{ padding: '4px 8px', fontSize: 11, borderRadius: 6, border: '1px solid #b84037', background: '#fff', cursor: 'pointer', color: '#7c1c1c' }}
                       >
                         🎓 Học sinh (hocsinh1)
                       </button>
                       <button
                         type="button"
-                        onClick={() => fillSampleAccount('giaovien1', 'Password@123')}
+                        onClick={() => fillSampleAccount('giaovien1', 'secret')}
                         style={{ padding: '4px 8px', fontSize: 11, borderRadius: 6, border: '1px solid #b84037', background: '#fff', cursor: 'pointer', color: '#7c1c1c' }}
                       >
                         👩‍🏫 Giáo viên (giaovien1)
                       </button>
                       <button
                         type="button"
-                        onClick={() => fillSampleAccount('admin', 'Password@123')}
+                        onClick={() => fillSampleAccount('admin', 'secret')}
                         style={{ padding: '4px 8px', fontSize: 11, borderRadius: 6, border: '1px solid #b84037', background: '#fff', cursor: 'pointer', color: '#7c1c1c' }}
                       >
                         🛡️ Quản trị viên (admin)
@@ -242,15 +242,15 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
 
                 <div className="login-role-guide">
                   <h3>Tài khoản mẫu theo vai trò (Bấm để điền)</h3>
-                  <button type="button" onClick={() => fillSampleAccount('hocsinh1', 'Password@123')}>
+                  <button type="button" onClick={() => fillSampleAccount('hocsinh1', 'secret')}>
                     <strong>🎓 Học sinh (hocsinh1)</strong>
                     <span>→ Điền tài khoản • Bản đồ DAG, bài tập thích ứng CAT</span>
                   </button>
-                  <button type="button" onClick={() => fillSampleAccount('giaovien1', 'Password@123')}>
+                  <button type="button" onClick={() => fillSampleAccount('giaovien1', 'secret')}>
                     <strong>👩‍🏫 Giáo viên (giaovien1)</strong>
                     <span>→ Điền tài khoản • Tổng quan lớp, ngân hàng đề IRT</span>
                   </button>
-                  <button type="button" onClick={() => fillSampleAccount('admin', 'Password@123')}>
+                  <button type="button" onClick={() => fillSampleAccount('admin', 'secret')}>
                     <strong>🛡️ Quản trị viên (admin)</strong>
                     <span>→ Điền tài khoản • Quản lý tài khoản, RBAC, Audit Logs</span>
                   </button>
@@ -263,9 +263,9 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
             <SectionPanel title="Truy cập nhanh" className="quick-access">
               <div className="quick-access__links">
                 <button onClick={() => onNavigateHome('curriculum')}>Chương trình Lịch sử <ChevronRight size={15} /></button>
-                <button type="button" onClick={() => fillSampleAccount('hocsinh1', 'Password@123')}>Cổng học sinh (Điền mẫu) <ChevronRight size={15} /></button>
-                <button type="button" onClick={() => fillSampleAccount('giaovien1', 'Password@123')}>Cổng giáo viên (Điền mẫu) <ChevronRight size={15} /></button>
-                <button type="button" onClick={() => fillSampleAccount('admin', 'Password@123')}>Cổng quản trị (Điền mẫu) <ChevronRight size={15} /></button>
+                <button type="button" onClick={() => fillSampleAccount('hocsinh1', 'secret')}>Cổng học sinh (Điền mẫu) <ChevronRight size={15} /></button>
+                <button type="button" onClick={() => fillSampleAccount('giaovien1', 'secret')}>Cổng giáo viên (Điền mẫu) <ChevronRight size={15} /></button>
+                <button type="button" onClick={() => fillSampleAccount('admin', 'secret')}>Cổng quản trị (Điền mẫu) <ChevronRight size={15} /></button>
                 <button onClick={() => onNavigateHome('guide')}>Hướng dẫn sử dụng <ChevronRight size={15} /></button>
               </div>
             </SectionPanel>
