@@ -27,8 +27,12 @@ export interface AuthUser {
   is_active: boolean;
   is_verified?: boolean;
   status?: 'ACTIVE' | 'LOCKED' | 'INACTIVE';
-  created_at?: string;
+  created_at: string;
 }
+
+/** Compatibility types for the existing role screens. */
+export type RoleAccount = AuthUser;
+export type ApiClient = <T>(path: string, init?: RequestInit, authenticated?: boolean) => Promise<T>;
 
 export interface AuthTokens {
   access_token: string;

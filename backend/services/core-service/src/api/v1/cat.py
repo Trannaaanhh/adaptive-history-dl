@@ -7,7 +7,7 @@ from uuid import UUID
 from datetime import datetime, timezone
 
 from src.core.database import get_db
-from src.core.security import require_roles
+from src.core.security import require_role
 from src.models.entities import User
 from src.models.entities import CATSession, UserInteraction, Question, QuestionOption, StudentTopicMastery
 from src.schemas.dtos import (
@@ -28,7 +28,7 @@ async def start_cat_session(
     student_id: UUID,
     payload: StartCATRequest,
     db: AsyncSession = Depends(get_db),
-    student: User = Depends(require_roles("STUDENT"))
+    student: User = Depends(require_role(["STUDENT"]))
 ):
     if student.id != student_id:
         raise HTTPException(status_code=403, detail="Chỉ được tạo bài thi của chính mình")
@@ -74,7 +74,7 @@ async def start_cat_session(
 async def submit_cat_answer(
     payload: SubmitAnswerRequest,
     db: AsyncSession = Depends(get_db),
-    student: User = Depends(require_roles("STUDENT"))
+    student: User = Depends(require_role(["STUDENT"]))
 ):
     # Kiểm tra session
     s_res = await db.execute(select(CATSession).where(CATSession.id == payload.session_id))

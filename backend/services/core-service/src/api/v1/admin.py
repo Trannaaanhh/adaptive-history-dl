@@ -9,7 +9,11 @@ from src.core.security import require_role
 from src.models.entities import User
 from src.schemas.dtos import UserResponse, UpdateUserRoleRequest
 
-router = APIRouter(prefix="/admin", tags=["Admin User Management & RBAC"])
+router = APIRouter(
+    prefix="/admin",
+    tags=["Admin User Management & RBAC"],
+    dependencies=[Depends(require_role(["ADMIN"]))],
+)
 
 @router.get("/users", response_model=List[UserResponse])
 async def list_users(
