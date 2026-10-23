@@ -9,10 +9,12 @@ from sqlalchemy.exc import IntegrityError
 
 from src.core.database import get_db
 from src.core.security import get_current_user
-from src.models.entities import CATSession, UserInteraction, User, HistoricalTopic
+from src.models.entities import CATSession, UserInteraction, User, HistoricalTopic, Question
+from src.models.encoding import InteractionEncodingState
+from src.services.interaction_logger import request_encoding
 from src.schemas.cat import (
     StartCATRequest, CATNextQuestionResponse, SubmitAnswerRequest, SubmitAnswerResponse,
-    CATResultResponse, CATResultItem,
+    CATResultResponse, CATResultItem, FinishCATRequest,
 )
 from src.services.cat_ai import CATAIClient, get_cat_ai
 from src.services.cat_service import (
@@ -94,6 +96,7 @@ async def start_cat_session(
         raise
 
 
+@router.post('/submit-answer', response_model=SubmitAnswerResponse)
 @router.post("/submit", response_model=SubmitAnswerResponse)
 async def submit_cat_answer(
     payload: SubmitAnswerRequest,
@@ -102,6 +105,9 @@ async def submit_cat_answer(
     ai: CATAIClient = Depends(get_cat_ai),
 ):
     try:
+        # Serialize all sessions of a student so their interaction IDs form a
+        # committed order. Always acquire User before CATSession, as start does.
+        await db.execute(select(User.id).where(User.id == user.id).with_for_update())
         session = await owned_session(db, payload.session_id, user.id, lock=True)
         history_rows = (await db.execute(select(UserInteraction).where(
             UserInteraction.session_id == session.id
@@ -115,6 +121,8 @@ async def submit_cat_answer(
         if previous:
             if selected_answer(previous) != str(payload.selected_option_id):
                 raise HTTPException(409, "Câu hỏi đã được trả lời; không thể đổi đáp án")
+            if session.status == 'COMPLETED':
+                return submit_response(session)
             replay = SubmitAnswerResponse.model_validate(previous.response_snapshot)
             # Stored responses made before interim-score redaction must not leak
             # an old theta/SD when a student retries an existing submission.
@@ -128,6 +136,12 @@ async def submit_cat_answer(
         if session.pending_question_id != payload.question_id or not session.pending_snapshot:
             raise HTTPException(409, "Chỉ được nộp câu hỏi đang được giao trong phiên")
         snapshot = {**session.pending_snapshot, 'selected_option_id': str(payload.selected_option_id)}
+        # In-flight sessions from before Module 5 have no frozen concept yet.
+        concept_id = snapshot.get('concept_id') or await db.scalar(
+            select(Question.topic_id).where(Question.id == payload.question_id))
+        if concept_id is None:
+            raise HTTPException(409, 'Câu hỏi không còn chủ đề hợp lệ')
+        snapshot['concept_id'] = str(concept_id)
         if str(payload.selected_option_id) not in {option['id'] for option in snapshot['question']['options']}:
             raise HTTPException(422, "Phương án không thuộc câu hỏi đang làm")
         correct = str(payload.selected_option_id) == snapshot['correct_option_id']
@@ -143,6 +157,7 @@ async def submit_cat_answer(
             response_time_seconds=payload.response_time_seconds, current_theta_estimate=calculation.theta_estimate,
             step_number=len(history), engine_version=ENGINE_VERSION, submission_id=payload.submission_id,
             posterior_sd=calculation.posterior_sd, question_snapshot=snapshot,
+            concept_id=UUID(str(concept_id)),
         )
         session.total_questions_answered = len(history)
         session.final_theta = calculation.theta_estimate
@@ -159,6 +174,7 @@ async def submit_cat_answer(
         response = submit_response(session)
         interaction.response_snapshot = response.model_dump(mode='json')
         db.add(interaction)
+        await request_encoding(db, interaction)
         await db.commit()
         return response
     except IntegrityError as exc:
@@ -167,6 +183,45 @@ async def submit_cat_answer(
     except Exception:
         await db.rollback()
         raise
+
+
+@router.post('/finish', response_model=CATResultResponse)
+async def finish_cat_session(payload: FinishCATRequest, user: User = Depends(get_current_user),
+                             db: AsyncSession = Depends(get_db)):
+    try:
+        # Same lock as submit: the winner commits before the other validates.
+        session = await owned_session(db, payload.session_id, user.id, lock=True)
+        if session.status == 'COMPLETED':
+            return await get_result(session.id, user, db)
+        if session.status != 'IN_PROGRESS':
+            raise HTTPException(409, 'Phiên CAT không còn hợp lệ để kết thúc')
+        # Manual finish preserves the existing minimum evidence requirement.
+        if session.total_questions_answered < session.min_questions:
+            raise HTTPException(422, f'Cần trả lời tối thiểu {session.min_questions} câu trước khi kết thúc bài. '
+                                f'Bạn đã trả lời {session.total_questions_answered} câu.')
+        session.status = 'COMPLETED'
+        session.stop_reason = 'USER_FINISHED'
+        session.completed_at = datetime.now(timezone.utc)
+        # Never grade the unanswered pending item as incorrect.
+        session.pending_question_id = None
+        session.pending_snapshot = None
+        result = await get_result(session.id, user, db)
+        await db.commit()
+        return result
+    except Exception:
+        await db.rollback()
+        raise
+
+
+@router.get('/encoding/status')
+async def encoding_status(user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    row = await db.get(InteractionEncodingState, user.id)
+    if row is None:
+        return {'status': 'IDLE', 'requested_through': 0, 'encoded_through': 0}
+    return {'status': 'PENDING' if row.requested_through > row.encoded_through and row.status == 'READY' else row.status,
+            'requested_through': row.requested_through, 'encoded_through': row.encoded_through,
+            'encoding_version': row.encoding_version, 'sequence_length': row.sequence_length,
+            'failures': row.failures, 'last_error': row.last_error, 'updated_at': row.updated_at}
 
 
 @router.get("/sessions/active", response_model=CATNextQuestionResponse | None)

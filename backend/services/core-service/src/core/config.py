@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     REDIS_URL: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
     CELERY_BROKER_URL: str = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/1")
     CELERY_RESULT_BACKEND: str = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:6379/2")
+    ENCODING_OUTPUT_DIR: str = 'data/encoding'
+    ENCODING_SEQUENCE_LENGTH: int = Field(default=200, ge=2, le=4096)
     
     # JWT Security
     JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY", "ptit_adaptive_history_super_secret_jwt_key_2026")

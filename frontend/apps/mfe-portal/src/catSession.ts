@@ -8,6 +8,7 @@ export const stopLabels: Record<CATStopReason, string> = {
   PRECISION_REACHED: 'Đạt độ chính xác yêu cầu',
   MAX_QUESTIONS: 'Đạt số câu tối đa',
   BANK_EXHAUSTED: 'Đã hết câu hỏi hợp lệ trong phạm vi kiểm tra',
+  USER_FINISHED: 'Học sinh chủ động kết thúc bài',
 };
 
 export function rememberCat(session: CATSessionState, topic?: string) {

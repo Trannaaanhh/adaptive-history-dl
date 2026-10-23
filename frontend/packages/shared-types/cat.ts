@@ -1,4 +1,4 @@
-export type CATStopReason = 'PRECISION_REACHED' | 'MAX_QUESTIONS' | 'BANK_EXHAUSTED';
+export type CATStopReason = 'PRECISION_REACHED' | 'MAX_QUESTIONS' | 'BANK_EXHAUSTED' | 'USER_FINISHED';
 export interface CATConfig {
   irt_model: '2PL' | '3PL';
   min_questions: number;

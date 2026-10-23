@@ -90,6 +90,7 @@ async def candidates(db, topic_id, answered_ids, model):
             'question': {'id': str(question.id), 'content': question.content, 'difficulty_level': question.difficulty_level,
                          'options': [{'id': str(o.id), 'option_key': o.option_key, 'content': o.content} for o in options]},
             'correct_option_id': str(next(o.id for o in options if o.is_correct)),
+            'concept_id': str(question.topic_id),
             'explanation': question.explanation,
             'topic_title': question.topic.title if question.topic else None,
             'irt_parameters': {'a': a, 'b': b, 'c': 0.0 if model == '2PL' else c, 'source_c': c,

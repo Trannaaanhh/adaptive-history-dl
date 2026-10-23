@@ -47,6 +47,7 @@ app.include_router(curriculum_topics_router, prefix=settings.API_V1_STR)
 app.include_router(chapters_router, prefix=settings.API_V1_STR)
 app.include_router(lessons_router, prefix=settings.API_V1_STR)
 app.include_router(cat_router, prefix=settings.API_V1_STR)
+app.include_router(cat_router, include_in_schema=False)  # /cat/* compatibility aliases
 app.include_router(personas_router, prefix=settings.API_V1_STR)
 app.include_router(artifacts_router, prefix=settings.API_V1_STR)
 app.include_router(questions_router, prefix=settings.API_V1_STR)

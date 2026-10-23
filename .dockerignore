@@ -5,3 +5,5 @@
 **/.venv
 .env
 data/backups
+output
+backend/services/core-service/data/encoding

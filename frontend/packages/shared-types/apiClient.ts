@@ -120,6 +120,9 @@ export const api = {
     });
   },
 
+  finishCat: (sessionId: string) => apiFetch<CATResult>('/api/v1/cat/finish', {
+    method: 'POST', body: JSON.stringify({ session_id: sessionId })
+  }),
   getCatSession: (id: string) => apiFetch<CATSessionState>(`/api/v1/cat/sessions/${encodeURIComponent(id)}`),
   getActiveCat: (topicId?: string) => apiFetch<CATSessionState | null>(`/api/v1/cat/sessions/active${topicId ? `?topic_id=${encodeURIComponent(topicId)}` : ''}`),
   getLatestCat: () => apiFetch<CATSessionState | null>('/api/v1/cat/sessions/latest'),

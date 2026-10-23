@@ -50,6 +50,7 @@ from src.models.safety import (
     ContentSafetyRule,
     SystemAuditLog
 )
+from src.models.encoding import ConceptIndex, InteractionEncodingState
 
 __all__ = [
     # User & Classroom

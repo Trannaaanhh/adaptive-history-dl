@@ -80,12 +80,14 @@ services:
       timeout: 5s
       retries: 10
   celery-worker:
-    image: adaptive-history-core:week3
+    image: adaptive-history-worker:module5
     build:
       context: .
       dockerfile: backend/services/core-service/Dockerfile
+      target: worker
     restart: unless-stopped
     environment: *backend-env
+    volumes: ['interaction_encodings:/workspace/backend/services/core-service/data/encoding']
     command: ["celery", "-A", "src.workers.celery_app", "worker", "--loglevel=info", "--concurrency=2"]
     depends_on:
       core-service: {condition: service_healthy}
@@ -95,6 +97,18 @@ services:
       interval: 20s
       timeout: 8s
       retries: 10
+  celery-beat:
+    image: adaptive-history-worker:module5
+    build:
+      context: .
+      dockerfile: backend/services/core-service/Dockerfile
+      target: worker
+    restart: unless-stopped
+    environment: *backend-env
+    command: ['celery', '-A', 'src.workers.celery_app', 'beat', '--loglevel=info', '--schedule=/tmp/celerybeat-schedule']
+    depends_on:
+      core-service: {condition: service_healthy}
+      redis: {condition: service_healthy}
   frontend-shell:
     <<: *web
     build:
@@ -128,3 +142,4 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  interaction_encodings:

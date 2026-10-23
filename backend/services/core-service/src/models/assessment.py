@@ -43,6 +43,7 @@ class CATSession(Base):
 class UserInteraction(Base):
     __tablename__ = "user_interactions"
     __table_args__ = (
+        Index('ix_interaction_student_order', 'student_id', 'id'),
         Index('uq_cat_v1_question', 'session_id', 'question_id', unique=True,
               postgresql_where=text("engine_version IS NOT NULL"), sqlite_where=text("engine_version IS NOT NULL")),
         Index('uq_cat_v1_step', 'session_id', 'step_number', unique=True,
@@ -65,6 +66,8 @@ class UserInteraction(Base):
     posterior_sd = Column(Float, nullable=True)
     question_snapshot = Column(JSON, nullable=True)
     response_snapshot = Column(JSON, nullable=True)
+    # Freeze the canonical Question.topic_id at grading time; old rows stay NULL.
+    concept_id = Column(UUID(as_uuid=True), nullable=True)
 
     session = relationship("CATSession", back_populates="interactions")
 

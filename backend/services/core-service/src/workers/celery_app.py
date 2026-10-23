@@ -7,7 +7,8 @@ REDIS_BACKEND = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:6379/2")
 celery_app = Celery(
     "adaptive_history_tasks",
     broker=REDIS_BROKER,
-    backend=REDIS_BACKEND
+    backend=REDIS_BACKEND,
+    include=['src.workers.interaction_tasks'],
 )
 
 celery_app.conf.update(
@@ -16,6 +17,18 @@ celery_app.conf.update(
     result_serializer="json",
     timezone="Asia/Ho_Chi_Minh",
     enable_utc=True,
+    task_track_started=True,
+    task_acks_late=True,
+    task_reject_on_worker_lost=True,
+    worker_prefetch_multiplier=1,
+    broker_connection_retry_on_startup=True,
+    broker_transport_options={'visibility_timeout': 300},
+    result_expires=86400,
+    beat_schedule={
+        'encode-pending-interactions': {
+            'task': 'tasks.dispatch_interaction_encoding', 'schedule': 10.0,
+        },
+    },
 )
 
 @celery_app.task(name="tasks.recalculate_student_mastery")

@@ -44,6 +44,18 @@ htmlcov/
 .nox/
 .hypothesis/
 
+# Local test sources, fixtures and test-only configuration
+/backend/tests/
+/backend/services/core-service/tests/
+/backend/services/ai-engine/tests/
+/backend/services/core-service/pytest.ini
+/backend/services/core-service/requirements-test.txt
+/docker-compose.cat-test.yml
+/scripts/cat-session.test.mjs
+/scripts/portal-content.test.mjs
+/scripts/cat-ui.smoke.mjs
+/scripts/portal-ui.smoke.mjs
+
 # Playwright E2E Testing
 test-results/
 playwright-report/
@@ -59,6 +71,9 @@ playwright/.auth/
 /*-before.png
 /*-after.png
 /debug-*.png
+/backend/scripts/generate_seed_questions.py
+/backend/scripts/enrich_topics_content.py
+/backend/services/core-service/data/encoding/
 /screenshot*.png
 /screenshot*.jpg
 

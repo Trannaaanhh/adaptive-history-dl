@@ -17,6 +17,7 @@ export default function CatExamPage({ onNavigate }: CatProps) {
   const [selected, setSelected] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [seconds, setSeconds] = useState(0);
@@ -70,7 +71,7 @@ export default function CatExamPage({ onNavigate }: CatProps) {
   };
 
   async function submitAnswer() {
-    if (!session || !question || !selected || busy.current) return;
+    if (!session || !question || !selected || busy.current || loading || confirming) return;
     busy.current = true;
     setSubmitting(true);
     setError('');
@@ -97,6 +98,32 @@ export default function CatExamPage({ onNavigate }: CatProps) {
     } finally {
       busy.current = false;
       setSubmitting(false);
+    }
+  }
+
+  async function finishExam() {
+    if (!session || busy.current || loading) return;
+    busy.current = true;
+    setSubmitting(true);
+    setError('');
+    try {
+      const result = await api.finishCat(session.session_id);
+      accept(result.session);
+      navigateCat('cat-result', onNavigate, session.session_id);
+    } catch (failure) {
+      try {
+        const current = await api.getCatSession(session.session_id);
+        accept(current);
+        if (current.is_completed) {
+          navigateCat('cat-result', onNavigate, current.session_id);
+          return;
+        }
+      } catch { /* Keep the original finish error for retry. */ }
+      setError(failure instanceof Error ? failure.message : 'Không kết thúc được bài. Vui lòng thử lại.');
+    } finally {
+      busy.current = false;
+      setSubmitting(false);
+      setConfirming(false);
     }
   }
 
@@ -161,9 +188,15 @@ export default function CatExamPage({ onNavigate }: CatProps) {
                       </button>)}
                     </div>
                     <div className="cat-actions">
-                      <button className="cat-button cat-button--primary" disabled={!selected || submitting} onClick={() => void submitAnswer()}>
+                      <button className="cat-button cat-button--primary" disabled={!selected || submitting || confirming} onClick={() => void submitAnswer()}>
                         {submitting ? 'Đang ghi nhận…' : 'Nộp đáp án'}
                       </button>
+                      <button className="cat-button" disabled={submitting || confirming} onClick={() => {
+                        if (busy.current) return;
+                        if (session!.total_questions_answered < session!.config.min_questions) {
+                          setError(`Cần trả lời tối thiểu ${session!.config.min_questions} câu trước khi kết thúc bài. Bạn đã trả lời ${session!.total_questions_answered} câu.`);
+                        } else setConfirming(true);
+                      }}>Nộp bài / Kết thúc bài</button>
                     </div>
                     <p className="cat-selection-note">Đáp án và giải thích được hiển thị sau khi kết thúc bài kiểm tra.</p>
                   </> : !error && <p>Chưa có câu hỏi. Hãy thử tải lại phiên.</p>}
@@ -202,6 +235,24 @@ export default function CatExamPage({ onNavigate }: CatProps) {
           </aside>
         </div>
       </main>
+      {confirming && <div className="cat-confirm-overlay">
+        <section className="cat-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="cat-finish-title" aria-describedby="cat-finish-description"
+          onKeyDown={event => {
+            if (event.key === 'Escape' && !submitting) setConfirming(false);
+            if (event.key === 'Tab') {
+              const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
+              const next = event.shiftKey ? buttons[buttons.length - 1] : buttons[0];
+              if (event.target === (event.shiftKey ? buttons[0] : buttons[buttons.length - 1])) { event.preventDefault(); next?.focus(); }
+            }
+          }}>
+          <h3 id="cat-finish-title">Kết thúc bài kiểm tra?</h3>
+          <p id="cat-finish-description">Đã ghi nhận {session?.total_questions_answered} câu trả lời. Câu hiện tại chưa nộp sẽ không được tính. Sau khi kết thúc, bạn không thể trả lời thêm.</p>
+          <div className="cat-actions">
+            <button autoFocus className="cat-button" disabled={submitting} onClick={() => setConfirming(false)}>Tiếp tục làm bài</button>
+            <button className="cat-button cat-button--primary" disabled={submitting} onClick={() => void finishExam()}>{submitting ? 'Đang kết thúc…' : 'Xác nhận kết thúc'}</button>
+          </div>
+        </section>
+      </div>}
       <footer className="cat-footer"><div>
         <h2>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h2>
         <p>Chương trình Lịch sử · 1945–1954 &amp; 1954–1975</p>
