@@ -1,6 +1,9 @@
-﻿"""Authenticated CAT API. Row locks cover validate -> AI -> append -> next item."""
+"""Authenticated CAT API. Row locks cover validate -> AI -> append -> next item."""
+import logging
 from datetime import datetime, timezone
 from uuid import UUID
+
+logger = logging.getLogger(__name__)
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select, or_
@@ -176,6 +179,16 @@ async def submit_cat_answer(
         db.add(interaction)
         await request_encoding(db, interaction)
         await db.commit()
+
+        # Tuần 6: Khi phiên CAT kết thúc, tự động kích hoạt tính lại độ thành thạo 16 chuyên đề
+        if calculation.stop_reason:
+            try:
+                from src.workers.celery_app import celery_app
+                celery_app.send_task("tasks.recalculate_student_mastery", args=[str(user.id)])
+                logger.info("Đã kích hoạt ngầm recalculate_student_mastery cho student=%s", user.id)
+            except Exception as exc:
+                logger.warning("Không thể gửi task recalculate_student_mastery: %s", exc)
+
         return response
     except IntegrityError as exc:
         await db.rollback()
@@ -207,6 +220,15 @@ async def finish_cat_session(payload: FinishCATRequest, user: User = Depends(get
         session.pending_snapshot = None
         result = await get_result(session.id, user, db)
         await db.commit()
+
+        # Tuần 6: Khi phiên CAT kết thúc, tự động kích hoạt tính lại độ thành thạo 16 chuyên đề
+        try:
+            from src.workers.celery_app import celery_app
+            celery_app.send_task("tasks.recalculate_student_mastery", args=[str(user.id)])
+            logger.info("Đã kích hoạt ngầm recalculate_student_mastery sau khi finish bài cho student=%s", user.id)
+        except Exception as exc:
+            logger.warning("Không thể gửi task recalculate_student_mastery: %s", exc)
+
         return result
     except Exception:
         await db.rollback()

@@ -7,8 +7,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.database import get_db
-from src.core.security import require_role
+from src.core.security import require_role, get_current_user
 from src.models.entities import HistoricalPeriod, HistoricalTopic, TopicRelation, User
+from src.models.assessment import StudentTopicMastery
 from src.schemas.content_graph import (
     GraphEdge,
     GraphNode,
@@ -132,6 +133,42 @@ async def get_knowledge_graph(
     graph = await build_graph(db)
     await write_graph_cache(cache, graph)
     return graph
+
+
+@router.get("/graph-with-mastery", response_model=KnowledgeGraphResponse)
+async def get_knowledge_graph_with_mastery(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Trả về cấu trúc cây tri thức kèm điểm mastery thực tế của học sinh đang đăng nhập
+    từ bảng student_topic_mastery (được tính bằng mô hình Deep Knowledge Tracing).
+    """
+    base_graph = await build_graph(db)
+
+    mastery_rows = (await db.execute(
+        select(StudentTopicMastery).where(StudentTopicMastery.student_id == user.id)
+    )).scalars().all()
+
+    mastery_map = {str(row.topic_id): row for row in mastery_rows}
+
+    enriched_nodes = []
+    for node in base_graph.nodes:
+        m = mastery_map.get(str(node.id))
+        score = m.mastery_score if m else None
+        color = m.color_status if m else "GRAY"
+        enriched_nodes.append(GraphNode(
+            id=node.id,
+            code=node.code,
+            title=node.title,
+            period_id=node.period_id,
+            coordinate_x=node.coordinate_x,
+            coordinate_y=node.coordinate_y,
+            mastery_score=score,
+            color_status=color,
+        ))
+
+    return KnowledgeGraphResponse(nodes=enriched_nodes, edges=base_graph.edges)
 
 
 @router.get("/periods", response_model=list[PeriodResponse])

@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 from sqlalchemy import (
-    Column, String, Boolean, Integer, Float, ForeignKey, DateTime, BigInteger, JSON, Index, text
+    Column, String, Boolean, Integer, Float, ForeignKey, DateTime, BigInteger, JSON, Index, UniqueConstraint, text
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
@@ -73,6 +73,9 @@ class UserInteraction(Base):
 
 class StudentTopicMastery(Base):
     __tablename__ = "student_topic_mastery"
+    __table_args__ = (
+        UniqueConstraint('student_id', 'topic_id', name='uq_student_topic_mastery'),
+    )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     student_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)

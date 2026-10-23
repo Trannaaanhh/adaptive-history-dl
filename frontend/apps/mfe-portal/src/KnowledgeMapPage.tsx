@@ -72,7 +72,22 @@ export default function KnowledgeMapPage({ onNavigate }: MapProps) {
           period === '1945–1954' ? p.start_year === 1945 : p.start_year === 1954
         );
         const periodParam = matchedPeriod ? `?period_id=${matchedPeriod.id}` : '';
-        const res = await fetch(`${API_BASE_URL}/api/v1/topics/graph${periodParam}`);
+        
+        const token = localStorage.getItem('ah_access_token')
+          || localStorage.getItem('access_token')
+          || localStorage.getItem('adaptive-history-access-token');
+        const headers: Record<string, string> = {};
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+
+        // Tuần 6: Ưu tiên gọi graph-with-mastery để lấy điểm DKT được tính từ AI Engine
+        const graphUrl = token 
+          ? `${API_BASE_URL}/api/v1/topics/graph-with-mastery${periodParam}`
+          : `${API_BASE_URL}/api/v1/topics/graph${periodParam}`;
+        
+        let res = await fetch(graphUrl, { headers });
+        if (!res.ok && token) {
+          res = await fetch(`${API_BASE_URL}/api/v1/topics/graph${periodParam}`);
+        }
         
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data: { nodes: MapTopicInput[]; edges: MapEdgeInput[] } = await res.json();

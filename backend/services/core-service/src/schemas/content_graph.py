@@ -139,6 +139,8 @@ class GraphNode(DTO):
     period_id: str
     coordinate_x: float
     coordinate_y: float
+    mastery_score: float | None = None
+    color_status: str | None = None
 
     @field_validator("id", "period_id", mode="before")
     @classmethod

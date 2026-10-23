@@ -31,13 +31,7 @@ celery_app.conf.update(
     },
 )
 
-@celery_app.task(name="tasks.recalculate_student_mastery")
-def recalculate_student_mastery(student_id: str, topic_id: str):
-    """
-    Task chạy ngầm: Gom toàn bộ log tương tác của học sinh để cập nhật
-    điểm số thành thạo bằng mô hình Deep Knowledge Tracing (PyTorch)
-    """
-    raise NotImplementedError('Knowledge Tracing được triển khai ở Tuần 6; chưa tính mastery.')
+# recalculate_student_mastery được triển khai đầy đủ trong src.workers.interaction_tasks
 
 @celery_app.task(name='tasks.ping')
 def ping(marker: str):

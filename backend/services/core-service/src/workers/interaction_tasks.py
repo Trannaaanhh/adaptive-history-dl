@@ -186,3 +186,110 @@ def encode_interactions(self, student_id):
         except Exception:
             logger.exception('Could not record task failure; outbox remains pending')
         raise
+
+
+@celery_app.task(bind=True, name='tasks.recalculate_student_mastery', autoretry_for=(Exception,),
+                 retry_backoff=True, max_retries=3, acks_late=True)
+def recalculate_student_mastery(self, student_id: str):
+    """
+    Task chạy ngầm: Gom toàn bộ log tương tác của học sinh để cập nhật
+    điểm số thành thạo 16 chuyên đề Sử bằng mô hình Deep Knowledge Tracing (PyTorch SAKT+GKT).
+    """
+    import httpx
+    from src.models.assessment import UserInteraction, StudentTopicMastery
+    from sqlalchemy.dialects.postgresql import insert
+
+    student_uuid = UUID(str(student_id))
+    factory = session_factory()
+
+    with factory.begin() as db:
+        interactions = db.scalars(
+            select(UserInteraction)
+            .where(UserInteraction.student_id == student_uuid, UserInteraction.concept_id.is_not(None))
+            .order_by(UserInteraction.created_at.asc(), UserInteraction.id.asc())
+        ).all()
+
+        if not interactions:
+            logger.info("Student %s chưa có tương tác; giữ nguyên trạng thái mastery.", student_id)
+            return {"status": "EMPTY", "updated_topics": 0}
+
+        payload = {
+            "interactions": [
+                {"topic_id": str(row.concept_id), "is_correct": int(row.is_correct)}
+                for row in interactions
+            ]
+        }
+
+    ai_url = f"{settings.AI_ENGINE_URL.rstrip('/')}/kt/predict-mastery"
+    try:
+        with httpx.Client(timeout=5.0) as client:
+            resp = client.post(ai_url, json=payload)
+            resp.raise_for_status()
+            data = resp.json()
+    except Exception as exc:
+        logger.error("Không kết nối được AI Engine tại %s: %s", ai_url, exc)
+        raise
+
+    mastery_by_id = data.get("mastery_by_id", {})
+    if not mastery_by_id:
+        return {"status": "NO_PREDICTION", "updated_topics": 0}
+
+    now = datetime.now(timezone.utc)
+    updated_count = 0
+
+    with factory.begin() as db:
+        # Tính streak đúng liên tiếp cho từng topic
+        topic_streaks = {}
+        for row in interactions:
+            tid = str(row.concept_id)
+            if row.is_correct:
+                topic_streaks[tid] = topic_streaks.get(tid, 0) + 1
+            else:
+                topic_streaks[tid] = 0
+
+        for topic_id_str, score in mastery_by_id.items():
+            try:
+                topic_uuid = UUID(topic_id_str)
+            except ValueError:
+                continue
+
+            score = float(score)
+            if score >= 0.80:
+                color = "GREEN"
+            elif score >= 0.60:
+                color = "YELLOW"
+            else:
+                color = "RED"
+
+            streak = topic_streaks.get(topic_id_str, 0)
+
+            stmt = insert(StudentTopicMastery).values(
+                id=uuid4(),
+                student_id=student_uuid,
+                topic_id=topic_uuid,
+                mastery_score=score,
+                color_status=color,
+                consecutive_correct_streak=streak,
+                last_assessment_at=now
+            )
+            stmt = stmt.on_conflict_do_update(
+                constraint='uq_student_topic_mastery',
+                set_={
+                    'mastery_score': stmt.excluded.mastery_score,
+                    'color_status': stmt.excluded.color_status,
+                    'consecutive_correct_streak': stmt.excluded.consecutive_correct_streak,
+                    'last_assessment_at': stmt.excluded.last_assessment_at,
+                }
+            )
+            db.execute(stmt)
+            updated_count += 1
+
+    logger.info("Deep Knowledge Tracing: Đã cập nhật %d chuyên đề cho học sinh %s (AI latency: %s ms)",
+                updated_count, student_id, data.get("inference_time_ms"))
+    return {
+        "status": "SUCCESS",
+        "student_id": str(student_id),
+        "updated_topics": updated_count,
+        "summary": data.get("summary")
+    }
+
