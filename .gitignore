@@ -170,3 +170,6 @@ $RECYCLE.BIN/
 /docs/MODULE4_CAT.md
 /docs/MODULE4_FINAL_REVIEW.md
 /docs/module4-cat-simulation.json
+
+# Local AI agent instruction file
+/.github/instructions/project.instructions.md
