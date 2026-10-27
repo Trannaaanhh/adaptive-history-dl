@@ -5,10 +5,33 @@ body:has(.lesson-page) .page-body { padding: 0; }
 .lesson-page *, .lesson-page *::before, .lesson-page *::after { box-sizing:border-box; }
 .lesson-masthead { height:268px; position:relative; overflow:hidden; background:var(--lesson-red); color:var(--lesson-cream); }
 .lesson-masthead::after { content:''; position:absolute; inset:0; background:var(--lesson-paper) center/cover; opacity:.1; mix-blend-mode:soft-light; pointer-events:none; }
-.lesson-masthead__inner { position:relative; z-index:2; max-width:1170px; height:100%; margin:auto; padding:62px 0 0; }
-.lesson-masthead__inner p { margin:0 0 15px; font-size:27px; font-weight:600; }
-.lesson-masthead__inner h1 { margin:0; font-size:43px; line-height:1.2; font-weight:900; }
-.lesson-masthead__inner span { display:block; margin-top:11px; font-size:16px; }
+.lesson-masthead__inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1170px;
+  height: 100%;
+  margin: auto;
+  padding: 61px 0 0;
+  text-align: left;
+}
+.lesson-masthead__inner p {
+  margin: 0 0 16px;
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 1.15;
+}
+.lesson-masthead__inner h1 {
+  margin: 0;
+  font-size: 46px;
+  line-height: 1.2;
+  font-weight: 900;
+  letter-spacing: .01em;
+}
+.lesson-masthead__inner span {
+  display: block;
+  margin: 14px 0 0;
+  font-size: 23px;
+}
 .lesson-masthead__statue { position:absolute; z-index:1; width:714px; height:402px; left:max(calc((100vw - 1920px)/2 - 96px),-96px); top:-35px; object-fit:cover; opacity:.92; mix-blend-mode:multiply; }
 .lesson-masthead__motif { position:absolute; width:1000px; height:1000px; right:14%; top:-610px; object-fit:contain; opacity:.08; }
 .lesson-masthead__drum { position:absolute; width:714px; height:714px; right:max(calc((100vw - 1920px)/2 - 137px),-137px); top:-223px; object-fit:contain; opacity:.88; }

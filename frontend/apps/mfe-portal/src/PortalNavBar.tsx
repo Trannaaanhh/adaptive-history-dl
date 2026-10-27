@@ -2,7 +2,7 @@ import { useState } from 'react';
 import navDetail from './assets/nav-detail.svg';
 import './css/PortalNavBar.css';
 
-export type PortalNavTab = 'home' | 'map' | 'lessons' | 'cat' | 'chat' | 'notebook' | 'profile';
+export type PortalNavTab = 'home' | 'map' | 'lessons' | 'cat' | 'scanner' | 'chat' | 'notebook' | 'profile';
 
 interface PortalNavBarProps {
   activeTab: PortalNavTab;
@@ -14,6 +14,7 @@ const portalNavItems: Array<[string, PortalNavTab]> = [
   ['Bản đồ', 'map'],
   ['Bài học', 'lessons'],
   ['Bài tập & CAT', 'cat'],
+  ['Quét tư liệu', 'scanner'],
   ['Gia sư AI', 'chat'],
   ['Sổ tay', 'notebook'],
   ['Hồ sơ & bảo mật', 'profile'],
@@ -32,7 +33,7 @@ export default function PortalNavBar({ activeTab, onNavigate }: PortalNavBarProp
   };
 
   return (
-    <nav className={`history-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng học sinh">
+    <nav className={`history-nav history-nav--portal ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng học sinh">
       <button
         type="button"
         className="history-nav__toggle"
@@ -40,7 +41,6 @@ export default function PortalNavBar({ activeTab, onNavigate }: PortalNavBarProp
         aria-expanded={menuOpen}
         aria-label={menuOpen ? 'Đóng điều hướng' : 'Mở điều hướng'}
       >
-        <span>{menuOpen ? '✕' : '☰'}</span>
         <span>Điều hướng</span>
       </button>
 
@@ -52,6 +52,7 @@ export default function PortalNavBar({ activeTab, onNavigate }: PortalNavBarProp
               key={tab}
               type="button"
               className={`history-nav__item ${isActive ? 'is-active' : ''}`}
+              aria-current={isActive ? 'page' : undefined}
               onClick={() => handleClick(tab)}
             >
               {isActive && <img src={navDetail} alt="" />}

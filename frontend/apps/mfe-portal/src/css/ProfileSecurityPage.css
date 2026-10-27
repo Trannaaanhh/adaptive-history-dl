@@ -5,10 +5,33 @@ body:has(.profile-page) .page-body { padding: 0; }
 .profile-page *, .profile-page *::before, .profile-page *::after { box-sizing: border-box; }
 .profile-masthead { height: 268px; position: relative; overflow: hidden; background: var(--profile-red); color: var(--profile-cream); }
 .profile-masthead::after { content: ''; position: absolute; inset: 0; background: var(--profile-paper) center / cover; opacity: .1; mix-blend-mode: soft-light; }
-.profile-masthead__inner { position: relative; z-index: 2; max-width: 1170px; height: 100%; margin: auto; padding: 62px 0 0; }
-.profile-masthead__inner p { margin: 0 0 15px; font-size: 27px; font-weight: 600; }
-.profile-masthead__inner h1 { margin: 0; font-size: 43px; line-height: 1.2; font-weight: 900; }
-.profile-masthead__inner span { display: block; margin-top: 11px; font-size: 16px; }
+.profile-masthead__inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1170px;
+  height: 100%;
+  margin: auto;
+  padding: 61px 0 0;
+  text-align: left;
+}
+.profile-masthead__inner p {
+  margin: 0 0 16px;
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 1.15;
+}
+.profile-masthead__inner h1 {
+  margin: 0;
+  font-size: 46px;
+  line-height: 1.2;
+  font-weight: 900;
+  letter-spacing: .01em;
+}
+.profile-masthead__inner span {
+  display: block;
+  margin: 14px 0 0;
+  font-size: 23px;
+}
 .profile-masthead__statue { position: absolute; z-index: 1; width: 714px; height: 402px; left: max(calc((100vw - 1920px)/2 - 96px), -96px); top: -35px; object-fit: cover; opacity: .92; mix-blend-mode: multiply; }
 .profile-masthead__motif { position: absolute; width: 1000px; height: 1000px; right: 14%; top: -610px; object-fit: contain; opacity: .08; }
 .profile-masthead__drum { position: absolute; width: 714px; height: 714px; right: max(calc((100vw - 1920px)/2 - 137px), -137px); top: -223px; object-fit: contain; opacity: .88; }

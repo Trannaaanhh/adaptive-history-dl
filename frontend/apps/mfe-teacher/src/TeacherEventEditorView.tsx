@@ -30,7 +30,7 @@ function Dialog({ title, children, onClose }: { title: string; children: ReactNo
   </dialog>;
 }
 type Draft = { savedAt: string; topicId: string; topicForm: TopicForm; source: string };
-const quickLinks = [['Tổng quan & báo cáo', 'classes'], ['Cây sự kiện', 'dag'], ['Ngân hàng câu hỏi', 'questions'], ['Trợ lý sư phạm', 'ai-assistant'], ['Lớp học & giao bài', 'assignments'], ['Thư viện tư liệu', 'media']];
+const quickLinks = [['Tổng quan & báo cáo', 'report'], ['Cây sự kiện', 'drag'], ['Ngân hàng câu hỏi', 'questions'], ['Trợ lý sư phạm', 'ai-assistant'], ['Lớp học & giao bài', 'assignments'], ['Thư viện tư liệu', 'media']];
 
 export default function TeacherEventEditorView(p: Props) {
   const [periodModal, setPeriodModal] = useState(false);
@@ -48,12 +48,12 @@ export default function TeacherEventEditorView(p: Props) {
   useEffect(() => { if (p.periodId) { void p.selectTopic(p.periodTopics[0]?.id ?? ''); p.selectRelation(''); } }, [p.periodId]);
   useEffect(() => { setDirty(false); setSource(''); }, [p.topicId]);
   const periodGraph = useMemo(() => {
-    const nodes = p.graph.nodes.filter(node => node.period_id === p.periodId);
+    const nodes = (p.graph?.nodes || []).filter(node => node.period_id === p.periodId);
     const ids = new Set(nodes.map(node => node.id));
-    return { nodes, edges: p.graph.edges.filter(edge => ids.has(edge.source) && ids.has(edge.target)) };
+    return { nodes, edges: (p.graph?.edges || []).filter(edge => ids.has(edge.source) && ids.has(edge.target)) };
   }, [p.graph, p.periodId]);
   const checkDag = () => {
-    const edges = p.graph.edges.filter(edge => edge.id !== p.relationId).map(({ source, target }) => ({ source, target }));
+    const edges = (p.graph?.edges || []).filter(edge => edge.id !== p.relationId).map(({ source, target }) => ({ source, target }));
     if (p.relationForm.source_topic_id && p.relationForm.target_topic_id) edges.push({ source: p.relationForm.source_topic_id, target: p.relationForm.target_topic_id });
     const active = new Set<string>(), visited = new Set<string>();
     const visit = (id: string): boolean => {
@@ -82,7 +82,7 @@ export default function TeacherEventEditorView(p: Props) {
   };
   const topicOptions = p.topics.map(item => <option key={item.id} value={item.id}>{item.title}</option>);
 
-  return <TeacherPageFrame activeTab="dag" className="event-studio" onNavigate={p.onNavigate}>
+  return <TeacherPageFrame activeTab="drag" className="event-studio" onNavigate={p.onNavigate}>
     <main className="teacher-sheet">
       <p className="event-breadcrumb">Trang chủ / Cổng giáo viên / Trình biên soạn cây sự kiện</p>
       <header><h2>Trình biên soạn cây sự kiện</h2><p>{p.periods.length} thời kỳ · {p.topics.length} bài học · Sửa nội dung và quan hệ có hướng. Bản nháp được kiểm tra trước khi lưu.</p></header>

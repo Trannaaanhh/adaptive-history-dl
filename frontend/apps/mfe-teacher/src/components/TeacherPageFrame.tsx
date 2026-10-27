@@ -20,9 +20,9 @@ export default function TeacherPageFrame({ children, className = '', activeTab, 
       <img className="teacher-workspace-banner__statue" src={monument} alt="Tượng đài lịch sử" />
       <img className="teacher-workspace-banner__drum" src={drum} alt="" />
       <div className="teacher-workspace-banner__text">
-        <p>CỔNG HỌC TẬP THÍCH ỨNG · LỊCH SỬ VIỆT NAM</p>
+        <p>CỔNG HỌC TẬP THÍCH ỨNG • LỊCH SỬ VIỆT NAM</p>
         <h1>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h1>
-        <span>Hiểu quá khứ · Kết nối tri thức · Vững bước tương lai</span>
+        <span>Hiểu quá khứ • Kết nối tri thức • Vững bước tương lai</span>
       </div>
     </header>
     <TeacherNavBar activeTab={activeTab} onNavigate={onNavigate} />

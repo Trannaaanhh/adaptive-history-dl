@@ -110,7 +110,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
   };
 
   return (
-    <TeacherPageFrame className="teacher-overview-page" activeTab="classes" onNavigate={onNavigate}>
+    <TeacherPageFrame className="teacher-overview-page" activeTab="report" onNavigate={onNavigate}>
       {toastMessage && (
         <div className="teacher-overview-toast" role="status" aria-live="polite">
           {toastMessage}

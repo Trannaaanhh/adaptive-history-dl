@@ -30,7 +30,7 @@ export default function AdminNavBar({ activeTab, onNavigate }: AdminNavBarProps)
   };
 
   return (
-    <nav className={`history-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng quản trị viên">
+    <nav className={`history-nav history-nav--admin ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng quản trị viên">
       <button
         type="button"
         className="history-nav__toggle"
@@ -38,7 +38,6 @@ export default function AdminNavBar({ activeTab, onNavigate }: AdminNavBarProps)
         aria-expanded={menuOpen}
         aria-label={menuOpen ? 'Đóng điều hướng' : 'Mở điều hướng'}
       >
-        <span>{menuOpen ? '✕' : '☰'}</span>
         <span>Điều hướng Cổng Quản trị viên</span>
       </button>
 
@@ -50,6 +49,7 @@ export default function AdminNavBar({ activeTab, onNavigate }: AdminNavBarProps)
               key={tab}
               type="button"
               className={`history-nav__item ${isActive ? 'is-active' : ''}`}
+              aria-current={isActive ? 'page' : undefined}
               onClick={() => handleClick(tab)}
             >
               {isActive && <img src={navDetail} alt="" />}

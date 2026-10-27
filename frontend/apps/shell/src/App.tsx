@@ -51,10 +51,18 @@ export default function App() {
         setRole('TEACHER');
         setShowHome(false);
         setShowLogin(false);
-        if (path.includes('/dag') || path.includes('/editor') || path.includes('/su-kien')) {
-          setActiveTab('dag');
+        if (path.includes('/drag') || path.includes('/su-kien') || path.includes('/dag') || path.includes('/editor')) {
+          setActiveTab('drag');
+        } else if (path.includes('/questions')) {
+          setActiveTab('questions');
+        } else if (path.includes('/assignments')) {
+          setActiveTab('assignments');
+        } else if (path.includes('/ai-assistant')) {
+          setActiveTab('ai-assistant');
+        } else if (path.includes('/media')) {
+          setActiveTab('media');
         } else {
-          setActiveTab('classes');
+          setActiveTab('report');
         }
       } else {
         openPortal('TEACHER');
@@ -90,7 +98,7 @@ export default function App() {
     // Xác thực thành công đúng vai trò
     setCurrentUser(user);
     setRole(user.role);
-    setActiveTab(user.role === 'STUDENT' ? 'map' : user.role === 'TEACHER' ? 'classes' : 'users');
+    setActiveTab(user.role === 'STUDENT' ? 'map' : user.role === 'TEACHER' ? 'report' : 'users');
     setShowLogin(false);
     setShowRegistration(false);
     setShowHome(false);
@@ -126,7 +134,8 @@ export default function App() {
     } else {
       setActiveTab(tab);
       if (role === 'TEACHER') {
-        const p = tab === 'classes' ? '/teacher' : `/teacher/${tab}`;
+        const targetTab = tab === 'classes' ? 'report' : tab === 'dag' ? 'drag' : tab;
+        const p = `/teacher/${targetTab}`;
         window.history.pushState(null, '', p);
       }
     }

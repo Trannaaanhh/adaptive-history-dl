@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type FormEvent } from 'react';
-import { ArrowRight, ChevronRight, Menu, X, ShieldAlert, CheckCircle, UserCheck } from 'lucide-react';
+import { ArrowRight, ChevronRight, ShieldAlert, CheckCircle, UserCheck } from 'lucide-react';
 import type { UserRole } from '@adaptive-history/shared-types';
 import { SectionPanel } from '../components/SectionPanel';
 import { authApi, tokenStorage } from '../services/apiClient';
@@ -115,12 +115,11 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
 
       <nav className={`history-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng chính">
         <button className="history-nav__toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label={menuOpen ? 'Đóng điều hướng' : 'Mở điều hướng'}>
-          {menuOpen ? <X /> : <Menu />}
           <span>Điều hướng</span>
         </button>
         <div className="history-nav__items">
           {navItems.map(([label, target]) => (
-            <button key={target} className={`history-nav__item ${target === 'login' ? 'is-active' : ''}`} onClick={() => navigate(target)}>
+            <button key={target} className={`history-nav__item ${target === 'login' ? 'is-active' : ''}`} aria-current={target === 'login' ? 'page' : undefined} onClick={() => navigate(target)}>
               {target === 'login' && <img src={navDetail} alt="" />}
               {label}
             </button>

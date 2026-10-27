@@ -4,22 +4,52 @@ import TeacherApp from './TeacherApp';
 import { tokenStorage } from '@adaptive-history/shared-types';
 
 function TeacherPortal() {
-  const readTab = () => new URLSearchParams(window.location.search).get('tab') || 'classes';
+  const readTab = () => {
+    const searchTab = new URLSearchParams(window.location.search).get('tab');
+    if (searchTab) {
+      if (searchTab === 'dag' || searchTab === 'drag') return 'drag';
+      if (searchTab === 'classes' || searchTab === 'report') return 'report';
+      return searchTab;
+    }
+    const path = window.location.pathname.toLowerCase();
+    if (path.includes('/drag') || path.includes('/su-kien') || path.includes('/dag') || path.includes('/editor')) {
+      return 'drag';
+    }
+    if (path.includes('/questions') || path.includes('/cau-hoi')) {
+      return 'questions';
+    }
+    if (path.includes('/assignments') || path.includes('/assign') || path.includes('/lop-hoc')) {
+      return 'assignments';
+    }
+    if (path.includes('/ai-assistant') || path.includes('/tro-ly')) {
+      return 'ai-assistant';
+    }
+    if (path.includes('/media') || path.includes('/tu-lieu')) {
+      return 'media';
+    }
+    if (path.includes('/report') || path.includes('/bao-cao')) {
+      return 'report';
+    }
+    return 'report';
+  };
+
   const [activeTab, setActiveTab] = useState(readTab);
+
   useEffect(() => {
     const handleHistory = () => { setActiveTab(readTab()); window.scrollTo(0, 0); };
     window.addEventListener('popstate', handleHistory);
     return () => window.removeEventListener('popstate', handleHistory);
   }, []);
+
   const navigate = (tab: string) => {
     if (tab === 'home') { window.location.assign('/'); return; }
-    const url = new URL(window.location.href);
-    if (tab === 'classes') url.searchParams.delete('tab');
-    else url.searchParams.set('tab', tab);
-    window.history.pushState({}, '', url);
-    setActiveTab(tab);
+    const targetTab = tab === 'dag' ? 'drag' : tab === 'classes' ? 'report' : tab;
+    const cleanUrl = `/teacher/${targetTab}`;
+    window.history.pushState({}, '', cleanUrl);
+    setActiveTab(targetTab);
     window.scrollTo(0, 0);
   };
+
   return <TeacherApp role="TEACHER" activeTab={activeTab} onNavigate={navigate} currentUser={tokenStorage.getUser() ?? undefined} />;
 }
 

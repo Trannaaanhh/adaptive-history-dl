@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type FormEvent } from 'react';
-import { ArrowRight, BookOpen, Camera, ChevronRight, Map, Menu, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Camera, ChevronRight, Map, X } from 'lucide-react';
 import { SectionPanel } from '../components/SectionPanel';
 import './HomePage.css';
 
@@ -71,11 +71,11 @@ export default function HomePage({ onOpenPortal, onOpenLogin }: HomePageProps) {
 
       <nav className={`history-nav ${mobileNav ? 'is-open' : ''}`} aria-label="Điều hướng chính">
         <button className="history-nav__toggle" onClick={() => setMobileNav(!mobileNav)} aria-expanded={mobileNav} aria-label={mobileNav ? 'Đóng điều hướng' : 'Mở điều hướng'}>
-          {mobileNav ? <X /> : <Menu />}<span>Điều hướng</span>
+          <span>Điều hướng</span>
         </button>
         <div className="history-nav__items">
           {navItems.map(([label, target], index) => (
-            <button className={`history-nav__item ${index === 0 ? 'is-active' : ''}`} key={target} onClick={() => handleNav(target)}>
+            <button className={`history-nav__item ${index === 0 ? 'is-active' : ''}`} aria-current={index === 0 ? 'page' : undefined} key={target} onClick={() => handleNav(target)}>
               {index === 0 && <img src={navDetail} alt="" />}{label}
             </button>
           ))}

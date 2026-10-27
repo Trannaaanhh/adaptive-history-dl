@@ -9,18 +9,18 @@ import TeacherKnowledgeGraphPage from './TeacherKnowledgeGraphPage';
 
 export default function TeacherApp({
   role = 'TEACHER',
-  activeTab = 'classes',
+  activeTab = 'report',
   onNavigate,
   currentUser,
   onLogout,
 }: Partial<RemoteAppProps>) {
   if (
     role === 'TEACHER' &&
-    (activeTab === 'classes' ||
+    (activeTab === 'report' ||
+      activeTab === 'reports' ||
+      activeTab === 'classes' ||
       activeTab === 'overview' ||
       activeTab === 'heatmap' ||
-      activeTab === 'report' ||
-      activeTab === 'reports' ||
       activeTab === 'bao-cao' ||
       activeTab === 'tong-quan')
   ) {
@@ -39,7 +39,7 @@ export default function TeacherApp({
 
   if (
     role === 'TEACHER' &&
-    (activeTab === 'questions' || activeTab === 'bank' || activeTab === 'question-bank')
+    (activeTab === 'questions' || activeTab === 'bank' || activeTab === 'question-bank' || activeTab === 'cau-hoi')
   ) {
     return <QuestionBankPage onNavigate={onNavigate} />;
   }
@@ -64,10 +64,12 @@ export default function TeacherApp({
 
   if (
     role === 'TEACHER' &&
-    (activeTab === 'dag' ||
+    (activeTab === 'drag' ||
+      activeTab === 'dag' ||
       activeTab === 'editor' ||
       activeTab === 'curriculum' ||
       activeTab === 'knowledge-graph' ||
+      activeTab === 'su-kien' ||
       activeTab === 'cay-su-kien')
   ) {
     return <TeacherKnowledgeGraphPage onNavigate={onNavigate} currentUser={currentUser} />;
