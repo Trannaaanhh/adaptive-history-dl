@@ -21,12 +21,15 @@ class NoteInput(BaseModel):
 @router.get("/notes")
 async def list_notes(
     student_id: Optional[UUID] = None,
+    current_user: User = Depends(require_role(["STUDENT"])),
     db: AsyncSession = Depends(get_db)
 ):
     """Lấy danh sách các ghi chú sổ tay học tập từ CSDL."""
-    stmt = select(StudentNotebookNote).order_by(StudentNotebookNote.created_at.desc())
-    if student_id:
-        stmt = stmt.where(StudentNotebookNote.student_id == student_id)
+    if student_id is not None and student_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Không thể xem ghi chú của học sinh khác")
+    stmt = select(StudentNotebookNote).where(
+        StudentNotebookNote.student_id == current_user.id
+    ).order_by(StudentNotebookNote.created_at.desc())
     res = await db.execute(stmt)
     notes = res.scalars().all()
     return [
@@ -43,19 +46,17 @@ async def list_notes(
 async def add_note(
     payload: NoteInput,
     student_id: Optional[UUID] = None,
+    current_user: User = Depends(require_role(["STUDENT"])),
     db: AsyncSession = Depends(get_db)
 ):
     """Lưu ghi chú mới vào sổ tay."""
-    # Tìm học sinh đầu tiên nếu chưa truyền id
-    if not student_id:
-        s_res = await db.execute(select(User).where(User.role == "STUDENT").limit(1))
-        student = s_res.scalars().first()
-        if not student:
-            raise HTTPException(status_code=400, detail="Không tìm thấy học sinh")
-        student_id = student.id
+    if student_id is not None and student_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Không thể tạo ghi chú cho học sinh khác")
+    if payload.topic_id is not None and await db.get(HistoricalTopic, payload.topic_id) is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy chủ đề")
 
     note = StudentNotebookNote(
-        student_id=student_id,
+        student_id=current_user.id,
         topic_id=payload.topic_id,
         title=payload.title,
         note_content=payload.content
@@ -66,16 +67,20 @@ async def add_note(
     return {"success": True, "id": str(note.id), "message": "Đã lưu ghi chú vào sổ tay"}
 
 @router.delete("/notes/{note_id}")
-async def delete_note(note_id: UUID, db: AsyncSession = Depends(get_db)):
-    res = await db.execute(select(StudentNotebookNote).where(StudentNotebookNote.id == note_id))
+async def delete_note(note_id: UUID, current_user: User = Depends(require_role(["STUDENT"])), db: AsyncSession = Depends(get_db)):
+    res = await db.execute(select(StudentNotebookNote).where(
+        StudentNotebookNote.id == note_id,
+        StudentNotebookNote.student_id == current_user.id,
+    ))
     note = res.scalars().first()
-    if note:
-        await db.delete(note)
-        await db.commit()
+    if note is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy ghi chú")
+    await db.delete(note)
+    await db.commit()
     return {"success": True, "message": "Đã xóa ghi chú"}
 
 @router.get("/review-pack")
-async def get_review_pack(db: AsyncSession = Depends(get_db)):
+async def get_review_pack(current_user: User = Depends(require_role(["STUDENT"])), db: AsyncSession = Depends(get_db)):
     """Gói ôn tập 3 phút nạp từ chủ đề và câu hỏi thực tế trong CSDL."""
     # Lấy chủ đề Điện Biên Phủ hoặc chủ đề đầu tiên
     t_res = await db.execute(select(HistoricalTopic).limit(1))

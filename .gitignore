@@ -44,17 +44,7 @@ htmlcov/
 .nox/
 .hypothesis/
 
-# Local test sources, fixtures and test-only configuration
-/backend/tests/
-/backend/services/core-service/tests/
-/backend/services/ai-engine/tests/
-/backend/services/core-service/pytest.ini
-/backend/services/core-service/requirements-test.txt
-/docker-compose.cat-test.yml
-/scripts/cat-session.test.mjs
-/scripts/portal-content.test.mjs
-/scripts/cat-ui.smoke.mjs
-/scripts/portal-ui.smoke.mjs
+# Automated tests and their configuration are project source and remain tracked.
 
 # Playwright E2E Testing
 test-results/

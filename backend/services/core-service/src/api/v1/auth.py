@@ -28,6 +28,8 @@ def _hash_token(token: str) -> str:
 @router.post("/register")
 async def register(req: RegisterRequest, db: AsyncSession = Depends(get_db)):
     """Đăng ký tài khoản học sinh mới và gửi mã OTP qua Brevo Email."""
+    if not settings.BREVO_API_KEY and not (settings.ENVIRONMENT == "development" and settings.DEV_ALLOW_DEFAULT_OTP):
+        raise HTTPException(status_code=503, detail="Dịch vụ xác thực email chưa được cấu hình")
     result = await db.execute(
         select(User).where((User.username == req.username) | (User.email == req.email))
     )
@@ -69,7 +71,8 @@ async def register(req: RegisterRequest, db: AsyncSession = Depends(get_db)):
     await db.commit()
 
     # Gửi email qua Brevo API (hoặc in ra terminal trong dev mode)
-    send_registration_otp(user.email, user.full_name, otp_code)
+    if not send_registration_otp(user.email, user.full_name, otp_code):
+        raise HTTPException(status_code=503, detail="Không gửi được email xác thực; vui lòng thử gửi lại mã")
 
     return {
         "success": True,
@@ -142,6 +145,8 @@ async def verify_email(req: VerifyEmailRequest, db: AsyncSession = Depends(get_d
 @router.post("/resend-otp")
 async def resend_otp(req: ResendOtpRequest, db: AsyncSession = Depends(get_db)):
     """Gửi lại mã xác thực OTP mới qua Brevo."""
+    if not settings.BREVO_API_KEY and not (settings.ENVIRONMENT == "development" and settings.DEV_ALLOW_DEFAULT_OTP):
+        raise HTTPException(status_code=503, detail="Dịch vụ xác thực email chưa được cấu hình")
     result = await db.execute(select(User).where(User.email == req.email))
     user = result.scalars().first()
     if not user:
@@ -173,7 +178,8 @@ async def resend_otp(req: ResendOtpRequest, db: AsyncSession = Depends(get_db)):
     db.add(code_record)
     await db.commit()
 
-    send_registration_otp(user.email, user.full_name, new_otp)
+    if not send_registration_otp(user.email, user.full_name, new_otp):
+        raise HTTPException(status_code=503, detail="Không gửi được email xác thực; vui lòng thử lại")
 
     return {
         "success": True,

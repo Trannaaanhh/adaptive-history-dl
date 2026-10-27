@@ -1,7 +1,7 @@
 """Brevo (Sendinblue) Transactional Email Service for OTP verification."""
 import json
 import logging
-import random
+import secrets
 import string
 import urllib.error
 import urllib.request
@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 def generate_otp(length: int = 6) -> str:
     """Generate a random numeric OTP."""
-    return "".join(random.choices(string.digits, k=length))
+    return "".join(secrets.choice(string.digits) for _ in range(length))
 
 def build_otp_email_html(full_name: str, otp_code: str) -> str:
     """Build a rich, responsive HTML email template for registration OTP."""
@@ -61,18 +61,15 @@ def build_otp_email_html(full_name: str, otp_code: str) -> str:
 </html>"""
 
 def send_registration_otp(email: str, full_name: str, otp_code: str) -> bool:
-    """Send registration OTP email via Brevo Transactional Email API or fallback console log."""
+    """Send an OTP; console delivery is limited to explicitly enabled development."""
     api_key = settings.BREVO_API_KEY.strip()
 
     if not api_key:
-        print("\n" + "=" * 65)
-        print(" [BREVO EMAIL DEV MODE] BREVO_API_KEY is not configured.")
-        print(f" [EMAIL TO]:  {email} ({full_name})")
-        print(f" [OTP CODE]:  >>> {otp_code} <<<")
-        print(f" [EXPIRY]:    {settings.EMAIL_VERIFICATION_EXPIRY_MINUTES} minutes")
-        print("=" * 65 + "\n")
-        logger.warning(f"BREVO DEV MODE: Simulated OTP {otp_code} sent to {email}")
-        return True
+        if settings.ENVIRONMENT == "development" and settings.DEV_ALLOW_DEFAULT_OTP:
+            logger.warning("Development OTP for %s: %s", email, otp_code)
+            return True
+        logger.error("OTP delivery is unavailable: Brevo is not configured")
+        return False
 
     payload = {
         "sender": {
@@ -108,17 +105,7 @@ def send_registration_otp(email: str, full_name: str, otp_code: str) -> bool:
     except urllib.error.HTTPError as e:
         err_msg = e.read().decode("utf-8", errors="ignore")
         logger.error(f"Brevo HTTP error {e.code}: {err_msg}")
-        print("\n" + "=" * 65)
-        print(f" [BREVO ERROR {e.code}] Falling back to console log:")
-        print(f" [EMAIL TO]:  {email} ({full_name})")
-        print(f" [OTP CODE]:  >>> {otp_code} <<<")
-        print("=" * 65 + "\n")
-        return True
+        return False
     except Exception as e:
         logger.error(f"Failed to send email via Brevo: {e}")
-        print("\n" + "=" * 65)
-        print(f" [BREVO EXCEPTION] Falling back to console log: {e}")
-        print(f" [EMAIL TO]:  {email} ({full_name})")
-        print(f" [OTP CODE]:  >>> {otp_code} <<<")
-        print("=" * 65 + "\n")
-        return True
+        return False

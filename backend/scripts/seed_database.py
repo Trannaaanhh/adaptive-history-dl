@@ -13,8 +13,8 @@ SEED_DIR = ROOT / 'data/seed'
 SPECS = [
  ('01_users_and_roles.json','users',['id','username','email','password_hash','full_name','role','avatar_url','is_active','is_verified','permissions']),
  ('02_historical_periods.json','historical_periods',['id','name','start_year','end_year','description','order_index','slug','public_id']),
- ('03_historical_topics.json','historical_topics',['id','period_id','code','title','summary','content_markdown','historical_date','importance_weight','pos_x','pos_y']),
- ('04_topic_relations.json','topic_relations',['id','source_topic_id','target_topic_id','relation_type','weight']),
+ ('03_historical_topics.json','historical_topics',['id','period_id','code','public_id','title','summary','content_markdown','historical_date','importance_weight','pos_x','pos_y']),
+ ('04_topic_relations.json','topic_relations',['id','source_topic_id','target_topic_id','relation_type','public_id','weight']),
  ('05_questions_and_options.json','questions',['id','topic_id','content','difficulty_level','irt_b','irt_a','irt_c','explanation','source_reference']),
  ('06_historical_artifacts.json','historical_artifacts',['id','name','era','location','description','audio_narrative_url','primary_image_url','linked_topic_id']),
  ('07_historical_personas.json','historical_personas',['id','name','title','avatar_url','system_prompt','voice_accent_code','is_active']),
@@ -123,11 +123,7 @@ def export_sql(data):
     statements=['-- Generated from data/seed/*.json. Do not edit.','BEGIN;']
     for table,columns,values in rows_for(data):
         insert=f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({', '.join(map(literal,values))})"
-        if table in ('historical_periods','historical_topics','topic_relations'):
-            updates=', '.join(f'{column}=EXCLUDED.{column}' for column in columns if column!='id')
-            statements.append(f"{insert} ON CONFLICT (id) DO UPDATE SET {updates};")
-        else:
-            statements.append(f"{insert} ON CONFLICT DO NOTHING;")
+        statements.append(f"{insert} ON CONFLICT DO NOTHING;")
     return '\n'.join(statements+['COMMIT;',''])
 
 def apply(data):
@@ -151,11 +147,7 @@ def apply(data):
                         found=cur.fetchone()
                         require(not found or str(found[0])==clean_values[0],f'{table}: existing natural key uses a different UUID; review mapping before seeding')
                     placeholders = ', '.join(['%s']*len(clean_values))
-                    if table in ('historical_periods','historical_topics','topic_relations'):
-                        updates = ', '.join(f'{column}=EXCLUDED.{column}' for column in columns if column != 'id')
-                        sql = f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({placeholders}) ON CONFLICT (id) DO UPDATE SET {updates}"
-                    else:
-                        sql = f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({placeholders}) ON CONFLICT DO NOTHING"
+                    sql = f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({placeholders}) ON CONFLICT DO NOTHING"
                     cur.execute(sql, clean_values)
                     inserted+=cur.rowcount
         return inserted

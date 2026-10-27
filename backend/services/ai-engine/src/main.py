@@ -117,7 +117,12 @@ async def predict_mastery(payload: MasteryPredictionRequest):
     Dự đoán vector độ thành thạo cho toàn bộ 16 chuyên đề Lịch sử 12
     sử dụng mô hình Deep Knowledge Tracing (SAKT lai GKT).
     """
-    return kt_engine.predict(payload.interactions)
+    if not kt_engine.is_ready:
+        raise HTTPException(status_code=503, detail="Mô hình KT chưa sẵn sàng")
+    try:
+        return kt_engine.predict(payload.interactions)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.get("/kt/model-info", tags=["Deep Knowledge Tracing"])

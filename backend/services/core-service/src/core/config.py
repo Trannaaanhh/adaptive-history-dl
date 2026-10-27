@@ -54,7 +54,7 @@ class Settings(BaseSettings):
     BREVO_SENDER_EMAIL: str = os.getenv("BREVO_SENDER_EMAIL", "support@adaptivehistory.edu.vn")
     BREVO_SENDER_NAME: str = os.getenv("BREVO_SENDER_NAME", "Adaptive History LMS - Vietnam")
     EMAIL_VERIFICATION_EXPIRY_MINUTES: int = 15
-    DEV_ALLOW_DEFAULT_OTP: bool = os.getenv("DEV_ALLOW_DEFAULT_OTP", "true").lower() == "true"
+    DEV_ALLOW_DEFAULT_OTP: bool = os.getenv("DEV_ALLOW_DEFAULT_OTP", "false").lower() == "true"
     
     # CORS
     BACKEND_CORS_ORIGINS: List[str] = [
