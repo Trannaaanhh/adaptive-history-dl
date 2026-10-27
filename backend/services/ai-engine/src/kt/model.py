@@ -13,11 +13,9 @@ class GKTConv(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         # x: (batch_size, num_concepts, in_features)
-        # Lan truyền theo công thức: H' = LayerNorm(ReLU(A_norm * H * W) + H)
-        deg = torch.clamp(self.adj.sum(dim=-1, keepdim=True), min=1.0)
-        norm_adj = self.adj / deg
+        # Kaggle stores an already normalized adjacency matrix in the checkpoint.
         support = self.W_graph(x)
-        out = torch.matmul(norm_adj.unsqueeze(0), support)
+        out = torch.matmul(self.adj, support)
         return self.layer_norm(F.relu(out) + x)
 
 
@@ -27,12 +25,14 @@ class HistoryKTModel(nn.Module):
     - SAKT (Self-Attentive Knowledge Tracing) với Transformer Encoder 2 layers (dim=128)
     - GKT (Graph Knowledge Tracing) với đồ thị DAG 16 chuyên đề Lịch sử 12 (dim=64)
     """
-    def __init__(self, num_concepts: int = 16, embed_dim: int = 128, max_len: int = 50, dropout: float = 0.2):
+    def __init__(self, num_concepts: int = 16, embed_dim: int = 128, max_len: int = 50, dropout: float = 0.1,
+                 architecture_version: int = 1):
         super().__init__()
         self.num_concepts = num_concepts
         self.embed_dim = embed_dim
         self.max_len = max_len
         self.has_gkt = True
+        self.architecture_version = architecture_version
 
         # Embedding khái niệm & tương tác
         self.concept_embed = nn.Embedding(num_concepts + 1, embed_dim, padding_idx=0)
@@ -47,7 +47,9 @@ class HistoryKTModel(nn.Module):
             nhead=4,
             dim_feedforward=512,
             dropout=dropout,
-            batch_first=True
+            activation="gelu",
+            batch_first=True,
+            norm_first=True,
         )
         self.transformer_encoder = nn.TransformerEncoder(encoder_layer, num_layers=2)
 
@@ -59,17 +61,19 @@ class HistoryKTModel(nn.Module):
         # Prediction Head: (hidden + query + cross_term + gkt_seq) = 128 + 128 + 128 + 64 = 448
         self.pred_head = nn.Sequential(
             nn.Linear(448, 128),
-            nn.ReLU(),
+            nn.GELU(),
             nn.Dropout(dropout),
             nn.Linear(128, 64),
-            nn.ReLU(),
+            nn.GELU(),
             nn.Linear(64, 1),
-            nn.Sigmoid()
         )
 
     def _create_causal_mask(self, seq_len: int, device: torch.device) -> torch.Tensor:
-        mask = torch.triu(torch.full((seq_len, seq_len), float('-inf'), device=device), diagonal=1)
-        return mask
+        return torch.triu(torch.ones((seq_len, seq_len), dtype=torch.bool, device=device), diagonal=1)
+
+    def _gkt_indices(self, target_concepts: torch.Tensor) -> torch.Tensor:
+        indices = target_concepts - 1 if self.architecture_version >= 2 else target_concepts
+        return indices.clamp(0, self.num_concepts - 1)
 
     def forward(
         self,
@@ -110,7 +114,9 @@ class HistoryKTModel(nn.Module):
         concept_features = self.gkt_concept_embed(all_concepts).unsqueeze(0).expand(batch_size, -1, -1)
         gkt_out = self.gkt_layer2(self.gkt_layer1(concept_features))
 
-        concept_indices = target_concepts.clamp(0, self.num_concepts - 1)
+        # Version 1 preserves the original Kaggle checkpoint. Version 2 maps
+        # public 1-based topic IDs to the GKT branch's 0-based embedding rows.
+        concept_indices = self._gkt_indices(target_concepts)
         idx = concept_indices.unsqueeze(-1).expand(-1, -1, gkt_out.shape[-1])
         gkt_seq = torch.gather(gkt_out, dim=1, index=idx)
 
@@ -133,8 +139,7 @@ class HistoryKTModel(nn.Module):
         self.eval()
         seq_len = len(concepts)
         if seq_len == 0:
-            # Chưa có lịch sử: trả về prior mặc định 0.5 cho tất cả topics
-            return torch.full((self.num_concepts,), 0.5)
+            raise ValueError("At least one interaction is required for mastery inference")
 
         # Cắt tối đa max_len
         if seq_len > self.max_len:
@@ -171,6 +176,13 @@ class HistoryKTModel(nn.Module):
         hidden_expanded = last_hidden.expand(-1, self.num_concepts, -1) # (1, 16, embed_dim)
         cross_term = hidden_expanded * query # (1, 16, embed_dim)
 
-        combined = torch.cat([hidden_expanded, query, cross_term, gkt_out], dim=-1) # (1, 16, 448)
+        if self.architecture_version == 1:
+            legacy_indices = self._gkt_indices(target_tokens)
+            graph_features = torch.gather(gkt_out, 1,
+                legacy_indices.unsqueeze(-1).expand(-1, -1, gkt_out.shape[-1]))
+        else:
+            graph_features = gkt_out
+        combined = torch.cat([hidden_expanded, query, cross_term, graph_features], dim=-1) # (1, 16, 448)
         probs = self.pred_head(combined).squeeze(0).squeeze(-1) # (16,)
+        probs = torch.sigmoid(probs)
         return probs.cpu()

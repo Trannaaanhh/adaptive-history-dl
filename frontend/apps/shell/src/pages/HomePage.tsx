@@ -34,7 +34,7 @@ const periods = [
   { year: '1954–1975', events: ['Đồng Khởi & Ấp Bắc', 'Chiến tranh Đặc biệt & Mậu Thân', 'Điện Biên Phủ trên không', 'Paris 1973 & Tây Nguyên 1975', 'Chiến dịch Hồ Chí Minh'] },
 ];
 
-const artifacts = ['Hầm De Castries • Điện Biên', 'Pháo cao xạ 37mm • Kháng chiến', 'Địa đạo Củ Chi • Thành đồng', 'Tàu không số • Đường Hồ Chí Minh trên biển', 'Gậy Trường Sơn • Hành trình tiếp viện'];
+const artifacts = ['Hầm De Castries • Điện Biên', 'Pháo cao xạ 37mm • Kháng chiến', 'Địa đạo Củ Chi • Thành đồng'];
 
 export default function HomePage({ onOpenPortal, onOpenLogin }: HomePageProps) {
   const [modal, setModal] = useState<{ title: string; description: string; login?: boolean } | null>(null);
@@ -86,7 +86,7 @@ export default function HomePage({ onOpenPortal, onOpenLogin }: HomePageProps) {
         <p className="history-breadcrumb">Trang chủ / Cổng học tập / Khám phá hành trình Lịch sử Việt Nam</p>
         <div className="history-intro">
           <h2>Khám phá hành trình Lịch sử Việt Nam</h2>
-          <p>Học theo năng lực, kết nối sự kiện và tìm hiểu lịch sử qua tư liệu được kiểm chứng.</p>
+          <p>Học theo năng lực, kết nối sự kiện và tìm hiểu lịch sử qua tư liệu đang được biên soạn và thẩm định.</p>
         </div>
 
         <div className="history-layout">
@@ -120,7 +120,7 @@ export default function HomePage({ onOpenPortal, onOpenLogin }: HomePageProps) {
                 </div>
                 <div className="history-periods">
                   {periods.map((period) => <div key={period.year} className="history-period"><h3>{period.year}</h3><ul>{period.events.map((event) => <li key={event}>{event}</li>)}</ul></div>)}
-                  <span className="history-tag history-tag--green">120 câu hỏi kiểm tra mẫu</span>
+                  <span className="history-tag history-tag--green">Ngân hàng câu hỏi đang hoàn thiện</span>
                 </div>
               </div>
             </SectionPanel>
@@ -145,14 +145,14 @@ export default function HomePage({ onOpenPortal, onOpenLogin }: HomePageProps) {
                 <article className="history-feature">
                   <img className="history-photo history-photo--feature" src={tank} alt="Tư liệu về xe tăng 390" />
                   <h3>Xe tăng 390 — dấu ấn ngày 30/4/1975</h3>
-                  <p>Khám phá hiện vật, nghe thuyết minh và kết nối với bài học Chiến dịch Hồ Chí Minh. Quét ảnh để tìm tư liệu liên quan.</p>
+                  <p>Khám phá hiện vật và kết nối với bài học Chiến dịch Hồ Chí Minh. Chức năng nhận diện ảnh và thuyết minh đang được phát triển.</p>
                   <div className="history-actions">
                     <button className="history-button history-button--solid" onClick={() => openInfo('Xe tăng 390', 'Tư liệu hiện vật gắn với ngày 30/4/1975 và Chiến dịch Hồ Chí Minh.')}>Khám phá tư liệu</button>
                     <label className="history-button history-button--outline history-upload"><Camera size={17} /> Quét ảnh<input type="file" accept="image/*" onChange={(event) => setImageName(event.target.files?.[0]?.name ?? '')} /></label>
                   </div>
                   {imageName && <p className="history-upload-note">Đã chọn ảnh: {imageName} • Tệp chỉ được chọn ở giao diện này.</p>}
                 </article>
-                <div className="history-library"><h3>Thư viện mở</h3><ul>{artifacts.map((item) => <li key={item}><button onClick={() => openInfo(item.split(' • ')[0], 'Tư liệu tham khảo trong thư viện lịch sử.')}>{item}</button></li>)}</ul><p>Ảnh, audio và video có thông tin nguồn. Nội dung AI luôn đi kèm nguồn kiểm chứng.</p><button className="history-button history-button--outline" onClick={() => openInfo('Thư viện tư liệu', 'Danh mục giới thiệu tư liệu lịch sử; nội dung và nguồn sẽ được mở rộng theo từng bài học.')}>Xem thư viện</button></div>
+                <div className="history-library"><h3>Thư viện mở</h3><ul>{artifacts.map((item) => <li key={item}><button onClick={() => openInfo(item.split(' • ')[0], 'Tư liệu tham khảo đang chờ đối chiếu nguồn.')}>{item}</button></li>)}</ul><p>Nguồn và quyền sử dụng ảnh tư liệu đang được rà soát. Audio và nhận diện ảnh chưa được nghiệm thu.</p><button className="history-button history-button--outline" onClick={() => openInfo('Thư viện tư liệu', 'Danh mục giới thiệu tư liệu lịch sử; nội dung và nguồn sẽ được mở rộng theo từng bài học.')}>Xem thư viện</button></div>
               </div>
             </SectionPanel>
           </div>
@@ -168,20 +168,20 @@ export default function HomePage({ onOpenPortal, onOpenLogin }: HomePageProps) {
               <p className="history-caption">Đăng nhập để tự điều hướng theo vai trò được cấp.</p>
             </SectionPanel>
             <SectionPanel id="sources" title="Nguồn học liệu">
-              <h3 className="history-side-heading">Học từ nguồn chuẩn</h3>
-              <ul className="history-source-list"><li>Chương trình môn Lịch sử • Bộ GD&amp;ĐT</li><li>SGK Lịch sử đã được giáo viên phê duyệt</li><li>Bảo tàng Lịch sử Quốc gia</li><li>Bảo tàng Chiến thắng Điện Biên Phủ</li></ul>
+              <h3 className="history-side-heading">Nguồn cần đối chiếu</h3>
+              <ul className="history-source-list"><li>Chương trình môn Lịch sử • Bộ GD&amp;ĐT</li><li>SGK Lịch sử</li><li>Bảo tàng Lịch sử Quốc gia</li><li>Bảo tàng Chiến thắng Điện Biên Phủ</li></ul>
               <button className="history-button history-button--outline" onClick={() => handleNav('artifacts')}>Xem thư viện</button>
             </SectionPanel>
             <SectionPanel id="people" title="Nhân vật lịch sử">
-              <ul className="history-people">{['Hồ Chí Minh', 'Võ Nguyên Giáp', 'Bế Văn Đàn', 'Tô Vĩnh Diện', 'Võ Thị Sáu'].map((person) => <li key={person}><button onClick={() => openInfo(person, 'Tìm hiểu tư liệu lịch sử và thông tin có nguồn kiểm chứng về nhân vật.')}>{person} <ChevronRight size={16} /></button></li>)}</ul>
-              <p className="history-caption">Nhập vai là mô phỏng AI, không phải lời nói nguyên bản của nhân vật.</p>
+              <ul className="history-people">{['Hồ Chí Minh', 'Võ Nguyên Giáp', 'Bế Văn Đàn', 'Tô Vĩnh Diện'].map((person) => <li key={person}><button onClick={() => openInfo(person, 'Thông tin nhân vật đang chờ đối chiếu nguồn.')}>{person} <ChevronRight size={16} /></button></li>)}</ul>
+              <p className="history-caption">Nội dung nhập vai AI đang được phát triển; không phải lời nói nguyên bản của nhân vật.</p>
             </SectionPanel>
             <SectionPanel id="guide" title="Hướng dẫn">
               <ul className="history-guide"><li>Tạo tài khoản bằng mã lớp</li><li>Đọc bài và mở tư liệu</li><li>Làm CAT để cập nhật mastery</li><li>Ôn lại bài còn yếu</li><li>Lưu ý hay vào sổ tay</li></ul>
               <button className="history-button history-button--outline" onClick={() => openInfo('Hướng dẫn học tập', 'Chọn cổng theo vai trò, khám phá bài học, mở tư liệu và luyện tập theo chủ đề.')}>Đọc hướng dẫn</button>
             </SectionPanel>
             <SectionPanel title="Chương trình" className="history-program-summary">
-              <p>2 thời kỳ</p><p>16 chủ đề</p><p>120 câu hỏi mẫu</p><span>Nội dung cho việc học và dạy Lịch sử Việt Nam.</span>
+              <p>2 thời kỳ</p><p>16 chủ đề</p><p>Ngân hàng câu hỏi đang hoàn thiện</p><span>Nội dung cho việc học và dạy Lịch sử Việt Nam.</span>
             </SectionPanel>
           </aside>
         </div>

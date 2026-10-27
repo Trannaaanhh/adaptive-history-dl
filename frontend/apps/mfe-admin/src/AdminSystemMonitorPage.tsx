@@ -21,10 +21,10 @@ type ServiceStatusItem = {
 };
 
 const initialServices: ServiceStatusItem[] = [
-  { id: '1', name: 'PostgreSQL Database', status: 'Healthy', uptime: '100%', latency: '2ms' },
-  { id: '2', name: 'Core API Backend', status: 'Healthy', uptime: '99.98%', latency: '24ms' },
-  { id: '3', name: 'Redis Cache & Broker', status: 'Healthy', uptime: '99.99%', latency: '1ms' },
-  { id: '4', name: 'AI Engine (CAT/IRT)', status: 'Healthy', uptime: '99.9%', latency: '120ms' },
+  { id: '1', name: 'PostgreSQL Database', status: 'Warning', uptime: 'Chưa đo', latency: 'Chưa đo' },
+  { id: '2', name: 'Core API Backend', status: 'Warning', uptime: 'Chưa đo', latency: 'Chưa đo' },
+  { id: '3', name: 'Redis Cache & Broker', status: 'Warning', uptime: 'Chưa đo', latency: 'Chưa đo' },
+  { id: '4', name: 'AI Engine (CAT/IRT)', status: 'Warning', uptime: 'Chưa đo', latency: 'Chưa đo' },
 ];
 
 type DlMetric = {
@@ -36,10 +36,9 @@ type DlMetric = {
 };
 
 const initialDlMetrics: DlMetric[] = [
-  { id: 'dl1', metric: 'AUC', current: '0.74', target: '≥0.75', comparison: 'GKT 0.74 • SAKT 0.73' },
-  { id: 'dl2', metric: 'Accuracy', current: '71.2%', target: '≥72%', comparison: 'GKT 71.2% • SAKT 70.8%' },
-  { id: 'dl3', metric: 'F1', current: '0.71', target: '≥0.72', comparison: 'GKT 0.71 • SAKT 0.70' },
-  { id: 'dl4', metric: 'RMSE', current: '0.18', target: '≤0.18', comparison: 'GKT 0.18 • SAKT 0.19' },
+  { id: 'dl1', metric: 'Validation AUC', current: 'Chưa tải', target: 'Test ≥0.75', comparison: 'Chưa có test độc lập' },
+  { id: 'dl2', metric: 'Validation accuracy', current: 'Chưa tải', target: '—', comparison: 'Chưa có test độc lập' },
+  { id: 'dl3', metric: 'Test AUC', current: 'Chưa có', target: '≥0.75', comparison: 'Chưa có test độc lập' },
 ];
 
 type OperationalAlert = {
@@ -49,12 +48,7 @@ type OperationalAlert = {
   action: string;
 };
 
-const initialAlerts: OperationalAlert[] = [
-  { id: 'a1', alert: 'API Gateway latency cao', severity: 'Warning', action: 'Kiểm tra load balancer và autoscale' },
-  { id: 'a2', alert: 'Hàng đợi Celery tăng', severity: 'Warning', action: 'Tăng worker hoặc tối ưu tác vụ' },
-  { id: 'a3', alert: 'Cache Redis gần full', severity: 'Warning', action: 'Kiểm tra TTL và evict policy' },
-  { id: 'a4', alert: 'Backup gần nhất quá hạn', severity: 'Critical', action: 'Khôi phục cron backup' },
-];
+const initialAlerts: OperationalAlert[] = [];
 
 type BackupRecord = {
   id: string;
@@ -63,19 +57,16 @@ type BackupRecord = {
   status: 'Đã sao lưu' | 'Quá hạn';
 };
 
-const initialBackups: BackupRecord[] = [
-  { id: 'b1', type: 'PostgreSQL CSDL', lastBackup: 'Hôm nay', status: 'Đã sao lưu' },
-  { id: 'b2', type: 'Redis In-Memory', lastBackup: 'Hôm nay', status: 'Đã sao lưu' },
-  { id: 'b3', type: 'Vector Embeddings', lastBackup: 'Hôm nay', status: 'Đã sao lưu' },
-];
+const initialBackups: BackupRecord[] = [];
 
 export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const [timeRange, setTimeRange] = useState('05–12/10/2026');
+  const [timeRange, setTimeRange] = useState('Dữ liệu hiện tại');
   const [serviceFilter, setServiceFilter] = useState('all');
   const [stats, setStats] = useState<any>(null);
   const [services, setServices] = useState<ServiceStatusItem[]>(initialServices);
+  const [dlMetrics, setDlMetrics] = useState<DlMetric[]>(initialDlMetrics);
 
   useEffect(() => {
     api.getSystemStats()
@@ -83,12 +74,18 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
         setStats(data);
         if (data.active_services) {
           setServices([
-            { id: '1', name: 'PostgreSQL Database', status: data.active_services.postgres === 'CONNECTED' ? 'Healthy' : 'Critical', uptime: '100%', latency: '2ms' },
-            { id: '2', name: 'Core API Backend', status: 'Healthy', uptime: `${data.uptime_percent}%`, latency: `${data.api_latency_ms}ms` },
-            { id: '3', name: 'Redis Cache & Broker', status: data.active_services.redis === 'CONNECTED' ? 'Healthy' : 'Warning', uptime: '99.99%', latency: '1ms' },
-            { id: '4', name: 'AI Engine (CAT/IRT)', status: data.active_services.ai_engine === 'READY' ? 'Healthy' : 'Warning', uptime: '99.9%', latency: '120ms' },
+            { id: '1', name: 'PostgreSQL Database', status: data.active_services.postgres === 'CONNECTED' ? 'Healthy' : 'Critical', uptime: 'Chưa đo', latency: 'Chưa đo' },
+            { id: '2', name: 'Core API Backend', status: 'Healthy', uptime: 'Chưa đo', latency: `${data.api_latency_ms}ms` },
+            { id: '3', name: 'Redis Cache & Broker', status: data.active_services.redis === 'CONNECTED' ? 'Healthy' : 'Warning', uptime: 'Chưa đo', latency: 'Chưa đo' },
+            { id: '4', name: 'AI Engine (CAT/IRT)', status: data.active_services.ai_engine === 'READY' ? 'Healthy' : 'Warning', uptime: 'Chưa đo', latency: 'Chưa đo' },
           ]);
         }
+        const model = data.model_metadata;
+        if (model) setDlMetrics([
+          { id: 'dl1', metric: 'Validation AUC', current: Number(model.best_val_auc).toFixed(4), target: 'Test ≥0.75', comparison: model.model_version || 'Baseline' },
+          { id: 'dl2', metric: 'Validation accuracy', current: `${(Number(model.best_val_acc) * 100).toFixed(2)}%`, target: '—', comparison: 'Checkpoint hiện hành' },
+          { id: 'dl3', metric: 'Test AUC', current: model.test_metrics?.auc == null ? 'Chưa có' : Number(model.test_metrics.auc).toFixed(4), target: '≥0.75', comparison: model.test_metrics ? 'Tập test độc lập' : 'Chưa có test độc lập' },
+        ]);
       })
       .catch((err) => console.error('Fetch system stats failed:', err));
   }, []);
@@ -165,6 +162,7 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
                       className="sys-mon-input"
                       value={timeRange}
                       onChange={(e) => setTimeRange(e.target.value)}
+                      disabled
                     />
                   </div>
                   <div className="sys-mon-field">
@@ -186,19 +184,19 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
                 <div className="sys-mon-actions-row">
                   <button
                     className="sys-mon-btn sys-mon-btn--outline"
-                    onClick={() => showToast('Đang xuất báo cáo giám sát ra file Excel...')}
+                    disabled
                   >
                     Xuất Excel
                   </button>
                   <button
                     className="sys-mon-btn sys-mon-btn--outline"
-                    onClick={() => showToast('Đang xuất báo cáo giám sát ra PDF...')}
+                    disabled
                   >
                     Xuất PDF
                   </button>
                   <button
                     className="sys-mon-btn sys-mon-btn--outline"
-                    onClick={() => showToast('Đã làm mới dữ liệu giám sát thời gian thực.')}
+                    onClick={() => window.location.reload()}
                   >
                     Làm mới báo cáo
                   </button>
@@ -206,17 +204,17 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
 
                 <div className="sys-mon-stats-grid">
                   <div className="sys-mon-stat-card">
-                    <div className="sys-mon-stat-number">{stats?.uptime_percent ? `${stats.uptime_percent}%` : '99.98%'}</div>
+                    <div className="sys-mon-stat-number">{stats?.uptime_percent == null ? 'Chưa đo' : `${stats.uptime_percent}%`}</div>
                     <div className="sys-mon-stat-title">Uptime hệ thống</div>
-                    <div className="sys-mon-stat-sub">Trực tiếp từ PostgreSQL & Core API</div>
+                    <div className="sys-mon-stat-sub">Cần hệ thống thu thập uptime</div>
                   </div>
                   <div className="sys-mon-stat-card">
-                    <div className="sys-mon-stat-number" style={{ color: '#d97706' }}>{stats?.total_cat_sessions ?? 18}</div>
+                    <div className="sys-mon-stat-number" style={{ color: '#d97706' }}>{stats?.total_cat_sessions ?? 'Chưa tải'}</div>
                     <div className="sys-mon-stat-title">Phiên CAT trong CSDL</div>
                     <div className="sys-mon-stat-sub">{stats ? `${stats.total_users} người dùng • ${stats.total_questions} câu hỏi` : 'Đang đồng bộ CSDL...'}</div>
                   </div>
                   <div className="sys-mon-stat-card">
-                    <div className="sys-mon-stat-number" style={{ color: '#0284c7' }}>{stats?.api_latency_ms ? `${stats.api_latency_ms}ms` : '24ms'}</div>
+                    <div className="sys-mon-stat-number" style={{ color: '#0284c7' }}>{stats?.api_latency_ms == null ? 'Chưa đo' : `${stats.api_latency_ms}ms`}</div>
                     <div className="sys-mon-stat-title">Độ trễ API Core</div>
                     <div className="sys-mon-stat-sub">FastAPI kết nối cơ sở dữ liệu</div>
                   </div>
@@ -230,7 +228,7 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
                 </div>
 
                 <p className="sys-mon-note">
-                  {services.length} dịch vụ đang chạy thời gian thực kết nối CSDL và Redis broker.
+                  Trạng thái lấy từ lần kiểm tra API gần nhất. Uptime và độ trễ từng dịch vụ chưa được thu thập.
                 </p>
               </div>
             </section>
@@ -274,86 +272,6 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
               </div>
             </section>
 
-            {/* ── Panel 3: BIỂU ĐỒ HIỆU SUẤT ── */}
-            <section className="sys-mon-panel">
-              <h3 className="sys-mon-panel__title">BIỂU ĐỒ HIỆU SUẤT</h3>
-              <div className="sys-mon-panel__body">
-                {/* Latency Chart */}
-                <div className="sys-mon-chart-box">
-                  <div className="sys-mon-chart-title">Biểu đồ độ trễ</div>
-                  <svg className="sys-mon-chart-svg" viewBox="0 0 600 120">
-                    <line x1="50" y1="90" x2="550" y2="90" stroke="#eee3d3" strokeWidth="1" />
-                    <line x1="50" y1="50" x2="550" y2="50" stroke="#eee3d3" strokeWidth="1" />
-                    <line x1="50" y1="10" x2="550" y2="10" stroke="#eee3d3" strokeWidth="1" />
-                    <polyline
-                      fill="none"
-                      stroke="#c3423f"
-                      strokeWidth="2.5"
-                      points="60,82 170,72 290,56 415,42 530,22"
-                    />
-                    {/* Points and labels */}
-                    <circle cx="60" cy="82" r="3.5" fill="#c3423f" />
-                    <text x="60" y="72" fontSize="10.5" fill="#c3423f" textAnchor="middle" fontWeight="bold">128ms</text>
-                    <text x="60" y="110" fontSize="10" fill="#746a5f" textAnchor="middle">14/09</text>
-
-                    <circle cx="170" cy="72" r="3.5" fill="#c3423f" />
-                    <text x="170" y="62" fontSize="10.5" fill="#c3423f" textAnchor="middle" fontWeight="bold">142ms</text>
-                    <text x="170" y="110" fontSize="10" fill="#746a5f" textAnchor="middle">21/09</text>
-
-                    <circle cx="290" cy="56" r="3.5" fill="#c3423f" />
-                    <text x="290" y="46" fontSize="10.5" fill="#c3423f" textAnchor="middle" fontWeight="bold">156ms</text>
-                    <text x="290" y="110" fontSize="10" fill="#746a5f" textAnchor="middle">28/09</text>
-
-                    <circle cx="415" cy="42" r="3.5" fill="#c3423f" />
-                    <text x="415" y="32" fontSize="10.5" fill="#c3423f" textAnchor="middle" fontWeight="bold">168ms</text>
-                    <text x="415" y="110" fontSize="10" fill="#746a5f" textAnchor="middle">05/10</text>
-
-                    <circle cx="530" cy="22" r="3.5" fill="#c3423f" />
-                    <text x="530" y="14" fontSize="10.5" fill="#c3423f" textAnchor="middle" fontWeight="bold">184ms</text>
-                    <text x="530" y="110" fontSize="10" fill="#746a5f" textAnchor="middle">12/10</text>
-                  </svg>
-                </div>
-
-                {/* CAT Sessions Chart */}
-                <div className="sys-mon-chart-box">
-                  <div className="sys-mon-chart-title">Biểu đồ số phiên CAT</div>
-                  <svg className="sys-mon-chart-svg" viewBox="0 0 600 120">
-                    <line x1="50" y1="90" x2="550" y2="90" stroke="#eee3d3" strokeWidth="1" />
-                    <line x1="50" y1="50" x2="550" y2="50" stroke="#eee3d3" strokeWidth="1" />
-                    <line x1="50" y1="10" x2="550" y2="10" stroke="#eee3d3" strokeWidth="1" />
-                    <polyline
-                      fill="none"
-                      stroke="#c3423f"
-                      strokeWidth="2.5"
-                      points="60,86 170,74 290,56 415,38 530,16"
-                    />
-                    <circle cx="60" cy="86" r="3.5" fill="#c3423f" />
-                    <text x="60" y="76" fontSize="10.5" fill="#c3423f" textAnchor="middle" fontWeight="bold">84</text>
-                    <text x="60" y="110" fontSize="10" fill="#746a5f" textAnchor="middle">14/09</text>
-
-                    <circle cx="170" cy="74" r="3.5" fill="#c3423f" />
-                    <text x="170" y="64" fontSize="10.5" fill="#c3423f" textAnchor="middle" fontWeight="bold">96</text>
-                    <text x="170" y="110" fontSize="10" fill="#746a5f" textAnchor="middle">21/09</text>
-
-                    <circle cx="290" cy="56" r="3.5" fill="#c3423f" />
-                    <text x="290" y="46" fontSize="10.5" fill="#c3423f" textAnchor="middle" fontWeight="bold">112</text>
-                    <text x="290" y="110" fontSize="10" fill="#746a5f" textAnchor="middle">28/09</text>
-
-                    <circle cx="415" cy="38" r="3.5" fill="#c3423f" />
-                    <text x="415" y="28" fontSize="10.5" fill="#c3423f" textAnchor="middle" fontWeight="bold">128</text>
-                    <text x="415" y="110" fontSize="10" fill="#746a5f" textAnchor="middle">05/10</text>
-
-                    <circle cx="530" cy="16" r="3.5" fill="#c3423f" />
-                    <text x="530" y="10" fontSize="10.5" fill="#c3423f" textAnchor="middle" fontWeight="bold">142</text>
-                    <text x="530" y="110" fontSize="10" fill="#746a5f" textAnchor="middle">12/10</text>
-                  </svg>
-                </div>
-
-                <p className="sys-mon-note">
-                  Độ trễ và số phiên CAT đồng thời theo thời gian • Dữ liệu giám sát 5 mốc thời gian gần nhất.
-                </p>
-              </div>
-            </section>
 
             {/* ── Panel 4: CHẤT LƯỢNG DL ── */}
             <section className="sys-mon-panel">
@@ -370,7 +288,7 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
                       </tr>
                     </thead>
                     <tbody>
-                      {initialDlMetrics.map((dl) => (
+                      {dlMetrics.map((dl) => (
                         <tr key={dl.id}>
                           <td><strong>{dl.metric}</strong></td>
                           <td><strong>{dl.current}</strong></td>
@@ -383,7 +301,7 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
                 </div>
 
                 <div className="sys-mon-alert-amber">
-                  Các chỉ số mô hình Deep Learning (SAKT/GKT) đang được theo dõi và đánh giá định kỳ trên tập dữ liệu đánh giá thực nghiệm.
+                  Validation metric lấy từ checkpoint đang chạy. Test metric chỉ xuất hiện khi checkpoint có kết quả đánh giá độc lập.
                 </div>
               </div>
             </section>
@@ -419,6 +337,7 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
                           <td>{alt.action}</td>
                         </tr>
                       ))}
+                      {initialAlerts.length === 0 && <tr><td colSpan={3}>Chưa cấu hình nguồn cảnh báo vận hành.</td></tr>}
                     </tbody>
                   </table>
                 </div>
@@ -456,6 +375,7 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
                           </td>
                         </tr>
                       ))}
+                      {initialBackups.length === 0 && <tr><td colSpan={3}>Chưa kết nối danh mục backup với API.</td></tr>}
                     </tbody>
                   </table>
                 </div>
@@ -463,20 +383,20 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
                 <div className="sys-mon-actions-row" style={{ marginTop: 16 }}>
                   <button
                     className="sys-mon-btn sys-mon-btn--solid"
-                    onClick={() => showToast('✓ Đang kích hoạt tiến trình sao lưu toàn hệ thống...')}
+                    disabled
                   >
                     Sao lưu ngay
                   </button>
                   <button
                     className="sys-mon-btn sys-mon-btn--outline"
-                    onClick={() => showToast('Mở trình hướng dẫn khôi phục dữ liệu từ bản sao lưu gần nhất.')}
+                    disabled
                   >
                     Khôi phục backup
                   </button>
                 </div>
 
                 <div className="sys-mon-alert-amber">
-                  Backup file hệ thống đang quá hạn. Khôi phục chỉ áp dụng cho dữ liệu đã lưu, không khôi phục trạng thái dịch vụ đang chạy.
+                  Sao lưu và phục hồi được vận hành bằng lệnh trong README; giao diện này chưa kết nối API backup.
                 </div>
               </div>
             </section>
@@ -488,10 +408,9 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
             <section className="sys-mon-panel sys-mon-account">
               <h3 className="sys-mon-panel__title">TÀI KHOẢN</h3>
               <div className="sys-mon-panel__body">
-                <strong>Nguyễn Văn A</strong>
+                <strong>Quản trị viên đang đăng nhập</strong>
                 <span className="sys-mon-role-tag">Quản trị viên</span>
-                <span className="sys-mon-school-text">Trung tâm Lưu trữ lịch sử tỉnh Đắk Lắk</span>
-                <small className="sys-mon-mock-date" style={{ color: '#2E7D32', fontWeight: 600 }}>Dữ liệu trực tiếp từ CSDL</small>
+                <span className="sys-mon-school-text">Dữ liệu phiên đăng nhập</span>
                 <button
                   className="sys-mon-btn--account"
                   onClick={() => go('profile')}

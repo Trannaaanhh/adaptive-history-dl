@@ -10,14 +10,14 @@ type TopicFlowNode = Node<{ topic: MapTopic; active: boolean }, 'topic'>;
 
 function TopicCard({ data }: NodeProps<TopicFlowNode>) {
   const { topic, active } = data;
-  const status = topic.mastery == null || topic.mastery === 0 ? 'locked'
+  const status = topic.mastery == null ? 'locked'
     : topic.mastery >= 80 ? 'mastered' : topic.mastery >= 60 ? 'review' : 'reinforce';
   return (
     <div className={`knowledge-flow-node knowledge-flow-node--${status}${active ? ' selected' : ''}`}>
       <Handle type="target" position={Position.Top} isConnectable={false} />
       <strong className="knowledge-flow-node__title">{topic.title}</strong>
       <span className="knowledge-flow-node__year">{topic.year}</span>
-      <b className="knowledge-flow-node__completion">{topic.mastery == null ? 'Chưa đánh giá' : topic.mastery === 0 ? 'Khóa' : `${topic.mastery}%`}</b>
+      <b className="knowledge-flow-node__completion">{topic.mastery == null ? 'Chưa đánh giá' : `${topic.mastery}%`}</b>
       <Handle type="source" position={Position.Bottom} isConnectable={false} />
     </div>
   );

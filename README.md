@@ -74,13 +74,25 @@ Toàn bộ tài liệu chi tiết của dự án được lưu trữ và cập n
 
 ## 🚀 5. KHỞI CHẠY NHANH (QUICKSTART)
 
-Chỉ với 1 câu lệnh duy nhất bằng Docker Compose:
+Tạo image và khởi động bằng Docker Compose:
 ```bash
 docker compose up -d --build
 ```
-- **Frontend Portal:** [http://localhost:3000](http://localhost:3000) (Demo tài khoản: `hocsinh1`, `giaovien1`, `admin` / pass: `123456`)
-- **API Swagger Core:** [http://localhost:8000/docs](http://localhost:8000/docs)
+- **Shell:** [http://localhost:3000](http://localhost:3000); ba MFE độc lập ở cổng 3001–3003.
+- **API Swagger Core:** [http://localhost:8000/api/v1/docs](http://localhost:8000/api/v1/docs)
 - **AI Engine Swagger:** [http://localhost:8001/docs](http://localhost:8001/docs)
+
+Database được xuất ra máy ở `localhost:5433`. Core chạy Alembic đến `0005_interaction_encoding` khi khởi động; seed là bước riêng, không tự ghi đè dữ liệu hiện có:
+
+```bash
+python backend/scripts/seed_database.py --validate
+python backend/scripts/seed_database.py --validate --release
+docker compose exec core-service python /workspace/backend/scripts/seed_database.py --apply
+```
+
+Hiện JSON seed có 2 thời kỳ, 16 chủ đề, 15 cạnh DAG, **20 câu/80 phương án, 4 hiện vật, 4 nhân vật**. Chế độ `--release` chưa đạt vì thiếu nguồn URL cho câu hỏi và chưa đủ 120 câu. Tham số IRT trong seed là giá trị khởi tạo, chưa hiệu chỉnh từ dữ liệu học sinh. Không dùng mật khẩu demo trong tài liệu cũ làm bằng chứng đăng nhập; cần xác minh từng tài khoản trên database đang chạy.
+
+Checkpoint baseline `best_history_kt_model.pt` có validation AUC `0.710632` và accuracy `0.696397`; chưa có test set độc lập hoặc checkpoint cải tiến đạt AUC `0.75`. Mã huấn luyện Kaggle v2 và điều kiện dữ liệu đầu vào ở [training/README.md](backend/services/ai-engine/training/README.md). Trạng thái đã kiểm chứng và các điều kiện còn thiếu nằm trong [biên bản nghiệm thu](docs/BIEN_BAN_NGHIEM_THU_TUAN_3_6.md) và [báo cáo Tuần 6](docs/TUAN_6_BAO_CAO_NGHIEM_THU_DEEP_LEARNING_DKT.md).
 
 ---
 
@@ -88,5 +100,5 @@ docker compose up -d --build
 
 - **Frontend:** Micro-frontends (Vite Module Federation), React, React Flow, Zustand, Vanilla CSS / Tailwind.
 - **Backend Core:** Python FastAPI, SQLAlchemy, Alembic, PostgreSQL, Redis, Celery.
-- **Deep Learning & AI:** PyTorch (SAKT + GKT Knowledge Tracing), Item Response Theory (IRT), Qwen2-VL & CLIP (Multimodal Vision), Whisper STT + TTS (Voice AI), Guardrails AI.
+- **Deep Learning & AI:** PyTorch (SAKT + GKT Knowledge Tracing) và Item Response Theory (IRT). Quét ảnh, nhập vai và voice AI hiện chưa có nghiệm thu mô hình sản xuất.
 - **DevOps:** Docker, Docker Compose Monorepo.

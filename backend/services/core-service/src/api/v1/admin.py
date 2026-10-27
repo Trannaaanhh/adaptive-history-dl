@@ -18,6 +18,7 @@ async def list_users(
     search: Optional[str] = None,
     role: Optional[str] = None,
     user_status: Optional[str] = None,
+    current_admin: User = Depends(require_role(["ADMIN"])),
     db: AsyncSession = Depends(get_db)
 ):
     """Admin lấy danh sách người dùng trực tiếp từ CSDL PostgreSQL."""
@@ -98,6 +99,7 @@ async def toggle_user_status(
 @router.get("/audit-logs")
 async def list_audit_logs(
     limit: int = Query(50, ge=1, le=200),
+    current_admin: User = Depends(require_role(["ADMIN"])),
     db: AsyncSession = Depends(get_db)
 ):
     """Lấy danh sách nhật ký kiểm toán hệ thống từ CSDL."""
@@ -106,37 +108,6 @@ async def list_audit_logs(
         select(SystemAuditLog).order_by(SystemAuditLog.created_at.desc()).limit(limit)
     )
     logs = res.scalars().all()
-    if not logs:
-        # Nhật ký mẫu hệ thống khi mới khởi chạy
-        return [
-            {
-                "id": "1",
-                "action": "AUTH_LOGIN_SUCCESS",
-                "endpoint": "/api/v1/auth/login",
-                "ip_address": "127.0.0.1",
-                "response_time_ms": 42,
-                "status_code": 200,
-                "created_at": "2026-10-20 10:15:22"
-            },
-            {
-                "id": "2",
-                "action": "TOPIC_GRAPH_FETCH",
-                "endpoint": "/api/v1/topics/graph",
-                "ip_address": "127.0.0.1",
-                "response_time_ms": 28,
-                "status_code": 200,
-                "created_at": "2026-10-20 10:16:05"
-            },
-            {
-                "id": "3",
-                "action": "CAT_QUESTION_SERVE",
-                "endpoint": "/api/v1/cat/start",
-                "ip_address": "127.0.0.1",
-                "response_time_ms": 35,
-                "status_code": 200,
-                "created_at": "2026-10-20 10:18:40"
-            }
-        ]
     return [
         {
             "id": str(l.id),
@@ -151,35 +122,11 @@ async def list_audit_logs(
     ]
 
 @router.get("/guardrails")
-async def list_guardrails(db: AsyncSession = Depends(get_db)):
+async def list_guardrails(current_admin: User = Depends(require_role(["ADMIN"])), db: AsyncSession = Depends(get_db)):
     """Lấy danh sách các luật kiểm duyệt dữ liệu lịch sử từ CSDL."""
     from src.models.entities import ContentSafetyRule
     res = await db.execute(select(ContentSafetyRule))
     rules = res.scalars().all()
-    if not rules:
-        return [
-            {
-                "id": "gr-1",
-                "rule_name": "Kiểm tra tính chính xác mốc thời gian sự kiện",
-                "category": "HISTORICAL_ACCURACY",
-                "canonical_source": "SGK Lịch sử 12 & Giáo trình Lịch sử Đảng",
-                "is_active": True
-            },
-            {
-                "id": "gr-2",
-                "rule_name": "Chặn xuyên tạc ý nghĩa chiến thắng Điện Biên Phủ",
-                "category": "ANTI_DEFAMATION",
-                "canonical_source": "Văn kiện Đại hội Đảng & Hồ sơ lịch sử quốc gia",
-                "is_active": True
-            },
-            {
-                "id": "gr-3",
-                "rule_name": "Phòng chống Prompt Injection qua chatbot lịch sử",
-                "category": "SYSTEM_SECURITY",
-                "canonical_source": "Chính sách an toàn LLM PTIT 2026",
-                "is_active": True
-            }
-        ]
     return [
         {
             "id": str(r.id),
@@ -192,26 +139,49 @@ async def list_guardrails(db: AsyncSession = Depends(get_db)):
     ]
 
 @router.get("/system-stats")
-async def get_system_stats(db: AsyncSession = Depends(get_db)):
+async def get_system_stats(current_admin: User = Depends(require_role(["ADMIN"])), db: AsyncSession = Depends(get_db)):
     """Lấy chỉ số hoạt động thời gian thực của hệ thống."""
+    import time
+    import httpx
+    from redis.asyncio import Redis
+    from src.core.config import settings
     from src.models.entities import User, Question, CATSession
     from sqlalchemy import func
-    
+    started = time.perf_counter()
     user_count = (await db.execute(select(func.count(User.id)))).scalar() or 0
     q_count = (await db.execute(select(func.count(Question.id)))).scalar() or 0
     cat_count = (await db.execute(select(func.count(CATSession.id)))).scalar() or 0
+    redis_status = "UNAVAILABLE"
+    try:
+        async with Redis.from_url(settings.REDIS_URL, socket_connect_timeout=2, socket_timeout=2) as redis:
+            redis_status = "CONNECTED" if await redis.ping() else "UNAVAILABLE"
+    except Exception:
+        pass
+    ai_status = "UNAVAILABLE"
+    model_metadata = None
+    try:
+        async with httpx.AsyncClient(timeout=3.0) as client:
+            ready = await client.get(f"{settings.AI_ENGINE_URL.rstrip('/')}/ready")
+            if ready.status_code == 200:
+                ai_status = "READY"
+                info = await client.get(f"{settings.AI_ENGINE_URL.rstrip('/')}/kt/model-info")
+                if info.status_code == 200:
+                    model_metadata = info.json().get("metadata")
+    except Exception:
+        pass
 
     return {
-        "status": "HEALTHY",
+        "status": "HEALTHY" if redis_status == "CONNECTED" and ai_status == "READY" else "DEGRADED",
         "total_users": user_count,
         "total_questions": q_count,
         "total_cat_sessions": cat_count,
-        "api_latency_ms": 24,
-        "uptime_percent": 99.98,
+        "api_latency_ms": round((time.perf_counter() - started) * 1000, 2),
+        "uptime_percent": None,
+        "model_metadata": model_metadata,
         "active_services": {
             "postgres": "CONNECTED",
-            "redis": "CONNECTED",
-            "ai_engine": "READY"
+            "redis": redis_status,
+            "ai_engine": ai_status
         }
     }
 

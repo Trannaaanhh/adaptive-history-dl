@@ -14,6 +14,7 @@ x-backend-env: &backend-env
   BREVO_SENDER_EMAIL: ${BREVO_SENDER_EMAIL:-support@adaptivehistory.edu.vn}
   BREVO_SENDER_NAME: ${BREVO_SENDER_NAME:-Adaptive History LMS - Vietnam}
   ENVIRONMENT: development
+  DEV_ALLOW_DEFAULT_OTP: ${DEV_ALLOW_DEFAULT_OTP:-true}
 x-frontend-build: &frontend-build
   context: .
   dockerfile: frontend/apps/shell/Dockerfile
