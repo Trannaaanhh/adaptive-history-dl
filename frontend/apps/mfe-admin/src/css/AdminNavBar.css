@@ -22,7 +22,8 @@
 .history-nav--admin .history-nav__item {
   position: relative;
   isolation: isolate;
-  min-width: 170px;
+  flex: 1 1 0;
+  min-width: 0;
   height: 91px;
   display: inline-flex;
   justify-content: center;
@@ -33,6 +34,7 @@
   font-family: 'Plus Jakarta Sans', Roboto, sans-serif;
   font-size: 22px;
   font-weight: 600;
+  line-height: 1.35;
   white-space: nowrap;
   border: none;
   cursor: pointer;
@@ -56,26 +58,24 @@
 }
 
 .history-nav--admin .history-nav__item.is-active {
-  min-width: 240px;
-  padding-left: 24px;
-  padding-right: 55px;
-  margin-right: 16px;
   color: var(--history-cream);
-  font-weight: 700;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
-.history-nav--admin .history-nav__item.is-active img {
+/* Center within the red trapezoid, excluding its sloped tip and SVG shadow. */
+.history-nav--admin .history-nav__item.is-active .history-nav__label {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: calc(100% + 65px);
-  height: 100%;
-  max-width: none;
-  object-fit: fill;
-  z-index: -1;
-  pointer-events: none;
+  inset: 0 13.4% 8.5% 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 8px;
+  white-space: normal;
+  text-align: center;
+}
+
+.history-nav--admin button:focus-visible {
+  outline: 3px solid #8b6530;
+  outline-offset: -6px;
 }
 
 .history-nav--admin .history-nav__toggle {
@@ -89,16 +89,7 @@
   .history-nav--admin .history-nav__item {
     font-size: 16px;
     padding: 10px 14px;
-    min-width: 130px;
-  }
-  .history-nav--admin .history-nav__item.is-active {
-    min-width: 190px;
-    padding-left: 18px;
-    padding-right: 45px;
-    margin-right: 14px;
-  }
-  .history-nav--admin .history-nav__item.is-active img {
-    width: calc(100% + 50px);
+    white-space: normal;
   }
 }
 
@@ -142,6 +133,7 @@
     margin-right: 0;
     font-size: 15px;
     min-width: 0;
+    flex: none;
   }
   .history-nav--admin .history-nav__item img,
   .history-nav--admin .history-nav__item.is-active img {
@@ -154,5 +146,19 @@
     border-radius: 8px;
     background: var(--history-red);
     color: var(--history-cream);
+  }
+  .history-nav--admin .history-nav__item.is-active .history-nav__label {
+    position: static;
+    display: inline;
+    padding: 0;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .history-nav--admin .history-nav__item,
+  .history-nav--admin .history-nav__item:hover {
+    transition: none;
+    transform: none;
   }
 }

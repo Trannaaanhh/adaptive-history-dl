@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import TeacherApp from './TeacherApp';
 import { tokenStorage } from '@adaptive-history/shared-types';
+import '../../shell/src/index.css';
 
 function TeacherPortal() {
   const readTab = () => {

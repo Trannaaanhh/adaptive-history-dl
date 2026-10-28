@@ -53,7 +53,7 @@ export default function AdminNavBar({ activeTab, onNavigate }: AdminNavBarProps)
               onClick={() => handleClick(tab)}
             >
               {isActive && <img src={navDetail} alt="" />}
-              {label}
+              <span className="history-nav__label">{label}</span>
             </button>
           );
         })}

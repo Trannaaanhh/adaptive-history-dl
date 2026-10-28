@@ -153,22 +153,33 @@ async def get_knowledge_graph_with_mastery(
     mastery_map = {str(row.topic_id): row for row in mastery_rows}
 
     enriched_nodes = []
-    for node in base_graph.nodes:
-        m = mastery_map.get(str(node.id))
+    nodes_list = base_graph.get("nodes", []) if isinstance(base_graph, dict) else base_graph.nodes
+    edges_list = base_graph.get("edges", []) if isinstance(base_graph, dict) else base_graph.edges
+
+    enriched_nodes = []
+    for node in nodes_list:
+        node_id = str(node["id"] if isinstance(node, dict) else node.id)
+        node_code = node["code"] if isinstance(node, dict) else node.code
+        node_title = node["title"] if isinstance(node, dict) else node.title
+        node_period_id = str(node["period_id"] if isinstance(node, dict) else node.period_id)
+        node_coord_x = node["coordinate_x"] if isinstance(node, dict) else node.coordinate_x
+        node_coord_y = node["coordinate_y"] if isinstance(node, dict) else node.coordinate_y
+
+        m = mastery_map.get(node_id)
         score = m.mastery_score if m else None
         color = m.color_status if m else "GRAY"
         enriched_nodes.append(GraphNode(
-            id=node.id,
-            code=node.code,
-            title=node.title,
-            period_id=node.period_id,
-            coordinate_x=node.coordinate_x,
-            coordinate_y=node.coordinate_y,
+            id=node_id,
+            code=node_code,
+            title=node_title,
+            period_id=node_period_id,
+            coordinate_x=node_coord_x,
+            coordinate_y=node_coord_y,
             mastery_score=score,
             color_status=color,
         ))
 
-    return KnowledgeGraphResponse(nodes=enriched_nodes, edges=base_graph.edges)
+    return KnowledgeGraphResponse(nodes=enriched_nodes, edges=edges_list)
 
 
 @router.get("/periods", response_model=list[PeriodResponse])

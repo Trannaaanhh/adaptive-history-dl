@@ -11,63 +11,48 @@ import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegistrationPage from './pages/RegistrationPage';
 import { authApi, tokenStorage } from './services/apiClient';
+import { portalRoute, readShellRoute, resolveShellRoute, shellRouteUrl, type ShellRoute } from './routing';
 import './pages/ProfileHost.css';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => tokenStorage.getUser());
+  const [initialRoute] = useState(() => resolveShellRoute(window.location, currentUser));
   const [role, setRole] = useState<UserRole>(() => currentUser?.role || 'STUDENT');
-  const catView = new URLSearchParams(window.location.search).get('catView');
-  const resumeCat = currentUser?.role === 'STUDENT' && (catView === 'exam' || catView === 'result');
-  const [activeTab, setActiveTab] = useState<string>(resumeCat ? (catView === 'result' ? 'cat-result' : 'cat') : 'map');
-  const [showHome, setShowHome] = useState(!resumeCat);
-  const [showLogin, setShowLogin] = useState(false);
-  const [showRegistration, setShowRegistration] = useState(false);
+  const [activeTab, setActiveTab] = useState(initialRoute.page === 'portal' ? initialRoute.tab : 'map');
+  const [showHome, setShowHome] = useState(initialRoute.page === 'home');
+  const [showLogin, setShowLogin] = useState(initialRoute.page === 'login');
+  const [showRegistration, setShowRegistration] = useState(initialRoute.page === 'register');
 
   const [loginNotice, setLoginNotice] = useState<{ text: string; isError: boolean } | null>(null);
-  const [targetLoginRole, setTargetLoginRole] = useState<UserRole | null>(null);
+  const [targetLoginRole, setTargetLoginRole] = useState<UserRole | null>(initialRoute.page === 'login' ? initialRoute.targetRole ?? null : null);
 
-  // Sync role if currentUser changes
-  useEffect(() => {
-    if (currentUser?.role) {
-      setRole(currentUser.role);
+  const applyRoute = (route: ShellRoute, user: AuthUser | null, history: 'push' | 'replace' | null = 'push') => {
+    setCurrentUser(user);
+    setRole(user?.role ?? 'STUDENT');
+    setShowHome(route.page === 'home');
+    setShowLogin(route.page === 'login');
+    setShowRegistration(route.page === 'register');
+    setTargetLoginRole(route.page === 'login' ? route.targetRole ?? null : null);
+    if (route.page === 'portal') setActiveTab(route.tab);
+    if (history) {
+      const url = shellRouteUrl(route, window.location.search);
+      const currentUrl = window.location.pathname + window.location.search + window.location.hash;
+      if (url !== currentUrl) window.history[history === 'push' ? 'pushState' : 'replaceState'](null, '', url);
     }
-  }, [currentUser]);
+  };
 
-  // Support direct URL navigation (e.g. /teacher or /teacher/dag)
+  // Restore every portal from the URL using the authenticated account's role.
   useEffect(() => {
-    const path = window.location.pathname;
-    if (path.startsWith('/teacher')) {
+    const restoreLocation = () => {
       const user = tokenStorage.getUser();
-      if (!user) {
-        setTargetLoginRole('TEACHER');
-        setLoginNotice({
-          text: 'Vui lòng đăng nhập tài khoản Giáo viên để truy cập cổng giáo viên.',
-          isError: false
-        });
-        setShowLogin(true);
-        setShowHome(false);
-      } else if (user.role === 'TEACHER') {
-        setCurrentUser(user);
-        setRole('TEACHER');
-        setShowHome(false);
-        setShowLogin(false);
-        if (path.includes('/drag') || path.includes('/su-kien') || path.includes('/dag') || path.includes('/editor')) {
-          setActiveTab('drag');
-        } else if (path.includes('/questions')) {
-          setActiveTab('questions');
-        } else if (path.includes('/assignments')) {
-          setActiveTab('assignments');
-        } else if (path.includes('/ai-assistant')) {
-          setActiveTab('ai-assistant');
-        } else if (path.includes('/media')) {
-          setActiveTab('media');
-        } else {
-          setActiveTab('report');
-        }
-      } else {
-        openPortal('TEACHER');
-      }
-    }
+      const requested = readShellRoute(window.location);
+      const route = resolveShellRoute(window.location, user);
+      // Preserve a protected deep link while the visitor signs in.
+      applyRoute(route, user, !user && requested.page === 'portal' ? null : 'replace');
+    };
+    restoreLocation();
+    window.addEventListener('popstate', restoreLocation);
+    return () => window.removeEventListener('popstate', restoreLocation);
   }, []);
 
   const openPortal = (targetRole: UserRole) => {
@@ -80,10 +65,7 @@ export default function App() {
         text: `⚠️ Bắt buộc đăng nhập: Bạn cần đăng nhập tài khoản ${roleLabel} để truy cập không gian chức năng này.`,
         isError: true
       });
-      setTargetLoginRole(targetRole);
-      setShowLogin(true);
-      setShowRegistration(false);
-      setShowHome(false);
+      applyRoute({ page: 'login', targetRole }, null);
       return;
     }
 
@@ -96,63 +78,46 @@ export default function App() {
     }
 
     // Xác thực thành công đúng vai trò
-    setCurrentUser(user);
-    setRole(user.role);
-    setActiveTab(user.role === 'STUDENT' ? 'map' : user.role === 'TEACHER' ? 'report' : 'users');
-    setShowLogin(false);
-    setShowRegistration(false);
-    setShowHome(false);
+    const requested = readShellRoute(window.location);
+    applyRoute(requested.page === 'portal' && requested.role === user.role ? requested : portalRoute(user.role), user);
   };
 
   const handleLogout = async () => {
-    await authApi.logout();
+    try {
+      await authApi.logout();
+    } catch {
+      // Local sign-out must still complete when the API is unavailable.
+    }
     tokenStorage.clearSession();
-    setCurrentUser(null);
-    setRole('STUDENT');
     setLoginNotice(null);
-    setTargetLoginRole(null);
-    setShowHome(true);
-    setShowLogin(false);
-    setShowRegistration(false);
+    applyRoute({ page: 'home' }, null, 'replace');
   };
 
   const handleNavigate = (tab: string) => {
+    const user = tokenStorage.getUser();
     if (tab === 'home') {
-      setShowHome(true);
-      setShowLogin(false);
-      setShowRegistration(false);
+      applyRoute({ page: 'home' }, user);
     } else if (tab === 'login') {
-      setShowHome(false);
-      setShowLogin(true);
-      setShowRegistration(false);
+      applyRoute({ page: 'login' }, user);
     } else if (tab === 'register') {
-      setShowHome(false);
-      setShowLogin(false);
-      setShowRegistration(true);
+      applyRoute({ page: 'register' }, user);
     } else if (tab === 'logout') {
       handleLogout();
     } else {
-      setActiveTab(tab);
-      if (role === 'TEACHER') {
-        const targetTab = tab === 'classes' ? 'report' : tab === 'dag' ? 'drag' : tab;
-        const p = `/teacher/${targetTab}`;
-        window.history.pushState(null, '', p);
-      }
+      applyRoute(user ? portalRoute(user.role, tab) : { page: 'login' }, user);
     }
   };
 
   const navigateHomeSection = (section: string) => {
-    setShowRegistration(false);
-    setShowLogin(false);
-    setShowHome(true);
+    handleNavigate('home');
     window.setTimeout(() => document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' }), 0);
   };
 
   if (showRegistration) {
     return (
       <RegistrationPage 
-        onHome={() => { setShowRegistration(false); setShowHome(true); }} 
-        onLogin={() => { setShowRegistration(false); setShowLogin(true); }} 
+        onHome={() => handleNavigate('home')}
+        onLogin={() => handleNavigate('login')}
         onOpenPortal={openPortal} 
         onNavigateHome={navigateHomeSection} 
       />
@@ -162,8 +127,8 @@ export default function App() {
   if (showLogin) {
     return (
       <LoginPage 
-        onHome={() => { setShowLogin(false); setShowHome(true); }} 
-        onRegister={() => { setShowLogin(false); setShowRegistration(true); }} 
+        onHome={() => handleNavigate('home')}
+        onRegister={() => handleNavigate('register')}
         onOpenPortal={openPortal} 
         onNavigateHome={navigateHomeSection} 
         initialNotice={loginNotice}
@@ -176,7 +141,7 @@ export default function App() {
     return (
       <HomePage 
         onOpenPortal={openPortal} 
-        onOpenLogin={() => { setShowHome(false); setShowLogin(true); }} 
+        onOpenLogin={() => handleNavigate('login')}
       />
     );
   }
@@ -185,8 +150,8 @@ export default function App() {
   if (!currentUser) {
     return (
       <LoginPage 
-        onHome={() => { setShowLogin(false); setShowHome(true); }} 
-        onRegister={() => { setShowLogin(false); setShowRegistration(true); }} 
+        onHome={() => handleNavigate('home')}
+        onRegister={() => handleNavigate('register')}
         onOpenPortal={openPortal} 
         onNavigateHome={navigateHomeSection} 
         initialNotice={{ text: '⚠️ Bạn chưa đăng nhập. Vui lòng đăng nhập để tiếp tục.', isError: true }}

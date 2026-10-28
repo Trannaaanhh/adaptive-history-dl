@@ -22,7 +22,8 @@
 .history-nav--portal .history-nav__item {
   position: relative;
   isolation: isolate;
-  min-width: 160px;
+  flex: 1 1 0;
+  min-width: 0;
   height: 91px;
   display: inline-flex;
   justify-content: center;
@@ -33,7 +34,8 @@
   font-family: 'Plus Jakarta Sans', Roboto, sans-serif;
   font-size: 22px;
   font-weight: 600;
-  white-space: nowrap;
+  line-height: 1.35;
+  white-space: normal;
   border: none;
   cursor: pointer;
   transition: color 0.16s ease, transform 0.16s ease;
@@ -56,10 +58,12 @@
 }
 
 .history-nav--portal .history-nav__item.is-active {
-  min-width: 218px;
   color: var(--history-cream);
-  font-weight: 700;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.history-nav--portal button:focus-visible {
+  outline: 3px solid #8b6530;
+  outline-offset: -6px;
 }
 
 .history-nav--portal .history-nav__toggle {
@@ -76,9 +80,6 @@
     min-width: 0;
     flex: 1 1 0;
     white-space: normal;
-  }
-  .history-nav--portal .history-nav__item.is-active {
-    min-width: 180px;
   }
 }
 
@@ -130,5 +131,13 @@
     border-radius: 8px;
     background: var(--history-red);
     color: var(--history-cream);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .history-nav--portal .history-nav__item,
+  .history-nav--portal .history-nav__item:hover {
+    transition: none;
+    transform: none;
   }
 }

@@ -1,0 +1,82 @@
+import type { AuthUser, UserRole } from '@adaptive-history/shared-types';
+
+export type ShellRoute =
+  | { page: 'home' }
+  | { page: 'register' }
+  | { page: 'login'; targetRole?: UserRole }
+  | { page: 'portal'; role: UserRole; tab: string };
+
+const portals: Record<UserRole, { path: string; defaultTab: string; tabs: string[]; aliases: Record<string, string> }> = {
+  STUDENT: {
+    path: 'student', defaultTab: 'map',
+    tabs: ['map', 'lessons', 'cat', 'cat-result', 'assignments', 'review', 'scanner', 'chat', 'notebook', 'profile'],
+    aliases: { result: 'cat-result', progress: 'assignments', tasks: 'assignments', homework: 'assignments', 'cat-progress': 'assignments', 'review-3min': 'review', scan: 'scanner', tutor: 'chat', companion: 'chat', notes: 'notebook' },
+  },
+  TEACHER: {
+    path: 'teacher', defaultTab: 'report',
+    tabs: ['report', 'drag', 'questions', 'assignments', 'ai-assistant', 'media'],
+    aliases: { classes: 'report', reports: 'report', overview: 'report', heatmap: 'report', 'bao-cao': 'report', 'tong-quan': 'report', dag: 'drag', editor: 'drag', curriculum: 'drag', 'knowledge-graph': 'drag', 'su-kien': 'drag', 'cay-su-kien': 'drag', bank: 'questions', 'question-bank': 'questions', 'cau-hoi': 'questions', assign: 'assignments', assignment: 'assignments', 'lop-hoc': 'assignments', assistant: 'ai-assistant', ai: 'ai-assistant', tutor: 'ai-assistant', 'tro-ly': 'ai-assistant', library: 'media', 'tu-lieu': 'media' },
+  },
+  ADMIN: {
+    path: 'admin', defaultTab: 'users',
+    tabs: ['users', 'guardrails', 'audit', 'system'],
+    aliases: { rbac: 'users', 'tai-khoan': 'users', 'an-toan': 'guardrails', safety: 'guardrails', logs: 'audit', 'nhat-ky': 'audit', monitor: 'system', 'giam-sat': 'system', health: 'system' },
+  },
+};
+
+export function portalRoute(role: UserRole, tab?: string): Extract<ShellRoute, { page: 'portal' }> {
+  const config = portals[role];
+  const normalized = config.aliases[tab ?? ''] ?? tab;
+  return { page: 'portal', role, tab: config.tabs.includes(normalized ?? '') ? normalized! : config.defaultTab };
+}
+
+export function readShellRoute(location: { pathname: string; search: string }): ShellRoute {
+  const [prefix, tab] = location.pathname.toLowerCase().split('/').filter(Boolean);
+  const params = new URLSearchParams(location.search);
+  const role = (Object.keys(portals) as UserRole[]).find(key => portals[key].path === prefix);
+  if (role) {
+    const route = portalRoute(role, tab);
+    if (role === 'STUDENT' && route.tab === 'map') {
+      if (params.get('catView') === 'exam') return portalRoute(role, 'cat');
+      if (params.get('catView') === 'result') return portalRoute(role, 'cat-result');
+      if (params.get('topicId')) return portalRoute(role, 'lessons');
+    }
+    return route;
+  }
+  if (prefix === 'login') {
+    const targetRole = params.get('role') as UserRole;
+    return { page: 'login', ...(Object.prototype.hasOwnProperty.call(portals, targetRole) ? { targetRole } : {}) };
+  }
+  if (prefix === 'register') return { page: 'register' };
+  // Keep existing CAT links working after introducing explicit portal paths.
+  if (!prefix && params.get('catView') === 'exam') return portalRoute('STUDENT', 'cat');
+  if (!prefix && params.get('catView') === 'result') return portalRoute('STUDENT', 'cat-result');
+  return { page: 'home' };
+}
+
+export function resolveShellRoute(location: { pathname: string; search: string }, user: Pick<AuthUser, 'role'> | null): ShellRoute {
+  const requested = readShellRoute(location);
+  if (requested.page !== 'portal') return requested;
+  if (!user) return { page: 'login', targetRole: requested.role };
+  // A stale URL from another account must never choose that account's portal.
+  return user.role === requested.role ? requested : portalRoute(user.role);
+}
+
+export function shellRouteUrl(route: ShellRoute, search = ''): string {
+  if (route.page === 'home') return '/';
+  if (route.page === 'register') return '/register';
+  if (route.page === 'login') return route.targetRole ? `/login?role=${route.targetRole}` : '/login';
+  const source = new URLSearchParams(search);
+  const params = new URLSearchParams();
+  if (route.role === 'STUDENT') {
+    if (['lessons', 'cat', 'cat-result', 'review'].includes(route.tab) && source.has('topicId')) {
+      params.set('topicId', source.get('topicId')!);
+    }
+    if (route.tab === 'cat' || route.tab === 'cat-result') {
+      params.set('catView', route.tab === 'cat' ? 'exam' : 'result');
+      if (source.has('catSession')) params.set('catSession', source.get('catSession')!);
+    }
+  }
+  const query = params.toString();
+  return `/${portals[route.role].path}/${route.tab}${query ? `?${query}` : ''}`;
+}
