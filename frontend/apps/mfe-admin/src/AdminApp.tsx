@@ -1,49 +1,26 @@
-import React from 'react';
-import type { RemoteAppProps } from '@adaptive-history/shared-types';
-import AdminRbacPage from './AdminRbacPage';
-import AdminSystemMonitorPage from './AdminSystemMonitorPage';
-import { AdminAuditLogsPage } from './AdminAuditLogsPage';
-import { AdminGuardrailsPage } from './AdminGuardrailsPage';
+import {SchoolDashboard,TeacherRequestsPage,ExplorePage} from '../../shell/src/components/SchoolWorkspace';
+import ProfilePage from '../../mfe-portal/src/LiveProfilePage';
+import {HistoryRouteContext} from '../../shell/src/components/HistoryChrome';
+import type {RemoteAppProps} from '@adaptive-history/shared-types';
+import ContentReviewPage from './ContentReviewPage';
+import LiveClassesPage from './SchoolClassesPage';
+import LiveAdminPage from './LiveAdminPage';
+import RolePermissionsPage from './RolePermissionsPage';
+import StaffDutiesPage from './StaffDutiesPage';
+function AdminRoutes({role='ADMIN',activeTab='dashboard',onNavigate}:Partial<RemoteAppProps>){
+ if(role!=='ADMIN')return <p role="alert">Cần đăng nhập tài khoản quản trị viên.</p>;
+ if(activeTab==='role-permissions')return <RolePermissionsPage onNavigate={onNavigate}/>;
+ if(activeTab==='staff-duties')return <StaffDutiesPage onNavigate={onNavigate}/>;
+ if(activeTab==='dashboard')return <SchoolDashboard role="ADMIN" onNavigate={onNavigate}/>;
+ if(activeTab==='teacher-requests')return <TeacherRequestsPage onNavigate={onNavigate}/>;
+ if(activeTab==='operations')return <ExplorePage role="ADMIN" onNavigate={onNavigate}/>;
+ if(activeTab==='profile')return <ProfilePage role="ADMIN" onNavigate={onNavigate}/>;
+ if(activeTab==='content-review')return <ContentReviewPage onNavigate={onNavigate}/>;
+ if(activeTab==='classrooms')return <LiveClassesPage onNavigate={onNavigate}/>;
+ if(['audit','logs','nhat-ky'].includes(activeTab))return <LiveAdminPage view="audit" onNavigate={onNavigate}/>;
+ if(['guardrails','an-toan','safety'].includes(activeTab))return <LiveAdminPage view="guardrails" onNavigate={onNavigate}/>;
+ if(['monitor','system','giam-sat','health'].includes(activeTab))return <LiveAdminPage view="monitor" onNavigate={onNavigate}/>;
+ return <LiveAdminPage view="users" onNavigate={onNavigate}/>;
+}
 
-export default function AdminApp({role='ADMIN',activeTab='users',onNavigate,currentUser}: Partial<RemoteAppProps>) {
-if (role === 'ADMIN' && (activeTab === 'guardrails' || activeTab === 'an-toan' || activeTab === 'safety')) {
-  return <AdminGuardrailsPage onNavigate={onNavigate} />;
-}
-if (role === 'ADMIN' && (activeTab === 'audit' || activeTab === 'logs' || activeTab === 'nhat-ky')) {
-  return <AdminAuditLogsPage onNavigate={onNavigate} />;
-}
-if (role === 'ADMIN' && (activeTab === 'monitor' || activeTab === 'system' || activeTab === 'giam-sat' || activeTab === 'health')) {
-  return <AdminSystemMonitorPage onNavigate={onNavigate} />;
-}
-if (role === 'ADMIN' && (activeTab === 'users' || activeTab === 'rbac' || activeTab === 'tai-khoan')) {
-  return <AdminRbacPage onNavigate={onNavigate} currentUser={currentUser} />;
-}
-return <div data-remote="mfe-admin"><p role="note" style={{marginBottom:16, color: '#2E7D32', fontWeight: 600}}>Cổng Quản trị viên • Dữ liệu kết nối CSDL trực tiếp</p>
-          {/* VIEW: ADMIN - RBAC */}
-          {role === 'ADMIN' && (
-            <div className="glass-card">
-              <h2 style={{ fontSize: '1.25rem', marginBottom: 8 }}>Quản Trị Hệ Thống & Hàng Rào Dữ Liệu Guardrails</h2>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>
-                Giám sát an toàn thông tin lịch sử môn học & phân quyền RBAC 3 nhóm người dùng.
-              </p>
-              <div style={{ marginTop: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <div style={{ padding: 14, background: 'rgba(255, 255, 255, 0.02)', borderRadius: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div>
-                    <div style={{ fontWeight: 600 }}>Cơ sở dữ liệu: PostgreSQL 16 + pgvector</div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Schema Tuần 3: 26 bảng ứng dụng</div>
-                  </div>
-                  <span style={{ color: '#10b981', fontSize: '0.85rem', fontWeight: 600 }}>Bản xem trước</span>
-                </div>
-                <div style={{ padding: 14, background: 'rgba(255, 255, 255, 0.02)', borderRadius: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div>
-                    <div style={{ fontWeight: 600 }}>Hàng rào an toàn (Guardrails Anti-Hallucination)</div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Bộ lọc từ khóa đầu vào; kiểm chứng nội dung sẽ phát triển sau</div>
-                  </div>
-                  <span style={{ color: '#10b981', fontSize: '0.85rem', fontWeight: 600 }}>Bản xem trước</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-
-</div>;}
+export default function AdminApp(props:Partial<RemoteAppProps>){return <HistoryRouteContext.Provider value={props.activeTab||'dashboard'}><div data-active-tab={props.activeTab||'dashboard'}><AdminRoutes {...props}/></div></HistoryRouteContext.Provider>;}

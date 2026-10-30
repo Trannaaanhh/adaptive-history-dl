@@ -1,6 +1,9 @@
+import {HistoryMasthead,HistoryNavigation,HistoryFooter,historySurface} from '../../shell/src/components/HistoryChrome';
 ﻿import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { api, tokenStorage, type AuthUser, type CATSessionState, type RemoteAppProps } from '@adaptive-history/shared-types';
 import PortalNavBar from './PortalNavBar';
+import {Scope} from '../../shell/src/components/WorkflowUI';
+import {readLearningScope} from './learningScope';
 import { navigateCat, questionStartedAt, rememberCat, restoreOrStartCat, stopLabels } from './catSession';
 import './css/CatExamPage.css';
 
@@ -21,6 +24,7 @@ export default function CatExamPage({ onNavigate }: CatProps) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [seconds, setSeconds] = useState(0);
+  const [scope,setScope]=useState(readLearningScope);
   const busy = useRef(false);
   const request = useRef<{ question: string; option: string; id: string } | null>(null);
   const startedAt = useRef(Date.now());
@@ -33,7 +37,7 @@ export default function CatExamPage({ onNavigate }: CatProps) {
     setLoading(true);
     setError('');
     try {
-      const current = await restoreOrStartCat(topic, fresh);
+      const current = await restoreOrStartCat(topic, fresh,scope);
       setSession(current);
       setSelected('');
       setNotice('');
@@ -128,25 +132,17 @@ export default function CatExamPage({ onNavigate }: CatProps) {
   }
 
   return (
-    <div className="cat-page" style={{
+    <div className="history-home cat-page" style={{...historySurface,
       '--cat-paper': `url(${paper})`,
       '--cat-footer': `url(${footerPattern})`
     } as CSSProperties}>
-      <header className="cat-masthead">
-        <img className="cat-masthead__statue" src={monument} alt="" />
-        <img className="cat-masthead__motif" src={historyMotif} alt="" />
-        <img className="cat-masthead__drum" src={drum} alt="" />
-        <div className="cat-masthead__inner">
-          <p>CỔNG HỌC TẬP THÍCH ỨNG • LỊCH SỬ VIỆT NAM</p>
-          <h1>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h1>
-          <span>Hiểu quá khứ • Kết nối tri thức • Vững bước tương lai</span>
-        </div>
-      </header>
-      <PortalNavBar activeTab="cat" onNavigate={go} />
+      <HistoryMasthead/>
+      <HistoryNavigation role="STUDENT" activeTab="cat" onNavigate={go}/>
       <main className="cat-content">
-        <p className="cat-breadcrumb">Trang chủ / Cổng học sinh / Kiểm tra thích ứng</p>
+        <section className="cat-scope" aria-label="Phạm vi CAT"><Scope grade={scope.grade||12} book={scope.textbook||''} onGrade={grade=>setScope({...scope,grade})} onBook={textbook=>setScope({...scope,textbook:textbook as NonNullable<typeof scope.textbook>})}/><button disabled={loading||submitting||confirming||!scope.textbook?.trim()} onClick={()=>void load(true)}>Bắt đầu phiên theo phạm vi đã chọn</button>{session&&<p>Phiên hiện tại: lớp {session.config.grade||'chưa ghi nhận'} · {session.config.textbook||'chưa ghi nhận bộ sách'}</p>}</section>
+        <p className="cat-breadcrumb">Trang chủ / Cổng học sinh / Kiểm tra kiến thức</p>
         <div className="cat-heading">
-          <h2>Kiểm tra thích ứng</h2>
+          <h2>Kiểm tra kiến thức</h2>
           <p>Mỗi câu hỏi được lựa chọn phù hợp với năng lực hiện tại của bạn.</p>
         </div>
         {error && <div className="cat-feedback is-wrong" role="alert">
@@ -199,7 +195,7 @@ export default function CatExamPage({ onNavigate }: CatProps) {
                       }}>Nộp bài / Kết thúc bài</button>
                     </div>
                     <p className="cat-selection-note">Đáp án và giải thích được hiển thị sau khi kết thúc bài kiểm tra.</p>
-                  </> : !error && <p>Chưa có câu hỏi. Hãy thử tải lại phiên.</p>}
+                  </> : <p>Chưa có câu hỏi. Chọn phạm vi khác hoặc thử lại khi ngân hàng có câu hỏi đã duyệt.</p>}
                 {notice && <p className="cat-feedback" role="status">{notice}</p>}
               </div>
             </section>
@@ -253,10 +249,7 @@ export default function CatExamPage({ onNavigate }: CatProps) {
           </div>
         </section>
       </div>}
-      <footer className="cat-footer"><div>
-        <h2>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h2>
-        <p>Chương trình Lịch sử · 1945–1954 &amp; 1954–1975</p>
-      </div></footer>
+      <HistoryFooter/>
     </div>
   );
 }

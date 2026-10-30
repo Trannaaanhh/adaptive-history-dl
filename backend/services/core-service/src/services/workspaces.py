@@ -1,0 +1,48 @@
+"""Database-authoritative workspaces; selecting a header never grants a role."""
+from fastapi import Depends, Header, HTTPException
+from sqlalchemy import select
+from src.core.database import get_db
+from src.core.security import get_current_user
+from src.models.user import Classroom
+from src.models.school import StaffAssignment
+
+LABELS={'STUDENT':'Học sinh','SUBJECT_TEACHER':'Giáo viên bộ môn','HOMEROOM_TEACHER':'Giáo viên chủ nhiệm',
+        'HEAD_OF_DEPARTMENT':'Tổ trưởng chuyên môn','PARENT':'Phụ huynh','ADMIN':'Quản trị viên'}
+
+def scoped_classes(user_id,scope):
+    return select(StaffAssignment.classroom_id).join(Classroom,Classroom.id==StaffAssignment.classroom_id).where(
+        StaffAssignment.user_id==user_id,StaffAssignment.role_scope==scope,StaffAssignment.is_active.is_(True),
+        StaffAssignment.academic_year==Classroom.school_year)
+
+async def roles_for(db,user):
+    base='SUBJECT_TEACHER' if user.role=='TEACHER' else user.role
+    result=[{'code':base,'label':LABELS[base],'classrooms':[]}]
+    if user.role=='TEACHER':
+        rows=(await db.execute(select(StaffAssignment.role_scope,Classroom).join(Classroom,Classroom.id==StaffAssignment.classroom_id).where(
+            StaffAssignment.user_id==user.id,StaffAssignment.is_active.is_(True),StaffAssignment.academic_year==Classroom.school_year).order_by(Classroom.code))).all()
+        for scope,room in rows:
+            item=next((x for x in result if x['code']==scope),None)
+            if item is None:item={'code':scope,'label':LABELS[scope],'classrooms':[]};result.append(item)
+            item['classrooms'].append({'id':str(room.id),'name':room.name})
+    # Any verified adult identity can link a child, without another login.
+    if user.role in ('TEACHER','ADMIN'):result.append({'code':'PARENT','label':LABELS['PARENT'],'classrooms':[]})
+    return result
+
+async def validate_workspace(db,user,scope):
+    if not user.is_verified:raise HTTPException(403,'Xác thực email trước khi mở không gian làm việc')
+    if scope not in {r['code'] for r in await roles_for(db,user)}:
+        raise HTTPException(403,'Nhiệm vụ đã thay đổi hoặc chưa được phân công. Chọn lại không gian làm việc.')
+
+def workspace(scope):
+    async def dependency(user=Depends(get_current_user),db=Depends(get_db),active:str|None=Header(None,alias='X-Active-Role')):
+        await validate_workspace(db,user,scope)
+        if active and active!=scope:raise HTTPException(403,'Chuyển sang đúng không gian trước khi thực hiện')
+        return user
+    return dependency
+
+async def scoped_room(db,user,scope,classroom_id,lock=False):
+    statement=select(Classroom).where(Classroom.id==classroom_id,Classroom.id.in_(scoped_classes(user.id,scope)))
+    if lock:statement=statement.with_for_update()
+    room=await db.scalar(statement)
+    if room is None:raise HTTPException(404,'Lớp không thuộc nhiệm vụ hiện tại của bạn')
+    return room

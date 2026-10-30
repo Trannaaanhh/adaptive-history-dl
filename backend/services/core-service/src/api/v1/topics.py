@@ -1,4 +1,5 @@
 import logging
+from src.services.publication import available_question
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -8,8 +9,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.database import get_db
 from src.core.security import require_role, get_current_user
-from src.models.entities import HistoricalPeriod, HistoricalTopic, TopicRelation, User
+from src.models.entities import HistoricalPeriod, HistoricalTopic, TopicRelation, User, Question
 from src.models.assessment import StudentTopicMastery
+from src.services.recommendation_service import learning_path, load_learning_data
 from src.schemas.content_graph import (
     GraphEdge,
     GraphNode,
@@ -139,6 +141,8 @@ async def get_knowledge_graph(
 async def get_knowledge_graph_with_mastery(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    grade: int | None = None,
+    textbook: str | None = None,
 ):
     """
     Trả về cấu trúc cây tri thức kèm điểm mastery thực tế của học sinh đang đăng nhập
@@ -146,40 +150,26 @@ async def get_knowledge_graph_with_mastery(
     """
     base_graph = await build_graph(db)
 
-    mastery_rows = (await db.execute(
-        select(StudentTopicMastery).where(StudentTopicMastery.student_id == user.id)
-    )).scalars().all()
-
-    mastery_map = {str(row.topic_id): row for row in mastery_rows}
-
-    enriched_nodes = []
-    nodes_list = base_graph.get("nodes", []) if isinstance(base_graph, dict) else base_graph.nodes
-    edges_list = base_graph.get("edges", []) if isinstance(base_graph, dict) else base_graph.edges
-
-    enriched_nodes = []
-    for node in nodes_list:
-        node_id = str(node["id"] if isinstance(node, dict) else node.id)
-        node_code = node["code"] if isinstance(node, dict) else node.code
-        node_title = node["title"] if isinstance(node, dict) else node.title
-        node_period_id = str(node["period_id"] if isinstance(node, dict) else node.period_id)
-        node_coord_x = node["coordinate_x"] if isinstance(node, dict) else node.coordinate_x
-        node_coord_y = node["coordinate_y"] if isinstance(node, dict) else node.coordinate_y
-
-        m = mastery_map.get(node_id)
-        score = m.mastery_score if m else None
-        color = m.color_status if m else "GRAY"
-        enriched_nodes.append(GraphNode(
-            id=node_id,
-            code=node_code,
-            title=node_title,
-            period_id=node_period_id,
-            coordinate_x=node_coord_x,
-            coordinate_y=node_coord_y,
-            mastery_score=score,
-            color_status=color,
-        ))
-
-    return KnowledgeGraphResponse(nodes=enriched_nodes, edges=edges_list)
+    topics, edges, scores, rows = await load_learning_data(db, user.id)
+    try:
+        states, _ = learning_path(topics, edges, scores)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    enriched_nodes = [GraphNode(**node, mastery_score=scores.get(node['id']),
+                               mastery_updated_at=rows[node['id']].last_assessment_at if node['id'] in rows else None,
+                               **states[node['id']]) for node in base_graph['nodes']]
+    if grade is not None or textbook is not None:
+        from src.models.workflows import TeachingDocument, QuestionProvenance
+        if grade not in range(6,13) or not textbook or not textbook.strip() or len(textbook)>120:
+            raise HTTPException(422,'Chọn khối và bộ sách hợp lệ')
+        ids=set((await db.execute(select(TeachingDocument.topic_id).where(TeachingDocument.grade==grade,TeachingDocument.textbook==textbook,TeachingDocument.status=='PUBLISHED'))).scalars())
+        ids.update((await db.execute(select(Question.topic_id).join(QuestionProvenance).where(
+            QuestionProvenance.grade==grade,QuestionProvenance.textbook==textbook,
+            available_question()))).scalars())
+        enriched_nodes=[n for n in enriched_nodes if str(n.id) in {str(id) for id in ids}]
+        included={str(n.id) for n in enriched_nodes}
+        return KnowledgeGraphResponse(nodes=enriched_nodes,edges=[e for e in base_graph['edges'] if str(e['source']) in included and str(e['target']) in included])
+    return KnowledgeGraphResponse(nodes=enriched_nodes, edges=base_graph['edges'])
 
 
 @router.get("/periods", response_model=list[PeriodResponse])

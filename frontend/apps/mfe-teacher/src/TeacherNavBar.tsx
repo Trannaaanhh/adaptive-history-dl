@@ -14,6 +14,7 @@ const teacherNavItems: Array<[string, TeacherNavTab]> = [
   ['Báo cáo', 'report'],
   ['Sự kiện', 'drag'],
   ['Câu hỏi', 'questions'],
+  ['Nạp tài liệu', 'ai-assistant'],
   ['Lớp học', 'assignments'],
   ['Trợ lý AI', 'ai-assistant'],
   ['Tư liệu', 'media'],

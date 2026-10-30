@@ -4,7 +4,7 @@
  */
 import type { AuthTokens, AuthUser, HistoricalPeriod, KnowledgeGraphData, TopicDetail } from '@adaptive-history/shared-types';
 
-export const API_BASE_URL = import.meta.env.VITE_CORE_API_URL || 'http://localhost:8000';
+export const API_BASE_URL = (typeof window!=='undefined' && (window as any).__CORE_API_URL__) || import.meta.env.VITE_CORE_API_URL || 'http://localhost:8000';
 
 const ACCESS_TOKEN_KEY = 'ah_access_token';
 const REFRESH_TOKEN_KEY = 'ah_refresh_token';
@@ -38,13 +38,13 @@ export const tokenStorage = {
 };
 
 let isRefreshing = false;
-let refreshSubscribers: ((token: string) => void)[] = [];
+let refreshSubscribers: ((token: string|null) => void)[] = [];
 
-function subscribeTokenRefresh(cb: (token: string) => void) {
+function subscribeTokenRefresh(cb: (token: string|null) => void) {
   refreshSubscribers.push(cb);
 }
 
-function onRefreshed(token: string) {
+function onRefreshed(token: string|null) {
   refreshSubscribers.forEach(cb => cb(token));
   refreshSubscribers = [];
 }
@@ -60,6 +60,8 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
     headers.set('Content-Type', 'application/json');
   }
 
+  const workspace=localStorage.getItem('ah_workspace:'+tokenStorage.getUser()?.id);
+  if(workspace&&!headers.has('X-Active-Role'))headers.set('X-Active-Role',workspace);
   const token = tokenStorage.getAccessToken();
   if (token && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${token}`);
@@ -69,7 +71,7 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
   try {
     response = await fetch(url, { ...options, headers });
   } catch (err: any) {
-    throw new Error(`Không thể kết nối đến máy chủ Backend (:8000). Vui lòng kiểm tra Docker hoặc dịch vụ Core Service. (${err.message})`);
+    throw new Error('Không kết nối được dịch vụ. Hãy kiểm tra mạng và thử lại.');
   }
 
   // Bắt lỗi 401 Unauthorized để refresh token
@@ -95,15 +97,18 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
           } else {
             tokenStorage.clearSession();
             isRefreshing = false;
+            onRefreshed(null);
           }
         } catch {
           tokenStorage.clearSession();
           isRefreshing = false;
+          onRefreshed(null);
         }
       } else {
         // Đang refresh, chờ kết quả
-        return new Promise<T>((resolve) => {
+        return new Promise<T>((resolve,reject) => {
           subscribeTokenRefresh(async (newToken) => {
+            if(!newToken){reject(new Error("Phiên đăng nhập đã thay đổi. Hãy đăng nhập lại."));return;}
             headers.set('Authorization', `Bearer ${newToken}`);
             resolve(apiFetch<T>(endpoint, { ...options, headers }));
           });
@@ -131,7 +136,7 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
 // ==============================================================================
 
 export const authApi = {
-  register: (data: { username: string; email: string; password: string; full_name: string }) =>
+  register: (data: { username: string; email: string; password: string; full_name: string; requested_role?: "STUDENT"|"TEACHER"|"PARENT"; school_name?: string; introduction?: string }) =>
     apiFetch<{ success: boolean; message: string; email: string; expires_in_minutes: number }>('/api/v1/auth/register', {
       method: 'POST',
       body: JSON.stringify(data)

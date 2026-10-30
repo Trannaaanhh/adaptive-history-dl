@@ -1,3 +1,4 @@
+from src.services.document_studio import Book
 """Public CAT contract. Answer keys are available only in completed results."""
 from datetime import datetime
 from typing import Literal
@@ -14,6 +15,8 @@ class CATConfig(BaseModel):
     min_questions: int = Field(default=5, ge=1, le=100, strict=True)
     max_questions: int = Field(default=20, ge=1, le=100, strict=True)
     precision_threshold: float = Field(default=0.35, gt=0, le=3)
+    grade: int | None = Field(default=None, ge=6, le=12)
+    textbook: Book | None = None
 
     @model_validator(mode='after')
     def valid_limits(self):
@@ -23,6 +26,12 @@ class CATConfig(BaseModel):
 
 
 class StartCATRequest(CATConfig):
+    grade: int | None = Field(default=None, ge=6, le=12)
+    textbook: Book | None = None
+    @model_validator(mode='after')
+    def complete_context(self):
+        if (self.grade is None) != (self.textbook is None): raise ValueError('Chọn cả khối và bộ sách')
+        return self
     topic_id: str | None = Field(default=None, max_length=180)
     request_id: UUID | None = None
 

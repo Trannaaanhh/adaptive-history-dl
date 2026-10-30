@@ -17,6 +17,8 @@ class CATSession(Base):
     student_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     target_topic_id = Column(UUID(as_uuid=True), ForeignKey("historical_topics.id", ondelete="CASCADE"), nullable=True)
     session_type = Column(String(30), default="ADAPTIVE_TEST")
+    grade = Column(Integer, nullable=True)
+    textbook = Column(String(120), nullable=True)
     started_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     completed_at = Column(DateTime(timezone=True), nullable=True)
     initial_theta = Column(Float, default=0.0)

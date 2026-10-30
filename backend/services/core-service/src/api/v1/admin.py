@@ -58,6 +58,8 @@ async def update_user_role_and_permissions(
     # Không cho phép tự hạ quyền của chính mình nếu là admin duy nhất
     if user.id == current_admin.id and req.role != "ADMIN":
         raise HTTPException(status_code=400, detail="Không thể tự hạ quyền của tài khoản Admin đang đăng nhập")
+    if user.id == current_admin.id and req.status and req.status!='ACTIVE':
+        raise HTTPException(400,'Không thể tự khóa hoặc ngừng hoạt động tài khoản quản trị đang đăng nhập')
 
     user.role = req.role.upper()
     if req.permissions is not None:

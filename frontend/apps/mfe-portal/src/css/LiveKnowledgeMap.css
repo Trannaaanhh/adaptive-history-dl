@@ -1,0 +1,12 @@
+.workflow .knowledge-flow-node{box-sizing:border-box}
+.workflow .live-map-canvas .knowledge-map-canvas{height:100%;min-height:0;border:0;border-radius:0}
+.workflow .knowledge-flow-node--mastered{background:#e8f2e2}
+.workflow .knowledge-flow-node--review{background:#fff1cc}
+.workflow .knowledge-flow-node--reinforce{background:#fde5df}
+.workflow .knowledge-flow-node--locked{background:#e7e4df}
+.workflow .knowledge-flow-node--unassessed{background:#fffdf8;border-style:dashed;--node-status-color:#746a5f}
+.workflow .knowledge-flow-node small{position:absolute;left:12px;bottom:30px;max-width:210px;font-size:10px}
+.workflow .knowledge-map-canvas .react-flow__controls{border-radius:6px;gap:3px;padding:4px}
+.workflow .knowledge-map-canvas .react-flow__controls-button{display:grid;place-items:center;width:32px;height:32px;padding:0;margin:0;border-radius:4px;color:#302b24;background:#fffdf8;fill:currentColor}
+.workflow .knowledge-map-canvas .react-flow__controls-button:hover{background:#f4e4c9}
+.workflow .knowledge-map-canvas .react-flow__controls-button svg{display:block;width:14px;height:14px;max-width:14px;max-height:14px}

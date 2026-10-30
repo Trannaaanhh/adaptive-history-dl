@@ -25,7 +25,7 @@ body:has(.result-page) .page-body {
   min-height: 100vh;
   overflow: hidden;
   color: var(--result-ink);
-  background: #f7f0e4 var(--result-paper) center/cover fixed;
+  background: #f7f0e4 var(--result-paper) center top/cover;
   font-family: Roboto, Arial, sans-serif;
 }
 
@@ -152,9 +152,9 @@ body:has(.result-page) .page-body {
   position: relative;
   z-index: 1;
   width: min(1600px, 100%);
-  min-height: 1780px;
+  min-height: 0;
   margin: auto;
-  padding: 34px 45px 250px;
+  padding: 34px 45px 64px;
   box-shadow: 0 10px 18px 13px rgba(0, 0, 0, .12);
 }
 .result-breadcrumb {

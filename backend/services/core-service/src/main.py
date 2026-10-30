@@ -19,6 +19,7 @@ from src.api.v1.artifacts import router as artifacts_router
 from src.api.v1.questions import router as questions_router
 from src.api.v1.teacher import router as teacher_router
 from src.api.v1.student import router as student_router
+from src.api.v1.recommendation import router as recommendation_router
 from src.services.crud import ServiceError
 
 app = FastAPI(
@@ -53,6 +54,19 @@ app.include_router(artifacts_router, prefix=settings.API_V1_STR)
 app.include_router(questions_router, prefix=settings.API_V1_STR)
 app.include_router(teacher_router, prefix=settings.API_V1_STR)
 app.include_router(student_router, prefix=settings.API_V1_STR)
+app.include_router(recommendation_router, prefix=settings.API_V1_STR)
+from src.api.v1.document_studio import router as document_studio_router
+app.include_router(document_studio_router, prefix=settings.API_V1_STR)
+from src.api.v1.learning_library import router as learning_library_router
+from src.api.v1.workflow_admin import router as workflow_admin_router
+app.include_router(learning_library_router, prefix=settings.API_V1_STR)
+app.include_router(workflow_admin_router, prefix=settings.API_V1_STR)
+from src.api.v1.quiz_assignments import router as quiz_assignments_router
+app.include_router(quiz_assignments_router, prefix=settings.API_V1_STR)
+from src.api.v1.quiz_battles import router as quiz_battles_router
+app.include_router(quiz_battles_router, prefix=settings.API_V1_STR)
+from src.api.v1.campaigns import router as campaigns_router
+app.include_router(campaigns_router, prefix=settings.API_V1_STR)
 
 
 @app.exception_handler(ServiceError)
@@ -85,3 +99,13 @@ async def readiness():
         checks['redis'] = False
     ready = all(checks.values())
     return JSONResponse({'status': 'READY' if ready else 'NOT_READY', 'checks': checks}, status_code=200 if ready else 503)
+
+from src.api.v1.school import router as school_router
+app.include_router(school_router,prefix=settings.API_V1_STR)
+from src.api.v1.workspaces import router as workspaces_router
+app.include_router(workspaces_router,prefix=settings.API_V1_STR)
+
+from src.api.v1.catalog import router as catalog_router
+from src.api.v1.role_permissions import router as permissions_router
+app.include_router(catalog_router,prefix=settings.API_V1_STR)
+app.include_router(permissions_router,prefix=settings.API_V1_STR)

@@ -19,7 +19,8 @@ def ensure_v1(session: CATSession):
 
 def session_config(session: CATSession) -> CATConfig:
     return CATConfig(irt_model=session.irt_model, min_questions=session.min_questions,
-                     max_questions=session.max_questions, precision_threshold=session.precision_threshold)
+                     max_questions=session.max_questions, precision_threshold=session.precision_threshold,
+                     grade=session.grade,textbook=session.textbook)
 
 
 def public_question(snapshot: dict | None):
@@ -64,8 +65,11 @@ async def owned_session(db, session_id: UUID, user_id: UUID, lock=False):
     return session
 
 
-async def candidates(db, topic_id, answered_ids, model):
-    statement = select(Question).options(selectinload(Question.options), selectinload(Question.topic)).where(Question.is_active.is_(True))
+async def candidates(db, topic_id, answered_ids, model, grade=None, textbook=None):
+    statement = select(Question).options(selectinload(Question.options), selectinload(Question.topic)).where(available_question())
+    if grade is not None:
+        from src.models.workflows import QuestionProvenance
+        statement = statement.join(QuestionProvenance).where(QuestionProvenance.grade==grade,QuestionProvenance.textbook==textbook)
     if topic_id is not None:
         statement = statement.where(Question.topic_id == topic_id)
     if answered_ids:
@@ -113,3 +117,4 @@ def calculation_payload(session, history, bank):
                                 'irt_b': item['irt_parameters']['b'], 'irt_c': item['irt_parameters']['c']}
                                for question_id, item in bank.items()],
     }
+from src.services.publication import available_question

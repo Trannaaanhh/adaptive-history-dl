@@ -16,7 +16,7 @@
      - [Module S2: Bài kiểm tra Tự co giãn Độ khó theo Sức học (CAT)](#module-s2-bài-kiểm-tra-tự-co-giãn-độ-khó-theo-sức-học-cat)
      - [Module S3: Đơn thuốc Ôn tập Siêu tốc 3 phút Khắc phục Lỗ hổng](#module-s3-đơn-thuốc-ôn-tập-siêu-tốc-3-phút-khắc-phục-lỗ-hổng)
      - [Module S4: Mở Camera Quét ảnh Tư liệu & Nghe Thuyết minh](#module-s4-mở-camera-quét-ảnh-tư-liệu--nghe-thuyết-minh)
-     - [Module S5: Trợ lý Chatbot & Nhập vai Nhân vật Lịch sử (Text & Voice AI)](#module-s5-trợ-lý-chatbot--nhập-vai-nhân-vật-lịch-sử-text--voice-ai)
+     - [Module S5: Trợ lý Gia sư AI Lịch sử Thông minh (Text & Voice AI)](#415-module-s5-trợ-lý-gia-sư-ai-lịch-sử-thông-minh-text--voice-ai)
    - [4.2. PHÂN HỆ 2: DÀNH CHO GIÁO VIÊN (TEACHER)](#42-phân-hệ-2-dành-cho-giáo-viên-teacher)
      - [Module T1: Xây dựng Cây sự kiện Lịch sử & Nối sự kiện Nhân quả](#module-t1-xây-dựng-cây-sự-kiện-lịch-sử--nối-sự-kiện-nhân-quả)
      - [Module T2: Quản lý Ngân hàng Câu hỏi Trắc nghiệm Phân hóa Độ khó](#module-t2-quản-lý-ngân-hàng-câu-hỏi-trắc-nghiệm-phân-hóa-độ-khó)
@@ -86,7 +86,7 @@ Môn Lịch sử Việt Nam có khối lượng kiến thức rất lớn với 
 
 ### 3.1. Các Tác nhân Hệ thống (System Actors)
 Hệ thống chỉ bao gồm **3 tác nhân con người (Actors)** tham gia tương tác trực tiếp:
-1. **Học sinh (Student):** Người học chính – xem bản đồ bài học, làm bài kiểm tra thích ứng, quét ảnh qua camera, nhận gợi ý ôn tập và trò chuyện/nói chuyện cùng nhân vật lịch sử.
+1. **Học sinh (Student):** Người học chính – xem bản đồ bài học, làm bài kiểm tra thích ứng, quét ảnh qua camera, nhận gợi ý ôn tập và tương tác/nói chuyện cùng Trợ lý Gia sư AI Lịch sử.
 2. **Giáo viên (Teacher):** Người phụ trách sư phạm – biên soạn nội dung, nối các mốc lịch sử, quản lý câu hỏi trắc nghiệm, theo dõi độ hiểu bài của lớp, yêu cầu AI lập lộ trình và tạo đề thi tự động, kèm công tắc bật/tắt chatbot cho học sinh.
 3. **Quản trị viên (Admin):** Người quản lý kỹ thuật – cấp tài khoản, phân quyền, kiểm tra máy chủ và giám sát toàn bộ hệ thống.
 
@@ -126,7 +126,7 @@ flowchart TD
 
         subgraph Group_AI ["4. Quét Ảnh Camera & Trợ lý Chatbot AI (Text & Voice)"]
             UC_VisualRAG["Mở Camera quét ảnh tư liệu Lịch sử"]
-            UC_Roleplay["Trò chuyện & Nói chuyện Micro cùng Nhân vật Lịch sử (Text & Voice)"]
+            UC_AITutor["Trò chuyện & Nói chuyện Micro cùng Trợ lý Gia sư AI Lịch sử (Text & Voice)"]
             UC_GenRoadmap["Giáo viên yêu cầu AI lập Lộ trình & Soạn đề thi tự động"]
             UC_PublishExam["1-Click Giao đề thi & lộ trình tới học sinh yếu"]
             UC_ToggleChat["Giáo viên Bật / Tắt quyền dùng Chatbot của Học sinh"]
@@ -142,7 +142,7 @@ flowchart TD
     Student --> UC_TakeCAT
     Student --> UC_Recommend
     Student --> UC_VisualRAG
-    Student --> UC_Roleplay
+    Student --> UC_AITutor
 
     %% Tương tác của Giáo viên
     Teacher --> UC_Auth
@@ -150,7 +150,7 @@ flowchart TD
     Teacher --> UC_ManageGraph
     Teacher --> UC_ManageQuestions
     Teacher --> UC_ViewReport
-    Teacher --> UC_Roleplay
+    Teacher --> UC_AITutor
     Teacher --> UC_GenRoadmap
     Teacher --> UC_PublishExam
     Teacher --> UC_ToggleChat
@@ -340,19 +340,19 @@ flowchart LR
 
 ---
 
-#### 4.1.5. Module S5: Trợ lý Chatbot & Nhập vai Nhân vật Lịch sử (Text & Voice AI)
+#### 4.1.5. Module S5: Trợ lý Gia sư AI Lịch sử Thông minh (Text & Voice AI)
 
 ##### A. Sơ đồ Chức năng
 ```mermaid
 flowchart LR
     Student(["👤 Học sinh"])
 
-    subgraph Mod_S5 ["Phân hệ Học sinh: Chatbot & Nhập vai AI"]
+    subgraph Mod_S5 ["Phân hệ Học sinh: Trợ lý Gia sư AI Lịch sử"]
         UC_S5_1["Nhận gợi ý học tập cá nhân hóa từ Gia sư AI"]
-        UC_S5_2["Trò chuyện bằng văn bản gõ phím (Text Chat)"]
+        UC_S5_2["Trò chuyện hỏi đáp bằng văn bản gõ phím (Text Chat)"]
         UC_S5_3["Bấm giữ Micro nói chuyện trực tiếp bằng giọng nói (Voice AI)"]
-        UC_S5_4["Lắng nghe AI phát giọng đọc truyền cảm của nhân vật"]
-        UC_S5_5["Chọn và phỏng vấn nhập vai nhân vật lịch sử"]
+        UC_S5_4["Lắng nghe AI phát giọng đọc giải thích sư phạm truyền cảm"]
+        UC_S5_5["Giải đáp thắc mắc chuyên sâu & hướng dẫn phương pháp ghi nhớ"]
         UC_S5_6["Lưu lại nội dung đối thoại ý nghĩa vào Sổ tay học tập"]
     end
 
@@ -364,20 +364,20 @@ flowchart LR
     Student --> UC_S5_6
 ```
 
-##### B. Mô tả chi tiết cách hoạt động: `Học sinh đàm thoại và nhập vai nhân vật lịch sử (UC_S5_2 -> UC_S5_5)`
+##### B. Mô tả chi tiết cách hoạt động: `Học sinh tương tác và hỏi đáp cùng Gia sư AI (UC_S5_2 -> UC_S5_5)`
 - **Người thực hiện:** Học sinh (Student) - khi tính năng được Giáo viên bật mở.
-- **Mục đích:** Thấu hiểu sâu sắc tư duy quân sự, bối cảnh lịch sử và tinh thần quật cường của tiền nhân qua tương tác hai chiều.
-- **Điều kiện bắt đầu:** Giáo viên đang bật quyền sử dụng Chatbot cho lớp học.
+- **Mục đích:** Thấu hiểu sâu sắc nguyên nhân, diễn biến, ý nghĩa lịch sử và phương pháp tư duy bài học qua tương tác hai chiều chuẩn mực sư phạm.
+- **Điều kiện bắt đầu:** Giáo viên đang bật quyền sử dụng Trợ lý AI cho lớp học.
 - **Các bước diễn ra:**
-  - **Bước 1:** Học sinh mở cửa sổ "Gia sư Lịch sử & Nhập vai Nhân vật".
-  - **Bước 2:** Học sinh chọn nhân vật muốn đàm đạo: *Đại tướng Võ Nguyên Giáp*.
+  - **Bước 1:** Học sinh mở cửa sổ "Trợ lý Gia sư AI Lịch sử".
+  - **Bước 2:** Hệ thống tự động đồng bộ kết quả chẩn đoán DKT từ mô hình `best_model.pt` (ví dụ: phát hiện học sinh đang nắm yếu phần *Chiến dịch Điện Biên Phủ 1954*).
   - **Bước 3:** Học sinh lựa chọn hình thức trao đổi phù hợp với hoàn cảnh:
-    - *Cách 1 (Gõ chữ):* Học sinh soạn tin nhắn văn bản khi đang ở môi trường yên tĩnh.
-    - *Cách 2 (Giọng nói qua Micro):* Học sinh bấm giữ biểu tượng Micro và nói bằng tiếng Việt tự nhiên: *"Thưa Bác, vì sao Bác lại quyết định chuyển từ Đánh nhanh thắng nhanh sang Đánh chắc tiến chắc ạ?"*.
-  - **Bước 4:** Hệ thống nhận diện giọng nói, kiểm tra dữ liệu lịch sử chuẩn và đóng vai Đại tướng Võ Nguyên Giáp để hồi đáp với lời văn điềm đạm, trang nghiêm, phân tích rõ lý do kéo pháo ra ngoài để bảo toàn lực lượng và chắc thắng mới đánh.
-  - **Bước 5:** Hệ thống đồng thời phát giọng đọc trầm ấm (Voice AI) tương ứng với phong thái nhân vật để học sinh vừa đọc vừa nghe.
-  - **Bước 6:** Học sinh nhấn nút "Lưu vào Sổ tay học tập" để lưu lại đoạn hỏi đáp quý giá làm tài liệu tham khảo cho bài thi.
-- **Kết quả đạt được:** Học sinh khắc sâu kiến thức lịch sử thông qua trải nghiệm nhập vai tương tác chân thực.
+    - *Cách 1 (Gõ chữ):* Học sinh soạn câu hỏi văn bản khi đang ở môi trường yên tĩnh.
+    - *Cách 2 (Giọng nói qua Micro):* Học sinh bấm giữ biểu tượng Micro và nói bằng tiếng Việt tự nhiên: *"Tại sao trong Chiến dịch Điện Biên Phủ, Đại tướng Võ Nguyên Giáp lại quyết định chuyển phương châm từ Đánh nhanh thắng nhanh sang Đánh chắc tiến chắc?"*.
+  - **Bước 4:** Trình duyệt nhận diện giọng nói (Web Speech API), gửi câu hỏi kèm dữ liệu trích dẫn SGK chuẩn lên AI Engine. Mô hình Gemini 2.0 Flash phân tích và hồi đáp với văn phong sư phạm ân cần, mạch lạc: phân tích rõ thế trận, tương quan lực lượng và ý nghĩa quyết định lịch sử.
+  - **Bước 5:** Hệ thống đồng thời phát giọng đọc tiếng Việt rõ ràng, truyền cảm (TTS) để học sinh vừa đọc vừa nghe.
+  - **Bước 6:** Học sinh nhấn nút "Lưu vào Sổ tay học tập" để lưu lại đoạn giải thích quan trọng làm tài liệu ôn tập trước kỳ thi.
+- **Kết quả đạt được:** Học sinh hiểu sâu bản chất lịch sử, lấp đầy lỗ hổng kiến thức mà không gặp rủi ro bịa đặt hay sai lệch dữ kiện.
 
 ---
 
@@ -576,7 +576,7 @@ flowchart LR
   - **Bước 2:** Hệ thống tự động đẩy thông báo và bài thi đến đúng tài khoản của những học sinh đang bị điểm Đỏ/Vàng ở bài học đó (không làm phiền những học sinh đã nắm vững bài).
   - **Bước 3:** Giáo viên thiết lập hạn nộp bài: Trước 22h ngày Chủ Nhật.
   - **Bước 4:** Trong giờ làm bài kiểm tra tập trung trên lớp, giáo viên chủ động gạt công tắc: **"TẮT Chatbot toàn lớp"** để học sinh tự làm bài nghiêm túc, tránh gian lận.
-  - **Bước 5:** Sau giờ kiểm tra hoặc trong tiết thảo luận tự do, giáo viên gạt công tắc: **"BẬT Chatbot & Nhập vai"** để học sinh hào hứng phỏng vấn các nhân vật lịch sử.
+  - **Bước 5:** Sau giờ kiểm tra hoặc trong tiết học/tự ôn tập, giáo viên gạt công tắc: **"BẬT Trợ lý Gia sư AI"** để học sinh thoải mái hỏi đáp, giải thích bài học cùng AI.
 - **Kết quả đạt được:** Tối ưu hóa việc phân công bài tập và quản lý lớp học kỷ luật, hiệu quả.
 
 ---
@@ -718,6 +718,23 @@ Bảng tổng kết quyền hạn cụ thể của 3 nhóm người dùng đối
 
 Tài liệu Đặc tả Yêu cầu (SRS) này đã mô tả toàn bộ hệ thống bằng ngôn ngữ tự nhiên, trong sáng và dễ hiểu:
 1. **Rõ ràng vai trò:** Xác định chính xác học sinh được làm gì, thầy cô được làm gì và quản trị viên quản lý ra sao.
-2. **Trực quan sinh động:** Thể hiện rõ nét các điểm nhấn công nghệ như Cây tri thức đổi màu, Bài kiểm tra tự chỉnh độ khó, Mở camera quét ảnh lịch sử và Trò chuyện cùng nhân vật lịch sử.
+2. **Trực quan sinh động:** Thể hiện rõ nét các điểm nhấn công nghệ như Cây tri thức đổi màu, Bài kiểm tra tự chỉnh độ khó, Mở camera quét ảnh lịch sử và Tương tác cùng Trợ lý Gia sư AI Lịch sử.
 
 Tài liệu này hoàn toàn sẵn sàng làm nền tảng vững chắc để chuyển tiếp sang **Tuần 2: Thiết kế Cơ sở Dữ liệu & Sơ đồ Luồng hoạt động chi tiết**.
+
+
+## Phụ lục vận hành trường lớp — Đợt 1 (30/10/2026)
+
+Đợt hiện tại vẫn có ba nhóm tác nhân đã triển khai: Học sinh, Giáo viên, Quản trị viên. AI là dịch vụ xử lý nội bộ. Các vai trò GVCN, tổ trưởng và phụ huynh được dành cho đợt mở rộng tiếp theo.
+
+| Use case bổ sung | Tác nhân | Kết quả |
+|---|---|---|
+| SCH-01 Xin quyền giáo viên | Người đăng ký, Quản trị viên | Xác thực email, gửi thông tin, xét duyệt; chưa duyệt không được vào nghiệp vụ giáo viên |
+| SCH-02 Xin tham gia lớp | Học sinh, Giáo viên/Quản trị viên | Nhập mã, xem trước, gửi yêu cầu và chấp nhận trước khi trở thành thành viên |
+| SCH-03 Phân công giảng dạy | Quản trị viên | Giáo viên phụ trách theo lớp/môn/năm học; thu hồi phân công chặn quyền ở request tiếp theo |
+| SCH-04 Chuẩn bị và duyệt học liệu | Giáo viên, Quản trị viên | Nạp nguồn, kiểm tra bản thảo, xác minh nguồn/quyền sử dụng trước khi phát hành |
+| SCH-05 Giao và nộp bài | Giáo viên, Học sinh | Chọn người nhận, xem trước/xác nhận, nộp/chấm và xem kết quả theo lớp |
+
+Kiểm tra đầu vào là gợi ý, không chặn việc học. Điểm bài tập được phân biệt với mức độ nắm bài thử nghiệm từ CAT. Tổ trưởng ở đợt sau chỉ là cấp duyệt bắt buộc đối với ngân hàng/đề dùng chung; không bổ sung cấp chờ cho mọi bài riêng của lớp.
+
+Chi tiết: [hướng dẫn sử dụng](HUONG_DAN_SU_DUNG_TRUONG_LOP.md), [biên bản kiểm thử](BIEN_BAN_NGHIEP_VU_TRUONG_LOP_DOT_1.md).

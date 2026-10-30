@@ -1,4 +1,12 @@
 import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+_env_file = Path(__file__).resolve().parents[5] / '.env'
+if _env_file.exists():
+    load_dotenv(_env_file)
+else:
+    load_dotenv()
 from pydantic_settings import BaseSettings
 from pydantic import Field
 from typing import List
@@ -46,6 +54,7 @@ class Settings(BaseSettings):
     
     # AI Engine URL
     AI_ENGINE_URL: str = os.getenv("AI_ENGINE_URL", "http://localhost:8001")
+    STUDIO_INTERNAL_TOKEN: str = os.getenv("STUDIO_INTERNAL_TOKEN", "")
     CAT_AI_TIMEOUT_SECONDS: float = Field(default=5.0, gt=0, le=30)
     CAT_AI_RETRIES: int = Field(default=1, ge=0, le=2)
     

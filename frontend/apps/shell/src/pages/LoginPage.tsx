@@ -1,3 +1,4 @@
+import {HistoryMasthead} from '../components/HistoryChrome';
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import { ArrowRight, ChevronRight, ShieldAlert, CheckCircle, UserCheck } from 'lucide-react';
 import type { UserRole } from '@adaptive-history/shared-types';
@@ -42,16 +43,8 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
   });
   const [loading, setLoading] = useState(false);
 
-  // Form states - Tự động điền tài khoản mẫu phù hợp với targetRole nếu có
-  const [usernameInput, setUsernameInput] = useState(() => {
-    if (targetRole === 'TEACHER') return 'giaovien1';
-    if (targetRole === 'ADMIN') return 'admin';
-    return '';
-  });
-  const [passwordInput, setPasswordInput] = useState(() => {
-    if (targetRole === 'TEACHER' || targetRole === 'ADMIN') return 'Password@123';
-    return '';
-  });
+  const [usernameInput,setUsernameInput]=useState('');
+  const [passwordInput,setPasswordInput]=useState('');
 
   const navigate = (target: string) => {
     setMenuOpen(false);
@@ -78,7 +71,7 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
       });
 
       tokenStorage.saveSession(tokens);
-      setLoginNotice({ text: `Đăng nhập thành công! Đang chuyển hướng vào Cổng ${tokens.user.role}...`, isError: false });
+      setLoginNotice({ text: 'Đăng nhập thành công. Đang mở việc cần làm của bạn…', isError: false });
 
       setTimeout(() => {
         onOpenPortal(tokens.user.role);
@@ -90,28 +83,12 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
     }
   };
 
-  // Nạp tài khoản mẫu kiểm thử
-  const fillSampleAccount = (user: string, pass: string) => {
-    setUsernameInput(user);
-    setPasswordInput(pass);
-    setLoginNotice({ text: `Đã điền tài khoản mẫu: ${user}`, isError: false });
-  };
-
   return (
     <div className="history-home login-page" style={{ '--paper-image': `url(${paper})`, '--pattern-image': `url(${pattern})` } as CSSProperties}>
       <div className="history-home__ornament history-home__ornament--left" aria-hidden="true" />
       <div className="history-home__ornament history-home__ornament--right" aria-hidden="true" />
       
-      <header className="history-masthead">
-        <img className="history-masthead__statue" src={monument} alt="Tượng đài lịch sử" />
-        <img className="history-masthead__motif" src={historyMotif} alt="" />
-        <img className="history-masthead__drum" src={drum} alt="Họa tiết trống đồng" />
-        <div className="history-masthead__inner">
-          <p className="history-masthead__eyebrow">CỔNG HỌC TẬP THÍCH ỨNG • LỊCH SỬ VIỆT NAM</p>
-          <h1>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h1>
-          <p className="history-masthead__tagline">Hiểu quá khứ • Kết nối tri thức • Vững bước tương lai</p>
-        </div>
-      </header>
+      <HistoryMasthead/>
 
       <nav className={`history-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng chính">
         <button className="history-nav__toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label={menuOpen ? 'Đóng điều hướng' : 'Mở điều hướng'}>
@@ -145,7 +122,7 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
                       type="text"
                       name="username"
                       autoComplete="username"
-                      placeholder="hocsinh1@ptit.edu.vn"
+                      placeholder="Email hoặc tên đăng nhập của bạn"
                       value={usernameInput}
                       onChange={e => setUsernameInput(e.target.value)}
                       required
@@ -164,9 +141,7 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
                     />
                   </label>
 
-                  <label className="login-form__remember">
-                    <input type="checkbox" name="remember" defaultChecked /> Ghi nhớ đăng nhập trên thiết bị này
-                  </label>
+                  <p className="login-form__remember">Hãy đăng xuất sau khi sử dụng máy dùng chung.</p>
 
                   <div className="login-form__actions">
                     <button className="history-button history-button--solid" type="submit" disabled={loading}>
@@ -208,52 +183,9 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
                     </div>
                   )}
 
-                  {/* Seeded Accounts Quick Selection */}
-                  <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px dashed #d1c7bc' }}>
-                    <p style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 700, color: '#7c1c1c' }}>
-                      ⚡ Tài khoản mẫu kiểm thử nhanh (Seeded in PostgreSQL):
-                    </p>
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                      <button
-                        type="button"
-                        onClick={() => fillSampleAccount('hocsinh1', 'Password@123')}
-                        style={{ padding: '4px 8px', fontSize: 11, borderRadius: 6, border: '1px solid #b84037', background: '#fff', cursor: 'pointer', color: '#7c1c1c' }}
-                      >
-                        🎓 Học sinh (hocsinh1)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => fillSampleAccount('giaovien1', 'Password@123')}
-                        style={{ padding: '4px 8px', fontSize: 11, borderRadius: 6, border: '1px solid #b84037', background: '#fff', cursor: 'pointer', color: '#7c1c1c' }}
-                      >
-                        👩‍🏫 Giáo viên (giaovien1)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => fillSampleAccount('admin', 'Password@123')}
-                        style={{ padding: '4px 8px', fontSize: 11, borderRadius: 6, border: '1px solid #b84037', background: '#fff', cursor: 'pointer', color: '#7c1c1c' }}
-                      >
-                        🛡️ Quản trị viên (admin)
-                      </button>
-                    </div>
-                  </div>
                 </form>
 
-                <div className="login-role-guide">
-                  <h3>Tài khoản mẫu theo vai trò (Bấm để điền)</h3>
-                  <button type="button" onClick={() => fillSampleAccount('hocsinh1', 'Password@123')}>
-                    <strong>🎓 Học sinh (hocsinh1)</strong>
-                    <span>→ Điền tài khoản • Bản đồ DAG, bài tập thích ứng CAT</span>
-                  </button>
-                  <button type="button" onClick={() => fillSampleAccount('giaovien1', 'Password@123')}>
-                    <strong>👩‍🏫 Giáo viên (giaovien1)</strong>
-                    <span>→ Điền tài khoản • Tổng quan lớp, ngân hàng đề IRT</span>
-                  </button>
-                  <button type="button" onClick={() => fillSampleAccount('admin', 'Password@123')}>
-                    <strong>🛡️ Quản trị viên (admin)</strong>
-                    <span>→ Điền tài khoản • Quản lý tài khoản, RBAC, Audit Logs</span>
-                  </button>
-                </div>
+                <div className="login-role-guide"><h3>Không gian theo vai trò</h3><p>Học sinh: học liệu đã duyệt, CAT và sổ tay cá nhân.</p><p>Giáo viên: nạp tài liệu, soạn câu hỏi và giao bài.</p><p>Quản trị viên: duyệt nguồn, phân công lớp và quản lý tài khoản.</p></div>
               </div>
             </SectionPanel>
           </div>
@@ -262,9 +194,6 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
             <SectionPanel title="Truy cập nhanh" className="quick-access">
               <div className="quick-access__links">
                 <button onClick={() => onNavigateHome('curriculum')}>Chương trình Lịch sử <ChevronRight size={15} /></button>
-                <button type="button" onClick={() => fillSampleAccount('hocsinh1', 'Password@123')}>Cổng học sinh (Điền mẫu) <ChevronRight size={15} /></button>
-                <button type="button" onClick={() => fillSampleAccount('giaovien1', 'Password@123')}>Cổng giáo viên (Điền mẫu) <ChevronRight size={15} /></button>
-                <button type="button" onClick={() => fillSampleAccount('admin', 'Password@123')}>Cổng quản trị (Điền mẫu) <ChevronRight size={15} /></button>
                 <button onClick={() => onNavigateHome('guide')}>Hướng dẫn sử dụng <ChevronRight size={15} /></button>
               </div>
             </SectionPanel>

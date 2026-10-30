@@ -9,6 +9,7 @@ from src.core.database import Base
 
 class Question(Base):
     __tablename__ = "questions"
+    usage_scope = Column(String(24), nullable=False, default='CLASS_PRIVATE', server_default='LEGACY')
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     topic_id = Column(UUID(as_uuid=True), ForeignKey("historical_topics.id", ondelete="CASCADE"), nullable=False)
@@ -22,6 +23,9 @@ class Question(Base):
     explanation = Column(Text, nullable=True)
     source_reference = Column(String(255), nullable=True)
     is_active = Column(Boolean, default=True)
+    # Existing/seeded questions require a deliberate review before student use.
+    review_status = Column(String(24), nullable=False, default='PENDING', server_default='PENDING')
+    created_by = Column(UUID(as_uuid=True), ForeignKey('users.id'), nullable=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     topic = relationship("HistoricalTopic", back_populates="questions")

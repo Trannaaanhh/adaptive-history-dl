@@ -1,11 +1,17 @@
 # HỆ THỐNG HỌC TẬP THÍCH ỨNG MÔN LỊCH SỬ VIỆT NAM (ADAPTIVE HISTORY DL)
 
+> **Đợt 2 — 30/10/2026:** đã triển khai không gian GVCN, tổ trưởng và phụ huynh; phân công, liên kết gia đình và thẩm định đề dùng chung. [Hướng dẫn sử dụng](docs/HUONG_DAN_SU_DUNG_TRUONG_LOP_DOT_2.md) · [Biên bản kiểm thử](docs/BIEN_BAN_NGHIEP_VU_TRUONG_LOP_DOT_2.md).
+
+> **Cập nhật 30/10/2026:** đã triển khai và kiểm thử luồng tài liệu → Gemini thật → duyệt nguồn → giao/nộp bài, cùng CAT → Celery → mastery/bản đồ/heatmap trên Docker local. Database chính hiện có 20 câu seed đang chờ duyệt và chưa có tài liệu đã xuất bản. Xem [biên bản và cách bắt đầu bằng dữ liệu thật](docs/BIEN_BAN_LUONG_THAT_2026_10_30.md). Mô hình KT tiếp tục mang nhãn thử nghiệm.
+
 > **ĐỒ ÁN TỐT NGHIỆP KỸ SƯ CÔNG NGHỆ THÔNG TIN - HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG (PTIT)**  
 > **Đề tài:** *Xây dựng hệ thống học tập thích ứng môn Lịch sử Việt Nam sử dụng mô hình học sâu và kiến trúc phân tán Microservices/Micro-frontends để đánh giá quá trình học*
 
 ---
 
 ## 📌 1. TỔNG QUAN ĐỀ TÀI
+
+Dependency npm đã được vá ngày 30/10/2026; audit registry chính thức báo **0 lỗ hổng**, build và hồi quy Module Federation đạt. Chi tiết phiên bản và bằng chứng: [biên bản dependency](docs/VA_DEPENDENCY_2026_10_30.md).
 
 Môn Lịch sử Việt Nam có khối lượng sự kiện và mối liên hệ nhân quả rất phong phú. Các nền tảng học trực tuyến hiện tại thường mang tính chất web tĩnh, kiểm tra cố định và không đo lường được mức độ hiểu bài thực chất.
 
@@ -82,7 +88,7 @@ docker compose up -d --build
 - **API Swagger Core:** [http://localhost:8000/api/v1/docs](http://localhost:8000/api/v1/docs)
 - **AI Engine Swagger:** [http://localhost:8001/docs](http://localhost:8001/docs)
 
-Database được xuất ra máy ở `localhost:5433`. Core chạy Alembic đến `0005_interaction_encoding` khi khởi động; seed là bước riêng, không tự ghi đè dữ liệu hiện có:
+Database được xuất ra máy ở `localhost:5433`. Core chạy Alembic đến `0010_session_revocation` khi khởi động; seed là bước riêng, không tự ghi đè dữ liệu hiện có. Docker không tự mount SQL seed vào database mới. Xem [biên bản luồng thật](docs/BIEN_BAN_LUONG_THAT_2026_10_30.md) và [lịch sử gỡ demo runtime](docs/GO_DU_LIEU_DEMO_RUNTIME.md) để biết các chức năng lấy API thật và những phần chưa tích hợp:
 
 ```bash
 python backend/scripts/seed_database.py --validate
@@ -92,13 +98,26 @@ docker compose exec core-service python /workspace/backend/scripts/seed_database
 
 Hiện JSON seed có 2 thời kỳ, 16 chủ đề, 15 cạnh DAG, **20 câu/80 phương án, 4 hiện vật, 4 nhân vật**. Chế độ `--release` chưa đạt vì thiếu nguồn URL cho câu hỏi và chưa đủ 120 câu. Tham số IRT trong seed là giá trị khởi tạo, chưa hiệu chỉnh từ dữ liệu học sinh. Không dùng mật khẩu demo trong tài liệu cũ làm bằng chứng đăng nhập; cần xác minh từng tài khoản trên database đang chạy.
 
-Checkpoint baseline `best_history_kt_model.pt` có validation AUC `0.710632` và accuracy `0.696397`; chưa có test set độc lập hoặc checkpoint cải tiến đạt AUC `0.75`. Mã huấn luyện Kaggle v2 và điều kiện dữ liệu đầu vào ở [training/README.md](backend/services/ai-engine/training/README.md). Trạng thái đã kiểm chứng và các điều kiện còn thiếu nằm trong [biên bản nghiệm thu](docs/BIEN_BAN_NGHIEM_THU_TUAN_3_6.md) và [báo cáo Tuần 6](docs/TUAN_6_BAO_CAO_NGHIEM_THU_DEEP_LEARNING_DKT.md).
+AI Engine hiện mặc định nạp `weights/best_model.pt` theo lựa chọn của tác giả. Docker đã kiểm chứng `/ready`, `/kt/model-info`, `/predict-mastery` và phép đo 1.000 yêu cầu với 50 tương tác: p95 `8,079 ms`, không yêu cầu nào đạt `200 ms` (đo HTTP loopback trong container). Đây là checkpoint thử nghiệm **không dùng Junyi**, test AUC `0,695943`, nguồn dữ liệu Lịch sử `unverified`; vì vậy Tuần 6 chưa đạt ngưỡng AUC `0,75` hoặc nghiệm thu dữ liệu. Checkpoint baseline gốc `best_history_kt_model.pt` có validation AUC `0,710632` và accuracy `0,696397`, hiện không có trong working tree. Mã huấn luyện Kaggle và điều kiện dữ liệu đầu vào ở [training/README.md](backend/services/ai-engine/training/README.md). Chi tiết kiểm chứng ở [biên bản nghiệm thu](docs/BIEN_BAN_NGHIEM_THU_TUAN_3_6.md), [báo cáo Tuần 6](docs/TUAN_6_BAO_CAO_NGHIEM_THU_DEEP_LEARNING_DKT.md) và [benchmark JSON](docs/benchmark_mastery_week6.json).
 
 ---
 
 ## 🛠️ 6. CÔNG NGHỆ CHÍNH
 
+Tuần 7 đã bổ sung API lộ trình cá nhân, tự cập nhật bản đồ sau CAT, gói ôn theo chủ đề và heatmap 16 chủ đề theo lớp giáo viên. Giao diện hiển thị rõ mô hình thử nghiệm. Xem [biên bản Tuần 7 và ảnh nghiệm thu](docs/TUAN_7_GOI_Y_HOC_TAP_THICH_UNG.md), [kết quả API](docs/week7-api-results.json) và [14 kiểm tra trình duyệt](docs/week7-browser-results.json).
+
 - **Frontend:** Micro-frontends (Vite Module Federation), React, React Flow, Zustand, Vanilla CSS / Tailwind.
 - **Backend Core:** Python FastAPI, SQLAlchemy, Alembic, PostgreSQL, Redis, Celery.
 - **Deep Learning & AI:** PyTorch (SAKT + GKT Knowledge Tracing) và Item Response Theory (IRT). Quét ảnh, nhập vai và voice AI hiện chưa có nghiệm thu mô hình sản xuất.
 - **DevOps:** Docker, Docker Compose Monorepo.
+
+
+## Nghiệp vụ trường lớp — Đợt 1 (30/10/2026)
+
+Đã triển khai Tổng quan theo vai trò, xin quyền giáo viên, xin vào lớp bằng mã có duyệt, phân công giáo viên, chuẩn bị học liệu theo bước và luồng giao/nộp/xem kết quả bài tập. Dữ liệu chính không được bổ sung fixture kiểm thử.
+
+- [Hướng dẫn sử dụng cho học sinh, giáo viên, quản trị viên](docs/HUONG_DAN_SU_DUNG_TRUONG_LOP.md)
+- [Biên bản triển khai, kiểm thử và phần chưa nghiệm thu](docs/BIEN_BAN_NGHIEP_VU_TRUONG_LOP_DOT_1.md)
+- [Ảnh chụp luồng trường lớp](docs/school-ui/index.html)
+
+Email tới hộp thư thật và thử dùng với ba người mới vẫn cần nghiệm thu riêng. GVCN, tổ trưởng và phụ huynh thuộc đợt sau.

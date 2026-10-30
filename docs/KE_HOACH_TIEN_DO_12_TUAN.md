@@ -1,5 +1,7 @@
 # KẾ HOẠCH TRIỂN KHAI CHI TIẾT ĐỒ ÁN TỐT NGHIỆP (12 TUẦN)
 
+> **Cập nhật Đợt 2 (30/10/2026):** nghiệp vụ GVCN, tổ trưởng, phụ huynh đã triển khai và kiểm thử trên Docker local: 14 nhóm API, 6 nhóm hồi quy, 8 nhóm trình duyệt. Xem [biên bản Đợt 2](BIEN_BAN_NGHIEP_VU_TRUONG_LOP_DOT_2.md). Kết quả này không thay thế nghiệm thu chất lượng mô hình Tuần 6 hoặc học liệu lớp 6–12.
+
 **HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG (PTIT)**  
 **Đề tài:** *Xây dựng hệ thống học tập thích ứng môn Lịch sử Việt Nam sử dụng mô hình học sâu và nguyên lý Microservices/Micro-frontends để đánh giá quá trình học*
 
@@ -22,7 +24,7 @@ gantt
     section Giai đoạn 3: Adaptive & Multimodal AI
     Tuần 7 - Module 7 (Recommendation Engine) :w7, after w6, 7d
     Tuần 8 - Module 8 (Visual RAG Qwen2-VL)   :w8, after w7, 7d
-    Tuần 9 - Module 9 (AI Tutor & Roleplay)   :w9, after w8, 7d
+    Tuần 9 - Module 9 (AI History Tutor Text & Voice):w9, after w8, 7d
     section Giai đoạn 4: Hoàn thiện & Bảo vệ
     Tuần 10 - Tích hợp, Benchmark & Deploy Cloud  :w10, after w9, 7d
     Tuần 11 - Viết Báo cáo Đồ án Chuẩn PTIT   :w11, after w10, 7d
@@ -34,7 +36,7 @@ gantt
 | :--- | :--- | :--- | :--- |
 | **P1: Phân tích & Hạ tầng** | Tuần 1 – 3 | SRS, ERD, Monorepo Setup, Chuẩn bị Data | Tài liệu SRS, ERD schema, Repo Docker, Dataset 2–3 chương |
 | **P2: Core LMS & DL Engine** | Tuần 4 – 6 | Auth, Content Graph, React Flow, CAT, GKT/SAKT | Hệ thống học & test thích ứng cơ bản, PyTorch GKT Service (:8001) |
-| **P3: Thích ứng & Trải nghiệm AI**| Tuần 7 – 9 | Gợi ý học tập, Đổi màu Map, Visual RAG, Roleplay | Portal thích ứng hoàn chỉnh, Nhận diện ảnh lịch sử, Chatbot nhập vai |
+| **P3: Thích ứng & Trải nghiệm AI**| Tuần 7 – 9 | Gợi ý học tập, Đổi màu Map, Visual RAG, Trợ lý AI Tutor | Portal thích ứng hoàn chỉnh, Nhận diện ảnh lịch sử, Trợ lý Gia sư AI Text & Voice |
 | **P4: Đánh giá, Báo cáo & Demo**| Tuần 10 – 12 | Benchmark AI, Deploy Production, Báo cáo PTIT, Slide | Hệ thống Live trên Cloud, Báo cáo chuẩn PTIT, 1-Click Docker Demo, Slide bảo vệ |
 
 ---
@@ -176,6 +178,8 @@ gantt
 ### GIAI ĐOẠN 3: TÍNH NĂNG THÍCH ỨNG & MỞ RỘNG TRẢI NGHIỆM AI (TUẦN 7 - 9)
 
 #### 🔴 TUẦN 7: Phát triển Module 7 (Recommendation & Adaptive Learning Engine)
+
+**Cập nhật 30/10/2026:** đã kiểm chứng lại luồng CAT thật → Redis/Celery riêng → KT → 16 mastery → popup/bản đồ/heatmap/CSV, cùng cổng duyệt nguồn cho câu hỏi. Xem [biên bản luồng thật](BIEN_BAN_LUONG_THAT_2026_10_30.md). Database chính chưa có học liệu được duyệt; nội dung lớp 6–12 và tiêu chí AUC độc lập vẫn chưa được công nhận hoàn tất.
 - **Mục tiêu:** Khép kín vòng phản hồi thích ứng: AI tính điểm $\rightarrow$ Cập nhật trạng thái màu nút đồ thị $\rightarrow$ Đề xuất lộ trình học bù đắp.
 - **Nhiệm vụ cụ thể:**
   1. **Logic phát hiện lỗ hổng tri thức (Knowledge Gap Detection):**
@@ -194,6 +198,8 @@ gantt
   - API `/recommendation/path` và logic cập nhật Mastery Score trong Postgres.
   - Sơ đồ cây tri thức React Flow đổi màu động sau khi học sinh hoàn thành bài kiểm tra CAT.
 - **Tiêu chí hoàn thành (DoD):** Ngay sau khi submit bài test, sơ đồ cây tri thức của học sinh lập tức đổi màu tương ứng với năng lực thực tế và hiển thị hộp thoại gợi ý bài học cần ôn.
+
+  **Kiểm chứng chức năng ngày 28/10/2026:** đã triển khai vòng CAT → Celery → mastery → bản đồ/gợi ý trên 16 chủ đề và heatmap lớp học. 7 unit test, integration trên database riêng và 14 tình huống Playwright đạt; xem [biên bản Tuần 7](TUAN_7_GOI_Y_HOC_TAP_THICH_UNG.md). Điểm vẫn là dự đoán từ mô hình thử nghiệm, không phải bằng chứng năng lực thực tế đã được hiệu chỉnh. Các điều kiện AUC/nguồn dữ liệu còn thiếu của Tuần 6 được giữ riêng.
 
 ---
 
@@ -219,12 +225,12 @@ gantt
 
 ---
 
-#### 🟣 TUẦN 9: Phát triển Module 9 (Trợ lý Chatbot Đa năng Text & Voice, Nhập vai AI & Trợ lý Sư phạm Giáo viên)
-- **Mục tiêu:** Cung cấp trải nghiệm đối thoại đa giác quan cho Học sinh và trợ thủ đắc lực GenAI cho Giáo viên, đảm bảo an toàn dữ liệu lịch sử chuẩn.
+#### 🟣 TUẦN 9: Phát triển Module 9 (Trợ lý Gia sư AI Lịch sử Thông minh Text & Voice & Trợ lý Sư phạm Giáo viên)
+- **Mục tiêu:** Cung cấp trải nghiệm trợ lý học tập đối thoại đa giác quan (Text & Voice) cho Học sinh bám sát SGK và trợ thủ đắc lực GenAI cho Giáo viên, đảm bảo an toàn dữ liệu lịch sử chuẩn mực.
 - **Nhiệm vụ cụ thể:**
   1. **Tính năng dành cho Học sinh (Student):**
      - Hỗ trợ cả Nhắn tin gõ phím (Text Chat) và Nói chuyện trực tiếp bằng Micro tiếng Việt (Voice AI với Whisper STT + TTS giọng đọc truyền cảm).
-     - **Roleplay Agent Engine (Nhập vai Nhân vật Lịch sử):** AI hóa thân vào các vị tướng, anh hùng dân tộc (Đại tướng Võ Nguyên Giáp, Bác Hồ, Trần Hưng Đạo...) để học sinh phỏng vấn trực tiếp bối cảnh và tư duy chiến lược.
+     - **AI History Tutor Engine (Gia sư AI Lịch sử Cá nhân hóa):** Trợ lý AI đồng hành giải thích nguyên nhân, diễn biến, ý nghĩa lịch sử, gợi mở phương pháp ghi nhớ mốc thời gian, giải đáp thắc mắc bài học và đối chiếu chuẩn SGK Bộ GD&ĐT (thay thế việc mạo danh/nhập vai tướng lĩnh để đảm bảo tính chuẩn mực sư phạm và tuyệt đối an toàn lịch sử). Kết nối chẩn đoán từ mô hình Deep Learning DKT (`best_model.pt`) để nhận diện điểm yếu và gợi ý bài giảng trọng tâm.
      - Nút "Lưu vào Sổ tay học tập" để học sinh ôn lại trước kỳ thi.
   2. **Tính năng dành cho Giáo viên (Teacher):**
      - **Trợ lý Sư phạm GenAI:** Nhận lệnh bằng giọng nói/văn bản $\rightarrow$ Tự động lập lộ trình ôn tập và tự soạn Đề kiểm tra trắc nghiệm 10 câu phân hóa độ khó (Dễ/Vừa/Khó) có đáp án chuẩn.
@@ -234,10 +240,10 @@ gantt
      - **System Guardrails:** Bộ lọc an toàn dữ liệu chuẩn, bắt buộc AI đối chiếu với Sách giáo khoa Lịch sử của Bộ GD&ĐT, chống triệt để hiện tượng bịa đặt (hallucination).
      - Cấu hình Model Providers, API Keys và hạn mức token.
 - **Sản phẩm bàn giao (Deliverables):**
-  - Endpoint `/ai/voice-chat`, `/ai/roleplay-chat`, `/ai/teacher-plan-exam`.
-  - Giao diện Chatbot Text & Voice trên Portal Học sinh.
+  - Endpoint `/ai/voice-chat`, `/ai/tutor-chat`, `/ai/teacher-plan-exam`.
+  - Giao diện Trợ lý AI Text & Voice trên Portal Học sinh.
   - Giao diện Trợ lý soạn đề & Công tắc Chatbot trên Admin Giáo viên.
-- **Tiêu chí hoàn thành (DoD):** Học sinh nói chuyện trôi chảy bằng micro với nhân vật lịch sử; Thầy cô tạo xong đề thi phân hóa và giao bài chỉ bằng 1 click; AI trả lời chuẩn xác 100% theo tư liệu lịch sử chính thống.
+- **Tiêu chí hoàn thành (DoD):** Học sinh nói chuyện/nhắn tin trôi chảy với Gia sư AI bằng tiếng Việt; AI giải thích chuẩn xác 100% theo tư liệu lịch sử chính thống và gợi ý đúng điểm yếu theo kết quả DKT; Thầy cô tạo xong đề thi phân hóa và giao bài chỉ bằng 1 click.
 
 ---
 
@@ -313,12 +319,12 @@ gantt
 | :--- | :--- | :---: | :--- | :--- | :--- | :---: |
 | **Module S1** | Cổng đăng nhập & Bản đồ Tri thức đổi màu | Học sinh | React Flow, Zustand, CSS | `apps/mfe-portal` | `services/api-gateway/graph` | Tuần 4 |
 | **Module S2** | Bài kiểm tra thích ứng co giãn độ khó (CAT) | Học sinh | Item Response Theory (IRT), SciPy | `apps/mfe-portal` | `services/api-gateway/cat` | Tuần 5 |
-| **Module S3** | Đơn thuốc ôn tập siêu tốc 3 phút | Học sinh | Knowledge Gap Detection, DAG | `apps/mfe-portal` | `services/api-gateway/recommend`| Tuần 7 |
+| **Module S3** | Đơn thuốc ôn tập siêu tốc 3 phút | Học sinh | Knowledge Gap Detection, DAG | `frontend/apps/mfe-portal` | Core `/api/v1/recommendation/path` | Tuần 7 |
 | **Module S4** | Quét ảnh qua Camera & Nghe thuyết minh | Học sinh | Web Camera API, Qwen2-VL, CLIP, TTS | `apps/mfe-portal` | `services/ai-engine/visual_rag` | Tuần 8 |
-| **Module S5** | Chatbot Text & Voice + Nhập vai Lịch sử | Học sinh | Whisper STT, TTS, Roleplay LLM | `apps/mfe-portal` | `services/ai-engine/roleplay` | Tuần 9 |
+| **Module S5** | Trợ lý Gia sư AI Text & Voice | Học sinh | Web Speech API, TTS, Gemini 2.0 Flash | `apps/mfe-portal` | `services/ai-engine/tutor` | Tuần 9 |
 | **Module T1** | Xây dựng Cây sự kiện nhân quả (DAG) | Giáo viên | NetworkX, DAG Validation, Postgres | `apps/mfe-admin` | `services/api-gateway/content` | Tuần 4 |
 | **Module T2** | Ngân hàng câu hỏi phân tầng (Dễ/Vừa/Khó) | Giáo viên | SQLAlchemy, Excel Importer | `apps/mfe-admin` | `services/api-gateway/questions`| Tuần 4 |
-| **Module T3** | Dashboard báo cáo & Heatmap lớp học | Giáo viên | ECharts, Mastery Aggregator | `apps/mfe-admin` | `services/api-gateway/analytics`| Tuần 7 |
+| **Module T3** | Dashboard báo cáo & Heatmap lớp học | Giáo viên | Mastery Aggregator, bảng heatmap | `frontend/apps/mfe-teacher` | Core `/api/v1/teacher/overview` | Tuần 7 |
 | **Module T4** | Trợ lý GenAI: Lập lộ trình & Tự soạn đề thi | Giáo viên | GenAI Assistant, Prompt Engineering | `apps/mfe-admin` | `services/ai-engine/assistant` | Tuần 9 |
 | **Module T5** | 1-Click Giao bài & Công tắc Chatbot lớp | Giáo viên | Notification Dispatcher, RBAC Toggle | `apps/mfe-admin` | `services/api-gateway/exam_mgr` | Tuần 9 |
 | **Module A1** | Quản lý tài khoản & Phân quyền RBAC | Quản trị viên | OAuth2 JWT, FastAPI Security | `apps/mfe-superadmin`| `services/api-gateway/auth` | Tuần 4 |
@@ -343,3 +349,12 @@ gantt
 1. Tạo thư mục tài liệu `docs/` trong repository.
 2. Soạn thảo khung tài liệu **SRS (Software Requirements Specification)** chuẩn đặc tả 9 modules.
 3. Thiết kế bảng Use Case và vẽ sơ đồ Use Case tổng quan bằng Mermaid để nhúng trực tiếp vào báo cáo.
+
+
+## Bổ sung nghiệp vụ trường lớp — Đợt 1, 30/10/2026
+
+Đợt này hoàn thiện trải nghiệm ba vai trò và nền tảng phân công trong trường: giáo viên đăng ký xin quyền, học sinh xin vào lớp bằng mã, giao/nộp bài theo lớp, báo cáo và hướng dẫn công việc tiếp theo. Migration hiện tại là `0011_school_workflows`.
+
+Kiểm thử tự động và Docker local đã đạt theo [biên bản Đợt 1](BIEN_BAN_NGHIEP_VU_TRUONG_LOP_DOT_1.md); nghiệm thu người dùng mới và email thực tế còn riêng. Kết quả này không thay thế tiêu chí AUC của Tuần 6, không công nhận đã đủ nội dung lớp 6–12 và không kích hoạt GVCN/TTCM/phụ huynh.
+
+Đọc [hướng dẫn theo vai trò](HUONG_DAN_SU_DUNG_TRUONG_LOP.md) để chạy thử quy trình.
