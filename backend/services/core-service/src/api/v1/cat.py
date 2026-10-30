@@ -15,6 +15,7 @@ from src.core.security import get_current_user
 from src.models.entities import CATSession, UserInteraction, User, HistoricalTopic, Question
 from src.models.encoding import InteractionEncodingState
 from src.services.interaction_logger import request_encoding
+from src.services.publication import available_question
 from src.schemas.cat import (
     StartCATRequest, CATNextQuestionResponse, SubmitAnswerRequest, SubmitAnswerResponse,
     CATResultResponse, CATResultItem, FinishCATRequest,
@@ -29,6 +30,13 @@ router = APIRouter(prefix="/cat", tags=["Computerized Adaptive Testing (CAT)"])
 
 def selected_answer(row):
     return (row.question_snapshot or {}).get('selected_option_id') or str(row.selected_option_id)
+
+
+async def pending_question_available(db, session):
+    if not session or not session.pending_question_id:
+        return True
+    return bool(await db.scalar(select(Question.id).where(
+        Question.id == session.pending_question_id, available_question())))
 
 
 async def resolve_topic(db, identifier):
@@ -68,16 +76,19 @@ async def start_cat_session(
                 CATSession.student_id == user.id, CATSession.start_request_id == payload.request_id
             ))).scalars().first()
             if existing:
-                if (existing.target_topic_id != topic_id or existing.irt_model != payload.irt_model
+                if (existing.grade != payload.grade or existing.textbook != payload.textbook or existing.target_topic_id != topic_id or existing.irt_model != payload.irt_model
                         or existing.min_questions != payload.min_questions or existing.max_questions != payload.max_questions
                         or existing.precision_threshold != payload.precision_threshold):
                     raise HTTPException(409, "Mã bắt đầu phiên đã được dùng với cấu hình khác")
+                if not await pending_question_available(db,existing):
+                    raise HTTPException(409,'Phiên cũ chứa câu hỏi bị thu hồi; hãy bắt đầu phiên mới')
                 return state(existing)
-        bank = await candidates(db, topic_id, [], payload.irt_model)
+        bank = await candidates(db, topic_id, [], payload.irt_model, payload.grade, payload.textbook)
         if len(bank) < payload.min_questions:
             raise HTTPException(422, f"Ngân hàng chỉ có {len(bank)} câu hợp lệ trong phạm vi này; cần tối thiểu {payload.min_questions} câu.")
         session = CATSession(
             student_id=user.id, target_topic_id=topic_id, initial_theta=0.0, final_theta=0.0,
+            grade=payload.grade, textbook=payload.textbook,
             standard_error=1.0, total_questions_answered=0, status="IN_PROGRESS",
             engine_version=ENGINE_VERSION, start_request_id=payload.request_id,
             irt_model=payload.irt_model, min_questions=payload.min_questions,
@@ -138,6 +149,10 @@ async def submit_cat_answer(
             raise HTTPException(409, "Phiên CAT đã kết thúc")
         if session.pending_question_id != payload.question_id or not session.pending_snapshot:
             raise HTTPException(409, "Chỉ được nộp câu hỏi đang được giao trong phiên")
+        eligible = await db.scalar(select(Question.id).where(
+            Question.id == payload.question_id, available_question()))
+        if eligible is None:
+            raise HTTPException(409, 'Câu hỏi chờ duyệt hoặc đã bị thu hồi; hãy bắt đầu phiên CAT mới')
         snapshot = {**session.pending_snapshot, 'selected_option_id': str(payload.selected_option_id)}
         # In-flight sessions from before Module 5 have no frozen concept yet.
         concept_id = snapshot.get('concept_id') or await db.scalar(
@@ -151,7 +166,7 @@ async def submit_cat_answer(
         history = [(row.question_snapshot['irt_parameters'], row.is_correct) for row in history_rows]
         history.append((snapshot['irt_parameters'], correct))
         answered_ids = [row.question_id for row in history_rows] + [payload.question_id]
-        bank = await candidates(db, session.target_topic_id, answered_ids, session.irt_model)
+        bank = await candidates(db, session.target_topic_id, answered_ids, session.irt_model, session.grade, session.textbook)
         # No DB mutation before the remote call succeeds; timeout leaves the pending item intact.
         calculation = await ai.step(calculation_payload(session, history, bank))
         interaction = UserInteraction(
@@ -253,7 +268,7 @@ async def active_session(topic_id: str | None = None, user: User = Depends(get_c
                                          CATSession.engine_version == ENGINE_VERSION)
     statement = statement.where(CATSession.target_topic_id == topic_uuid)
     session = (await db.execute(statement.order_by(CATSession.started_at.desc()).limit(1))).scalars().first()
-    return state(session) if session else None
+    return state(session) if session and await pending_question_available(db,session) else None
 
 
 @router.get("/sessions/latest", response_model=CATNextQuestionResponse | None)
@@ -266,7 +281,10 @@ async def latest_session(user: User = Depends(get_current_user), db: AsyncSessio
 
 @router.get("/sessions/{session_id}", response_model=CATNextQuestionResponse)
 async def get_session(session_id: UUID, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    return state(await owned_session(db, session_id, user.id))
+    session=await owned_session(db, session_id, user.id)
+    if not await pending_question_available(db,session):
+        raise HTTPException(409,'Câu hỏi trong phiên đã bị thu hồi; hãy bắt đầu phiên mới')
+    return state(session)
 
 
 @router.get("/sessions/{session_id}/result", response_model=CATResultResponse)

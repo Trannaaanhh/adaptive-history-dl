@@ -1,0 +1,2 @@
+import {tokenStorage,type CATConfig} from '@adaptive-history/shared-types';
+export function readLearningScope():Pick<CATConfig,'grade'|'textbook'>{try{const scope=JSON.parse(localStorage.getItem('ah_learning_scope:'+tokenStorage.getUser()?.id)||'null');if(scope&&Number.isInteger(scope.grade)&&scope.grade>=6&&scope.grade<=12&&typeof scope.textbook==='string'&&scope.textbook.trim().length>0&&scope.textbook.length<=120)return scope;}catch{}return {grade:12,textbook:''};}

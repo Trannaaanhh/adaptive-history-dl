@@ -1,31 +1,42 @@
+import {SchoolDashboard,StudentClassesPage,ExplorePage} from '../../shell/src/components/SchoolWorkspace';
+import {HistoryRouteContext} from '../../shell/src/components/HistoryChrome';
 import React from 'react';
 import type { RemoteAppProps } from '@adaptive-history/shared-types';
-import ProfileSecurityPage from './ProfileSecurityPage';
-import KnowledgeMapPage from './KnowledgeMapPage';
-import LessonDetailPage from './LessonDetailPage';
+import ProfileSecurityPage from './LiveProfilePage';
+import KnowledgeMapPage from './LiveKnowledgeMapPage';
+import LessonDetailPage from './LiveLearningPage';
 import CatExamPage from './CatExamPage';
 import CatResultPage from './CatResultPage';
-import ReviewThreeMinPage from './ReviewThreeMinPage';
-import ArtifactScannerPage from './ArtifactScannerPage';
-import HistoryChatPage from './HistoryChatPage';
-import StudyNotebookPage from './StudyNotebookPage';
-import AssignmentsProgressPage from './AssignmentsProgressPage';
+import ReviewThreeMinPage from './LiveReviewPage';
+import LiveServicePage from './LiveServicePage';
+import LiveLearningPage from './LiveLearningPage';
+import LiveBattlePage from './LiveBattlePage';
+import LiveCampaignPage from './LiveCampaignPage';
+import ParentWorkspace from './ParentWorkspace';
 
-export default function PortalApp({role='STUDENT',activeTab='map',onNavigate}: Partial<RemoteAppProps>) {
+function PortalRoutes({role='STUDENT',activeTab='dashboard',onNavigate}: Partial<RemoteAppProps>) {
+if(role==='PARENT')return activeTab==='profile'?<ProfileSecurityPage role="PARENT" onNavigate={onNavigate}/>:<ParentWorkspace onNavigate={onNavigate}/>;
+if(activeTab==='dashboard')return <SchoolDashboard role="STUDENT" onNavigate={onNavigate}/>;
+if(activeTab==='my-classes')return <StudentClassesPage onNavigate={onNavigate}/>;
+if(activeTab==='explore')return <ExplorePage role="STUDENT" onNavigate={onNavigate}/>;
 const topicIdFromUrl = new URLSearchParams(window.location.search).get('topicId')?.trim();
 const catView = new URLSearchParams(window.location.search).get('catView');
+if (role === 'STUDENT' && activeTab === 'library') return <LiveLearningPage onNavigate={onNavigate}/>;
+if (role === 'STUDENT' && activeTab === 'battle') return <LiveBattlePage onNavigate={onNavigate}/>;
+if (role === 'STUDENT' && activeTab === 'campaign') return <LiveCampaignPage onNavigate={onNavigate}/>;
 if (role === 'STUDENT' && activeTab === 'map' && catView === 'exam') return <CatExamPage onNavigate={onNavigate} />;
 if (role === 'STUDENT' && activeTab === 'map' && catView === 'result') return <CatResultPage onNavigate={onNavigate} />;
 if (role === 'STUDENT' && activeTab === 'profile') return <ProfileSecurityPage onNavigate={onNavigate} />;
-if (role === 'STUDENT' && activeTab === 'map' && topicIdFromUrl) return <LessonDetailPage onNavigate={onNavigate} />;
 if (role === 'STUDENT' && activeTab === 'map') return <KnowledgeMapPage onNavigate={onNavigate} />;
 if (role === 'STUDENT' && activeTab === 'lessons') return <LessonDetailPage onNavigate={onNavigate} />;
 if (role === 'STUDENT' && activeTab === 'cat') return <CatExamPage onNavigate={onNavigate} />;
 if (role === 'STUDENT' && (activeTab === 'cat-result' || activeTab === 'result')) return <CatResultPage onNavigate={onNavigate} />;
-if (role === 'STUDENT' && (activeTab === 'assignments' || activeTab === 'progress' || activeTab === 'tasks' || activeTab === 'homework' || activeTab === 'cat-progress')) return <AssignmentsProgressPage onNavigate={onNavigate} />;
+if (role === 'STUDENT' && (activeTab === 'assignments' || activeTab === 'progress' || activeTab === 'tasks' || activeTab === 'homework' || activeTab === 'cat-progress')) return <LiveLearningPage view="assignments" onNavigate={onNavigate} />;
 if (role === 'STUDENT' && (activeTab === 'review' || activeTab === 'review-3min')) return <ReviewThreeMinPage onNavigate={onNavigate} />;
-if (role === 'STUDENT' && (activeTab === 'scanner' || activeTab === 'scan')) return <ArtifactScannerPage onNavigate={onNavigate} />;
-if (role === 'STUDENT' && (activeTab === 'chat' || activeTab === 'tutor' || activeTab === 'companion')) return <HistoryChatPage onNavigate={onNavigate} />;
-if (role === 'STUDENT' && (activeTab === 'notebook' || activeTab === 'notes')) return <StudyNotebookPage onNavigate={onNavigate} />;
+if (role === 'STUDENT' && (activeTab === 'scanner' || activeTab === 'scan')) return <LiveServicePage view="scanner" onNavigate={onNavigate} />;
+if (role === 'STUDENT' && (activeTab === 'chat' || activeTab === 'tutor' || activeTab === 'companion')) return <LiveServicePage view="chat" onNavigate={onNavigate} />;
+if (role === 'STUDENT' && (activeTab === 'notebook' || activeTab === 'notes')) return <LiveLearningPage view="notebook" onNavigate={onNavigate} />;
 return <div data-remote="mfe-portal">Tính năng này sẽ được phát triển ở các tuần tiếp theo.</div>;
 }
+
+export default function PortalApp(props:Partial<RemoteAppProps>){return <HistoryRouteContext.Provider value={props.activeTab||'dashboard'}><div data-active-tab={props.activeTab||'dashboard'}><PortalRoutes {...props}/></div></HistoryRouteContext.Provider>;}

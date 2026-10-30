@@ -1,3 +1,33 @@
+import os
+from pathlib import Path
+
+def _load_env_fallback():
+    candidates = [Path('/app/.env'), Path('.env')]
+    for parent in Path(__file__).resolve().parents:
+        candidates.append(parent / '.env')
+    for candidate in candidates:
+        if candidate.exists():
+            try:
+                for line in candidate.read_text(encoding='utf-8').splitlines():
+                    line = line.strip()
+                    if line and not line.startswith('#') and '=' in line:
+                        k, v = line.split('=', 1)
+                        k, v = k.strip(), v.strip()
+                        if k not in os.environ:
+                            os.environ[k] = v.strip('\"' + "\'")
+                break
+            except Exception:
+                pass
+
+try:
+    from dotenv import load_dotenv
+    for c in [Path('/app/.env'), Path('.env')] + [p / '.env' for p in Path(__file__).resolve().parents]:
+        if c.exists():
+            load_dotenv(c)
+            break
+except Exception:
+    _load_env_fallback()
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List, Dict, Any, Tuple, Literal
@@ -18,6 +48,9 @@ app = FastAPI(
 app.add_middleware(CORSMiddleware, allow_origins=[
     f'http://{host}:{port}' for host in ('localhost','127.0.0.1') for port in range(3000,3004)
 ], allow_methods=['*'], allow_headers=['*'])
+
+from src.question_generator import router as generator_router
+app.include_router(generator_router)
 
 @app.get('/ready')
 async def readiness():
@@ -111,6 +144,7 @@ class MasteryPredictionRequest(BaseModel):
     )
 
 
+@app.post("/predict-mastery", tags=["Deep Knowledge Tracing"])
 @app.post("/kt/predict-mastery", tags=["Deep Knowledge Tracing"])
 async def predict_mastery(payload: MasteryPredictionRequest):
     """

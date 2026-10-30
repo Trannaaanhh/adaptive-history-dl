@@ -1,0 +1,12 @@
+.school-task-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:stretch;margin:20px 0}
+.school-task-grid>section{display:flex;flex-direction:column;margin-bottom:0}
+.school-task-grid button{align-self:flex-start;margin-top:auto}
+.school-class-context{position:relative;z-index:1;display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;max-width:1510px;width:calc(100% - 56px);margin:12px auto;color:#665b50;font-size:14px}
+.school-class-context label{display:flex;align-items:center;gap:12px;font-weight:600}
+.school-class-context select{max-width:100%;padding:9px 12px;border:1px solid #bfb8ae;border-radius:6px;background:#fffdf8;color:#302b24;font:inherit}
+.school-confirm{margin:20px 0;padding:18px;border:1px solid #bd9a59;background:#fff2cc;border-radius:6px}
+.school-steps{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.school-steps button[aria-current=step]{background:#8d2d28;color:#fff5d6;box-shadow:0 0 0 2px #e9c795}
+.school-empty{padding:20px;background:#f6ebd3;border-left:3px solid #b38b43}
+@media(max-width:1000px){.school-task-grid{grid-template-columns:1fr}.school-class-context{width:calc(100% - 36px)}}
+@media(max-width:560px){.school-class-context{display:block}.school-class-context label{display:block}.school-class-context select{display:block;width:100%;margin-top:6px}.school-task-grid{gap:18px}}

@@ -82,3 +82,5 @@ __all__ = [
     "ContentSafetyRule",
     "SystemAuditLog",
 ]
+
+from src.models.school import TeacherRoleRequest, ClassJoinRequest, StaffAssignment, ParentLink, ParentLinkPin, LinkAttempt, SchoolNotice, PeerReview

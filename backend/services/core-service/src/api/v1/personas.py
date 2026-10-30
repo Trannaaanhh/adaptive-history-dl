@@ -36,27 +36,4 @@ async def chat_with_persona(
     payload: PersonaChatRequest,
     db: AsyncSession = Depends(get_db)
 ):
-    """Mô phỏng trò chuyện nhập vai có căn cứ lịch sử với nhân vật từ CSDL."""
-    stmt = select(HistoricalPersona)
-    if payload.persona_id:
-        stmt = stmt.where(HistoricalPersona.id == payload.persona_id)
-    elif payload.persona_name:
-        stmt = stmt.where(HistoricalPersona.name.ilike(f"%{payload.persona_name.strip()}%"))
-    
-    res = await db.execute(stmt.limit(1))
-    persona = res.scalars().first()
-    
-    name = persona.name if persona else "Đại tướng Võ Nguyên Giáp"
-    
-    # Phản hồi mẫu thông minh dựa trên bối cảnh lịch sử
-    response_text = (
-        f"Chào đồng chí trẻ. Dựa trên tư liệu lịch sử chính thống: {payload.message.strip()} "
-        f"— Đây là một vấn đề rất cốt lõi. Trong chiến dịch, chúng ta luôn phải căn cứ vào thực tiễn chiến trường, "
-        f"kiên định với mục tiêu độc lập tự do và đặt sự an toàn, chắc thắng của lực lượng lên hàng đầu."
-    )
-    
-    return {
-        "sender": "character",
-        "senderName": f"{name} • Mô phỏng AI",
-        "content": response_text
-    }
+    raise HTTPException(503, 'Dịch vụ gia sư và nhập vai AI chưa được tích hợp')

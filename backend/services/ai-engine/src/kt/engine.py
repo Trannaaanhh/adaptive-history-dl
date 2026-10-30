@@ -14,7 +14,10 @@ from src.kt.model import HistoryKTModel
 
 logger = logging.getLogger(__name__)
 
-WEIGHTS_PATH = Path(__file__).resolve().parent.parent.parent / "weights" / "best_history_kt_model.pt"
+WEIGHTS_PATH = Path(os.getenv(
+    "KT_WEIGHTS_PATH",
+    str(Path(__file__).resolve().parent.parent.parent / "weights" / "best_model.pt"),
+))
 
 # Migration 0002 kept UUIDs but renamed these public topic codes. The baseline
 # checkpoint still stores the original codes, so accept both during inference.
@@ -169,6 +172,8 @@ class KTInferenceEngine:
                 # Mô hình sử dụng 1-indexed (1..16) cho concept tokens (0 là padding)
                 concepts.append(idx + 1)
                 responses.append(is_correct)
+            else:
+                raise ValueError('Interaction contains a topic unsupported by this checkpoint')
 
         if not concepts:
             raise ValueError("At least one recognized historical topic interaction is required")
@@ -222,7 +227,8 @@ class KTInferenceEngine:
             "status": "READY" if self.is_ready else "NOT_READY",
             "metadata": self.metadata,
             "topics_count": self.num_concepts,
-            "topics": list(self.code_to_idx.keys())
+            "topics": list(self.code_to_idx.keys()),
+            "supported_topic_ids":list(self.id_to_idx.keys())
         }
 
 # Singleton instance

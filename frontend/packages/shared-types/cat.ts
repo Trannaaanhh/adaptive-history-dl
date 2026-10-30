@@ -4,6 +4,8 @@ export interface CATConfig {
   min_questions: number;
   max_questions: number;
   precision_threshold: number;
+  grade?:number|null;
+  textbook?:string|null;
 }
 export interface CATItem {
   id: string;

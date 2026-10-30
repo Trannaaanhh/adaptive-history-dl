@@ -1,5 +1,5 @@
 from typing import Optional
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
@@ -37,6 +37,10 @@ async def scan_artifact(
     db: AsyncSession = Depends(get_db)
 ):
     """Tìm kiếm hiện vật theo tên hoặc truy vấn hình ảnh."""
+    if payload.image_url:
+        raise HTTPException(503, 'Nhận diện hình ảnh chưa được tích hợp')
+    if not payload.query_text or not payload.query_text.strip():
+        raise HTTPException(422, 'Nhập từ khóa để tìm hiện vật; nhận diện hình ảnh chưa được tích hợp')
     stmt = select(HistoricalArtifact)
     if payload.query_text:
         search = f"%{payload.query_text.strip()}%"
@@ -48,11 +52,6 @@ async def scan_artifact(
     res = await db.execute(stmt.limit(1))
     matched = res.scalars().first()
     
-    if not matched:
-        # Lấy hiện vật mặc định đầu tiên
-        res_default = await db.execute(select(HistoricalArtifact).limit(1))
-        matched = res_default.scalars().first()
-
     if matched:
         return {
             "matched": True,
@@ -65,6 +64,6 @@ async def scan_artifact(
                 "primary_image_url": matched.primary_image_url,
                 "audio_narrative_url": matched.audio_narrative_url
             },
-            "confidence_score": 0.94
+            "match_method": "TEXT_SEARCH"
         }
-    return {"matched": False, "confidence_score": 0.0}
+    return {"matched": False, "match_method": "TEXT_SEARCH"}

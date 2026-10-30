@@ -1,6 +1,6 @@
 import type { TopicDetail, TopicNode, TopicEdge } from '@adaptive-history/shared-types';
 
-export type MapTopicInput = Pick<TopicDetail, 'id' | 'code' | 'title'> & Partial<TopicDetail & TopicNode>;
+export type MapTopicInput = Pick<TopicDetail, 'id' | 'code' | 'title'> & Partial<TopicDetail & TopicNode> & {learning_state?:'MASTERED'|'REVIEW'|'GAP'|'LOCKED'|'UNASSESSED'};
 export type MapTopic = MapTopicInput & { x: number; y: number; year: string; mastery: number | null };
 export type MapEdgeInput = Partial<TopicEdge> & { id?: string; source?: string; target?: string };
 

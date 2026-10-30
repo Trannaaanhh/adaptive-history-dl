@@ -2,7 +2,7 @@ import { useState } from 'react';
 import navDetail from './assets/nav-detail.svg';
 import './css/AdminNavBar.css';
 
-export type AdminNavTab = 'home' | 'users' | 'guardrails' | 'audit' | 'system';
+export type AdminNavTab = 'home' | 'users' | 'guardrails' | 'audit' | 'system' | 'content-review' | 'classrooms';
 
 interface AdminNavBarProps {
   activeTab: AdminNavTab;
@@ -12,6 +12,8 @@ interface AdminNavBarProps {
 const adminNavItems: Array<[string, AdminNavTab]> = [
   ['Trang chủ', 'home'],
   ['Tài khoản & phân quyền', 'users'],
+  ['Duyệt học liệu', 'content-review'],
+  ['Lớp học', 'classrooms'],
   ['Giám sát Guardrails', 'guardrails'],
   ['Nhật ký hệ thống', 'audit'],
   ['Hạ tầng & Dịch vụ', 'system'],

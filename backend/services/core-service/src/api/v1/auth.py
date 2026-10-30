@@ -2,6 +2,7 @@ import hashlib
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 from uuid import UUID
+from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
@@ -25,6 +26,13 @@ def _hash_token(token: str) -> str:
     """Hash token for storage in database."""
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
+async def user_view(db,user):
+    from src.services.workspaces import roles_for
+    result=UserResponse.model_validate(user).model_dump()
+    result['available_roles']=await roles_for(db,user)
+    result['active_role']='SUBJECT_TEACHER' if user.role=='TEACHER' else user.role
+    return result
+
 @router.post("/register")
 async def register(req: RegisterRequest, db: AsyncSession = Depends(get_db)):
     """Đăng ký tài khoản học sinh mới và gửi mã OTP qua Brevo Email."""
@@ -40,19 +48,25 @@ async def register(req: RegisterRequest, db: AsyncSession = Depends(get_db)):
             detail="Tên đăng nhập hoặc Email này đã tồn tại trong hệ thống"
         )
 
+    if req.requested_role=="TEACHER" and len(req.school_name.strip())<2:
+        raise HTTPException(422,"Khai báo trường công tác để xin quyền giáo viên")
     hashed_pw = get_password_hash(req.password)
     user = User(
         username=req.username,
         email=req.email,
         password_hash=hashed_pw,
         full_name=req.full_name,
-        role="STUDENT",
+        role="PARENT" if req.requested_role=="PARENT" else "STUDENT",
         is_active=True,
         is_verified=False,
         permissions={},
         status="ACTIVE"
     )
     db.add(user)
+    await db.flush()
+    if req.requested_role=="TEACHER":
+        from src.models.school import TeacherRoleRequest
+        db.add(TeacherRoleRequest(user_id=user.id,school_name=req.school_name.strip(),introduction=req.introduction))
     await db.commit()
     await db.refresh(user)
 
@@ -122,7 +136,7 @@ async def verify_email(req: VerifyEmailRequest, db: AsyncSession = Depends(get_d
     await db.refresh(user)
 
     # Cấp phát Tokens
-    access_token = create_access_token(subject=str(user.id))
+    access_token = create_access_token(subject=str(user.id),token_version=user.token_version)
     refresh_token = create_refresh_token(subject=str(user.id))
 
     # Lưu refresh token vào DB
@@ -139,7 +153,7 @@ async def verify_email(req: VerifyEmailRequest, db: AsyncSession = Depends(get_d
         "access_token": access_token,
         "refresh_token": refresh_token,
         "token_type": "bearer",
-        "user": user
+        "user": await user_view(db,user)
     }
 
 @router.post("/resend-otp")
@@ -214,7 +228,7 @@ async def login(credentials: UserLogin, db: AsyncSession = Depends(get_db)):
             detail="Tài khoản này hiện đang bị tạm khóa hoặc ngừng hoạt động. Vui lòng liên hệ quản trị viên."
         )
 
-    access_token = create_access_token(subject=str(user.id))
+    access_token = create_access_token(subject=str(user.id),token_version=user.token_version)
     refresh_token = create_refresh_token(subject=str(user.id))
 
     # Lưu Refresh Token vào DB
@@ -231,7 +245,7 @@ async def login(credentials: UserLogin, db: AsyncSession = Depends(get_db)):
         "access_token": access_token,
         "refresh_token": refresh_token,
         "token_type": "bearer",
-        "user": user
+        "user": await user_view(db,user)
     }
 
 @router.post("/refresh", response_model=TokenResponse)
@@ -242,14 +256,18 @@ async def refresh_tokens(req: RefreshTokenRequest, db: AsyncSession = Depends(ge
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Refresh token không hợp lệ hoặc đã hết hạn")
 
     user_id = payload.get("sub")
+    try:user_uuid=UUID(user_id)
+    except (ValueError,TypeError,AttributeError):raise HTTPException(401,'Refresh token không hợp lệ')
+    await db.execute(select(User.id).where(User.id==user_uuid).with_for_update())
     token_hash = _hash_token(req.refresh_token)
 
     # Kiểm tra token trong database
     rt_result = await db.execute(
         select(UserRefreshToken).where(
             UserRefreshToken.token_hash == token_hash,
+            UserRefreshToken.user_id == user_uuid,
             UserRefreshToken.is_revoked == False
-        )
+        ).with_for_update()
     )
     rt_record = rt_result.scalars().first()
     if not rt_record or rt_record.expires_at < datetime.now(timezone.utc):
@@ -265,7 +283,7 @@ async def refresh_tokens(req: RefreshTokenRequest, db: AsyncSession = Depends(ge
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Tài khoản không hoạt động")
 
     # Tạo cặp token mới
-    new_access_token = create_access_token(subject=str(user.id))
+    new_access_token = create_access_token(subject=str(user.id),token_version=user.token_version)
     new_refresh_token = create_refresh_token(subject=str(user.id))
 
     new_rt = UserRefreshToken(
@@ -281,13 +299,13 @@ async def refresh_tokens(req: RefreshTokenRequest, db: AsyncSession = Depends(ge
         "access_token": new_access_token,
         "refresh_token": new_refresh_token,
         "token_type": "bearer",
-        "user": user
+        "user": await user_view(db,user)
     }
 
 @router.get("/me", response_model=UserResponse)
-async def get_me(current_user: User = Depends(get_current_user)):
+async def get_me(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     """Lấy thông tin người dùng hiện tại đang đăng nhập."""
-    return current_user
+    return await user_view(db,current_user)
 
 @router.post("/logout")
 async def logout(
@@ -295,6 +313,8 @@ async def logout(
     db: AsyncSession = Depends(get_db)
 ):
     """Đăng xuất và thu hồi các refresh token đang hoạt động của người dùng."""
+    user=(await db.execute(select(User).where(User.id==current_user.id).with_for_update())).scalar_one()
+    user.token_version+=1
     records = await db.execute(
         select(UserRefreshToken).where(
             UserRefreshToken.user_id == current_user.id,
@@ -305,3 +325,41 @@ async def logout(
         rt.is_revoked = True
     await db.commit()
     return {"success": True, "message": "Đăng xuất thành công"}
+
+
+class ProfileInput(BaseModel):
+    full_name:str=Field(min_length=1,max_length=100)
+
+
+@router.put('/profile',response_model=UserResponse)
+async def update_profile(payload:ProfileInput,user:User=Depends(get_current_user),db:AsyncSession=Depends(get_db)):
+    if not payload.full_name.strip():raise HTTPException(422,'Họ tên không được trống')
+    user.full_name=payload.full_name.strip()
+    await db.commit();await db.refresh(user)
+    return user
+
+
+class PasswordInput(BaseModel):
+    current_password:str=Field(min_length=1,max_length=200)
+    new_password:str=Field(min_length=8,max_length=72)
+
+
+@router.post('/change-password')
+async def change_password(payload:PasswordInput,user:User=Depends(get_current_user),db:AsyncSession=Depends(get_db)):
+    user=(await db.execute(select(User).where(User.id==user.id).with_for_update())).scalar_one()
+    if not verify_password(payload.current_password,user.password_hash):raise HTTPException(400,'Mật khẩu hiện tại chưa đúng')
+    if len(payload.new_password.encode('utf-8'))>72:raise HTTPException(422,'Mật khẩu mới tối đa 72 byte UTF-8')
+    if verify_password(payload.new_password,user.password_hash):raise HTTPException(422,'Mật khẩu mới phải khác mật khẩu hiện tại')
+    user.password_hash=get_password_hash(payload.new_password);user.token_version+=1
+    records=(await db.execute(select(UserRefreshToken).where(UserRefreshToken.user_id==user.id,UserRefreshToken.is_revoked.is_(False)))).scalars().all()
+    for record in records:record.is_revoked=True
+    await db.commit()
+    return {'success':True,'reauthentication_required':True}
+
+
+@router.get('/sessions')
+async def sessions(user:User=Depends(get_current_user),db:AsyncSession=Depends(get_db)):
+    rows=(await db.execute(select(UserRefreshToken).where(UserRefreshToken.user_id==user.id,
+        UserRefreshToken.is_revoked.is_(False),UserRefreshToken.expires_at>datetime.now(timezone.utc))
+        .order_by(UserRefreshToken.created_at.desc()))).scalars().all()
+    return [{'id':str(r.id),'device_info':r.device_info,'created_at':r.created_at,'expires_at':r.expires_at} for r in rows]

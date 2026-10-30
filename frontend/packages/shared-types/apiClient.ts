@@ -58,6 +58,8 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
     headers.set('Content-Type', 'application/json');
   }
 
+  const workspace=localStorage.getItem('ah_workspace:'+tokenStorage.getUser()?.id);
+  if(workspace&&!headers.has('X-Active-Role'))headers.set('X-Active-Role',workspace);
   const token = tokenStorage.getAccessToken();
   if (token && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${token}`);
@@ -67,7 +69,7 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
   try {
     response = await fetch(url, { ...options, headers });
   } catch (err: any) {
-    throw new Error(`Không thể kết nối đến máy chủ Backend (:8000). Vui lòng đảm bảo Backend đang chạy.`);
+    throw new Error('Không kết nối được dịch vụ. Hãy kiểm tra mạng và thử lại.');
   }
 
   if (!response.ok) {

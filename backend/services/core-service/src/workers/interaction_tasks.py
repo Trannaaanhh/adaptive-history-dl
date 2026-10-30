@@ -1,6 +1,7 @@
 """Durable outbox dispatcher and incremental, restart-safe PyTorch snapshots."""
 from datetime import datetime, timedelta, timezone
 import logging
+import math
 import os
 import pickle
 from pathlib import Path
@@ -232,12 +233,25 @@ def recalculate_student_mastery(self, student_id: str):
 
     mastery_by_id = data.get("mastery_by_id", {})
     if not mastery_by_id:
-        return {"status": "NO_PREDICTION", "updated_topics": 0}
+        raise ValueError('AI Engine did not return a mastery vector')
 
     now = datetime.now(timezone.utc)
     updated_count = 0
 
     with factory.begin() as db:
+        from src.models.knowledge import HistoricalTopic
+        expected_ids = {str(value) for value in db.scalars(select(HistoricalTopic.id)).all()}
+        if set(mastery_by_id) != expected_ids or any(
+                not isinstance(score, (int, float)) or not math.isfinite(score) or not 0 <= score <= 1
+                for score in mastery_by_id.values()):
+            raise ValueError('AI mastery vector must contain every topic with finite scores in [0, 1]')
+        db.execute(text('SELECT pg_advisory_xact_lock(:key)'),
+                   {'key': int.from_bytes(student_uuid.bytes[:8], 'big', signed=True)})
+        current_ids = db.scalars(select(UserInteraction.id).where(
+            UserInteraction.student_id == student_uuid, UserInteraction.concept_id.is_not(None))).all()
+        if set(current_ids) != {row.id for row in interactions}:
+            raise RuntimeError('Interactions changed during inference; retry with the latest sequence')
+        now = datetime.now(timezone.utc)
         # Tính streak đúng liên tiếp cho từng topic
         topic_streaks = {}
         for row in interactions:
