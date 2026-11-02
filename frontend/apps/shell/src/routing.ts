@@ -7,6 +7,7 @@ export type ShellRoute =
   | { page: 'portal'; role: UserRole; tab: string };
 
 const portals: Record<UserRole, { path: string; defaultTab: string; tabs: string[]; aliases: Record<string, string> }> = {
+  PARENT: {path: 'parent', defaultTab: 'dashboard', tabs: ['dashboard', 'profile'], aliases: {}},
   STUDENT: {
     path: 'student', defaultTab: 'map',
     tabs: ['map', 'lessons', 'cat', 'cat-result', 'assignments', 'review', 'scanner', 'chat', 'notebook', 'profile'],

@@ -27,6 +27,9 @@ async def update_policy(payload:PolicyInput,user=Depends(require_role('ADMIN')),
  if old['version']!=payload.version:raise HTTPException(409,'Quyền đã được người khác cập nhật. Tải lại bảng trước khi lưu.')
  await db.execute(text('INSERT INTO role_feature_audit (actor_id,before_rules,after_rules) VALUES (:actor,CAST(:before AS jsonb),CAST(:after AS jsonb))'),{'actor':user.id,'before':json.dumps(old['rules']),'after':json.dumps(payload.rules)})
  await db.execute(text('UPDATE role_feature_policy SET rules=CAST(:rules AS jsonb),version=version+1 WHERE id=1'),{'rules':json.dumps(payload.rules)})
+ from src.services.notifications import notify_admins
+ await notify_admins(db,event_key=f'policy:{old["version"]+1}',kind='PERMISSIONS_CHANGED',
+     title='Bảng quyền chức năng đã cập nhật',body=f'Phiên bản {old["version"]+1}',entity_type='admin_policy',entity_id=user.id)
  await db.commit()
  return {'version':old['version']+1}
 @router.get('/history')

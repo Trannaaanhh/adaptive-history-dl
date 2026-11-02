@@ -13,7 +13,7 @@ from src.models.question import Question
 from src.services.content_review import document_reason,question_reason,decide_document,decide_question
 router=APIRouter(prefix='/admin',tags=['Bulk content review']);admin=require_role('ADMIN')
 @router.get('/content-review/{kind}')
-async def listing(kind:Literal['documents','questions'],q:str=Query(default='',max_length=200),status:str='ALL',page:int=Query(default=1,ge=1),page_size:int=Query(default=6,ge=1,le=100),user=Depends(admin),db=Depends(get_db)):
+async def listing(kind:Literal['documents','questions'],q:str=Query(default='',max_length=200),status:str='ALL',page:int=Query(default=1,ge=1),page_size:int=Query(default=6,ge=1,le=100),entity_id:UUID|None=None,user=Depends(admin),db=Depends(get_db)):
     docs=(await db.execute(select(TeachingDocument).order_by(TeachingDocument.created_at.desc(),TeachingDocument.id))).scalars().all();parents={d.id:d for d in docs};items=[]
     if kind=='documents':
         for d in docs:items.append({'id':d.id,'title':d.title,'status':d.status,'source_url':d.source_url,'usage_rights':d.usage_rights,'text':d.text,'review_note':d.review_note,'reason':document_reason(d)})
@@ -22,6 +22,7 @@ async def listing(kind:Literal['documents','questions'],q:str=Query(default='',m
         questions=(await db.execute(select(Question).options(selectinload(Question.options)).order_by(Question.created_at.desc(),Question.id))).scalars().all()
         for x in questions:items.append({'id':x.id,'title':x.content,'status':x.review_status,'explanation':x.explanation,'source_reference':x.source_reference,'options':[{'id':o.id,'option_key':o.option_key,'content':o.content,'is_correct':o.is_correct} for o in sorted(x.options,key=lambda o:o.order_index)],'reason':question_reason(x,parents.get(prov.get(x.id)),bool(prov.get(x.id)))})
     states=sorted({i['status'] for i in items});items=[i for i in items if q.casefold() in i['title'].casefold() and (status=='ALL' or i['status']==status)]
+    if entity_id is not None:items=[i for i in items if i['id']==entity_id]
     for i in items:i['can_review']=i['reason'] is None
     return {'items':items[(page-1)*page_size:page*page_size],'total':len(items),'page':page,'page_size':page_size,'statuses':states,'matching_reviewable_ids':[i['id'] for i in items if i['can_review']]}
 class Bulk(BaseModel):

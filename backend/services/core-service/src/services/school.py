@@ -28,6 +28,10 @@ async def assign_teacher(db,room,user_id,actor):
     for item in old:
         if item is not same:item.is_active=False
     await db.flush()
-    if same is None:db.add(StaffAssignment(user_id=user_id,classroom_id=room.id,academic_year=room.school_year))
+    if same is None:
+        item=StaffAssignment(user_id=user_id,classroom_id=room.id,academic_year=room.school_year)
+        db.add(item)
+        from src.services.notifications import staff_assigned
+        await staff_assigned(db,item,room)
     room.teacher_id=user_id
     audit(db,actor,'SCHOOL_ASSIGN_TEACHER',room.id)

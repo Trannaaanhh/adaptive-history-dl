@@ -29,7 +29,7 @@ export default function App(){
  if(screen.view==='register')return <RegistrationPage onHome={()=>navigate('home')} onLogin={()=>navigate('login')} onOpenPortal={openPortal} onNavigateHome={homeSection}/>;
  if(screen.view==='login'||(screen.view==='workspace'&&!currentUser))return <LoginPage onHome={()=>navigate('home')} onRegister={()=>navigate('register')} onOpenPortal={openPortal} onNavigateHome={homeSection} initialNotice={notice} targetRole={target}/>;
  if(screen.view==='workspace'&&currentUser&&(currentUser as any).profile_completed===false)return <AccountOnboarding onComplete={()=>setUser(tokenStorage.getUser())}/>;
- if(screen.view==='home')return <HomePage onOpenPortal={openPortal} onOpenLogin={()=>navigate('login')}/>;
+ if(screen.view==='home')return <HomePage onOpenPortal={openPortal} onOpenLogin={()=>navigate('login')} onNavigate={navigate}/>;
  const scope=workspace||selectedWorkspace();
  return <div className="student-profile-host"><RemoteView key={scope} workspace={scope} role={scope==='PARENT'?'PARENT':currentUser!.role} activeTab={screen.tab} onNavigate={navigate} currentUser={currentUser} onLogout={()=>{void authApi.logout().then(()=>navigate('logout'));}}/></div>;
 }

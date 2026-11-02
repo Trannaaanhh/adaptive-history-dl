@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import NotificationBell from '../../shell/src/components/NotificationBell';
 import navDetail from './assets/nav-detail.svg';
 import './css/AdminNavBar.css';
 
@@ -60,6 +61,7 @@ export default function AdminNavBar({ activeTab, onNavigate }: AdminNavBarProps)
           );
         })}
       </div>
+      <NotificationBell onNavigate={onNavigate}/>
     </nav>
   );
 }

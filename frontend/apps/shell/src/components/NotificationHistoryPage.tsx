@@ -1,0 +1,57 @@
+import {useEffect,useState,useSyncExternalStore,useRef} from 'react';
+import {tokenStorage,notificationKindLabels,type AuthUser,type NotificationItem,type NotificationPage} from '@adaptive-history/shared-types';
+import {notificationsApi,navigateNotification,notificationCountStore} from '@adaptive-history/shared-api';
+import {WorkflowFrame} from './WorkflowUI';
+import type {roleMenus} from './HistoryChrome';
+import './Notifications.css';
+
+export default function NotificationHistoryPage({role,onNavigate}:{role:keyof typeof roleMenus;onNavigate?:(tab:string)=>void}) {
+  const lifetime=useRef(new AbortController());
+  useEffect(()=>{lifetime.current=new AbortController();return()=>lifetime.current.abort();},[]);
+  const userId=tokenStorage.getUser<AuthUser>()?.id;
+  const counter=notificationCountStore(userId);
+  const {revision}=useSyncExternalStore(counter.subscribe,counter.getSnapshot,counter.getSnapshot);
+  const [page,setPage]=useState(1),[state,setState]=useState('all'),[version,setVersion]=useState(0);
+  const [data,setData]=useState<NotificationPage|null>(null),[loading,setLoading]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const [selected,setSelected]=useState<NotificationItem|null>(null);
+  useEffect(()=>{
+    if(!userId)return;const controller=new AbortController();setLoading(true);setError('');
+    notificationsApi.list(page,controller.signal,state).then(result=>{if(!controller.signal.aborted){setData(result);counter.setCount(result.unread_count);if(page>1&&!result.items.length)setPage(page-1);}})
+      .catch(e=>{if(!controller.signal.aborted)setError(e.message);}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});
+    return()=>controller.abort();
+  },[page,state,version,revision,userId]);
+  useEffect(()=>{
+    const controller=new AbortController();const id=new URLSearchParams(location.search).get('notificationId');
+    if(id)notificationsApi.get(id,controller.signal).then(value=>{if(!controller.signal.aborted)setSelected(value);}).catch(e=>{if(!controller.signal.aborted)setError(e.message);});
+    else setSelected(null);
+    return()=>controller.abort();
+  },[version,userId,revision]);
+  useEffect(()=>{const changed=()=>setVersion(v=>v+1);addEventListener('ah-notification-navigation',changed);return()=>removeEventListener('ah-notification-navigation',changed);},[]);
+  async function act(action:'read'|'all'|'open',item?:NotificationItem){
+    if(busy||!userId)return;const signal=lifetime.current.signal;setBusy(true);setError('');
+    try{
+      const target=action==='open'?await notificationsApi.open(item!.id,signal):null;
+      if(action==='read')await notificationsApi.read(item!.id,signal);
+      if(action==='all'){await notificationsApi.readAll(signal);setPage(1);}
+      if(signal.aborted||tokenStorage.getUser<AuthUser>()?.id!==userId)return;
+      setVersion(v=>v+1);dispatchEvent(new Event('ah-notifications-changed'));
+      if(target)navigateNotification(target,userId,onNavigate);
+    }catch(e){if(!signal.aborted)setError(e instanceof Error?e.message:'Không thực hiện được thao tác.');}
+    finally{if(!signal.aborted)setBusy(false);}
+  }
+  const itemView=(item:NotificationItem)=><article key={item.id} data-notification-id={item.id} className={item.read_at?'is-read':'is-unread'}>
+    <h3>{item.title}</h3><small>{notificationKindLabels[item.kind]||item.kind} · {item.read_at?'Đã đọc':'Chưa đọc'}</small>
+    <p className="notification-history__body">{item.body}</p><time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString('vi-VN')}</time>
+    <div><button disabled={busy} onClick={()=>void act('open',item)}>Mở nội dung</button>{!item.read_at&&<button disabled={busy} onClick={()=>void act('read',item)}>Đánh dấu đã đọc</button>}</div>
+  </article>;
+  return <WorkflowFrame role={role} title="Thông báo của bạn" onNavigate={onNavigate}>
+    <section className="notification-history" aria-label="Lịch sử thông báo" aria-busy={loading||busy}>
+      <div className="workflow-row"><label>Trạng thái thông báo<select value={state} onChange={e=>{setState(e.target.value);setPage(1);setSelected(null);const url=new URL(location.href);url.searchParams.delete('notificationId');history.replaceState(null,'',url);}}><option value="all">Tất cả</option><option value="unread">Chưa đọc</option><option value="read">Đã đọc</option></select></label>
+        <button disabled={busy||!data?.unread_count} onClick={()=>void act('all')}>Đánh dấu tất cả đã đọc</button></div>
+      {loading&&<p role="status">Đang tải thông báo…</p>}{error&&<p role="alert">{error} <button onClick={()=>setVersion(v=>v+1)}>Thử lại</button></p>}
+      {selected&&itemView(selected)}{data?.items.filter(item=>item.id!==selected?.id).map(itemView)}
+      {!loading&&!error&&data?.total===0&&<p>Bạn chưa có thông báo phù hợp.</p>}
+      {data&&<nav className="notification-pagination" aria-label="Phân trang lịch sử"><button disabled={loading||page<=1} onClick={()=>setPage(page-1)}>Trang trước</button><span>Trang {page}/{Math.max(1,Math.ceil(data.total/data.page_size))} · {data.total} thông báo</span><button disabled={loading||page*data.page_size>=data.total} onClick={()=>setPage(page+1)}>Trang sau</button></nav>}
+    </section>
+  </WorkflowFrame>;
+}

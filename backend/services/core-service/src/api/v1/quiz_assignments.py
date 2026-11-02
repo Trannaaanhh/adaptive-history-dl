@@ -70,7 +70,16 @@ async def save_answers(assignment_id:UUID,payload:Answers,user:User=Depends(stud
     if target.status=='COMPLETED':
         await db.commit();raise HTTPException(409,'Bài đã chốt hoặc hết thời gian')
     if quiz.duration_minutes and not target.started_at:raise HTTPException(409,'Bắt đầu bài trước khi lưu đáp án')
-    validate_answers(quiz.questions,payload.answers);target.saved_answers=dict(payload.answers);await db.commit()
+    validate_answers(quiz.questions,payload.answers)
+    first_progress=not target.saved_answers and bool(payload.answers)
+    target.saved_answers=dict(payload.answers)
+    if first_progress:
+        from src.services.notifications import notify,class_teachers
+        assignment=await db.get(LearningAssignment,assignment_id)
+        await notify(db,await class_teachers(db,assignment.classroom_id),event_key=f'progress:{assignment_id}:{user.id}',
+            kind='ASSIGNMENT_PROGRESS',title='Học sinh đang làm bài tập',body=assignment.title,
+            entity_type='assignment',entity_id=assignment_id,workspace='SUBJECT_TEACHER')
+    await db.commit()
     return {'saved':True,'server_time':datetime.now(timezone.utc)}
 
 @router.post('/student/quiz-assignments/{assignment_id}/submit')
@@ -125,6 +134,8 @@ async def remedial(payload:RemedialInput,user:User=Depends(teacher),db:AsyncSess
         snapshots=await snapshot_questions(db,ids,user.id)
         a=LearningAssignment(teacher_id=user.id,classroom_id=payload.classroom_id,title=title,target_type='SELECTED',description=f'Ôn bài học topic_id={gap.topic_id}; củng cố nội dung dưới 60%.')
         db.add(a);await db.flush();db.add(AssignmentQuiz(assignment_id=a.id,questions=snapshots));db.add(AssignmentTarget(assignment_id=a.id,student_id=gap.student_id));created.append(str(a.id))
+        from src.services.notifications import assignment_created
+        await assignment_created(db,a,[gap.student_id])
     await db.commit();return {'assignment_ids':created,'topics_without_questions':sorted(set(missing))}
 
 @router.get('/teacher/question-diagnostics')

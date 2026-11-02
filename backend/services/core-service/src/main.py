@@ -130,4 +130,6 @@ app.include_router(visual_rag_router,prefix=settings.API_V1_STR)
 
 from src.api.v1.assistant import router as assistant_router
 app.include_router(assistant_router,prefix=settings.API_V1_STR)
+from src.api.v1.notifications import router as notifications_router
+app.include_router(notifications_router, prefix=settings.API_V1_STR)
 

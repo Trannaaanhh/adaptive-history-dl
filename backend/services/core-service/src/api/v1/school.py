@@ -1,7 +1,7 @@
 from src.services.document_studio import Book
 from datetime import datetime,timezone
 from typing import Literal
-from uuid import UUID
+from uuid import UUID, uuid4
 from fastapi import APIRouter,Depends,HTTPException,Query
 from pydantic import BaseModel,Field
 from sqlalchemy import select,func,update
@@ -47,6 +47,10 @@ async def request_teacher(payload:TeacherRequestInput,user=Depends(student),db=D
     if not row:row=TeacherRoleRequest(user_id=user.id);db.add(row)
     row.school_name=payload.school_name.strip();row.introduction=payload.introduction.strip();row.status='PENDING';row.review_note=None;row.reviewed_by=None;row.reviewed_at=None
     audit(db,user,'SCHOOL_REQUEST_TEACHER',user.id)
+    from src.services.notifications import notify_admins
+    await db.flush()
+    await notify_admins(db,event_key=f'teacher-request:{row.id}:{uuid4()}',kind='ADMIN_REQUEST',
+        title='Có yêu cầu cấp quyền giáo viên',body=user.full_name,entity_type='teacher_request',entity_id=row.id)
     await db.commit();await db.refresh(row);return request_view(row)
 
 @router.get('/admin/teacher-role-requests')
@@ -110,6 +114,11 @@ async def request_join(payload:JoinInput,user=Depends(student),db=Depends(get_db
     if not row:row=ClassJoinRequest(student_id=user.id,classroom_id=room.id);db.add(row)
     row.status='PENDING';row.review_note=None;row.reviewed_by=None;row.reviewed_at=None
     audit(db,user,'SCHOOL_REQUEST_JOIN',room.id)
+    from src.services.notifications import notify,class_teachers
+    await db.flush()
+    await notify(db,await class_teachers(db,room.id),event_key=f'join-request:{row.id}:{uuid4()}',
+        kind='CLASS_JOIN_REQUESTED',title='Có yêu cầu tham gia lớp',body=f'{user.full_name} · {room.name}',
+        entity_type='join_request',entity_id=row.id,workspace='SUBJECT_TEACHER')
     await db.commit();await db.refresh(row);return request_view(row)
 
 @router.get('/school/class-join-requests')
@@ -138,7 +147,14 @@ async def review_join(request_id:UUID,payload:Decision,user=Depends(staff),db=De
         member=await db.scalar(select(ClassroomStudent).where(ClassroomStudent.classroom_id==room.id,ClassroomStudent.student_id==row.student_id))
         if member:member.is_active=True
         else:db.add(ClassroomStudent(classroom_id=room.id,student_id=row.student_id))
+        from src.services.notifications import student_enrolled
+        await student_enrolled(db,room,row.student_id,uuid4())
     audit(db,user,'SCHOOL_JOIN_'+payload.decision,row.id)
+    if payload.decision=='REJECTED':
+        from src.services.notifications import notify
+        await notify(db,[row.student_id],event_key=f'join-rejected:{row.id}:{row.reviewed_at.isoformat()}',
+            kind='CLASS_JOIN_REJECTED',title='Yêu cầu tham gia lớp bị từ chối',body=f'{room.name} · {payload.note}',
+            entity_type='join_request',entity_id=row.id,workspace='STUDENT')
     await db.commit();return request_view(row)
 
 class ClassSettings(BaseModel):

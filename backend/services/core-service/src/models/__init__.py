@@ -84,3 +84,4 @@ __all__ = [
 ]
 
 from src.models.school import TeacherRoleRequest, ClassJoinRequest, StaffAssignment, ParentLink, ParentLinkPin, LinkAttempt, SchoolNotice, PeerReview
+from src.models.notification import Notification

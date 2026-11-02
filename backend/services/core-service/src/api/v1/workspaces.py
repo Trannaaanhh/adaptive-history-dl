@@ -65,7 +65,10 @@ async def assign(payload:Duty,user=Depends(admin),db=Depends(get_db)):
         if not any(a.user_id==target.id for a in old):
             for a in old:a.is_active=False
             await db.flush()
-            db.add(StaffAssignment(user_id=target.id,classroom_id=room.id,academic_year=room.school_year,role_scope=payload.role_scope))
+            item=StaffAssignment(user_id=target.id,classroom_id=room.id,academic_year=room.school_year,role_scope=payload.role_scope)
+            db.add(item)
+            from src.services.notifications import staff_assigned
+            await staff_assigned(db,item,room)
     audit(db,user,'SCHOOL_ASSIGN_'+payload.role_scope,room.id);await db.commit()
     return {'status':'ASSIGNED'}
 
@@ -76,7 +79,14 @@ async def revoke_duty(assignment_id:UUID,user=Depends(admin),db=Depends(get_db))
     # Serialize with assignments for this room.
     await db.scalar(select(Classroom).where(Classroom.id==item.classroom_id).with_for_update())
     if item.role_scope=='SUBJECT_TEACHER':raise HTTPException(409,'Đổi giáo viên bộ môn bằng thao tác phân công thay thế')
-    item.is_active=False;audit(db,user,'SCHOOL_REVOKE_DUTY',item.id);await db.commit()
+    changed=item.is_active
+    item.is_active=False;audit(db,user,'SCHOOL_REVOKE_DUTY',item.id)
+    if changed:
+        from src.services.notifications import notify_admins
+        from uuid import uuid4
+        await notify_admins(db,event_key=f'staff-revoked:{item.id}:{uuid4()}',kind='STAFF_CHANGED',
+            title='Đã thu hồi nhiệm vụ giáo viên',body=item.role_scope,entity_type='admin_staff',entity_id=item.id)
+    await db.commit()
     return {'status':'REVOKED'}
 
 async def member(db,student_id,classroom_id):
@@ -209,6 +219,8 @@ async def notice(payload:NoticeInput,user=Depends(homeroom),db=Depends(get_db)):
     await scoped_room(db,user,'HOMEROOM_TEACHER',payload.classroom_id)
     if payload.student_id:await member(db,payload.student_id,payload.classroom_id)
     row=SchoolNotice(author_id=user.id,**payload.model_dump());db.add(row)
+    from src.services.notification_events import classroom_notice
+    await classroom_notice(db,row)
     audit(db,user,'SCHOOL_NOTICE',payload.classroom_id);await db.commit()
     return {'status':'SENT','channel':'IN_APP'}
 

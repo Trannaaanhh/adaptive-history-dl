@@ -183,6 +183,11 @@ async def attempt(document_id:uuid.UUID,activity_id:str,payload:AttemptInput,use
     body=payload.model_dump(mode='json');body['activity_snapshot']=activity
     aid=old['id'] if old else uuid.uuid4();status='SUBMITTED' if payload.submit else 'DRAFT'
     await db.execute(text('INSERT INTO library_attempts(id,student_id,document_id,version,activity_id,classroom_id,body,result,status,revision) VALUES(:id,:s,:d,:v,:a,:c,CAST(:b AS jsonb),CAST(:r AS jsonb),:status,:revision) ON CONFLICT(student_id,document_id,version,activity_id) DO UPDATE SET body=EXCLUDED.body,result=EXCLUDED.result,status=EXCLUDED.status,revision=EXCLUDED.revision,classroom_id=EXCLUDED.classroom_id,updated_at=now()'),{'id':aid,'s':user.id,'d':doc.id,'v':v,'a':activity_id,'c':payload.classroom_id,'b':json.dumps(body),'r':json.dumps(result),'status':status,'revision':payload.revision+1})
+    if payload.submit and activity['kind']=='essay' and payload.classroom_id:
+        from src.services.notifications import notify,class_teachers
+        await notify(db,await class_teachers(db,payload.classroom_id),event_key=f'library-submitted:{aid}',
+            kind='ESSAY_SUBMITTED',title='Có bài tự luận đã nộp',body=f'{user.full_name} · {doc.title}',
+            entity_type='library_attempt',entity_id=aid,workspace='SUBJECT_TEACHER')
     await db.commit();return {'id':aid,'status':status,'revision':payload.revision+1,'result':result}
 
 class Ask(Input):
@@ -259,4 +264,11 @@ async def grade(attempt_id:uuid.UUID,payload:Grade,user=Depends(teacher),db=Depe
     result={**(item['result'] or {}),'official':True,'scores':payload.scores,'total':sum(payload.scores),'feedback':payload.feedback,'teacher_id':str(user.id)}
     await db.execute(text("UPDATE library_attempts SET result=CAST(:r AS jsonb),status='GRADED',revision=revision+1,updated_at=now() WHERE id=:id"),{'r':json.dumps(result),'id':attempt_id})
     await db.execute(text('INSERT INTO library_grade_audit(attempt_id,teacher_id,result) VALUES(:id,:teacher,CAST(:r AS jsonb))'),{'id':attempt_id,'teacher':user.id,'r':json.dumps(result)})
+    from src.services.notifications import notify
+    from src.services.notification_events import family_event
+    doc=await db.get(TeachingDocument,item['document_id'])
+    await notify(db,[item['student_id']],event_key=f'essay-graded:{attempt_id}',kind='ESSAY_GRADED',
+        title='Giáo viên đã chấm bài tự luận',body=doc.title,entity_type='library_attempt',entity_id=attempt_id,workspace='STUDENT')
+    await family_event(db,item['classroom_id'],[item['student_id']],event_key=f'essay-graded:{attempt_id}',
+        title='Giáo viên đã chấm bài tự luận của con',body=doc.title)
     await db.commit();return result

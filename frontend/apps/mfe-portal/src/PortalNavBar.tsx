@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import NotificationBell from '../../shell/src/components/NotificationBell';
 import navDetail from './assets/nav-detail.svg';
 import './css/PortalNavBar.css';
 
@@ -61,6 +62,7 @@ export default function PortalNavBar({ activeTab, onNavigate }: PortalNavBarProp
           );
         })}
       </div>
+      <NotificationBell onNavigate={onNavigate}/>
     </nav>
   );
 }

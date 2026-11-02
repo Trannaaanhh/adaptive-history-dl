@@ -6,7 +6,8 @@ import {statusLabel} from '../../shell/src/components/SchoolContext';
 import '../../shell/src/components/SchoolRolesWorkspace.css';
 import LearningReport,{fields,type Report} from './FamilyLearningReport';
 export default function ParentWorkspace({onNavigate}:Partial<RemoteAppProps>){
- const children=useData<any[]>('/api/v1/parent/children'),[selected,setSelected]=useState(''),a=useAction();
+ const children=useData<any[]>('/api/v1/parent/children'),[selected,setSelected]=useState(()=>new URLSearchParams(location.search).get('studentId')||''),a=useAction();
+ useEffect(()=>{const changed=()=>setSelected(new URLSearchParams(location.search).get('studentId')||'');addEventListener('ah-notification-navigation',changed);return()=>removeEventListener('ah-notification-navigation',changed);},[]);
  const approved=children.data?.filter(c=>c.status==='APPROVED')||[];const child=approved.find(c=>c.student_id===selected)||approved[0];
  const report=useData<Report>(child?`/api/v1/parent/child/${child.student_id}/mastery-report`:null),notices=useData<any[]>(child?`/api/v1/parent/child/${child.student_id}/notices`:null);
  return <WorkflowFrame role="PARENT" title="Đồng hành cùng con" onNavigate={onNavigate}><Feedback {...a}/><Load {...children}/><button onClick={()=>children.refresh()}>Kiểm tra yêu cầu liên kết</button>

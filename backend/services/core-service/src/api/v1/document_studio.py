@@ -74,7 +74,13 @@ async def request_publication(document_id:UUID,user:User=Depends(teacher),db:Asy
         raise HTTPException(422,'Cần ghi URL nguồn và quyền sử dụng trước khi gửi duyệt')
     if doc.status == 'PUBLISHED':
         raise HTTPException(409,'Tài liệu đã xuất bản')
-    doc.status='PENDING';doc.review_note=None;await db.commit()
+    if doc.status=='PENDING':return {'status':doc.status}
+    doc.status='PENDING';doc.review_note=None
+    from uuid import uuid4
+    from src.services.notifications import notify_admins
+    await notify_admins(db,event_key=f'document-submitted:{doc.id}:{uuid4()}',kind='REVIEW_REQUESTED',
+        title='Học liệu mới cần phê duyệt',body=doc.title,entity_type='document',entity_id=doc.id)
+    await db.commit()
     return {'status':doc.status}
 
 
