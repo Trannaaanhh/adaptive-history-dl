@@ -1,4 +1,7 @@
 /* Shared chrome uses the homepage selectors and artwork in every remote. */
+.history-workspace-nav .history-tab-badge {display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-width:23px;height:23px;padding:0 6px;margin-left:8px;border-radius:999px;background:#b33230;color:#fff8ec;border:1px solid #b33230;font:700 12px/1 'Plus Jakarta Sans',sans-serif;white-space:nowrap;}
+.history-workspace-nav .history-tab-badge.has-information {background:#f4e5c9;color:#7a4216;border-color:#b68b54;}
+.history-workspace-nav .is-active .history-tab-badge {background:#fff0d0;color:#8e2624;border-color:#fff0d0;}
 .history-workspace-nav {height:auto;min-height:90px;padding-top:12px;}
 .history-workspace-nav .history-nav__items {display:flex;flex-wrap:wrap;height:auto;}
 .history-workspace-nav .history-nav__item {flex:1 0 auto;height:64px;padding:12px 22px;font-size:16px;}

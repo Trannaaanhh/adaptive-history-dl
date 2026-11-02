@@ -1,5 +1,5 @@
 import {apiFetch} from '../shared-types/apiClient';
-import type {NotificationPage, NotificationTarget} from '../shared-types/notifications';
+import type {NotificationPage, NotificationTarget, NotificationSummary} from '../shared-types/notifications';
 
 const path = '/api/v1/notifications';
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
@@ -14,7 +14,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 export const notificationsApi = {
   list: (page = 1, signal?: AbortSignal, state='all') => request<NotificationPage>(`${path}?page=${page}&page_size=10&state=${encodeURIComponent(state)}`, {signal, cache: 'no-store'}),
   get: (id:string,signal?:AbortSignal)=>request<import('../shared-types/notifications').NotificationItem>(`${path}/${encodeURIComponent(id)}`,{signal,cache:'no-store'}),
-  count: (signal?: AbortSignal) => request<{unread_count: number}>(path + '/unread-count', {signal, cache: 'no-store'}),
+  count: (signal?: AbortSignal) => request<NotificationSummary>(path + '/unread-count', {signal, cache: 'no-store'}),
   read: (id: string, signal?: AbortSignal) => request<{read: boolean}>(`${path}/${encodeURIComponent(id)}/read`, {method: 'POST', signal}),
   readAll: (signal?: AbortSignal) => request<{updated: number}>(path + '/read-all', {method: 'POST', signal}),
   open: (id: string, signal?: AbortSignal) => request<NotificationTarget>(`${path}/${encodeURIComponent(id)}/open`, {method: 'POST', signal}),

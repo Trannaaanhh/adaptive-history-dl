@@ -38,7 +38,8 @@ async def unread_count(response: Response, user=Depends(get_current_user), db=De
     response.headers['Cache-Control'] = 'no-store'
     count = await db.scalar(select(func.count()).select_from(Notification).where(
         Notification.recipient_id == user.id, Notification.read_at.is_(None)))
-    return {'unread_count': count}
+    from src.services.navigation_badges import navigation_badges
+    return {'unread_count': count, 'badges': await navigation_badges(db, user)}
 
 
 @router.post('/read-all')

@@ -29,3 +29,7 @@ export interface NotificationTarget {
   tab: string;
   params: Record<string, string>;
 }
+
+export interface NavigationBadge {tasks:number; unread:number; total:number;}
+export type NavigationBadges = Partial<Record<NotificationWorkspace, Record<string, NavigationBadge>>>;
+export interface NotificationSummary {unread_count:number; badges:NavigationBadges;}

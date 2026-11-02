@@ -149,6 +149,109 @@ def headers(ids, name, **claims):
     return {'Authorization': 'Bearer '+create_access_token(ids[name], **claims)}
 
 
+def test_navigation_student_task_survives_reading_and_clears_on_submission(ids):
+    async def run():
+        async with AsyncClient(transport=ASGITransport(app=app), base_url='http://test') as c:
+            teacher, student = headers(ids, 'teacher'), headers(ids, 'student')
+            response = await c.post('/api/v1/teacher/quiz-assignments', headers=teacher, json={
+                'classroom_id':ids['room'], 'title':'Badge assignment', 'question_ids':[ids['question']],
+                'student_ids':[ids['student']], 'due_at':(datetime.now(timezone.utc)+timedelta(days=2)).isoformat()})
+            assert response.status_code == 200, response.text
+            aid = response.json()['assignment_id']
+            await insert_notice(ids, key='duplicate-assignment-reminder', kind='ASSIGNMENT_DUE',
+                entity_type='assignment', entity_id=__import__('uuid').UUID(aid))
+            async def badge():
+                response = await c.get('/api/v1/notifications/unread-count', headers=student)
+                assert response.status_code == 200, response.text
+                return response.json()['badges']['STUDENT']['assignments']
+            assert (await badge()) == {'tasks':1, 'unread':0, 'total':1}
+            inbox = (await c.get('/api/v1/notifications', headers=student)).json()
+            assert (await c.post('/api/v1/notifications/'+inbox['items'][0]['id']+'/open', headers=student)).status_code == 200
+            await c.post('/api/v1/notifications/read-all', headers=student)
+            assert (await badge())['tasks'] == 1
+            # Overdue work still counts until the server finalizes or withdraws it.
+            with sync_factory.begin() as db:
+                db.execute(text("UPDATE learning_assignments SET due_date=now()-interval '1 day' WHERE id=:id"), {'id':aid})
+            assert (await badge())['tasks'] == 1
+            result = await c.post('/api/v1/student/quiz-assignments/'+aid+'/submit', headers=student,
+                json={'answers':{ids['question']:0}})
+            assert result.status_code == 200, result.text
+            assert (await badge())['tasks'] == 0
+            assert (await badge())['unread'] == 1  # New result remains information until read.
+            await c.post('/api/v1/notifications/read-all', headers=student)
+            assert (await badge())['total'] == 0
+            with sync_factory.begin() as db:
+                db.execute(text("UPDATE assignment_targets SET status='PENDING' WHERE assignment_id=:id"), {'id':aid})
+                db.execute(text("UPDATE learning_assignments SET status='REVOKED' WHERE id=:id"), {'id':aid})
+            assert (await badge())['tasks'] == 0
+    asyncio.run(run())
+
+
+def test_navigation_join_and_document_tasks_follow_real_decisions(ids):
+    async def run():
+        async with AsyncClient(transport=ASGITransport(app=app), base_url='http://test') as c:
+            teacher, admin, outsider = (headers(ids, name) for name in ('teacher','admin','outsider'))
+            async def counts(h, scope):
+                response = await c.get('/api/v1/notifications/unread-count', headers=h)
+                assert response.status_code == 200, response.text
+                return response.json()['badges'][scope]
+            request = await c.post('/api/v1/student/class-join-requests', headers=outsider, json={'code':'N12A1'})
+            assert request.status_code == 200, request.text
+            await c.post('/api/v1/notifications/read-all', headers=teacher)
+            assert (await counts(teacher, 'SUBJECT_TEACHER'))['classes']['tasks'] == 1
+            decision = await c.post('/api/v1/school/class-join-requests/'+request.json()['id']+'/review',
+                headers=teacher, json={'decision':'APPROVED','note':'Verified by teacher'})
+            assert decision.status_code == 200, decision.text
+            assert (await counts(teacher, 'SUBJECT_TEACHER'))['classes']['tasks'] == 0
+            doc = '/api/v1/teacher/documents/'+ids['document']
+            assert (await c.post(doc+'/request-publication', headers=teacher)).status_code == 200
+            await c.post('/api/v1/notifications/read-all', headers=admin)
+            assert (await counts(admin, 'ADMIN'))['content-review']['tasks'] == 1
+            decision = await c.post('/api/v1/admin/documents/'+ids['document']+'/review', headers=admin,
+                json={'status':'REJECTED','review_note':'Please revise the source'})
+            assert decision.status_code == 200, decision.text
+            assert (await counts(admin, 'ADMIN'))['content-review']['tasks'] == 0
+            await c.post('/api/v1/notifications/read-all', headers=teacher)
+            assert (await counts(teacher, 'SUBJECT_TEACHER'))['ai-assistant']['tasks'] == 1
+            assert (await c.post(doc+'/request-publication', headers=teacher)).status_code == 200
+            assert (await counts(teacher, 'SUBJECT_TEACHER'))['ai-assistant']['total'] == 0
+            assert (await counts(admin, 'ADMIN'))['content-review']['tasks'] == 1
+    asyncio.run(run())
+
+
+def test_navigation_grading_permissions_and_duty_revocation(ids):
+    attempt = uuid4()
+    with sync_factory.begin() as db:
+        db.execute(text("INSERT INTO library_attempts(id,student_id,document_id,version,activity_id,classroom_id,body,status) VALUES(:id,:s,:d,'v1','essay',:c,CAST(:body AS jsonb),'SUBMITTED')"),
+            {'id':attempt,'s':ids['student'],'d':ids['document'],'c':ids['room'],
+             'body':json.dumps({'activity_snapshot':{'kind':'essay','rubric':[{'label':'Reasoning','max_score':100}]}})})
+    async def run():
+        async with AsyncClient(transport=ASGITransport(app=app), base_url='http://test') as c:
+            teacher = headers(ids,'teacher')
+            async def summary(h=teacher):
+                return (await c.get('/api/v1/notifications/unread-count',headers=h)).json()
+            assert (await summary())['badges']['SUBJECT_TEACHER']['ai-assistant']['tasks'] == 1
+            assert (await summary(headers(ids,'otherteacher')))['badges']['SUBJECT_TEACHER']['ai-assistant']['tasks'] == 0
+            assert 'ADMIN' not in (await summary(headers(ids,'student')))['badges']
+            await c.post('/api/v1/notifications/read-all',headers=teacher)
+            assert (await summary())['badges']['SUBJECT_TEACHER']['ai-assistant']['tasks'] == 1
+            grade = await c.post('/api/v1/teacher/library/submissions/'+str(attempt)+'/grade',headers=teacher,
+                json={'revision':0,'scores':[80],'feedback':'Reviewed by teacher'})
+            assert grade.status_code == 200, grade.text
+            assert (await summary())['badges']['SUBJECT_TEACHER']['ai-assistant']['tasks'] == 0
+            with sync_factory.begin() as db:
+                db.execute(text("UPDATE teaching_documents SET status='REJECTED' WHERE id=:id"),{'id':ids['document']})
+                db.execute(text("UPDATE role_feature_policy SET rules=CAST(:r AS jsonb) WHERE id=1"),{'r':json.dumps({'SUBJECT_TEACHER':{'documents':False}})})
+            assert 'ai-assistant' not in (await summary())['badges']['SUBJECT_TEACHER']
+            with sync_factory.begin() as db:
+                db.execute(text("UPDATE role_feature_policy SET rules='{}' WHERE id=1"))
+                db.execute(text("UPDATE staff_assignments SET is_active=false WHERE id=:id"),{'id':ids['duty']})
+                db.execute(text("UPDATE library_attempts SET status='SUBMITTED' WHERE id=:id"),{'id':attempt})
+            # Owned revision work remains; classroom work disappears with the duty.
+            assert (await summary())['badges']['SUBJECT_TEACHER']['ai-assistant']['tasks'] == 1
+    asyncio.run(run())
+
+
 async def insert_notice(ids, name='student', key='test', **overrides):
     from uuid import UUID
     values = dict(event_key=key, kind='TEST', title='Test notification', body='Test body',

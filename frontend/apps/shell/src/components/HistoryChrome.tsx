@@ -1,4 +1,4 @@
-import {createContext,useContext,useState,type CSSProperties} from 'react';
+import {createContext,useContext,useState,useSyncExternalStore,type CSSProperties} from 'react';
 import {Menu,X} from 'lucide-react';
 import {apiFetch,tokenStorage} from '@adaptive-history/shared-types';
 import paper from '../assets/figma-home/paper.png';
@@ -12,6 +12,8 @@ import '../pages/HomePage.css';
 import './HistoryChrome.css';
 import RoleContextSwitcher from './RoleContextSwitcher';
 import NotificationBell from './NotificationBell';
+import {notificationCountStore} from '@adaptive-history/shared-api';
+import type {NotificationWorkspace} from '@adaptive-history/shared-types';
 
 export const historySurface={'--paper-image':`url(${paper})`,'--pattern-image':`url(${pattern})`,'--footer-pattern':`url(${footerPattern})`} as CSSProperties;
 export const HistoryRouteContext=createContext('');
@@ -19,8 +21,17 @@ export function HistoryMasthead(){return <header className="history-masthead"><i
 export const roleMenus={STUDENT:[['Tổng quan','dashboard'],['Bài của lớp','assignments'],['Tự học','library'],['Tiến độ','map'],['Sổ tay','notebook'],['Trợ lý','chat'],['Khám phá','explore']],TEACHER:[['Tổng quan','dashboard'],['Lớp học','classes'],['Học liệu','ai-assistant'],['Bài tập','assignments'],['Báo cáo','reports'],['Đề dùng chung','shared-drafts'],['Trợ lý','assistant-chat'],['Nâng cao','advanced']],ADMIN:[['Tổng quan','dashboard'],['Lớp học','classrooms'],['Tài khoản','users'],['Phân công','staff-duties'],['Phân quyền','role-permissions'],['Duyệt học liệu','content-review'],['Vận hành','operations']],PARENT:[['Đồng hành cùng con','dashboard']],HOMEROOM_TEACHER:[['Lớp chủ nhiệm','dashboard']],HEAD_OF_DEPARTMENT:[['Thẩm định và báo cáo','dashboard']]};
 export function HistoryNavigation({role,onNavigate,activeTab}:{role:keyof typeof roleMenus;onNavigate?:(tab:string)=>void;activeTab?:string}){
  const[open,setOpen]=useState(false),[error,setError]=useState('');const route=useContext(HistoryRouteContext);const raw=activeTab||route||'dashboard';const current=role==='STUDENT'?({cat:'library','cat-result':'library',review:'library','review-3min':'library',battle:'explore',campaign:'explore','my-classes':'dashboard'}[raw]||raw):role==='TEACHER'?({bank:'advanced',dag:'advanced','campaign-editor':'advanced',media:'ai-assistant'}[raw]||raw):({monitor:'operations',guardrails:'operations',audit:'operations','teacher-requests':'users'}[raw]||raw);const user=tokenStorage.getUser();
- function go(tab:string){setOpen(false);onNavigate?.(tab);}
+ const counter=notificationCountStore(user?.id);
+ const {badges,error:badgeError}=useSyncExternalStore(counter.subscribe,counter.getSnapshot,counter.getSnapshot);
+ const scope:NotificationWorkspace=role==='TEACHER'?'SUBJECT_TEACHER':role;
+ function badge(tab:string){
+  const value=badges[scope]?.[tab];
+  if(!value?.total)return null;
+  const description=`${value.tasks} nhiệm vụ chưa hoàn thành, ${value.unread} thông báo chưa đọc${badgeError?' (chưa cập nhật được)':''}`;
+  return <span className={`history-tab-badge ${value.tasks?'has-tasks':'has-information'}`} data-badge-tasks={value.tasks} data-badge-unread={value.unread} title={description} aria-label={description}>{value.total>99?'99+':value.total}</span>;
+ }
+ function go(tab:string){setOpen(false);onNavigate?.(tab);dispatchEvent(new Event('ah-work-items-changed'));}
  async function logout(){setError('');try{await apiFetch('/api/v1/auth/logout',{method:'POST'});tokenStorage.clearSession();if(onNavigate)onNavigate('logout');else location.assign('/');}catch(e){setError(e instanceof Error?e.message:'Không đăng xuất được. Hãy thử lại.');}}
- return <><nav className={`history-nav history-workspace-nav ${open?'is-open':''}`} aria-label="Điều hướng"><button className="history-nav__toggle" onClick={()=>setOpen(!open)} aria-expanded={open}>{open?<X/>:<Menu/>}<span>Điều hướng</span></button><div className="history-nav__items"><button className="history-nav__item" onClick={()=>go('home')}>Trang chủ</button>{roleMenus[role].map(([label,tab])=><button key={tab} data-tab={tab} aria-current={current===tab?'page':undefined} className={`history-nav__item ${current===tab?'is-active':''}`} onClick={()=>go(tab)}>{current===tab&&<img src={navDetail} alt=""/>}{label}</button>)}</div></nav><div className="history-account-toolbar"><RoleContextSwitcher/><span><strong>{user?.full_name||'Chưa đăng nhập'}</strong> · {role==='STUDENT'?'Học sinh':role==='TEACHER'?'Giáo viên':role==='PARENT'?'Phụ huynh':role==='HOMEROOM_TEACHER'?'GVCN':role==='HEAD_OF_DEPARTMENT'?'Tổ trưởng':'Quản trị viên'}</span><div><NotificationBell onNavigate={onNavigate}/><button onClick={()=>go('profile')}>Hồ sơ</button>{user&&<button onClick={()=>void logout()}>Đăng xuất</button>}</div></div>{error&&<p className="history-session-error" role="alert">{error}</p>}</>;
+ return <><nav className={`history-nav history-workspace-nav ${open?'is-open':''}`} aria-label="Điều hướng"><button className="history-nav__toggle" onClick={()=>setOpen(!open)} aria-expanded={open}>{open?<X/>:<Menu/>}<span>Điều hướng</span></button><div className="history-nav__items"><button className="history-nav__item" onClick={()=>go('home')}>Trang chủ</button>{roleMenus[role].map(([label,tab])=><button key={tab} data-tab={tab} aria-current={current===tab?'page':undefined} className={`history-nav__item ${current===tab?'is-active':''}`} onClick={()=>go(tab)}>{current===tab&&<img src={navDetail} alt=""/>}{label}{badge(tab)}</button>)}</div></nav><div className="history-account-toolbar"><RoleContextSwitcher/><span><strong>{user?.full_name||'Chưa đăng nhập'}</strong> · {role==='STUDENT'?'Học sinh':role==='TEACHER'?'Giáo viên':role==='PARENT'?'Phụ huynh':role==='HOMEROOM_TEACHER'?'GVCN':role==='HEAD_OF_DEPARTMENT'?'Tổ trưởng':'Quản trị viên'}</span><div><NotificationBell onNavigate={onNavigate}/><button onClick={()=>go('profile')}>Hồ sơ</button>{user&&<button onClick={()=>void logout()}>Đăng xuất</button>}</div></div>{error&&<p className="history-session-error" role="alert">{error}</p>}</>;
 }
 export function HistoryFooter(){return <footer className="history-footer" style={historySurface}><div><h2>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h2><p>Học liệu có nguồn • Giáo viên biên soạn • Quản trị viên thẩm định</p></div><div><h3>Ba cổng • Một hành trình tri thức</h3><p>Học sinh • Giáo viên • Quản trị viên</p><p>Hệ thống học tập thích ứng Lịch sử Việt Nam</p></div></footer>;}

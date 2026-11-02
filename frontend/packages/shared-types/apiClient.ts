@@ -120,7 +120,15 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
     throw new Error(errorDetail);
   }
 
-  return response.json() as Promise<T>;
+  const data = await response.json() as T;
+  // Navigation tasks follow successful business changes, including automatic
+  // grading on GET. The shared store coalesces refreshes across all remotes.
+  if (typeof window !== 'undefined' && (!['GET','HEAD'].includes((options.method || 'GET').toUpperCase())
+      || /^\/api\/v1\/student\/quiz-assignments\/[^/?]+$/.test(endpoint))
+      && !endpoint.startsWith('/api/v1/auth/') && !endpoint.startsWith('/api/v1/notifications')) {
+    dispatchEvent(new Event('ah-work-items-changed'));
+  }
+  return data;
 }
 
 // ==============================================================================
