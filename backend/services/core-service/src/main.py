@@ -4,12 +4,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
-from redis.asyncio import Redis
 
 from src.core.config import settings
 from src.core.database import engine
 from src.core.readiness_logging import log_dependency_failure
-from src.core.startup_dependencies import warm_database
+from src.core.startup_dependencies import warm_database, readiness_redis, check_redis
 from src.api.v1.auth import router as auth_router
 from src.api.v1.admin import router as admin_router
 from src.api.v1.topics import router as topics_router
@@ -27,9 +26,11 @@ from src.services.crud import ServiceError
 
 @asynccontextmanager
 async def lifespan(app):
-    await warm_database(engine)
     try:
-        yield
+        async with readiness_redis(settings.REDIS_URL) as redis:
+            app.state.readiness_redis = redis
+            await warm_database(engine)
+            yield
     finally:
         await engine.dispose()
 
@@ -98,20 +99,25 @@ async def health_check():
 @app.get('/ready', tags=['Health Check'])
 async def readiness():
     checks = {}
-    try:
-        async with asyncio.timeout(3):
-            async with engine.connect() as connection:
-                await connection.execute(text('SELECT 1 FROM users LIMIT 1'))
-        checks['database'] = True
-    except Exception as exc:
-        checks['database'] = False
-        log_dependency_failure('database', exc)
-    try:
-        async with Redis.from_url(settings.REDIS_URL, socket_connect_timeout=2, socket_timeout=2) as redis:
-            checks['redis'] = bool(await redis.ping())
-    except Exception as exc:
-        checks['redis'] = False
-        log_dependency_failure('redis', exc, settings.REDIS_URL)
+    async def database_check():
+        try:
+            async with asyncio.timeout(3):
+                async with engine.connect() as connection:
+                    await connection.execute(text('SELECT 1 FROM users LIMIT 1'))
+            checks['database'] = True
+        except Exception as exc:
+            checks['database'] = False
+            log_dependency_failure('database', exc)
+
+    async def redis_check():
+        try:
+            checks['redis'] = await check_redis(app.state.readiness_redis)
+        except Exception as exc:
+            checks['redis'] = False
+            log_dependency_failure('redis', exc, settings.REDIS_URL)
+
+    # Bound both probes in parallel so their time budgets do not add together.
+    await asyncio.gather(database_check(), redis_check())
     ready = all(checks.values())
     return JSONResponse({'status': 'READY' if ready else 'NOT_READY', 'checks': checks}, status_code=200 if ready else 503)
 
