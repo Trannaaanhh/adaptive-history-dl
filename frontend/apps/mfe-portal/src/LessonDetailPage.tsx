@@ -1,5 +1,6 @@
 import { useState, useEffect, type CSSProperties, type FormEvent } from 'react';
 import type { RemoteAppProps, TopicDetail } from '@adaptive-history/shared-types';
+import {API_BASE_URL} from '@adaptive-history/shared-types';
 import PortalNavBar from './PortalNavBar';
 import TimelineSlideshow from './TimelineSlideshow';
 import { buildTimelineSlides, parseMarkdownSections } from './lessonTimeline';
@@ -15,7 +16,6 @@ import dienBienPhu from '../../shell/src/assets/figma-home/dien-bien-phu.png';
 
 type LessonProps = Pick<RemoteAppProps, 'onNavigate'>;
 
-const API_BASE_URL = (import.meta as any).env?.VITE_CORE_API_URL || 'http://localhost:8000';
 const DEFAULT_TOPIC_ID = 'c1070707-cccc-cccc-cccc-cccccccccccc'; // Điện Biên Phủ
 
 export default function LessonDetailPage({ onNavigate }: LessonProps) {

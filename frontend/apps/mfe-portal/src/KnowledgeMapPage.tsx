@@ -1,5 +1,6 @@
 import { useMemo, useState, useEffect, type CSSProperties } from 'react';
 import type { RemoteAppProps, HistoricalPeriod } from '@adaptive-history/shared-types';
+import {API_BASE_URL} from '@adaptive-history/shared-types';
 import PortalNavBar from './PortalNavBar';
 import StudentKnowledgeCanvas from './StudentKnowledgeCanvas';
 import { normalizeMapTopics, type MapTopic, type MapTopicInput, type MapEdgeInput } from './knowledgeGraph';
@@ -14,7 +15,6 @@ import footerPattern from '../../shell/src/assets/figma-home/footer-pattern.png'
 
 type MapProps = Pick<RemoteAppProps, 'onNavigate'>;
 
-const API_BASE_URL = (import.meta as any).env?.VITE_CORE_API_URL || 'http://localhost:8000';
 
 
 export default function KnowledgeMapPage({ onNavigate }: MapProps) {

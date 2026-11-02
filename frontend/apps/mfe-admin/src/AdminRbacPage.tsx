@@ -1,5 +1,5 @@
 import { useState, useEffect, type CSSProperties } from 'react';
-import { api, type RemoteAppProps } from '@adaptive-history/shared-types';
+import { api, API_BASE_URL, type RemoteAppProps } from '@adaptive-history/shared-types';
 import AdminNavBar from './AdminNavBar';
 import './css/AdminRbacPage.css';
 
@@ -139,7 +139,7 @@ export default function AdminRbacPage({ onNavigate, currentUser }: AdminRbacProp
 
     try {
       const token = localStorage.getItem('ah_access_token');
-      await fetch(`http://localhost:8000/api/v1/admin/users/${user.id}/toggle-status`, {
+      await fetch(`${API_BASE_URL}/api/v1/admin/users/${user.id}/toggle-status`, {
         method: 'POST',
         headers: token ? { Authorization: `Bearer ${token}` } : {}
       });
@@ -182,7 +182,7 @@ export default function AdminRbacPage({ onNavigate, currentUser }: AdminRbacProp
 
       try {
         const token = localStorage.getItem('ah_access_token');
-        await fetch(`http://localhost:8000/api/v1/admin/users/${editingUserId}/role`, {
+        await fetch(`${API_BASE_URL}/api/v1/admin/users/${editingUserId}/role`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',

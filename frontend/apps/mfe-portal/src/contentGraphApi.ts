@@ -1,3 +1,5 @@
+import {API_BASE_URL} from '@adaptive-history/shared-types';
+
 export type PeriodDto = {
   id: string;
   name: string;
@@ -41,8 +43,7 @@ export type RelationDto = {
   description: string | null;
 };
 
-const viteMeta = import.meta as ImportMeta & { env?: Record<string, string | undefined> };
-const apiBase = (viteMeta.env?.VITE_CORE_API_URL || 'http://localhost:8000').replace(/\/$/, '');
+const apiBase = API_BASE_URL;
 
 function bearerToken() {
   return localStorage.getItem('ah_access_token')
@@ -61,7 +62,7 @@ export async function contentGraphRequest<T>(path: string, init: RequestInit = {
   try {
     response = await fetch(`${apiBase}/api/v1${path}`, { ...init, headers });
   } catch {
-    throw new Error('Không kết nối được Core API. Hãy kiểm tra dịch vụ tại localhost:8000.');
+    throw new Error('Không kết nối được Core API. Hãy kiểm tra kết nối và thử lại.');
   }
 
   if (!response.ok) {
