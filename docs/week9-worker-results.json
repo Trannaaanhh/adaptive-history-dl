@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "database": "adaptive_history_phase2_week9_20261102",
+  "checks": [
+    "real_redis_celery_generation_persists_validated_draft",
+    "worker_duplicate_delivery_does_not_create_another_draft"
+  ],
+  "generator": "MOCK HTTP server, not Gemini",
+  "draft_id": "741db111-3d75-4a7d-9778-7eba7de2b1be"
+}

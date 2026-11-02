@@ -12,6 +12,9 @@ def upgrade():
  op.execute("CREATE TABLE textbook_catalog(value varchar(120) PRIMARY KEY,label varchar(120) NOT NULL)")
  op.execute("INSERT INTO textbook_catalog VALUES ('KNTT','Kết nối tri thức'),('CHAN_TROI','Chân trời sáng tạo'),('CANH_DIEU','Cánh Diều'),('EXTENDED','Tài liệu bổ trợ')")
  op.drop_constraint('ck_class_textbook','classrooms',type_='check')
+ op.execute("ALTER TABLE classrooms DROP CONSTRAINT IF EXISTS classrooms_grade_check")
+ op.execute("ALTER TABLE classrooms DROP CONSTRAINT IF EXISTS ck_class_grade")
+ op.execute("ALTER TABLE classrooms ADD CONSTRAINT ck_class_grade CHECK (grade BETWEEN 6 AND 12)")
  for table in ['classrooms','teaching_documents','question_provenance','cat_sessions']:
   op.alter_column(table,'textbook',type_=sa.String(120),existing_type=sa.String(30))
   op.execute(f"INSERT INTO textbook_catalog SELECT DISTINCT textbook,textbook FROM {table} WHERE textbook IS NOT NULL AND btrim(textbook)<>'' ON CONFLICT DO NOTHING")

@@ -17,45 +17,27 @@ teacher=require_role(['TEACHER','ADMIN']);student=require_role(['STUDENT'])
 
 from src.services.school import owned_class
 
-async def snapshot_questions(db,ids,owner_id=None):
-    rows=(await db.execute(select(Question).options(selectinload(Question.options)).where(Question.id.in_(ids),available_question(owner_id)))).scalars().all()
-    if len(rows)!=len(set(ids)):raise HTTPException(422,'Có câu hỏi không tồn tại hoặc đã ngừng sử dụng')
-    by_id={q.id:q for q in rows};result=[]
-    for id in ids:
-        q=by_id[id];opts=sorted(q.options,key=lambda o:o.order_index)
-        if len(opts)!=4 or sum(o.is_correct for o in opts)!=1:raise HTTPException(422,'Câu hỏi cần đúng bốn lựa chọn và một đáp án')
-        provenance=await db.get(QuestionProvenance,q.id)
-        result.append({'id':str(q.id),'topic_id':str(q.topic_id),'content':q.content,'options':[o.content for o in opts],
-                       'correct_index':next(i for i,o in enumerate(opts) if o.is_correct),'explanation':q.explanation or '',
-                       'cognitive_level':provenance.cognitive_level if provenance else {'EASY':'RECALL','MEDIUM':'UNDERSTAND','HARD':'APPLY'}.get(q.difficulty_level,'UNDERSTAND'),
-                       'source_quote':provenance.source_quote if provenance else q.source_reference or ''})
-    return result
-
+from src.services.quiz_assignments import snapshot_questions,create_assignment,start_attempt,expire_attempt,finish_attempt,validate_answers
 class QuizAssignmentInput(BaseModel):
     classroom_id:UUID
     title:str=Field(min_length=1,max_length=200)
     question_ids:list[UUID]=Field(min_length=1,max_length=100)
     student_ids:list[UUID]|None=None
+    duration_minutes:int|None=Field(default=None,ge=1,le=180)
+    due_at:datetime|None=None
 
 @router.post('/teacher/quiz-assignments')
 async def assign(payload:QuizAssignmentInput,user:User=Depends(teacher),db:AsyncSession=Depends(get_db)):
-    await owned_class(db,user,payload.classroom_id)
-    members=set((await db.execute(select(ClassroomStudent.student_id).where(ClassroomStudent.classroom_id==payload.classroom_id,ClassroomStudent.is_active.is_(True)))).scalars())
-    targets=set(payload.student_ids) if payload.student_ids is not None else members
-    if not targets or not targets.issubset(members):raise HTTPException(422,'Chọn học sinh đang học trong lớp')
-    if len(set(payload.question_ids))!=len(payload.question_ids):raise HTTPException(422,'Câu hỏi không được trùng')
-    questions=await snapshot_questions(db,payload.question_ids,user.id)
-    a=LearningAssignment(teacher_id=user.id,classroom_id=payload.classroom_id,title=payload.title,target_type='SELECTED' if payload.student_ids else 'ALL')
-    db.add(a);await db.flush();db.add(AssignmentQuiz(assignment_id=a.id,questions=questions))
-    for sid in targets:db.add(AssignmentTarget(assignment_id=a.id,student_id=sid))
-    await db.commit();return {'assignment_id':str(a.id),'students':len(targets),'questions':len(questions)}
+    return await create_assignment(db,user,payload)
 
 async def assigned(db,user,id,lock=False):
     stmt=select(AssignmentTarget).where(AssignmentTarget.assignment_id==id,AssignmentTarget.student_id==user.id)
     if lock:stmt=stmt.with_for_update()
     target=(await db.execute(stmt)).scalar_one_or_none()
     quiz=await db.get(AssignmentQuiz,id)
-    if not target or not quiz:raise HTTPException(404,'Không tìm thấy đề được giao cho bạn')
+    assignment=await db.get(LearningAssignment,id)
+    member=await db.scalar(select(ClassroomStudent.id).where(ClassroomStudent.classroom_id==assignment.classroom_id,ClassroomStudent.student_id==user.id,ClassroomStudent.is_active.is_(True))) if assignment else None
+    if not target or not quiz or not member:raise HTTPException(404,'Không tìm thấy đề được giao cho bạn')
     if target.status!='COMPLETED':
         ids=[UUID(q['id']) for q in quiz.questions]
         assignment=await db.get(LearningAssignment,id)
@@ -65,25 +47,44 @@ async def assigned(db,user,id,lock=False):
 
 @router.get('/student/quiz-assignments/{assignment_id}')
 async def get_quiz(assignment_id:UUID,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
-    target,quiz=await assigned(db,user,assignment_id)
+    target,quiz=await assigned(db,user,assignment_id,True)
+    await expire_attempt(db,target,quiz);await db.commit()
     answer=await db.scalar(select(AssignmentAnswer).where(AssignmentAnswer.assignment_id==assignment_id,AssignmentAnswer.student_id==user.id)) if target.status=='COMPLETED' else None
-    return {'status':target.status,'score':target.score,'answers':answer.answers if answer else None,'questions':quiz.questions if target.status=='COMPLETED' else [
-        {k:q[k] for k in ('id','topic_id','content','options')} for q in quiz.questions]}
+    return {'status':target.status,'score':target.score,'answers':answer.answers if answer else target.saved_answers,
+      'duration_minutes':quiz.duration_minutes,'started_at':target.started_at,'deadline_at':target.deadline_at,'server_time':datetime.now(timezone.utc),
+      'question_count':len(quiz.questions),'questions':quiz.questions if target.status=='COMPLETED' else [] if quiz.duration_minutes and not target.started_at else [{k:q[k] for k in ('id','topic_id','content','options')} for q in quiz.questions]}
+
+@router.post('/student/quiz-assignments/{assignment_id}/start')
+async def start_quiz(assignment_id:UUID,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
+    target,quiz=await assigned(db,user,assignment_id,True)
+    await start_attempt(db,target,quiz);await db.commit()
+    return {'status':target.status,'started_at':target.started_at,'deadline_at':target.deadline_at,'server_time':datetime.now(timezone.utc)}
 
 class Answers(BaseModel):
     answers:dict[str,int]
 
+@router.put('/student/quiz-assignments/{assignment_id}/answers')
+async def save_answers(assignment_id:UUID,payload:Answers,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
+    target,quiz=await assigned(db,user,assignment_id,True)
+    await expire_attempt(db,target,quiz)
+    if target.status=='COMPLETED':
+        await db.commit();raise HTTPException(409,'Bài đã chốt hoặc hết thời gian')
+    if quiz.duration_minutes and not target.started_at:raise HTTPException(409,'Bắt đầu bài trước khi lưu đáp án')
+    validate_answers(quiz.questions,payload.answers);target.saved_answers=dict(payload.answers);await db.commit()
+    return {'saved':True,'server_time':datetime.now(timezone.utc)}
+
 @router.post('/student/quiz-assignments/{assignment_id}/submit')
 async def submit(assignment_id:UUID,payload:Answers,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
     target,quiz=await assigned(db,user,assignment_id,True)
-    previous=(await db.execute(select(AssignmentAnswer).where(AssignmentAnswer.assignment_id==assignment_id,AssignmentAnswer.student_id==user.id))).scalar_one_or_none()
-    if previous:
-        if previous.answers!=payload.answers:raise HTTPException(409,'Bài đã nộp; không thay đổi đáp án')
-        return {'score':target.score,'reused':True}
-    if set(payload.answers)!={q['id'] for q in quiz.questions} or any(v not in range(4) for v in payload.answers.values()):raise HTTPException(422,'Trả lời đúng phạm vi câu hỏi được giao')
-    target.score=100*sum(payload.answers[q['id']]==q['correct_index'] for q in quiz.questions)/len(quiz.questions)
-    target.status='COMPLETED';target.submitted_at=datetime.now(timezone.utc)
-    db.add(AssignmentAnswer(assignment_id=assignment_id,student_id=user.id,answers=payload.answers));await db.commit()
+    expired=await expire_attempt(db,target,quiz)
+    previous=await db.scalar(select(AssignmentAnswer).where(AssignmentAnswer.assignment_id==assignment_id,AssignmentAnswer.student_id==user.id))
+    if target.status=='COMPLETED':
+        await db.commit()
+        if previous and previous.answers!=payload.answers and not expired:raise HTTPException(409,'Bài đã nộp; không thay đổi đáp án')
+        return {'score':target.score,'reused':True,'expired':expired}
+    if quiz.duration_minutes and not target.started_at:raise HTTPException(409,'Bắt đầu bài trước khi nộp')
+    validate_answers(quiz.questions,payload.answers,complete=True)
+    await finish_attempt(db,target,quiz,payload.answers);await db.commit()
     return {'score':target.score,'reused':False}
 
 class MatrixInput(BaseModel):

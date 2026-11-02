@@ -109,3 +109,25 @@ from src.api.v1.catalog import router as catalog_router
 from src.api.v1.role_permissions import router as permissions_router
 app.include_router(catalog_router,prefix=settings.API_V1_STR)
 app.include_router(permissions_router,prefix=settings.API_V1_STR)
+
+from src.api.v1.library_workspace import router as library_workspace_router
+app.include_router(library_workspace_router,prefix=settings.API_V1_STR)
+
+from src.api.v1.account_onboarding import router as account_router
+app.include_router(account_router,prefix=settings.API_V1_STR)
+
+from src.api.v1.registration import router as registration_router
+app.include_router(registration_router,prefix=settings.API_V1_STR)
+
+from src.api.v1.class_roster import router as class_roster_router
+app.include_router(class_roster_router,prefix=settings.API_V1_STR)
+
+from src.api.v1.bulk_content_review import router as bulk_review_router
+app.include_router(bulk_review_router,prefix=settings.API_V1_STR)
+
+from src.api.v1.visual_rag import router as visual_rag_router
+app.include_router(visual_rag_router,prefix=settings.API_V1_STR)
+
+from src.api.v1.assistant import router as assistant_router
+app.include_router(assistant_router,prefix=settings.API_V1_STR)
+

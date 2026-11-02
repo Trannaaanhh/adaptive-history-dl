@@ -1,0 +1,193 @@
+{
+  "key": "12a1-2026-2027",
+  "expected_students": 20,
+  "users": [
+    {
+      "id": "cf15da85-2ae6-583d-90c5-4dc0a7f7fb5b",
+      "username": "12a1_hs01",
+      "full_name": "Nguyễn Minh Anh",
+      "role": "STUDENT"
+    },
+    {
+      "id": "b9f1fccc-4755-5788-8567-d398ab385efa",
+      "username": "12a1_hs02",
+      "full_name": "Trần Quang Huy",
+      "role": "STUDENT"
+    },
+    {
+      "id": "9e790bba-26a4-5fa5-8724-a1f10e13838c",
+      "username": "12a1_hs03",
+      "full_name": "Lê Ngọc Linh",
+      "role": "STUDENT"
+    },
+    {
+      "id": "b2fdbb7d-9033-5175-9747-08120179786f",
+      "username": "12a1_hs04",
+      "full_name": "Phạm Gia Bảo",
+      "role": "STUDENT"
+    },
+    {
+      "id": "a8e3e7a7-06f3-5f0b-b379-9e2244a4ce4c",
+      "username": "12a1_hs05",
+      "full_name": "Hoàng Thu Hà",
+      "role": "STUDENT"
+    },
+    {
+      "id": "652ca778-20a0-54db-a0de-a2a4c3abedee",
+      "username": "12a1_hs06",
+      "full_name": "Vũ Đức Anh",
+      "role": "STUDENT"
+    },
+    {
+      "id": "b490ce77-e84f-5beb-af0e-41823888ed2c",
+      "username": "12a1_hs07",
+      "full_name": "Đặng Phương Thảo",
+      "role": "STUDENT"
+    },
+    {
+      "id": "f79755e5-0637-5284-a7a2-b269f6a72cb3",
+      "username": "12a1_hs08",
+      "full_name": "Bùi Khánh Nam",
+      "role": "STUDENT"
+    },
+    {
+      "id": "4a83967b-eb8c-5082-aa5a-4cd1c07240b9",
+      "username": "12a1_hs09",
+      "full_name": "Đỗ Thanh Trúc",
+      "role": "STUDENT"
+    },
+    {
+      "id": "f1deed63-da9c-5c32-a30d-fce7c7e353f4",
+      "username": "12a1_hs10",
+      "full_name": "Hồ Minh Khang",
+      "role": "STUDENT"
+    },
+    {
+      "id": "37424bf8-e091-5c67-8afe-a10c55f4cc23",
+      "username": "12a1_hs11",
+      "full_name": "Ngô Hải Yến",
+      "role": "STUDENT"
+    },
+    {
+      "id": "b4a98837-4e89-5950-90d0-87bede53df47",
+      "username": "12a1_hs12",
+      "full_name": "Dương Tuấn Kiệt",
+      "role": "STUDENT"
+    },
+    {
+      "id": "36b9f548-9e90-5ee7-8008-a94ccc41d7a6",
+      "username": "12a1_hs13",
+      "full_name": "Đinh Bảo Ngọc",
+      "role": "STUDENT"
+    },
+    {
+      "id": "d46c6241-777e-55c7-8f3c-40cf264fe84b",
+      "username": "12a1_hs14",
+      "full_name": "Lý Quốc Hưng",
+      "role": "STUDENT"
+    },
+    {
+      "id": "ccc5117f-c07c-5e38-938c-f75550a47500",
+      "username": "12a1_hs15",
+      "full_name": "Mai Thùy Dương",
+      "role": "STUDENT"
+    },
+    {
+      "id": "942f44dd-d813-5202-9981-c94fb180110a",
+      "username": "12a1_hs16",
+      "full_name": "Cao Nhật Minh",
+      "role": "STUDENT"
+    },
+    {
+      "id": "00247f96-18f0-584d-b3a4-e55ab882f67f",
+      "username": "12a1_hs17",
+      "full_name": "Võ Khánh Ly",
+      "role": "STUDENT"
+    },
+    {
+      "id": "d2bc651e-8a42-5e3c-a7df-8e0e1370ecc2",
+      "username": "12a1_hs18",
+      "full_name": "Lương Anh Tuấn",
+      "role": "STUDENT"
+    },
+    {
+      "id": "85640ebd-8569-5684-9207-c6e10cc8e617",
+      "username": "12a1_hs19",
+      "full_name": "Trịnh Hà My",
+      "role": "STUDENT"
+    },
+    {
+      "id": "6536b677-b67c-5c9a-aaa6-71f83dcf5ffc",
+      "username": "12a1_hs20",
+      "full_name": "Tạ Minh Quân",
+      "role": "STUDENT"
+    },
+    {
+      "id": "d30111f1-d860-5065-957e-0c1071cf8645",
+      "username": "12a1_giaovien",
+      "full_name": "Giáo viên Lịch sử kiêm chủ nhiệm 12A1",
+      "role": "TEACHER"
+    },
+    {
+      "id": "4a2c5ccf-79f8-5804-87d6-1ec931861a33",
+      "username": "12a1_totruong",
+      "full_name": "Tổ trưởng chuyên môn phụ trách 12A1",
+      "role": "TEACHER"
+    },
+    {
+      "id": "7a03d8ab-306e-53e7-b8aa-b85f350131a0",
+      "username": "12a1_admin",
+      "full_name": "Quản trị viên lớp 12A1",
+      "role": "ADMIN"
+    }
+  ],
+  "members": [
+    "cf15da85-2ae6-583d-90c5-4dc0a7f7fb5b",
+    "b9f1fccc-4755-5788-8567-d398ab385efa",
+    "9e790bba-26a4-5fa5-8724-a1f10e13838c",
+    "b2fdbb7d-9033-5175-9747-08120179786f",
+    "a8e3e7a7-06f3-5f0b-b379-9e2244a4ce4c",
+    "652ca778-20a0-54db-a0de-a2a4c3abedee",
+    "b490ce77-e84f-5beb-af0e-41823888ed2c",
+    "f79755e5-0637-5284-a7a2-b269f6a72cb3",
+    "4a83967b-eb8c-5082-aa5a-4cd1c07240b9",
+    "f1deed63-da9c-5c32-a30d-fce7c7e353f4",
+    "37424bf8-e091-5c67-8afe-a10c55f4cc23",
+    "b4a98837-4e89-5950-90d0-87bede53df47",
+    "36b9f548-9e90-5ee7-8008-a94ccc41d7a6",
+    "d46c6241-777e-55c7-8f3c-40cf264fe84b",
+    "ccc5117f-c07c-5e38-938c-f75550a47500",
+    "942f44dd-d813-5202-9981-c94fb180110a",
+    "00247f96-18f0-584d-b3a4-e55ab882f67f",
+    "d2bc651e-8a42-5e3c-a7df-8e0e1370ecc2",
+    "85640ebd-8569-5684-9207-c6e10cc8e617",
+    "6536b677-b67c-5c9a-aaa6-71f83dcf5ffc"
+  ],
+  "classroom": {
+    "id": "faadcf83-dfc3-51ec-88b8-b6727e86a7d4",
+    "code": "12A1_2627",
+    "name": "12A1",
+    "grade": 12,
+    "school_year": "2026-2027",
+    "class_code": "LS12A12627",
+    "teacher_id": "d30111f1-d860-5065-957e-0c1071cf8645",
+    "textbook": null
+  },
+  "assignments": [
+    {
+      "id": "b61209a7-c367-5c8a-a83d-ed664b19eb56",
+      "user_id": "d30111f1-d860-5065-957e-0c1071cf8645",
+      "scope": "SUBJECT_TEACHER"
+    },
+    {
+      "id": "4b1c547c-c863-5bff-907b-6850265e67b9",
+      "user_id": "d30111f1-d860-5065-957e-0c1071cf8645",
+      "scope": "HOMEROOM_TEACHER"
+    },
+    {
+      "id": "c84cc245-d7c7-5f2b-93b8-a2f12e6fbc95",
+      "user_id": "4a2c5ccf-79f8-5804-87d6-1ec931861a33",
+      "scope": "HEAD_OF_DEPARTMENT"
+    }
+  ]
+}

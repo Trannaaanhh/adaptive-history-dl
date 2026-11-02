@@ -88,6 +88,7 @@ class AssignmentQuiz(Base):
     __tablename__ = 'assignment_quizzes'
     assignment_id = Column(UUID(as_uuid=True), ForeignKey('learning_assignments.id', ondelete='CASCADE'), primary_key=True)
     questions = Column(JSONB, nullable=False)
+    duration_minutes = Column(Integer, nullable=True)
 
 class AssignmentAnswer(Base):
     __tablename__ = 'assignment_answers'

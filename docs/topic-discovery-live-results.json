@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "provider": "Gemini real",
+  "database": "adaptive_history_phase2_week9_20261102",
+  "checks": [
+    "unknown_topic_request_calls_real_catalogue_tool",
+    "ordinal_selection_retains_last_list_context"
+  ],
+  "topic_ids_supplied_by_user": false,
+  "model_version": "gemini-3.5-flash-lite"
+}

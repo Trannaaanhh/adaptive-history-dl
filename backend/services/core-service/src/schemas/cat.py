@@ -10,6 +10,8 @@ StopReason = Literal['PRECISION_REACHED', 'MAX_QUESTIONS', 'BANK_EXHAUSTED', 'US
 
 
 class CATConfig(BaseModel):
+    library_version: str | None = Field(default=None,max_length=100)
+    document_id: UUID | None = None
     model_config = ConfigDict(allow_inf_nan=False)
     irt_model: Literal['2PL', '3PL'] = '3PL'
     min_questions: int = Field(default=5, ge=1, le=100, strict=True)
@@ -43,6 +45,7 @@ class OptionDTO(BaseModel):
 
 
 class QuestionDTO(BaseModel):
+    cognitive_level: str | None = None
     id: UUID
     content: str
     difficulty_level: str

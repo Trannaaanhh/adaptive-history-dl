@@ -1,4 +1,7 @@
 # BÁO CÁO NGHIỆM THU TIẾN ĐỘ TUẦN 5
+
+> **Đối chiếu 02/11/2026:** Nghiệm thu CAT/interaction bên dưới là local theo DB/lần chạy ghi trong báo cáo. Phân quyền/publication/schema đã mở rộng; DB chính tại snapshot mới có 0 APPROVED và 0 interaction/mastery/bài giao, nên cần chuẩn bị câu đúng scope trước khi sử dụng. Không lấy fixture hoặc benchmark KT thay dữ liệu học sinh. [Hiện trạng và backlog](HIEN_TRANG_HE_THONG_2026_11_02.md).
+
 ## MODULE 4 (CAT ENGINE) & MODULE 5 (INTERACTION PIPELINE)
 
 **HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG (PTIT)**  

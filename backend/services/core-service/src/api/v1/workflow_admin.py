@@ -35,59 +35,26 @@ async def documents(user:User=Depends(admin),db:AsyncSession=Depends(get_db)):
 class Publication(BaseModel):
     model_config={'str_strip_whitespace':True}
     status:Literal['PUBLISHED','REJECTED']
-    review_note:str=Field(min_length=10,max_length=4000)
+    review_note:str=Field(default='',max_length=4000)
 
 @router.post('/documents/{document_id}/review')
 async def review(document_id:UUID,payload:Publication,user:User=Depends(admin),db:AsyncSession=Depends(get_db)):
-    doc=(await db.execute(select(TeachingDocument).where(TeachingDocument.id==document_id).with_for_update())).scalar_one_or_none()
-    if not doc:raise HTTPException(404,'Không tìm thấy tài liệu')
-    if doc.status not in ('PENDING','PUBLISHED'):raise HTTPException(409,'Tài liệu chưa được gửi duyệt')
-    if payload.status == 'PUBLISHED' and (not doc.source_url or len((doc.usage_rights or '').strip())<5):
-        raise HTTPException(422,'Cần URL nguồn và quyền sử dụng trước khi xuất bản')
-    doc.status=payload.status;doc.review_note=payload.review_note
-    linked=(await db.execute(select(Question).join(QuestionProvenance,QuestionProvenance.question_id==Question.id)
-        .where(QuestionProvenance.document_id==doc.id).with_for_update())).scalars().all()
-    for question in linked:
-        if payload.status == 'PUBLISHED' and question.review_status == 'TEACHER_APPROVED':
-            question.review_status='APPROVED';question.is_active=True
-        elif payload.status == 'REJECTED':
-            if question.review_status=='APPROVED':question.review_status='TEACHER_APPROVED'
-            question.is_active=False
-    if payload.status=='REJECTED':await cancel_withdrawn_battles(db,[q.id for q in linked])
-    db.add(ContentReview(entity_type='DOCUMENT',entity_id=doc.id,reviewer_id=user.id,
-                         decision=payload.status,note=payload.review_note))
+    from src.services.content_review import decide_document
+    doc,reused=await decide_document(db,document_id,user,payload.status,payload.review_note)
     await db.commit();return document_view(doc)
 
 
 class QuestionReview(BaseModel):
     model_config={'str_strip_whitespace':True}
     approved:bool
-    review_note:str=Field(min_length=10,max_length=4000)
+    review_note:str=Field(default='',max_length=4000)
 
 
 @router.post('/questions/{question_id}/review')
 async def review_question(question_id:UUID,payload:QuestionReview,user:User=Depends(admin),db:AsyncSession=Depends(get_db)):
-    question=(await db.execute(select(Question).options(selectinload(Question.options)).where(Question.id==question_id).with_for_update())).scalar_one_or_none()
-    if question is None:raise HTTPException(404,'Không tìm thấy câu hỏi')
-    provenance=await db.get(QuestionProvenance,question_id)
-    if payload.approved:
-        if len((question.explanation or '').strip())<10 or not question.source_reference or len(question.options)!=4 or sum(bool(o.is_correct) for o in question.options)!=1:
-            raise HTTPException(422,'Cần lời giải và nguồn kiểm chứng được')
-        if provenance and provenance.document_id:
-            document=await db.get(TeachingDocument,provenance.document_id)
-            if not document or document.status!='PUBLISHED' or not document.source_url or len((document.usage_rights or '').strip())<5:
-                raise HTTPException(409,'Tài liệu nguồn chưa xuất bản')
-        else:
-            source=urlparse(question.source_reference)
-            if source.scheme not in ('http','https') or not source.netloc:
-                raise HTTPException(422,'Câu hỏi nhập tay cần URL nguồn có thể truy xuất')
-    question.review_status='APPROVED' if payload.approved else 'REJECTED'
-    question.is_active=payload.approved
-    if not payload.approved:await cancel_withdrawn_battles(db,[question.id])
-    db.add(ContentReview(entity_type='QUESTION',entity_id=question.id,reviewer_id=user.id,
-                         decision=question.review_status,note=payload.review_note))
-    await db.commit()
-    return {'question_id':str(question_id),'review_status':question.review_status,'review_note':payload.review_note}
+    from src.services.content_review import decide_question
+    question,reused=await decide_question(db,question_id,user,payload.approved,payload.review_note)
+    await db.commit();return {'question_id':str(question_id),'review_status':question.review_status,'review_note':payload.review_note,'reused':reused}
 
 
 @router.get('/content-reviews')
@@ -113,14 +80,15 @@ class ClassInput(BaseModel):
     grade:int=Field(ge=6,le=12)
     school_year:str=Field(min_length=4,max_length=20)
     teacher_id:UUID
-    code:str=Field(min_length=4,max_length=10,pattern=r'^[A-Z0-9-]+$')
+    code:str=Field(min_length=4,max_length=10,pattern=r'^[A-Za-z0-9-]+$')
 
 @router.post('/classrooms')
 async def create_class(payload:ClassInput,user:User=Depends(admin),db:AsyncSession=Depends(get_db)):
+    code = payload.code.upper().strip()
     teacher=await db.get(User,payload.teacher_id)
     if not teacher or teacher.role!='TEACHER':raise HTTPException(422,'Cần chọn tài khoản giáo viên')
-    if (await db.execute(select(Classroom.id).where(Classroom.code==payload.code))).first():raise HTTPException(409,'Mã lớp đã tồn tại')
-    room=Classroom(name=payload.name,grade=payload.grade,school_year=payload.school_year,teacher_id=teacher.id,code=payload.code,class_code=payload.code,textbook=payload.textbook)
+    if (await db.execute(select(Classroom.id).where((Classroom.code==code)|(Classroom.class_code==code)))).first():raise HTTPException(409,'Mã lớp đã tồn tại')
+    room=Classroom(name=payload.name,grade=payload.grade,school_year=payload.school_year,teacher_id=teacher.id,code=code,class_code=code,textbook=payload.textbook)
     db.add(room);await db.flush()
     from src.services.school import assign_teacher
     await assign_teacher(db,room,teacher.id,user)

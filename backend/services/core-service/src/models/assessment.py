@@ -16,6 +16,8 @@ class CATSession(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     student_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     target_topic_id = Column(UUID(as_uuid=True), ForeignKey("historical_topics.id", ondelete="CASCADE"), nullable=True)
+    library_version = Column(String(100), nullable=True)
+    document_id = Column(UUID(as_uuid=True), ForeignKey('teaching_documents.id'), nullable=True)
     session_type = Column(String(30), default="ADAPTIVE_TEST")
     grade = Column(Integer, nullable=True)
     textbook = Column(String(120), nullable=True)

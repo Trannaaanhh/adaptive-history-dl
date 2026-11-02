@@ -70,25 +70,31 @@ async def start_cat_session(
     try:
         # Serializes duplicate starts for the same student across all workers.
         await db.execute(select(User.id).where(User.id == user.id).with_for_update())
+        if payload.document_id:
+            from src.api.v1.learning_library import published
+            doc=await published(db,payload.document_id)
+            from src.services.library_workspace import configuration,version
+            if payload.library_version!=version(doc,await configuration(db,doc)):raise HTTPException(409,'Tài liệu đã đổi phiên bản; mở lại thư viện')
+            if payload.grade!=doc.grade or payload.textbook!=doc.textbook:raise HTTPException(422,'Phạm vi CAT phải khớp tài liệu')
         topic_id = await resolve_topic(db, payload.topic_id)
         if payload.request_id:
             existing = (await db.execute(select(CATSession).where(
                 CATSession.student_id == user.id, CATSession.start_request_id == payload.request_id
             ))).scalars().first()
             if existing:
-                if (existing.grade != payload.grade or existing.textbook != payload.textbook or existing.target_topic_id != topic_id or existing.irt_model != payload.irt_model
+                if (existing.library_version != payload.library_version or existing.document_id != payload.document_id or existing.grade != payload.grade or existing.textbook != payload.textbook or existing.target_topic_id != topic_id or existing.irt_model != payload.irt_model
                         or existing.min_questions != payload.min_questions or existing.max_questions != payload.max_questions
                         or existing.precision_threshold != payload.precision_threshold):
                     raise HTTPException(409, "Mã bắt đầu phiên đã được dùng với cấu hình khác")
                 if not await pending_question_available(db,existing):
                     raise HTTPException(409,'Phiên cũ chứa câu hỏi bị thu hồi; hãy bắt đầu phiên mới')
                 return state(existing)
-        bank = await candidates(db, topic_id, [], payload.irt_model, payload.grade, payload.textbook)
+        bank = await candidates(db, topic_id, [], payload.irt_model, payload.grade, payload.textbook, payload.document_id)
         if len(bank) < payload.min_questions:
             raise HTTPException(422, f"Ngân hàng chỉ có {len(bank)} câu hợp lệ trong phạm vi này; cần tối thiểu {payload.min_questions} câu.")
         session = CATSession(
             student_id=user.id, target_topic_id=topic_id, initial_theta=0.0, final_theta=0.0,
-            grade=payload.grade, textbook=payload.textbook,
+            grade=payload.grade, textbook=payload.textbook, document_id=payload.document_id, library_version=payload.library_version,
             standard_error=1.0, total_questions_answered=0, status="IN_PROGRESS",
             engine_version=ENGINE_VERSION, start_request_id=payload.request_id,
             irt_model=payload.irt_model, min_questions=payload.min_questions,
@@ -166,7 +172,7 @@ async def submit_cat_answer(
         history = [(row.question_snapshot['irt_parameters'], row.is_correct) for row in history_rows]
         history.append((snapshot['irt_parameters'], correct))
         answered_ids = [row.question_id for row in history_rows] + [payload.question_id]
-        bank = await candidates(db, session.target_topic_id, answered_ids, session.irt_model, session.grade, session.textbook)
+        bank = await candidates(db, session.target_topic_id, answered_ids, session.irt_model, session.grade, session.textbook, session.document_id)
         # No DB mutation before the remote call succeeds; timeout leaves the pending item intact.
         calculation = await ai.step(calculation_payload(session, history, bank))
         interaction = UserInteraction(

@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "checks": [
+    "empty_query_lists_real_catalogue",
+    "stable_numbering_and_pagination",
+    "search_by_code_case_insensitive",
+    "real_eligible_counts",
+    "empty_result_and_literal_wildcards"
+  ],
+  "database": "adaptive_history_phase2_week9_20261102"
+}

@@ -28,6 +28,9 @@ class AssignmentTarget(Base):
     status = Column(String(20), default="PENDING")
     score = Column(Float, nullable=True)
     submitted_at = Column(DateTime(timezone=True), nullable=True)
+    started_at = Column(DateTime(timezone=True), nullable=True)
+    deadline_at = Column(DateTime(timezone=True), nullable=True)
+    saved_answers = Column(JSONB, nullable=False, default=dict)
 
 class StudentNotebookNote(Base):
     __tablename__ = "student_notebook_notes"

@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "checks": [
+    "teacher_chat_preview_then_confirmation_and_result",
+    "realtime_mock_audio_input_and_stop_releases_microphone",
+    "microphone_permission_denied_is_visible",
+    "realtime_quota_error_stops_microphone_and_keeps_text_ui",
+    "teacher_mobile_has_no_horizontal_overflow",
+    "student_assistant_entry_and_mobile",
+    "student_open_command_navigates_without_clicking_a_result_link",
+    "real_timed_quiz_start_autosave_reload_preserves_answers",
+    "real_timed_quiz_expires_without_manual_submit"
+  ],
+  "page_errors": [],
+  "inference": "Gemini and mic are MOCKED in assistant UI checks; timer API/DB real in isolated test database"
+}

@@ -27,15 +27,16 @@ def feature_for(path,method):
  if p.startswith('/catalog'):return 'curriculum' if method!='GET' else None
  if p.startswith('/topics'):return 'curriculum' if method not in ('GET','HEAD') else None
  for prefix,key in [
+ ('/assistant','student'),('/rag/admin','publication'),('/rag/manage','documents'),('/rag/assets','student'),('/rag/visual-assist','student'),('/rag/visual-query','student'),('/library','student'),('/teacher/library/submissions','reports'),('/teacher/library','documents'),
  ('/teacher/documents','documents'),('/questions','questions'),
  ('/teacher/shared-drafts','shared_drafts'),('/department','peer_review'),
  ('/homeroom/broadcast-notice','notices'),('/homeroom','homeroom'),('/parent','family'),
  ('/teacher/quiz-assignments','assignments'),('/student/quiz-assignments','assignments'),
- ('/teacher/assignments','assignments'),('/student/assignments','assignments'),('/learning/library','student'),('/teacher/overview','reports'),('/teacher','reports'),('/cat','cat'),
+ ('/teacher/remedial-assignments','assignments'),('/teacher/exam-matrix','assignments'),('/teacher/assignments','assignments'),('/student/assignments','assignments'),('/learning/library','student'),('/teacher/overview','reports'),('/teacher','reports'),('/cat','cat'),
  ('/student','student'),('/recommendation','student'),
  ('/admin/staff-assignments','classrooms'),('/admin/classrooms','classrooms'),
- ('/admin/users','users'),('/admin/teacher-requests','users'),('/admin/parent-links','users'),
- ('/admin/documents','publication'),('/admin/questions','publication'),('/admin','operations')]:
+ ('/admin/users','users'),('/admin/teacher-role-requests','users'),('/admin/parent-links','users'),
+ ('/admin/content-review','publication'),('/admin/documents','publication'),('/admin/questions','publication'),('/admin','operations')]:
   if p==prefix or p.startswith(prefix+'/'):return key
  return None
 

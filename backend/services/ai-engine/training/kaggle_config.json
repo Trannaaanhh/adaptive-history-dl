@@ -1,0 +1,14 @@
+{
+  "dataset": "/kaggle/working/history_sequences.npz",
+  "topics": "/kaggle/input/datasets/b22dcdt133/vietnamese-history-kt-dataset/vn_history_topics_map.json",
+  "dag": "/kaggle/input/datasets/b22dcdt133/vietnamese-history-kt-dataset/vn_history_dag_normalized.npy",
+  "dataset_card": "/kaggle/working/dataset_card.json",
+  "pretrained_encoder": null,
+  "output": "/kaggle/working/history_kt_v2.pt",
+  "seed": 2026,
+  "epochs": 35,
+  "patience": 6,
+  "batch_size": 16,
+  "learning_rate": 0.0008,
+  "dropout": 0.1
+}
