@@ -7,6 +7,7 @@ from redis.asyncio import Redis
 
 from src.core.config import settings
 from src.core.database import engine
+from src.core.readiness_logging import log_dependency_failure
 from src.api.v1.auth import router as auth_router
 from src.api.v1.admin import router as admin_router
 from src.api.v1.topics import router as topics_router
@@ -90,13 +91,15 @@ async def readiness():
             async with engine.connect() as connection:
                 await connection.execute(text('SELECT 1 FROM users LIMIT 1'))
         checks['database'] = True
-    except Exception:
+    except Exception as exc:
         checks['database'] = False
+        log_dependency_failure('database', exc)
     try:
         async with Redis.from_url(settings.REDIS_URL, socket_connect_timeout=2, socket_timeout=2) as redis:
             checks['redis'] = bool(await redis.ping())
-    except Exception:
+    except Exception as exc:
         checks['redis'] = False
+        log_dependency_failure('redis', exc)
     ready = all(checks.values())
     return JSONResponse({'status': 'READY' if ready else 'NOT_READY', 'checks': checks}, status_code=200 if ready else 503)
 
