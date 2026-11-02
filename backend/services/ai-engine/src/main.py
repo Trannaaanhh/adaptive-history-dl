@@ -45,6 +45,9 @@ app = FastAPI(
     description="Microservice AI: Động cơ IRT 3PL CAT, Deep Knowledge Tracing, Visual RAG & Guardrails (PTIT)"
 )
 
+from src.internal_access import configure_internal_access
+configure_internal_access(app)
+
 app.add_middleware(CORSMiddleware, allow_origins=[
     f'http://{host}:{port}' for host in ('localhost','127.0.0.1') for port in range(3000,3004)
 ], allow_methods=['*'], allow_headers=['*'])

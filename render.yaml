@@ -1,0 +1,38 @@
+# Core only. AI, Celery worker and Beat run on the operator's PC.
+# Supply private values in Render Dashboard; never commit credentials.
+services:
+  - type: web
+    name: adaptive-history-core
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/services/core-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /ready
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: SEED_ON_STARTUP
+        value: "false"
+      - key: DEV_ALLOW_DEFAULT_OTP
+        value: "false"
+      - key: SQL_ECHO
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: SYNC_DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: CELERY_BROKER_URL
+        sync: false
+      - key: CELERY_RESULT_BACKEND
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: STUDIO_INTERNAL_TOKEN
+        sync: false
+      - key: AI_ENGINE_URL
+        sync: false
+      - key: BACKEND_CORS_ORIGINS
+        sync: false

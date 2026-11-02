@@ -7,8 +7,13 @@ import type { CATConfig, CATSessionState, CATSubmitResponse, CATResult } from '.
 
 export const API_BASE_URL = 
   (typeof window !== 'undefined' && (window as any).__CORE_API_URL__) ||
+  (import.meta as any).env?.VITE_CORE_API_URL ||
   (typeof (globalThis as any).process !== 'undefined' && (globalThis as any).process?.env?.VITE_CORE_API_URL) ||
   'http://localhost:8000';
+
+export const SHELL_URL = (import.meta as any).env?.VITE_SHELL_URL ||
+  (typeof window !== 'undefined' && !['3001', '3002', '3003'].includes(window.location.port)
+    ? window.location.origin : 'http://localhost:3000');
 
 
 const ACCESS_TOKEN_KEY = 'ah_access_token';

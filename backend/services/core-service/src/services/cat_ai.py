@@ -24,6 +24,7 @@ class CATAIClient:
     async def step(self, payload: dict) -> CATCalculation:
         attempts = min(max(settings.CAT_AI_RETRIES, 0), 2) + 1
         async with httpx.AsyncClient(base_url=settings.AI_ENGINE_URL.rstrip('/'),
+                                    headers={'X-Studio-Token': settings.STUDIO_INTERNAL_TOKEN},
                                     timeout=httpx.Timeout(settings.CAT_AI_TIMEOUT_SECONDS),
                                     transport=self.transport) as client:
             for attempt in range(attempts):

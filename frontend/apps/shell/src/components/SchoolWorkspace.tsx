@@ -1,6 +1,6 @@
 import ClassRoster from './ClassRoster';
 import {useState,type FormEvent,type ReactNode} from 'react';
-import {apiFetch,tokenStorage,type UserRole,type RemoteAppProps} from '@adaptive-history/shared-types';
+import {apiFetch,tokenStorage,SHELL_URL,type UserRole,type RemoteAppProps} from '@adaptive-history/shared-types';
 import {WorkflowFrame,useData,Load,useAction,Feedback} from './WorkflowUI';
 import {useSchoolClasses,bookLabel,statusLabel,type SchoolClass} from './SchoolContext';
 import './SchoolWorkspace.css';
@@ -9,7 +9,7 @@ type Join={id:string;classroom_id:string;class_name:string;student_name:string;s
 type TeacherRequest={id:string;status:string;review_note:string|null;school_name:string;introduction:string;full_name?:string;email?:string};
 type SchoolProfile={role:UserRole;full_name:string;teacher_request:TeacherRequest|null};
 type Assignment={id:string;title:string;classroom_id?:string;status:string;score:number|null};
-export function LoginAgain(){return <button onClick={()=>{tokenStorage.clearSession();location.assign('http://localhost:3000');}}>Đăng nhập lại</button>;}
+export function LoginAgain(){return <button onClick={()=>{tokenStorage.clearSession();location.assign(SHELL_URL);}}>Đăng nhập lại</button>;}
 
 export function TeacherRequestForm({request,onSaved}:{request?:TeacherRequest|null;onSaved:()=>void}){
  const action=useAction();return <section><h3>Xin quyền giáo viên</h3><Feedback {...action}/>{request&&<p><strong>{statusLabel(request.status)}</strong> · {request.review_note||'Nhà trường sẽ kiểm tra thông tin trước khi cấp quyền.'}</p>}{request?.status==='PENDING'?<p>Bạn chưa được truy cập nghiệp vụ giáo viên. Khi được cấp quyền, hãy đăng nhập lại.</p>:<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void action.run(async()=>{await apiFetch('/api/v1/auth/teacher-role-request',{method:'POST',body:JSON.stringify({school_name:f.get("school_name"),introduction:f.get("introduction")})});onSaved();action.setMessage('Đã gửi yêu cầu. Quản trị viên sẽ kiểm tra thông tin.');});}}><label>Trường đang công tác<input name="school_name" defaultValue={request?.school_name||''} required minLength={2} maxLength={200}/></label><label>Thông tin để nhà trường xác minh<textarea name="introduction" defaultValue={request?.introduction||''} maxLength={2000}/></label><button disabled={action.busy}>Gửi yêu cầu cấp quyền</button></form>}</section>;

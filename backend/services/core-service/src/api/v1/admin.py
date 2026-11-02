@@ -163,10 +163,10 @@ async def get_system_stats(current_admin: User = Depends(require_role(["ADMIN"])
     model_metadata = None
     try:
         async with httpx.AsyncClient(timeout=3.0) as client:
-            ready = await client.get(f"{settings.AI_ENGINE_URL.rstrip('/')}/ready")
+            ready = await client.get(f"{settings.AI_ENGINE_URL.rstrip('/')}/ready", headers={'X-Studio-Token': settings.STUDIO_INTERNAL_TOKEN})
             if ready.status_code == 200:
                 ai_status = "READY"
-                info = await client.get(f"{settings.AI_ENGINE_URL.rstrip('/')}/kt/model-info")
+                info = await client.get(f"{settings.AI_ENGINE_URL.rstrip('/')}/kt/model-info", headers={'X-Studio-Token': settings.STUDIO_INTERNAL_TOKEN})
                 if info.status_code == 200:
                     model_metadata = info.json().get("metadata")
     except Exception:

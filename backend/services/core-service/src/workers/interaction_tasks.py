@@ -224,7 +224,7 @@ def recalculate_student_mastery(self, student_id: str):
     ai_url = f"{settings.AI_ENGINE_URL.rstrip('/')}/kt/predict-mastery"
     try:
         with httpx.Client(timeout=5.0) as client:
-            resp = client.post(ai_url, json=payload)
+            resp = client.post(ai_url, json=payload, headers={'X-Studio-Token': settings.STUDIO_INTERNAL_TOKEN})
             resp.raise_for_status()
             data = resp.json()
     except Exception as exc:
