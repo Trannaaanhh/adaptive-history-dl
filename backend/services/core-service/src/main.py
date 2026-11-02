@@ -1,4 +1,5 @@
 import asyncio
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -8,6 +9,7 @@ from redis.asyncio import Redis
 from src.core.config import settings
 from src.core.database import engine
 from src.core.readiness_logging import log_dependency_failure
+from src.core.startup_dependencies import warm_database
 from src.api.v1.auth import router as auth_router
 from src.api.v1.admin import router as admin_router
 from src.api.v1.topics import router as topics_router
@@ -23,7 +25,17 @@ from src.api.v1.student import router as student_router
 from src.api.v1.recommendation import router as recommendation_router
 from src.services.crud import ServiceError
 
+@asynccontextmanager
+async def lifespan(app):
+    await warm_database(engine)
+    try:
+        yield
+    finally:
+        await engine.dispose()
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
     description="Backend API Lõi phục vụ Nền tảng Học tập Thích ứng Môn Lịch sử Việt Nam (Đồ án PTIT)",
@@ -99,7 +111,7 @@ async def readiness():
             checks['redis'] = bool(await redis.ping())
     except Exception as exc:
         checks['redis'] = False
-        log_dependency_failure('redis', exc)
+        log_dependency_failure('redis', exc, settings.REDIS_URL)
     ready = all(checks.values())
     return JSONResponse({'status': 'READY' if ready else 'NOT_READY', 'checks': checks}, status_code=200 if ready else 503)
 
