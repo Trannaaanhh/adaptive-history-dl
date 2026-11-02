@@ -164,3 +164,9 @@ async def get_kt_model_info():
     """Thông tin mô hình Deep Knowledge Tracing hiện tại"""
     return kt_engine.get_info()
 
+
+from src.visual.router import router as visual_router
+app.include_router(visual_router)
+
+from src.visual.gemini import router as visual_gemini_router
+app.include_router(visual_gemini_router)

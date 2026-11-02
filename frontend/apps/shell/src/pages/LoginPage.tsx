@@ -1,3 +1,4 @@
+import {PasswordRecovery} from './AccountSetup';
 import {HistoryMasthead} from '../components/HistoryChrome';
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import { ArrowRight, ChevronRight, ShieldAlert, CheckCircle, UserCheck } from 'lucide-react';
@@ -30,6 +31,7 @@ const navItems = [
 ] as const;
 
 export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigateHome, initialNotice, targetRole }: LoginPageProps) {
+  const [recovery,setRecovery]=useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [loginNotice, setLoginNotice] = useState<{ text: string; isError: boolean } | null>(() => {
     if (initialNotice) return initialNotice;
@@ -150,9 +152,9 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
                     <button
                       className="login-form__forgot"
                       type="button"
-                      onClick={() => setLoginNotice({ text: 'Để đặt lại mật khẩu, vui lòng liên hệ giáo viên phụ trách lớp hoặc quản trị viên.', isError: false })}
+                      onClick={() => setRecovery(true)}
                     >
-                      Quên mật khẩu?
+                      {recovery&&<PasswordRecovery onClose={()=>setRecovery(false)}/>}Quên mật khẩu?
                     </button>
                   </div>
 
@@ -215,3 +217,4 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
     </div>
   );
 }
+

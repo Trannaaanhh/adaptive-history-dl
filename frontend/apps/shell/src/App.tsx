@@ -1,3 +1,4 @@
+import {AccountOnboarding} from './pages/AccountSetup';
 import {useEffect,useState} from 'react';
 import {RemoteView} from './RemoteView';
 import type {UserRole,AuthUser} from '@adaptive-history/shared-types';
@@ -11,6 +12,7 @@ type View='home'|'login'|'register'|'workspace';
 function route(){const q=new URLSearchParams(location.search),cat=q.get('catView');const view=q.get('view');const legacyTeacher=location.pathname.startsWith('/teacher');return {view:(cat||legacyTeacher?'workspace':['login','register','workspace'].includes(view||'')?view:'home') as View,tab:q.get('tab')||(cat==='result'?'cat-result':cat==='exam'?'cat':legacyTeacher?(location.pathname.split('/')[2]||'dashboard'):'dashboard')};}
 export default function App(){
  const[currentUser,setUser]=useState<AuthUser|null>(()=>tokenStorage.getUser()),[screen,setScreen]=useState(route),[notice,setNotice]=useState<{text:string;isError:boolean}|null>(null),[target,setTarget]=useState<UserRole|null>(null);
+ useEffect(()=>{const expired=()=>{setUser(null);setNotice({text:'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',isError:false});navigate('login');};addEventListener('ah-session-expired',expired);return()=>removeEventListener('ah-session-expired',expired);},[]);
  const[workspace,setWorkspace]=useState(selectedWorkspace);
  useEffect(()=>{const changed=()=>{setWorkspace(selectedWorkspace());navigate('dashboard');};addEventListener('ah-workspace-changed',changed);return()=>removeEventListener('ah-workspace-changed',changed);},[]);
  useEffect(()=>{const pop=()=>{setScreen(route());setUser(tokenStorage.getUser());};addEventListener('popstate',pop);return()=>removeEventListener('popstate',pop);},[]);
@@ -26,7 +28,9 @@ export default function App(){
  function homeSection(id:string){navigate('home');setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'}),0);}
  if(screen.view==='register')return <RegistrationPage onHome={()=>navigate('home')} onLogin={()=>navigate('login')} onOpenPortal={openPortal} onNavigateHome={homeSection}/>;
  if(screen.view==='login'||(screen.view==='workspace'&&!currentUser))return <LoginPage onHome={()=>navigate('home')} onRegister={()=>navigate('register')} onOpenPortal={openPortal} onNavigateHome={homeSection} initialNotice={notice} targetRole={target}/>;
+ if(screen.view==='workspace'&&currentUser&&(currentUser as any).profile_completed===false)return <AccountOnboarding onComplete={()=>setUser(tokenStorage.getUser())}/>;
  if(screen.view==='home')return <HomePage onOpenPortal={openPortal} onOpenLogin={()=>navigate('login')}/>;
  const scope=workspace||selectedWorkspace();
  return <div className="student-profile-host"><RemoteView key={scope} workspace={scope} role={scope==='PARENT'?'PARENT':currentUser!.role} activeTab={screen.tab} onNavigate={navigate} currentUser={currentUser} onLogout={()=>{void authApi.logout().then(()=>navigate('logout'));}}/></div>;
 }
+

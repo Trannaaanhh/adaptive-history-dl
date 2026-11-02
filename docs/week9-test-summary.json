@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "checks": {
+    "assistant_unit": 6,
+    "recommendation_regression": 7,
+    "kt_regression": 3,
+    "api_groups": 14,
+    "browser_groups": 9,
+    "worker_groups": 2,
+    "websocket_auth_groups": 3
+  },
+  "frontend_typecheck": "PASS",
+  "docker_build": "PASS final Core/Worker/Beat/Shell/three MFE images",
+  "scope": "Local. Actual Gemini smoke recorded separately; no physical-microphone acceptance.",
+  "real_provider": [
+    "text planner and confirmed assignment",
+    "Live audio output with scoped read tool",
+    "synthetic PCM speech ASR and confirmed assignment"
+  ],
+  "database_migration": "0021_assistant_realtime",
+  "main_database": {
+    "users": 30,
+    "questions": 25,
+    "assistant_tasks": 0,
+    "assignments": 0,
+    "library_media_table": false
+  },
+  "limitations": [
+    "Physical microphone 30-turn/p95 acceptance remains pending",
+    "Main question pool needs eligible reviewed content",
+    "Cloudinary/LibraryMedia removed before its migration was applied"
+  ]
+}

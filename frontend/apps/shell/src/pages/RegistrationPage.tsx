@@ -86,7 +86,7 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
     try {
       const res = await authApi.register({
         username,
-        email,
+        ...(email.includes('@')?{email}:{phone_number:email}),
         password,
         full_name: fullName,
         requested_role: requestedRole, school_name:String(data.get("school_name")||""),introduction:String(data.get("introduction")||"")
@@ -133,7 +133,7 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
     setOtpError(null);
     try {
       const tokens = await authApi.verifyEmail({
-        email: registeredEmail,
+        identifier: registeredEmail,
         otp_code: otpCode
       });
       tokenStorage.saveSession(tokens);
@@ -194,16 +194,16 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
           <div className="history-main-column registration-page__main">
             <SectionPanel title="Thông tin đăng ký" className="registration-panel">
               <form className="registration-form" onSubmit={handleRegister}>
-                <label>Bạn đăng ký để<select name="requested_role" value={requestedRole} onChange={e=>setRequestedRole(e.target.value as "STUDENT"|"TEACHER"|"PARENT")}><option value="STUDENT">Học sinh — tham gia lớp và tự học</option><option value="TEACHER">Giáo viên — gửi yêu cầu nhà trường cấp quyền</option><option value="PARENT">Phụ huynh — theo dõi con sau khi GVCN xác minh</option></select></label>{requestedRole==="TEACHER"&&<><label>Trường công tác<input name="school_name" minLength={2} maxLength={200} required/></label><label>Thông tin để nhà trường xác minh<textarea name="introduction" maxLength={2000}/></label><p>Xác thực email xong, bạn vẫn cần chờ quản trị viên duyệt quyền giáo viên.</p></>}<div className="registration-form__fields">
+                <label>Bạn đăng ký để<select name="requested_role" value={requestedRole} onChange={e=>setRequestedRole(e.target.value as "STUDENT"|"TEACHER"|"PARENT")}><option value="STUDENT">Học sinh — tham gia lớp và tự học</option><option value="TEACHER">Giáo viên — gửi yêu cầu nhà trường cấp quyền</option><option value="PARENT">Phụ huynh — theo dõi con sau khi GVCN xác minh</option></select></label>{requestedRole==="TEACHER"&&<><label>Trường công tác (khai báo sau cũng được)<input name="school_name" minLength={2} maxLength={200}/></label><label>Thông tin để nhà trường xác minh<textarea name="introduction" maxLength={2000}/></label><p>Xác thực email xong, bạn vẫn cần chờ quản trị viên duyệt quyền giáo viên.</p></>}<div className="registration-form__fields">
                   <label>
                     Họ và tên*
                     <input name="fullName" placeholder="Nhập họ và tên của bạn" required />
                   </label>
                   <label>Tên đăng nhập*<input name="username" required minLength={3} maxLength={50} pattern="[A-Za-z0-9_]+" placeholder="Từ 3 ký tự: chữ, số, dấu gạch dưới"/></label>
                   <label>
-                    Email xác thực*
-                    <input name="email" type="email" placeholder="Email của bạn" required />
-                    <small>Mã OTP 6 số sẽ được gửi tới email này để kích hoạt.</small>
+                    Email hoặc số điện thoại*
+                    <input name="email" type="text" placeholder="Email hoặc số điện thoại nhận OTP" required />
+                    <small>Mã OTP được gửi qua email hoặc SMS theo kênh đăng ký.</small>
                   </label>
                   <div className="registration-class-hint">
                     <strong>{requestedRole==='STUDENT'?'Vào lớp bằng mã do giáo viên cung cấp':requestedRole==='PARENT'?'Liên kết với con bằng mã riêng từ GVCN':'Quyền giáo viên cần được nhà trường xác minh'}</strong>
@@ -243,11 +243,11 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
 
             <SectionPanel title="Quy trình kích hoạt tài khoản" className="registration-next">
               <ol>
-                <li>1. Nhận mã OTP 6 chữ số qua Brevo Email</li>
+                <li>1. Nhận mã OTP 6 chữ số qua Email / SMS</li>
                 <li>2. Xác thực và kích hoạt tài khoản</li>
                 <li>3. Khám phá Cây tri thức Lịch sử tương tác</li>
               </ol>
-              <p>Mã OTP có hiệu lực trong vòng 15 phút và được gửi qua email. Không chia sẻ mã với người khác.</p>
+              <p>Mã OTP có hiệu lực trong vòng 15 phút và được gửi qua kênh liên hệ. Không chia sẻ mã với người khác.</p>
               <div className="registration-next__note">
                 Tài khoản đã tạo trước đó? Chọn đăng nhập để tiếp tục lộ trình học tập.
               </div>
@@ -274,7 +274,7 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
           <div className="otp-modal-card">
             <div className="otp-modal-header">
               <Mail size={36} color="#b84037" style={{ margin: '0 auto 8px', display: 'block' }} />
-              <h3>Xác Thực Email (Brevo OTP)</h3>
+              <h3>Xác thực tài khoản bằng OTP</h3>
               <p>Hệ thống đã gửi mã OTP 6 số tới: <strong>{registeredEmail}</strong></p>
             </div>
 
@@ -355,3 +355,4 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
     </div>
   );
 }
+

@@ -57,6 +57,7 @@ class Settings(BaseSettings):
     STUDIO_INTERNAL_TOKEN: str = os.getenv("STUDIO_INTERNAL_TOKEN", "")
     CAT_AI_TIMEOUT_SECONDS: float = Field(default=5.0, gt=0, le=30)
     CAT_AI_RETRIES: int = Field(default=1, ge=0, le=2)
+
     
     # Brevo Transactional Email
     BREVO_API_KEY: str = os.getenv("BREVO_API_KEY", "")

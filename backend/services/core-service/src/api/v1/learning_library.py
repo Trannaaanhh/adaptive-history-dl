@@ -1,9 +1,9 @@
 from datetime import datetime, timezone, timedelta
 from uuid import UUID
 from typing import Literal
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import select,func
+from sqlalchemy import select,func,text as sql_text
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.database import get_db
 from src.core.security import require_role
@@ -48,6 +48,16 @@ async def published(db,document_id):
 async def read(document_id:UUID,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
     return document_view(await published(db,document_id),True)
 
+@router.get('/learning/library/{document_id}/file')
+async def original_file(document_id:UUID,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
+    from pathlib import Path
+    from urllib.parse import quote
+    doc=await published(db,document_id)
+    filename=Path(doc.filename.replace('\\','/')).name
+    extension=Path(filename).suffix.lower()
+    media={'.pdf':'application/pdf','.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','.txt':'text/plain; charset=utf-8'}.get(extension,'application/octet-stream')
+    return Response(bytes(doc.file_bytes),media_type=media,headers={'Content-Disposition':"inline; filename*=UTF-8''"+quote(filename,safe=''),'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'})
+
 class HighlightInput(BaseModel):
     document_id:UUID
     start_offset:int=Field(ge=0)
@@ -55,6 +65,47 @@ class HighlightInput(BaseModel):
     quote:str=Field(min_length=1,max_length=5000)
     color:Literal['yellow','green','pink']='yellow'
     note:str=Field(default='',max_length=5000)
+
+class PersonalCopyInput(BaseModel):
+    content:str=Field(max_length=500000)
+    revision:int=Field(ge=0)
+    source_sha256:str=Field(min_length=64,max_length=64)
+
+async def private_copy(db,user,doc):
+    return (await db.execute(sql_text('SELECT content,revision,source_sha256,updated_at FROM personal_documents WHERE student_id=:student AND document_id=:document'),{'student':user.id,'document':doc.id})).mappings().first()
+
+@router.get('/learning/library/{document_id}/personal-copy')
+async def get_copy(document_id:UUID,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
+    doc=await published(db,document_id)
+    row=await private_copy(db,user,doc)
+    return dict(row) if row else {'content':doc.text,'revision':0,'source_sha256':doc.sha256,'updated_at':None}
+
+@router.put('/learning/library/{document_id}/personal-copy')
+async def save_copy(document_id:UUID,payload:PersonalCopyInput,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
+    doc=await published(db,document_id)
+    if payload.source_sha256!=doc.sha256:raise HTTPException(409,'Nguồn đã đổi phiên bản; tải lại trước khi chỉnh sửa.')
+    args={'student':user.id,'document':doc.id,'content':payload.content,'sha':doc.sha256,'revision':payload.revision}
+    if payload.revision==0:
+        statement='INSERT INTO personal_documents(student_id,document_id,content,source_sha256) VALUES(:student,:document,:content,:sha) ON CONFLICT DO NOTHING RETURNING revision'
+    else:
+        statement='UPDATE personal_documents SET content=:content,revision=revision+1,updated_at=now() WHERE student_id=:student AND document_id=:document AND revision=:revision AND source_sha256=:sha RETURNING revision'
+    revision=(await db.execute(sql_text(statement),args)).scalar_one_or_none()
+    if revision is None:raise HTTPException(409,'Bản cá nhân đã được sửa ở phiên khác. Sao chép nội dung của bạn trước khi tải lại.')
+    await db.commit()
+    return {'revision':revision}
+
+@router.get('/learning/library/{document_id}/personal-copy/export')
+async def export_copy(document_id:UUID,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
+    from io import BytesIO
+    from docx import Document
+    source=await published(db,document_id)
+    row=await private_copy(db,user,source)
+    if not row:raise HTTPException(404,'Lưu bản cá nhân trước khi xuất Word.')
+    document=Document();document.add_heading(source.title,0)
+    document.add_paragraph('BẢN CÁ NHÂN — không phải tài liệu nguồn đã thẩm định')
+    for paragraph in row['content'].split('\n'):document.add_paragraph(paragraph)
+    output=BytesIO();document.save(output)
+    return Response(output.getvalue(),media_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document',headers={'Content-Disposition':'attachment; filename="ban-ca-nhan.docx"','Cache-Control':'private, no-store'})
 
 @router.post('/student/highlights')
 async def highlight(payload:HighlightInput,user:User=Depends(student),db:AsyncSession=Depends(get_db)):

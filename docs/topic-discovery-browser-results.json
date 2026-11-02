@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "checks": [
+    "list_button_renders_number_title_code_and_actual_count_contract",
+    "selection_uses_name_and_code_without_requiring_user_uuid",
+    "load_more_uses_returned_offset",
+    "topic_picker_mobile_no_horizontal_overflow"
+  ],
+  "provider": "MOCKED UI responses; real model tool selection tested separately"
+}

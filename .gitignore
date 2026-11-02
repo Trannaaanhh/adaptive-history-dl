@@ -309,3 +309,9 @@ workflow-test.log
 docs/catalog-fixture.json
 docs/catalog-permissions-*-results.json
 docs/catalog-permissions-ui/
+
+# Week 8 visual datasets, checkpoints, indexes and camera evaluation images
+/backend/data/visual-assets/
+/backend/data/visual-audit/
+/backend/services/ai-engine/weights/visual/
+/backend/services/ai-engine/training/visual/output/

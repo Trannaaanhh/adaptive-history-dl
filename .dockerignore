@@ -7,3 +7,7 @@
 data/backups
 output
 backend/services/core-service/data/encoding
+
+backend/data/visual-assets
+backend/data/visual-audit
+backend/services/ai-engine/weights/visual

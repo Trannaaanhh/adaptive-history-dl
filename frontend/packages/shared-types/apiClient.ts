@@ -44,12 +44,35 @@ export const tokenStorage = {
     localStorage.removeItem(ACCESS_TOKEN_KEY);
     localStorage.removeItem(REFRESH_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    localStorage.removeItem('access_token');localStorage.removeItem('adaptive_history_access_token');
   }
 };
 
 /**
  * Universal Fetch wrapper thuần túy, tự động đính kèm Token và xử lý lỗi
  */
+// One refresh operation across separately loaded federation bundles.
+const refreshKey=Symbol.for('adaptive-history.refresh');
+type SessionRuntime={promise?:Promise<string|null>};
+function runtime():SessionRuntime{const host=globalThis as any;return host[refreshKey]||(host[refreshKey]={});}
+function expireSession(){tokenStorage.clearSession();if(typeof window!=='undefined')window.dispatchEvent(new Event('ah-session-expired'));}
+export async function authorizedFetch(endpoint:string,options:RequestInit={}):Promise<Response>{
+ const headers=new Headers(options.headers);const original=tokenStorage.getAccessToken();if(original&&!headers.has('Authorization'))headers.set('Authorization','Bearer '+original);
+ let response=await fetch(API_BASE_URL+endpoint,{...options,headers});
+ if(response.status!==401||!original||headers.get('Authorization')!=='Bearer '+original||endpoint.startsWith('/api/v1/auth/')&&endpoint!=='/api/v1/auth/me')return response;
+ let next=tokenStorage.getAccessToken();
+ if(next===original){
+  const state=runtime();if(!state.promise){const refresh=tokenStorage.getRefreshToken();
+   if(!refresh){expireSession();return response;}
+   state.promise=(async()=>{const r=await fetch(API_BASE_URL+'/api/v1/auth/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refresh})});
+    if(!r.ok){if([401,403].includes(r.status)&&tokenStorage.getRefreshToken()===refresh)expireSession();if(r.status>=500)throw Error('Dịch vụ gia hạn phiên tạm thời không sẵn sàng. Hãy thử lại.');return null;}
+    const tokens=await r.json();if(tokenStorage.getRefreshToken()!==refresh)return tokenStorage.getAccessToken();tokenStorage.saveSession(tokens);return tokens.access_token as string;
+   })().finally(()=>{state.promise=undefined;});}
+  next=await state.promise;
+ }
+ if(!next)return response;headers.set('Authorization','Bearer '+next);response=await fetch(API_BASE_URL+endpoint,{...options,headers});if(response.status===401&&tokenStorage.getAccessToken()===next)expireSession();return response;
+}
+
 export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `${API_BASE_URL}${endpoint}`;
   const headers = new Headers(options.headers || {});
@@ -67,7 +90,7 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
 
   let response: Response;
   try {
-    response = await fetch(url, { ...options, headers });
+    response = await authorizedFetch(endpoint, { ...options, headers });
   } catch (err: any) {
     throw new Error('Không kết nối được dịch vụ. Hãy kiểm tra mạng và thử lại.');
   }
@@ -76,7 +99,21 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
     let errorDetail = 'Lỗi kết nối máy chủ';
     try {
       const errJson = await response.json();
-      errorDetail = errJson.detail || errJson.message || JSON.stringify(errJson);
+      if (typeof errJson.detail === 'string') {
+        errorDetail = errJson.detail;
+      } else if (Array.isArray(errJson.detail)) {
+        errorDetail = errJson.detail
+          .map((d: any) => {
+            if (typeof d === 'string') return d;
+            const field = d.loc ? d.loc.slice(1).join('.') : '';
+            return field ? `${field}: ${d.msg || JSON.stringify(d)}` : (d.msg || JSON.stringify(d));
+          })
+          .join('; ');
+      } else if (errJson.detail && typeof errJson.detail === 'object') {
+        errorDetail = errJson.detail.message || JSON.stringify(errJson.detail);
+      } else {
+        errorDetail = errJson.message || JSON.stringify(errJson);
+      }
     } catch {
       errorDetail = response.statusText || `Lỗi HTTP ${response.status}`;
     }

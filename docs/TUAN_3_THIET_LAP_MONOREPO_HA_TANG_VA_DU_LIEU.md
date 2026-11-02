@@ -1,5 +1,8 @@
 # Báo cáo kiểm chứng tiến độ Tuần 3
 
+> **Đối chiếu 02/11/2026:** Các số lượng seed và kiểm thử trong bản dưới đây giữ phạm vi Tuần 3. Hiện Docker có 10 service (đã thêm Beat), schema 0019; DB chính có 16 topic/15 edge, 25 câu/100 phương án, 4 hiện vật/4 nhân vật và 4 tài liệu. Mục tiêu 120 câu/480 phương án/6 hiện vật/5 nhân vật chưa đạt; không đổi số liệu cũ hoặc tự bổ sung học liệu trong đợt tài liệu. [Hiện trạng và backlog](HIEN_TRANG_HE_THONG_2026_11_02.md).
+
+
 **Ngày đối chiếu:** 27/10/2026
 **Trạng thái:** Chưa đạt toàn bộ điều kiện nghiệm thu Tuần 3.
 

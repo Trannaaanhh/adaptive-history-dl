@@ -1,4 +1,7 @@
 # TÀI LIỆU TUẦN 2: THIẾT KẾ CƠ SỞ DỮ LIỆU & KIẾN TRÚC KNOWLEDGE GRAPH
+
+> **Đối chiếu 02/11/2026:** Thiết kế 26 bảng dưới đây là baseline Tuần 2, không phải schema hiện hành. Database đã tới 0019 với 61 bảng ứng dụng; xem [metadata và FK hiện hành](CSDL_HIEN_HANH_2026_11_02.md). Các mô tả Vision/voice trong baseline là mục tiêu thiết kế, không chứng minh đã triển khai. [Hiện trạng và backlog](HIEN_TRANG_HE_THONG_2026_11_02.md).
+
 *(Phiên bản Đặc tả Nghiệp vụ Kỹ thuật & Chuẩn hóa CSDL Đồ án Tốt nghiệp)*
 
 **HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG (PTIT)**  

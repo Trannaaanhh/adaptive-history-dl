@@ -1,3 +1,4 @@
+import AssistantPage from '../../mfe-portal/src/AssistantPage';
 import {SchoolDashboard,TeacherClassesPage,ExplorePage} from '../../shell/src/components/SchoolWorkspace';
 import SchoolAssignmentsPage from './SchoolAssignmentsPage';
 import StaffWorkspaces,{SharedDraftSubmissions} from './StaffWorkspaces';
@@ -21,6 +22,7 @@ function TeacherRoutes({
   onLogout, workspace,
 }: Partial<RemoteAppProps>) {
   if(workspace==='HOMEROOM_TEACHER'||workspace==='HEAD_OF_DEPARTMENT')return <StaffWorkspaces workspace={workspace} activeTab={activeTab} onNavigate={onNavigate}/>;
+  if(activeTab==='assistant-chat'||activeTab==='voice-assistant')return <AssistantPage role="TEACHER" onNavigate={onNavigate}/>;
   if(activeTab==='dashboard')return <SchoolDashboard role="TEACHER" onNavigate={onNavigate}/>;
   if(activeTab==='shared-drafts')return <SharedDraftSubmissions onNavigate={onNavigate}/>;
   if(activeTab==='classes')return <TeacherClassesPage onNavigate={onNavigate}/>;

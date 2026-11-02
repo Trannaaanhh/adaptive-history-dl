@@ -1,3 +1,4 @@
+import os
 from typing import AsyncGenerator
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from sqlalchemy.orm import declarative_base
@@ -6,7 +7,7 @@ from src.core.config import settings
 # Async Engine for high performance
 engine = create_async_engine(
     settings.DATABASE_URL,
-    echo=(settings.ENVIRONMENT == "development"),
+    echo=os.getenv("SQL_ECHO", "false").lower() == "true",
     future=True,
     pool_pre_ping=True,
     pool_size=10,

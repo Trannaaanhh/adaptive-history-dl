@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "database": "adaptive_history_phase2_week9_20261102",
+  "provider": "DISABLED mock for authentication-only tests",
+  "checks": [
+    "websocket_rejects_untrusted_origin_before_accept",
+    "websocket_ticket_consumed_once_even_when_provider_setup_fails",
+    "provider_failure_releases_live_lock_before_returning_error"
+  ]
+}

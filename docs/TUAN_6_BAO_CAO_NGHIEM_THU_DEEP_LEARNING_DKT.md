@@ -1,5 +1,8 @@
 # Báo cáo kiểm chứng tiến độ Tuần 6
 
+> **Đối chiếu 02/11/2026:** API live hiện vẫn dùng best_model.pt thử nghiệm, SHA-256 76a1de837f4cdb155a417c6a685714d5efd77311388592d01742ea7cda539334; validation AUC 0,712950, test AUC 0,695943, dataset unverified. Đã có thêm [benchmark từ Windows host](system-mastery-benchmark.json), 30 request, p95 25,939 ms; kết luận cũ “chưa có host benchmark” đã được thay thế. Chưa chạy benchmark mới trong đợt này, chưa đạt AUC ≥0,75 và chưa nghiệm thu cloud. [Hiện trạng và backlog](HIEN_TRANG_HE_THONG_2026_11_02.md).
+
+
 **Module 6: Deep Knowledge Tracing SAKT và GKT**
 **Ngày kiểm chứng:** 27/10/2026
 **Trạng thái:** Chưa đạt điều kiện nghiệm thu Tuần 6.

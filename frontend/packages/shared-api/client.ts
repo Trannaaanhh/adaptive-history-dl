@@ -1,6 +1,6 @@
 /** Live API adapter. Fixtures live separately in data/ and store.ts for tests only. */
 import type {ApiError as ApiErrorShape,DemoAccount,GraphEdge,GraphNode,KnowledgeGraph,Period,RelationType,TopicDetail,TopicLearningProgress,UserRole} from '../shared-types/index';
-import {API_BASE_URL,tokenStorage} from '../shared-types/apiClient';
+import {API_BASE_URL,tokenStorage,authorizedFetch} from '../shared-types/apiClient';
 export class ApiError extends Error implements ApiErrorShape{
  status:403|404|409|422;
  constructor(status:ApiError['status'],message:string){super(message);this.name='ApiError';this.status=status;}
@@ -16,7 +16,7 @@ async function requestApi<T>(path:string,init:RequestInit={}):Promise<T>{
  const headers=new Headers(init.headers);
  if(init.body!==undefined)headers.set('Content-Type','application/json');
  const token=tokenStorage.getAccessToken();if(token)headers.set('Authorization','Bearer '+token);
- const response=await fetch(API_BASE_URL+'/api/v1'+path,{...init,headers});
+ const response=await authorizedFetch('/api/v1'+path,{...init,headers});
  if(response.status===204)return undefined as T;
  const data=await response.json().catch(()=>null);
  if(!response.ok){const message=typeof data?.detail==='string'?data.detail:'Yêu cầu API thất bại ('+response.status+').';if([403,404,409,422].includes(response.status))throw new ApiError(response.status as ApiError['status'],message);throw Error(message);}
