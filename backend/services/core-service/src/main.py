@@ -1,4 +1,5 @@
 import asyncio
+import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -99,7 +100,8 @@ async def health_check():
         "status": "HEALTHY",
         "service": "core-service",
         "environment": settings.ENVIRONMENT,
-        "version": settings.VERSION
+        "version": settings.VERSION,
+        "commit": os.getenv("RENDER_GIT_COMMIT", "local")
     }
 
 @app.get('/ready', tags=['Health Check'])

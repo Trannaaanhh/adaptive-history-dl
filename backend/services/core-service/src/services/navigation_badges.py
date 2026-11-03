@@ -11,22 +11,20 @@ TAB_FEATURES = {
 TASK_TABS={('STUDENT','assignments'),('SUBJECT_TEACHER','classes'),('SUBJECT_TEACHER','ai-assistant'),('SUBJECT_TEACHER','assignments'),('SUBJECT_TEACHER','shared-drafts'),('ADMIN','users'),('ADMIN','content-review'),('HOMEROOM_TEACHER','dashboard'),('HEAD_OF_DEPARTMENT','dashboard')}
 
 async def projection(db,user):
-    policy=(await db.execute(text("SELECT rules, ARRAY(SELECT DISTINCT s.role_scope FROM staff_assignments s JOIN classrooms c ON c.id=s.classroom_id WHERE :teacher AND s.user_id=:user AND s.is_active AND s.academic_year=c.school_year) scopes FROM role_feature_policy WHERE id=1"),{'user':user.id,'teacher':user.role=='TEACHER'})).mappings().one()
-    roles={('SUBJECT_TEACHER' if user.role=='TEACHER' else user.role),*policy['scopes']}
-    if user.role in ('TEACHER','ADMIN'):roles.add('PARENT')
-    rules=policy['rules']
-    tabs=[(scope,tab) for scope in sorted(roles) for tab,feature in TAB_FEATURES.get(scope,{}).items() if not feature or rules.get(scope,{}).get(feature,True)]
+    # Policy and effective duties are resolved in the same SQL snapshot as counts.
+    roles={'SUBJECT_TEACHER','HOMEROOM_TEACHER','HEAD_OF_DEPARTMENT','PARENT'} if user.role=='TEACHER' else {user.role}
+    if user.role=='ADMIN':roles.add('PARENT')
+    tabs=[(scope,tab,feature) for scope in sorted(roles) for tab,feature in TAB_FEATURES.get(scope,{}).items()]
     # All SQL fragments are code constants. User identity and policy are bound values.
     tasks=["SELECT NULL::text scope,NULL::text tab,NULL::text entity,NULL::uuid entity_id WHERE false"]
     def add(scope,tab,entity,query):
-        if (scope,tab) in tabs:tasks.append(f"SELECT '{scope}','{tab}','{entity}',q.id FROM ({query}) q")
+        tasks.append(f"SELECT '{scope}','{tab}','{entity}',q.id FROM ({query}) q WHERE EXISTS(SELECT 1 FROM tabs WHERE scope='{scope}' AND tab='{tab}')")
     if 'STUDENT' in roles:
         add('STUDENT','assignments','assignment',"SELECT a.id FROM learning_assignments a JOIN assignment_targets t ON t.assignment_id=a.id JOIN member_rooms m ON m.id=a.classroom_id WHERE t.student_id=:user AND a.status='PUBLISHED' AND t.status NOT IN ('SUBMITTED','COMPLETED','GRADED','CANCELLED','REVOKED')")
     if 'SUBJECT_TEACHER' in roles:
         add('SUBJECT_TEACHER','classes','join_request',"SELECT id FROM class_join_requests WHERE classroom_id IN (SELECT id FROM own_rooms) AND status='PENDING'")
         add('SUBJECT_TEACHER','ai-assistant','document',"SELECT id FROM teaching_documents WHERE owner_id=:user AND status IN ('REJECTED','NEEDS_REVISION')")
-        if rules.get('SUBJECT_TEACHER',{}).get('reports',True):
-            add('SUBJECT_TEACHER','ai-assistant','library_attempt',"SELECT id FROM library_attempts WHERE classroom_id IN (SELECT id FROM own_rooms) AND status='SUBMITTED' AND body->'activity_snapshot'->>'kind'='essay'")
+        add('SUBJECT_TEACHER','ai-assistant','library_attempt',"SELECT id FROM library_attempts WHERE classroom_id IN (SELECT id FROM own_rooms) AND status='SUBMITTED' AND body->'activity_snapshot'->>'kind'='essay' AND COALESCE((SELECT (rules->'SUBJECT_TEACHER'->>'reports')::boolean FROM policy),true)")
         add('SUBJECT_TEACHER','shared-drafts','peer_review',"SELECT draft_id id FROM (SELECT draft_id,status,row_number() OVER(PARTITION BY draft_id ORDER BY created_at DESC,id DESC) rn FROM question_peer_reviews WHERE owner_id=:user AND classroom_id IN (SELECT id FROM own_rooms)) latest WHERE rn=1 AND status IN ('REJECTED','NEEDS_REVISION')")
     if 'ADMIN' in roles:
         add('ADMIN','users','teacher_request',"SELECT id FROM teacher_role_requests WHERE status='PENDING'")
@@ -36,11 +34,13 @@ async def projection(db,user):
         add('HOMEROOM_TEACHER','dashboard','parent_link',"SELECT id FROM parent_student_links WHERE status='PENDING' AND classroom_id IN (SELECT classroom_id FROM duties WHERE role_scope='HOMEROOM_TEACHER')")
     if 'HEAD_OF_DEPARTMENT' in roles:
         add('HEAD_OF_DEPARTMENT','dashboard','peer_review',"SELECT id FROM question_peer_reviews WHERE status='PENDING' AND owner_id<>:user AND classroom_id IN (SELECT classroom_id FROM duties WHERE role_scope='HEAD_OF_DEPARTMENT')")
-    params={'user':user.id,'teacher':user.role=='TEACHER','student':'STUDENT' in roles,'tabs':json.dumps(tabs)}
+    params={'user':user.id,'teacher':user.role=='TEACHER','student':'STUDENT' in roles,'tabs':json.dumps(tabs),'base':'SUBJECT_TEACHER' if user.role=='TEACHER' else user.role,'adult':user.role in ('TEACHER','ADMIN')}
     sql="""WITH
-    tabs AS (SELECT value->>0 scope,value->>1 tab FROM jsonb_array_elements(CAST(:tabs AS jsonb))),
+    policy AS (SELECT rules FROM role_feature_policy WHERE id=1),
     member_rooms AS (SELECT classroom_id id FROM classroom_students WHERE :student AND student_id=:user AND is_active),
     duties AS (SELECT s.* FROM staff_assignments s JOIN classrooms c ON c.id=s.classroom_id WHERE :teacher AND s.user_id=:user AND s.is_active AND s.academic_year=c.school_year),
+    roles AS (SELECT CAST(:base AS text) scope UNION SELECT role_scope FROM duties UNION SELECT 'PARENT' WHERE :adult),
+    tabs AS (SELECT value->>0 scope,value->>1 tab FROM jsonb_array_elements(CAST(:tabs AS jsonb)) CROSS JOIN policy WHERE value->>0 IN (SELECT scope FROM roles) AND COALESCE((rules->(value->>0)->>(value->>2))::boolean,true)),
     own_rooms AS (SELECT classroom_id id FROM duties WHERE role_scope='SUBJECT_TEACHER'),
     tasks AS MATERIALIZED (SELECT DISTINCT * FROM (TASK_SQL) q),
     labeled AS (SELECT n.*,

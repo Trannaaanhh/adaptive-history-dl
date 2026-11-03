@@ -2,6 +2,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
+import {execFileSync} from 'node:child_process';
 import {createRequire} from 'node:module';
 const base='https://adaptive-history-core1.onrender.com',shell='https://history-shell.vercel.app';
 const downloads=path.join(os.homedir(),'Downloads');
@@ -11,12 +12,15 @@ for(const file of files){const data=JSON.parse(await fs.readFile(path.join(downl
 if(!accounts)throw Error('No complete TEST12V1 credential file in Downloads');
 const tokens=new Map();
 async function api(endpoint,{token,body,role}={}){const r=await fetch(base+'/api/v1'+endpoint,{method:body?'POST':'GET',headers:{...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{}),...(role?{'X-Active-Role':role}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(45000)});if(!r.ok)throw Error(endpoint+' HTTP '+r.status);return r.json();}
-async function login(name){const account=accounts.find(a=>a.username===name);const r=await api('/auth/login',{body:{username:name,password:account.password}});tokens.set(name,r.access_token);return r;}
+async function login(name){const account=accounts.find(a=>a.username===name);for(let attempt=0;;attempt++){try{const r=await api('/auth/login',{body:{username:name,password:account.password}});tokens.set(name,r.access_token);return r;}catch(e){if(attempt>=5||!(/HTTP 502|HTTP 503|timeout/i.test(String(e.message))))throw e;await new Promise(r=>setTimeout(r,5000));}}}
+
 const student=await login('test12_hs12');
-let ready=false;
+const expected=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+let ready=false,stable=0;
 for(let i=0;i<36;i++){
  try{const data=await api('/notifications/unread-count',{token:student.access_token});const html=await (await fetch(shell)).text();const src=html.match(/<script[^>]+src="([^"]+)"/)?.[1];const js=src?await (await fetch(shell+src)).text():'';
-  if(data.revision&&js.includes('Chưa cập nhật được thông báo.')){ready=true;break;}
+  const health=await (await fetch(base+'/health')).json();
+  if(health.commit===expected&&data.revision&&js.includes('Chưa cập nhật được thông báo.')){if(++stable>=3){ready=true;break;}}else stable=0;
  }catch{}
  if(i%3===0)console.log('Waiting for new Core + Shell deployment...');
  await new Promise(r=>setTimeout(r,10000));
