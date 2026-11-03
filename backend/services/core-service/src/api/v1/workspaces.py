@@ -5,9 +5,10 @@ from uuid import UUID
 import hashlib
 import json
 import secrets
+import re
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, ConfigDict
-from sqlalchemy import select, func, or_
+from sqlalchemy import select, func, or_, text
 from src.core.database import get_db
 from src.core.security import get_current_user, require_role, get_password_hash, verify_password
 from src.models.user import User, Classroom, ClassroomStudent
@@ -207,6 +208,58 @@ async def child_link(db,user,student_id):
     if row is None:raise HTTPException(404,'Chưa có liên kết được xác minh với học sinh này')
     await member(db,student_id,row.classroom_id)
     return row
+
+class TeacherContactInput(Input):
+    contact_phone: str = Field(default='', max_length=30)
+
+@router.get('/teacher/contact')
+async def teacher_contact(user=Depends(require_role('TEACHER')), db=Depends(get_db)):
+    phone = await db.scalar(text("SELECT NULLIF(data->>'contact_phone', '') FROM user_profiles WHERE user_id=:id"), {'id': user.id})
+    return {'contact_phone': phone}
+
+@router.put('/teacher/contact')
+async def update_teacher_contact(payload:TeacherContactInput, user=Depends(require_role('TEACHER')), db=Depends(get_db)):
+    phone = re.sub(r'[\s.\-]', '', payload.contact_phone)
+    if phone and not re.fullmatch(r'\+?[0-9]{9,15}', phone):
+        raise HTTPException(422, 'Số điện thoại liên hệ phải gồm 9–15 chữ số, có thể bắt đầu bằng dấu +')
+    await db.execute(text("""
+        INSERT INTO user_profiles(user_id, data) VALUES (:id, jsonb_build_object('contact_phone', :phone))
+        ON CONFLICT(user_id) DO UPDATE SET
+          data=user_profiles.data || jsonb_build_object('contact_phone', :phone), updated_at=now()
+    """), {'id': user.id, 'phone': phone})
+    await db.commit()
+    return {'contact_phone': phone or None}
+
+@router.get('/parent/child/{student_id}/teachers')
+async def child_teachers(student_id:UUID, user=Depends(parent), db=Depends(get_db)):
+    link = await child_link(db, user, student_id)
+    room = await db.get(Classroom, link.classroom_id)
+    if room is None:
+        raise HTTPException(404, 'Không tìm thấy lớp học')
+    rows = (await db.execute(
+        select(StaffAssignment, User)
+        .join(User, User.id == StaffAssignment.user_id)
+        .where(
+            StaffAssignment.classroom_id == room.id,
+            StaffAssignment.academic_year == room.school_year,
+            StaffAssignment.is_active.is_(True),
+            StaffAssignment.role_scope.in_(['HOMEROOM_TEACHER', 'SUBJECT_TEACHER']),
+            StaffAssignment.subject_code == 'HISTORY',
+            User.role == 'TEACHER', User.is_active.is_(True),
+        )
+        .order_by(StaffAssignment.created_at.desc())
+    )).all()
+    teachers = {'HOMEROOM_TEACHER': None, 'SUBJECT_TEACHER': None}
+    for assignment, teacher in rows:
+        if teachers[assignment.role_scope] is not None:
+            continue
+        phone = await db.scalar(text("SELECT NULLIF(data->>'contact_phone', '') FROM user_profiles WHERE user_id=:id"), {'id': teacher.id})
+        teachers[assignment.role_scope] = {'id': teacher.id, 'full_name': teacher.full_name, 'contact_phone': phone}
+    return {
+        'classroom': {'id': room.id, 'name': room.name, 'school_year': room.school_year},
+        'homeroom_teacher': teachers['HOMEROOM_TEACHER'],
+        'history_teacher': teachers['SUBJECT_TEACHER'],
+    }
 
 @router.get('/parent/child/{student_id}/mastery-report')
 async def child_report(student_id:UUID,user=Depends(parent),db=Depends(get_db)):

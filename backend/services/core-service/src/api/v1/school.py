@@ -92,14 +92,14 @@ async def classes(user=Depends(require_role(['STUDENT','TEACHER','ADMIN'])),db=D
     return await rooms_view(db,(await db.execute(statement)).scalars().all())
 
 @router.get('/student/class-preview')
-async def preview(code:str=Query(min_length=4,max_length=10),user=Depends(student),db=Depends(get_db)):
+async def preview(code:str=Query(min_length=4,max_length=20),user=Depends(student),db=Depends(get_db)):
     room=await db.scalar(select(Classroom).where(Classroom.class_code==code.strip().upper()))
     if not room:raise HTTPException(404,'Không tìm thấy mã lớp. Hãy kiểm tra với giáo viên')
     result=(await rooms_view(db,[room],False))[0]
     return {k:result[k] for k in ('id','name','grade','textbook','school_year','teacher_name')}
 
 class JoinInput(BaseModel):
-    code:str=Field(min_length=4,max_length=10)
+    code:str=Field(min_length=4,max_length=20)
 
 @router.post('/student/class-join-requests')
 async def request_join(payload:JoinInput,user=Depends(student),db=Depends(get_db)):

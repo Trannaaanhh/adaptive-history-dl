@@ -22,14 +22,14 @@ export default function App(){
   const url=new URL(location.href);url.pathname='/';
   if(view==='home'){url.search='';}else{url.searchParams.set('view',view);if(view==='workspace')url.searchParams.set('tab',tab);else url.searchParams.delete('tab');}
   if(!['cat','cat-result','result'].includes(tab)){url.searchParams.delete('catView');url.searchParams.delete('catSession');}
-  history.pushState(null,'',url);setScreen({view,tab:view==='workspace'?tab:'dashboard'});scrollTo(0,0);
+  history.pushState(null,'',url);if(view==='home')setUser(tokenStorage.getUser());setScreen({view,tab:view==='workspace'?tab:'dashboard'});scrollTo(0,0);
  }
  function openPortal(role:UserRole){const user=tokenStorage.getUser();setTarget(role);if(!user){setNotice({text:'Đăng nhập để mở không gian của bạn.',isError:false});navigate('login');return;}if(user.role!==role){setNotice({text:'Tài khoản hiện tại chưa được cấp quyền cho không gian này. Hãy đăng nhập đúng tài khoản hoặc gửi yêu cầu cấp quyền giáo viên trong Hồ sơ.',isError:true});navigate('login');return;}setUser(user);setWorkspace(selectedWorkspace());setNotice(null);navigate('dashboard');}
  function homeSection(id:string){navigate('home');setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'}),0);}
  if(screen.view==='register')return <RegistrationPage onHome={()=>navigate('home')} onLogin={()=>navigate('login')} onOpenPortal={openPortal} onNavigateHome={homeSection}/>;
  if(screen.view==='login'||(screen.view==='workspace'&&!currentUser))return <LoginPage onHome={()=>navigate('home')} onRegister={()=>navigate('register')} onOpenPortal={openPortal} onNavigateHome={homeSection} initialNotice={notice} targetRole={target}/>;
  if(screen.view==='workspace'&&currentUser&&(currentUser as any).profile_completed===false)return <AccountOnboarding onComplete={()=>setUser(tokenStorage.getUser())}/>;
- if(screen.view==='home')return <HomePage onOpenPortal={openPortal} onOpenLogin={()=>navigate('login')} onNavigate={navigate}/>;
+ if(screen.view==='home')return <HomePage currentUser={currentUser} onOpenPortal={openPortal} onOpenLogin={()=>navigate('login')} onLogout={()=>{void authApi.logout().catch(()=>{}).then(()=>navigate('logout'));}} onNavigate={navigate}/>;
  const scope=workspace||selectedWorkspace();
  return <div className="student-profile-host"><RemoteView key={scope} workspace={scope} role={scope==='PARENT'?'PARENT':currentUser!.role} activeTab={screen.tab} onNavigate={navigate} currentUser={currentUser} onLogout={()=>{void authApi.logout().then(()=>navigate('logout'));}}/></div>;
 }

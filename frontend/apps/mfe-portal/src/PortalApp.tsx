@@ -15,7 +15,7 @@ import LiveCampaignPage from './LiveCampaignPage';
 import ParentWorkspace from './ParentWorkspace';
 
 function PortalRoutes({role='STUDENT',activeTab='dashboard',onNavigate}: Partial<RemoteAppProps>) {
-if(role==='PARENT')return activeTab==='profile'?<ProfileSecurityPage role="PARENT" onNavigate={onNavigate}/>:<ParentWorkspace onNavigate={onNavigate}/>;
+if(role==='PARENT')return activeTab==='profile'?<ProfileSecurityPage role="PARENT" onNavigate={onNavigate}/>:<ParentWorkspace activeTab={activeTab} onNavigate={onNavigate}/>;
 if(activeTab==='dashboard')return <SchoolDashboard role="STUDENT" onNavigate={onNavigate}/>;
 if(activeTab==='my-classes')return <StudentClassesPage onNavigate={onNavigate}/>;
 if(activeTab==='explore')return <ExplorePage role="STUDENT" onNavigate={onNavigate}/>;

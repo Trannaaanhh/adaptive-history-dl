@@ -80,7 +80,7 @@ class ClassInput(BaseModel):
     grade:int=Field(ge=6,le=12)
     school_year:str=Field(min_length=4,max_length=20)
     teacher_id:UUID
-    code:str=Field(min_length=4,max_length=10,pattern=r'^[A-Za-z0-9-]+$')
+    code:str=Field(min_length=4,max_length=20,pattern=r'^[A-Za-z0-9-]+$')
 
 @router.post('/classrooms')
 async def create_class(payload:ClassInput,user:User=Depends(admin),db:AsyncSession=Depends(get_db)):

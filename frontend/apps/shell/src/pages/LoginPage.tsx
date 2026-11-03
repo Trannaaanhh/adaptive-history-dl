@@ -1,4 +1,4 @@
-import {PasswordRecovery} from './AccountSetup';
+import {PasswordRecovery} from './PasswordRecovery';
 import {HistoryMasthead} from '../components/HistoryChrome';
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import { ArrowRight, ChevronRight, ShieldAlert, CheckCircle, UserCheck } from 'lucide-react';

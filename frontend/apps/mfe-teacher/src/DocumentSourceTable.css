@@ -1,0 +1,22 @@
+.document-source-table-wrap { max-width: 100%; overflow-x: auto; margin: 14px 0; border: 1px solid #dbcbb3; border-radius: 12px; background: #fffdf7; }
+.document-source-table-wrap:focus-visible { outline: 3px solid #e9c795; outline-offset: 2px; }
+.document-source-table { width: 100%; min-width: 780px; border-collapse: collapse; table-layout: fixed; }
+.document-source-table th, .document-source-table td { padding: 12px 13px; border-bottom: 1px solid #eee4d5; text-align: left; vertical-align: top; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.document-source-table thead th { background: #f3e7d3; color: #71352e; font-size: 12px; }
+.document-source-table th:first-child { width: 58px; }
+.document-source-table th:nth-child(3) { width: 64px; }
+.document-source-table th:nth-child(4) { width: 110px; }
+.document-source-table th:nth-child(5) { width: 180px; }
+.document-source-table th:nth-child(6) { width: 190px; }
+.document-source-table tbody tr:hover td, .document-source-table tbody tr:hover th { background: #fff5e7; }
+.document-source-table tbody tr.is-selected td, .document-source-table tbody tr.is-selected th { background: #fff0da; }
+.document-source-table tbody tr:last-child td, .document-source-table tbody tr:last-child th { border-bottom: 0; }
+.document-source-table input[type='checkbox'] { width: 18px; height: 18px; accent-color: #c3423f; cursor: pointer; }
+.document-source-table__status { display: inline-block; padding: 3px 8px; border-radius: 99px; background: #f7e5da; color: #8d352e; font-size: 12px; font-weight: 700; }
+.document-source-table small { display: block; margin-top: 5px; color: #766b61; font-size: 11px; }
+.document-source-table a { color: #a9312f; font-weight: 700; }
+.document-source-table__actions { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.document-source-table__actions button { min-height: 30px; padding: 5px 8px; border: 1px solid #c3423f; border-radius: 7px; background: #fffaf0; color: #a9312f; font-size: 11px; font-weight: 700; cursor: pointer; }
+.document-source-table__actions button:hover:not(:disabled) { background: #c3423f; color: #fff5dd; }
+.document-source-table__actions button:disabled { opacity: .5; cursor: default; }
+.document-source-table__empty { text-align: center !important; color: #746a60; }
