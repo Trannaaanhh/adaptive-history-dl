@@ -28,3 +28,12 @@
 .notification-history .is-unread {border-left:3px solid var(--history-red);background:var(--history-card);}
 .notification-history__body {white-space:pre-wrap;overflow-wrap:anywhere;}
 .notification-history time {color:var(--history-muted);}
+.notification-statuses {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0;font-size:12px;}
+.notification-task-status {display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid;border-radius:999px;font-size:12px;font-weight:700;line-height:1.4;}
+.notification-task-status.is-pending {background:#fff0c2;border-color:#d5a44a;color:#80500d;}
+.notification-task-status.is-complete {background:#eaf4e9;border-color:#a9caae;color:#27603d;}
+.notification-read-state {font-size:12px;color:var(--history-muted,#75695d);}
+.notification-dropdown .has-pending-task,.notification-history .has-pending-task {border-left:3px solid #b56b15;background:#fff5df;}
+.notification-task-action {margin-top:5px;font-size:13px;font-weight:700;color:#80500d;}
+.notification-reading-help {margin:8px 0 12px;font-size:12px;color:var(--history-muted,#75695d);}
+.notification-badge.is-pending-only {background:#f8d68d;color:#80500d;border:1px solid #b56b15;}

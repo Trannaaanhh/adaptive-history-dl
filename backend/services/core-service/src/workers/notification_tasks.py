@@ -24,7 +24,7 @@ def remind_due_assignments(factory=None):
           JOIN assignment_quizzes q ON q.assignment_id=a.id
           JOIN classroom_students m ON m.classroom_id=a.classroom_id AND m.student_id=t.student_id AND m.is_active
           JOIN users u ON u.id=t.student_id
-          WHERE t.status <> 'COMPLETED' AND a.status='PUBLISHED'
+          WHERE t.status NOT IN ('SUBMITTED','COMPLETED','GRADED','CANCELLED','REVOKED') AND a.status='PUBLISHED'
             AND u.role='STUDENT' AND u.is_active AND u.is_verified AND u.status <> 'LOCKED'
             AND coalesce(t.deadline_at,a.due_date) > now()
             AND coalesce(t.deadline_at,a.due_date) <= now()+interval '24 hours'
@@ -59,7 +59,7 @@ def digests():
           SELECT a.id,a.title,a.classroom_id,count(*) AS missing
           FROM learning_assignments a JOIN assignment_targets t ON t.assignment_id=a.id
           JOIN classroom_students m ON m.student_id=t.student_id AND m.classroom_id=a.classroom_id AND m.is_active
-          WHERE a.status='PUBLISHED' AND t.status <> 'COMPLETED'
+          WHERE a.status='PUBLISHED' AND t.status NOT IN ('SUBMITTED','COMPLETED','GRADED','CANCELLED','REVOKED')
             AND coalesce(t.deadline_at,a.due_date) < now()
           GROUP BY a.id,a.title,a.classroom_id
         ), recipients AS (

@@ -2,27 +2,27 @@ import {tokenStorage} from '../shared-types/apiClient';
 import {notificationsApi} from './notifications';
 import type {NavigationBadges} from '../shared-types/notifications';
 
-type Snapshot = {count:number; badges:NavigationBadges; error:boolean; revision:number};
+type Snapshot = {count:number; unseen:number; pendingTasks:number; badges:NavigationBadges; error:boolean; revision:number};
 interface Entry {getSnapshot:()=>Snapshot;subscribe:(listener:()=>void)=>()=>void;setCount:(count:number)=>void;}
 const key = Symbol.for('adaptive-history.notification-counts');
 const host = globalThis as typeof globalThis & {[key]?:Map<string,Entry>};
 const entries = host[key] || (host[key] = new Map());
-const empty:Snapshot = {count:0,badges:{},error:false,revision:0};
+const empty:Snapshot = {count:0,unseen:0,pendingTasks:0,badges:{},error:false,revision:0};
 
 function createEntry(userId:string):Entry {
   let snapshot = empty, fetched = 0, pending = false, again = false;
   let controller:AbortController | undefined;
   let timer:ReturnType<typeof setInterval> | undefined, stopTimer:ReturnType<typeof setTimeout> | undefined;
   const listeners = new Set<()=>void>();
-  const publish = (count:number,error:boolean,badges=snapshot.badges) => {
-    snapshot = {count,badges,error,revision:snapshot.revision+1}; listeners.forEach(listener=>listener());
+  const publish = (count:number,error:boolean,badges=snapshot.badges,unseen=snapshot.unseen,pendingTasks=snapshot.pendingTasks) => {
+    snapshot = {count,unseen,pendingTasks,badges,error,revision:snapshot.revision+1}; listeners.forEach(listener=>listener());
   };
   const poll = async (force=false) => {
     if (!controller || controller.signal.aborted || document.hidden || tokenStorage.getUser<{id:string}>()?.id!==userId) return;
     if (pending) {if(force) again=true; return;}
     if (!force && Date.now()-fetched<29000) return;
     pending=true; const signal=controller.signal;
-    try {const result=await notificationsApi.count(signal); if(!signal.aborted && tokenStorage.getUser<{id:string}>()?.id===userId) {fetched=Date.now(); publish(result.unread_count,false,result.badges||{});}}
+    try {const result=await notificationsApi.count(signal); if(!signal.aborted && tokenStorage.getUser<{id:string}>()?.id===userId) {fetched=Date.now(); publish(result.unread_count,false,result.badges||{},result.unseen_count??result.unread_count,result.pending_task_count??0);}}
     catch {if(!signal.aborted) publish(snapshot.count,true);}
     finally {pending=false;if(again){again=false;void poll(true);}}
   };

@@ -12,7 +12,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   finally {clearTimeout(timer); options.signal?.removeEventListener('abort', abort);}
 }
 export const notificationsApi = {
-  list: (page = 1, signal?: AbortSignal, state='all') => request<NotificationPage>(`${path}?page=${page}&page_size=10&state=${encodeURIComponent(state)}`, {signal, cache: 'no-store'}),
+  list: (page = 1, signal?: AbortSignal, state='all', activeOnly=false) => request<NotificationPage>(`${path}?page=${page}&page_size=10&state=${encodeURIComponent(state)}&active_only=${activeOnly}`, {signal, cache: 'no-store'}),
   get: (id:string,signal?:AbortSignal)=>request<import('../shared-types/notifications').NotificationItem>(`${path}/${encodeURIComponent(id)}`,{signal,cache:'no-store'}),
   count: (signal?: AbortSignal) => request<NotificationSummary>(path + '/unread-count', {signal, cache: 'no-store'}),
   read: (id: string, signal?: AbortSignal) => request<{read: boolean}>(`${path}/${encodeURIComponent(id)}/read`, {method: 'POST', signal}),

@@ -38,7 +38,7 @@ async def assigned(db,user,id,lock=False):
     assignment=await db.get(LearningAssignment,id)
     member=await db.scalar(select(ClassroomStudent.id).where(ClassroomStudent.classroom_id==assignment.classroom_id,ClassroomStudent.student_id==user.id,ClassroomStudent.is_active.is_(True))) if assignment else None
     if not target or not quiz or not member:raise HTTPException(404,'Không tìm thấy đề được giao cho bạn')
-    if target.status!='COMPLETED':
+    if target.status not in ('SUBMITTED','COMPLETED','GRADED'):
         ids=[UUID(q['id']) for q in quiz.questions]
         assignment=await db.get(LearningAssignment,id)
         count=await db.scalar(select(func.count()).select_from(Question).where(Question.id.in_(ids),available_question(assignment.teacher_id)))
@@ -48,6 +48,10 @@ async def assigned(db,user,id,lock=False):
 @router.get('/student/quiz-assignments/{assignment_id}')
 async def get_quiz(assignment_id:UUID,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
     target,quiz=await assigned(db,user,assignment_id,True)
+    if target.status in ('SUBMITTED','GRADED'):
+        return {'status':'COMPLETED','score':target.score,'score_max':10,'answers':None,
+            'duration_minutes':None,'started_at':target.started_at,'deadline_at':None,
+            'server_time':datetime.now(timezone.utc),'question_count':0,'questions':[]}
     await expire_attempt(db,target,quiz);await db.commit()
     answer=await db.scalar(select(AssignmentAnswer).where(AssignmentAnswer.assignment_id==assignment_id,AssignmentAnswer.student_id==user.id)) if target.status=='COMPLETED' else None
     return {'status':target.status,'score':target.score,'answers':answer.answers if answer else target.saved_answers,
@@ -57,6 +61,8 @@ async def get_quiz(assignment_id:UUID,user:User=Depends(student),db:AsyncSession
 @router.post('/student/quiz-assignments/{assignment_id}/start')
 async def start_quiz(assignment_id:UUID,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
     target,quiz=await assigned(db,user,assignment_id,True)
+    if target.status in ('SUBMITTED','GRADED'):
+        raise HTTPException(409,'Bài đã nộp theo dữ liệu cũ; không thể làm lại')
     await start_attempt(db,target,quiz);await db.commit()
     return {'status':target.status,'started_at':target.started_at,'deadline_at':target.deadline_at,'server_time':datetime.now(timezone.utc)}
 
@@ -66,6 +72,8 @@ class Answers(BaseModel):
 @router.put('/student/quiz-assignments/{assignment_id}/answers')
 async def save_answers(assignment_id:UUID,payload:Answers,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
     target,quiz=await assigned(db,user,assignment_id,True)
+    if target.status in ('SUBMITTED','GRADED'):
+        raise HTTPException(409,'Bài đã nộp theo dữ liệu cũ; không thể đổi đáp án')
     await expire_attempt(db,target,quiz)
     if target.status=='COMPLETED':
         await db.commit();raise HTTPException(409,'Bài đã chốt hoặc hết thời gian')
@@ -85,6 +93,8 @@ async def save_answers(assignment_id:UUID,payload:Answers,user:User=Depends(stud
 @router.post('/student/quiz-assignments/{assignment_id}/submit')
 async def submit(assignment_id:UUID,payload:Answers,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
     target,quiz=await assigned(db,user,assignment_id,True)
+    if target.status in ('SUBMITTED','GRADED'):
+        return {'score':target.score,'score_max':10,'reused':True}
     expired=await expire_attempt(db,target,quiz)
     previous=await db.scalar(select(AssignmentAnswer).where(AssignmentAnswer.assignment_id==assignment_id,AssignmentAnswer.student_id==user.id))
     if target.status=='COMPLETED':

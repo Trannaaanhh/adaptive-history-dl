@@ -36,10 +36,10 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
   const [loginNotice, setLoginNotice] = useState<{ text: string; isError: boolean } | null>(() => {
     if (initialNotice) return initialNotice;
     if (targetRole === 'TEACHER') {
-      return { text: '⚠️ Yêu cầu đăng nhập tài khoản Giáo viên để truy cập cổng sư phạm.', isError: true };
+      return { text: 'Đăng nhập bằng tài khoản giáo viên.', isError: true };
     }
     if (targetRole === 'ADMIN') {
-      return { text: '⚠️ Yêu cầu đăng nhập tài khoản Quản trị viên để truy cập bảng điều khiển hệ thống.', isError: true };
+      return { text: 'Đăng nhập bằng tài khoản quản trị viên.', isError: true };
     }
     return null;
   });
@@ -89,7 +89,7 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
     <div className="history-home login-page" style={{ '--paper-image': `url(${paper})`, '--pattern-image': `url(${pattern})` } as CSSProperties}>
       <div className="history-home__ornament history-home__ornament--left" aria-hidden="true" />
       <div className="history-home__ornament history-home__ornament--right" aria-hidden="true" />
-      
+
       <HistoryMasthead/>
 
       <nav className={`history-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng chính">
@@ -107,24 +107,20 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
       </nav>
 
       <main className="history-content login-page__content">
-        <p className="history-breadcrumb">Trang chủ / Cổng học tập / Đăng nhập tài khoản</p>
-        <div className="history-intro login-page__intro">
-          <h2>Đăng nhập cổng học tập</h2>
-          <p>Sử dụng tài khoản hệ thống để truy cập không gian tri thức cá nhân hóa theo vai trò.</p>
-        </div>
+        <p className="history-breadcrumb">Trang chủ / Đăng nhập</p>
 
         <div className="history-layout login-page__layout">
           <div className="history-main-column login-page__main">
-            <SectionPanel title="Đăng nhập tài khoản" className="login-panel">
+            <SectionPanel title="Đăng nhập" className="login-panel">
               <div className="login-panel__grid">
                 <form id="login-form" className="login-form" onSubmit={handleLogin}>
                   <label>
-                    Email hoặc Tên đăng nhập
+                    Email hoặc tên đăng nhập
                     <input
                       type="text"
                       name="username"
                       autoComplete="username"
-                      placeholder="Email hoặc tên đăng nhập của bạn"
+                      placeholder="Nhập email hoặc tên đăng nhập"
                       value={usernameInput}
                       onChange={e => setUsernameInput(e.target.value)}
                       required
@@ -143,7 +139,7 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
                     />
                   </label>
 
-                  <p className="login-form__remember">Hãy đăng xuất sau khi sử dụng máy dùng chung.</p>
+
 
                   <div className="login-form__actions">
                     <button className="history-button history-button--solid" type="submit" disabled={loading}>
@@ -154,14 +150,14 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
                       type="button"
                       onClick={() => setRecovery(true)}
                     >
-                      {recovery&&<PasswordRecovery onClose={()=>setRecovery(false)}/>}Quên mật khẩu?
+                      Quên mật khẩu?
                     </button>
                   </div>
 
                   <p className="login-form__signup">
                     Chưa có tài khoản?{' '}
                     <button type="button" onClick={onRegister}>
-                      Đăng ký học sinh mới <ArrowRight size={13} />
+                      Đăng ký <ArrowRight size={13} />
                     </button>
                   </p>
 
@@ -186,20 +182,13 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
                   )}
 
                 </form>
-
-                <div className="login-role-guide"><h3>Không gian theo vai trò</h3><p>Học sinh: học liệu đã duyệt, CAT và sổ tay cá nhân.</p><p>Giáo viên: nạp tài liệu, soạn câu hỏi và giao bài.</p><p>Quản trị viên: duyệt nguồn, phân công lớp và quản lý tài khoản.</p></div>
+                {recovery&&<PasswordRecovery onClose={()=>setRecovery(false)}/>}
+                <nav className="login-quick-links" aria-label="Liên kết hỗ trợ"><button type="button" onClick={()=>onNavigateHome('curriculum')}>Chương trình Lịch sử <ChevronRight size={14}/></button><button type="button" onClick={()=>onNavigateHome('guide')}>Hướng dẫn sử dụng <ChevronRight size={14}/></button></nav>
               </div>
             </SectionPanel>
           </div>
 
-          <aside className="history-sidebar login-page__sidebar" id="quick-access">
-            <SectionPanel title="Truy cập nhanh" className="quick-access">
-              <div className="quick-access__links">
-                <button onClick={() => onNavigateHome('curriculum')}>Chương trình Lịch sử <ChevronRight size={15} /></button>
-                <button onClick={() => onNavigateHome('guide')}>Hướng dẫn sử dụng <ChevronRight size={15} /></button>
-              </div>
-            </SectionPanel>
-          </aside>
+
         </div>
       </main>
 

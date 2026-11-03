@@ -176,5 +176,8 @@ async def assignment_detail(assignment_id:UUID,user=Depends(staff),db=Depends(ge
     quiz=await db.get(AssignmentQuiz,assignment_id)
     if not quiz:raise HTTPException(404,'Bài này chưa có đề trực tuyến')
     rows=(await db.execute(select(AssignmentTarget,User,AssignmentAnswer).join(User,User.id==AssignmentTarget.student_id).outerjoin(AssignmentAnswer,(AssignmentAnswer.student_id==AssignmentTarget.student_id)&(AssignmentAnswer.assignment_id==assignment_id)).where(AssignmentTarget.assignment_id==assignment_id).order_by(User.full_name))).all()
-    return {'id':assignment.id,'title':assignment.title,'classroom_id':assignment.classroom_id,'question_count':len(quiz.questions),'recipients':len(rows),'submitted':sum(t.status=='COMPLETED' for t,u,a in rows),
-        'questions':quiz.questions,'students':[{'id':u.id,'name':u.full_name,'status':t.status,'score':t.score,'submitted_at':t.submitted_at,'answers':a.answers if a else None} for t,u,a in rows]}
+    return {'id':assignment.id,'title':assignment.title,'classroom_id':assignment.classroom_id,'question_count':len(quiz.questions),'recipients':len(rows),'submitted':sum(t.status in ('SUBMITTED','COMPLETED','GRADED') for t,u,a in rows),
+        'questions':quiz.questions,'students':[{'id':u.id,'name':u.full_name,
+            'status':'COMPLETED' if t.status in ('SUBMITTED','COMPLETED','GRADED') else t.status,
+            'score':t.score,'score_max':10 if t.status in ('SUBMITTED','GRADED') else 100,
+            'submitted_at':t.submitted_at,'answers':a.answers if a else None} for t,u,a in rows]}

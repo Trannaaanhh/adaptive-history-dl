@@ -1,9 +1,10 @@
 import {useEffect,useState,useSyncExternalStore,useRef} from 'react';
-import {tokenStorage,notificationKindLabels,type AuthUser,type NotificationItem,type NotificationPage} from '@adaptive-history/shared-types';
+import {tokenStorage,notificationKindLabels,notificationTaskPresentation,type AuthUser,type NotificationItem,type NotificationPage} from '@adaptive-history/shared-types';
 import {notificationsApi,navigateNotification,notificationCountStore} from '@adaptive-history/shared-api';
 import {WorkflowFrame} from './WorkflowUI';
 import type {roleMenus} from './HistoryChrome';
 import './Notifications.css';
+import NotificationStatus from './NotificationStatus';
 
 export default function NotificationHistoryPage({role,onNavigate}:{role:keyof typeof roleMenus;onNavigate?:(tab:string)=>void}) {
   const lifetime=useRef(new AbortController());
@@ -39,15 +40,16 @@ export default function NotificationHistoryPage({role,onNavigate}:{role:keyof ty
     }catch(e){if(!signal.aborted)setError(e instanceof Error?e.message:'Không thực hiện được thao tác.');}
     finally{if(!signal.aborted)setBusy(false);}
   }
-  const itemView=(item:NotificationItem)=><article key={item.id} data-notification-id={item.id} className={item.read_at?'is-read':'is-unread'}>
-    <h3>{item.title}</h3><small>{notificationKindLabels[item.kind]||item.kind} · {item.read_at?'Đã đọc':'Chưa đọc'}</small>
+  const itemView=(item:NotificationItem)=><article key={item.id} data-notification-id={item.id} className={`${item.read_at?'is-read':'is-unread'}${item.task_pending?' has-pending-task':''}`}>
+    <h3>{!item.read_at&&<span className="notification-dot" aria-label="Chưa đọc"/>}{item.title}</h3><small>{notificationKindLabels[item.kind]||item.kind}</small><NotificationStatus item={item}/>
     <p className="notification-history__body">{item.body}</p><time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString('vi-VN')}</time>
-    <div><button disabled={busy} onClick={()=>void act('open',item)}>Mở nội dung</button>{!item.read_at&&<button disabled={busy} onClick={()=>void act('read',item)}>Đánh dấu đã đọc</button>}</div>
+    <div><button disabled={busy} onClick={()=>void act('open',item)}>{notificationTaskPresentation(item).action}</button>{!item.read_at&&<button disabled={busy} onClick={()=>void act('read',item)}>Đánh dấu đã đọc</button>}</div>
   </article>;
   return <WorkflowFrame role={role} title="Thông báo của bạn" onNavigate={onNavigate}>
     <section className="notification-history" aria-label="Lịch sử thông báo" aria-busy={loading||busy}>
-      <div className="workflow-row"><label>Trạng thái thông báo<select value={state} onChange={e=>{setState(e.target.value);setPage(1);setSelected(null);const url=new URL(location.href);url.searchParams.delete('notificationId');history.replaceState(null,'',url);}}><option value="all">Tất cả</option><option value="unread">Chưa đọc</option><option value="read">Đã đọc</option></select></label>
-        <button disabled={busy||!data?.unread_count} onClick={()=>void act('all')}>Đánh dấu tất cả đã đọc</button></div>
+      <div className="workflow-row"><label>Trạng thái thông báo<select value={state} onChange={e=>{setState(e.target.value);setPage(1);setSelected(null);const url=new URL(location.href);url.searchParams.delete('notificationId');history.replaceState(null,'',url);}}><option value="all">Tất cả</option><option value="unread">Chưa đọc</option><option value="read">Đã đọc</option><option value="pending">Nhiệm vụ chưa xong</option><option value="completed">Nhiệm vụ đã hoàn thành</option></select></label>
+        <button disabled={busy||!(data?.unseen_count??data?.unread_count)} onClick={()=>void act('all')}>Đánh dấu tất cả đã đọc</button></div>
+      <p className="notification-reading-help">Đã đọc không có nghĩa là đã hoàn thành nhiệm vụ.</p>
       {loading&&<p role="status">Đang tải thông báo…</p>}{error&&<p role="alert">{error} <button onClick={()=>setVersion(v=>v+1)}>Thử lại</button></p>}
       {selected&&itemView(selected)}{data?.items.filter(item=>item.id!==selected?.id).map(itemView)}
       {!loading&&!error&&data?.total===0&&<p>Bạn chưa có thông báo phù hợp.</p>}

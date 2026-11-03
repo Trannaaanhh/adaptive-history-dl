@@ -16,11 +16,16 @@ export interface NotificationItem {
   body: string;
   read_at: string | null;
   created_at: string;
+  is_task?: boolean;
+  task_pending?: boolean;
 }
 export interface NotificationPage {
   items: NotificationItem[];
   total: number;
   unread_count: number;
+  information_unread_count?: number;
+  pending_task_count?: number;
+  unseen_count?: number;
   page: number;
   page_size: number;
 }
@@ -30,6 +35,23 @@ export interface NotificationTarget {
   params: Record<string, string>;
 }
 
-export interface NavigationBadge {tasks:number; unread:number; total:number;}
+export interface NavigationBadge {tasks:number; unread:number; total:number; task_only?:boolean;}
 export type NavigationBadges = Partial<Record<NotificationWorkspace, Record<string, NavigationBadge>>>;
-export interface NotificationSummary {unread_count:number; badges:NavigationBadges;}
+export interface NotificationSummary {unread_count:number; badges:NavigationBadges; unseen_count?:number; pending_task_count?:number;}
+
+export const notificationNeedsAttention = (item:NotificationItem) => item.is_task ? !!item.task_pending : !item.read_at;
+export const notificationStateLabel = (item:NotificationItem) => item.is_task ? (item.task_pending?'Cần hoàn thành':'Đã xử lý') : (item.read_at?'Đã đọc':'Chưa đọc');
+
+export function notificationTaskPresentation(item:NotificationItem) {
+  if (!item.is_task) return {label:'',action:'Mở nội dung'};
+  if (!item.task_pending) return {label:'Đã hoàn thành',action:'Xem kết quả'};
+  switch(item.kind) {
+    case 'ASSIGNMENT_CREATED': case 'ASSIGNMENT_DUE': case 'ASSIGNMENT_OVERDUE': return {label:'Chưa nộp bài',action:'Làm bài'};
+    case 'CLASS_JOIN_REQUESTED': return {label:'Chờ duyệt vào lớp',action:'Xét duyệt'};
+    case 'DOCUMENT_REVIEWED': return {label:'Cần chỉnh sửa',action:'Sửa và gửi lại'};
+    case 'ESSAY_SUBMITTED': return {label:'Chờ chấm bài',action:'Chấm bài'};
+    case 'REVIEW_REQUESTED': return {label:'Chờ duyệt học liệu',action:'Xem và duyệt'};
+    case 'ADMIN_REQUEST': return {label:'Chờ xét quyền',action:'Xét duyệt'};
+    default: return {label:'Cần xử lý',action:'Xem nhiệm vụ'};
+  }
+}

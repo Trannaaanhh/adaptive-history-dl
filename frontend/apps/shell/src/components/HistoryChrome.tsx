@@ -27,7 +27,7 @@ export function HistoryNavigation({role,onNavigate,activeTab}:{role:keyof typeof
  function badge(tab:string){
   const value=badges[scope]?.[tab];
   if(!value?.total)return null;
-  const description=`${value.tasks} nhiệm vụ chưa hoàn thành, ${value.unread} thông báo chưa đọc${badgeError?' (chưa cập nhật được)':''}`;
+  const description=(value.task_only?`${value.tasks} nhiệm vụ chưa hoàn thành`:`${value.unread} thông báo chưa đọc`)+(badgeError?' (chưa cập nhật được)':'');
   return <span className={`history-tab-badge ${value.tasks?'has-tasks':'has-information'}`} data-badge-tasks={value.tasks} data-badge-unread={value.unread} title={description} aria-label={description}>{value.total>99?'99+':value.total}</span>;
  }
  function go(tab:string){setOpen(false);onNavigate?.(tab);dispatchEvent(new Event('ah-work-items-changed'));}

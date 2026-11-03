@@ -8,7 +8,7 @@ from sqlalchemy import select, func, text
 from src.models.user import Classroom, ClassroomStudent
 from src.models.assignment import LearningAssignment, AssignmentTarget
 from src.models.school import StaffAssignment, ClassJoinRequest, TeacherRoleRequest, ParentLink, SchoolNotice, PeerReview
-from src.models.workflows import TeachingDocument
+from src.models.workflows import TeachingDocument, ContentReview
 from src.models.question import Question
 from src.models.notification import Notification
 from src.services.workspaces import roles_for
@@ -26,7 +26,13 @@ TAB_FEATURES = {
 }
 
 
-async def navigation_badges(db, user):
+TASK_TABS = {('STUDENT','assignments'), ('SUBJECT_TEACHER','classes'),
+    ('SUBJECT_TEACHER','ai-assistant'), ('SUBJECT_TEACHER','assignments'),
+    ('SUBJECT_TEACHER','shared-drafts'), ('ADMIN','users'), ('ADMIN','content-review'),
+    ('HOMEROOM_TEACHER','dashboard'), ('HEAD_OF_DEPARTMENT','dashboard')}
+
+
+async def navigation_badges(db, user, *, with_notifications=False):
     roles = {r['code'] for r in await roles_for(db, user)}
     rules = (await config(db))['rules']
     tasks = defaultdict(set)
@@ -60,7 +66,7 @@ async def navigation_badges(db, user):
 
     if 'STUDENT' in roles:
         for id, (assignment, target) in student_assignments.items():
-            if target.status not in ('SUBMITTED', 'COMPLETED', 'CANCELLED', 'REVOKED') and assignment.status == 'PUBLISHED':
+            if target.status not in ('SUBMITTED', 'COMPLETED', 'GRADED', 'CANCELLED', 'REVOKED') and assignment.status == 'PUBLISHED':
                 task('STUDENT', 'assignments', 'assignment', id)
     if 'SUBJECT_TEACHER' in roles:
         for request in requests.values():
@@ -111,13 +117,33 @@ async def navigation_badges(db, user):
     parent_links = set((await db.scalars(select(ParentLink.id).join(ClassroomStudent,
         (ClassroomStudent.student_id == ParentLink.student_id) & (ClassroomStudent.classroom_id == ParentLink.classroom_id)).where(
         ParentLink.parent_id == user.id, ParentLink.status == 'APPROVED', ClassroomStudent.is_active.is_(True)))).all())
-    unread = (await db.execute(select(Notification.workspace, Notification.kind, Notification.entity_type,
-        Notification.entity_id, func.count()).where(Notification.recipient_id == user.id,
-        Notification.read_at.is_(None)).group_by(Notification.workspace, Notification.kind,
-        Notification.entity_type, Notification.entity_id))).all()
+    reviews = {f'document-reviewed:{r.id}': r.decision for r in (await db.scalars(
+        select(ContentReview).where(ContentReview.entity_type == 'DOCUMENT', ContentReview.entity_id.in_(docs)))).all()}
+    entries = (await db.execute(select(Notification.id, Notification.workspace, Notification.kind, Notification.entity_type,
+        Notification.entity_id, Notification.read_at, Notification.event_key).where(Notification.recipient_id == user.id)
+        .order_by(Notification.created_at.desc(), Notification.id.desc()))).all()
+    states = {}
     # Action reminders never become information badges after their task is resolved.
     action_kinds = {'ASSIGNMENT_CREATED', 'ASSIGNMENT_DUE', 'CLASS_JOIN_REQUESTED', 'REVIEW_REQUESTED', 'ADMIN_REQUEST', 'ESSAY_SUBMITTED'}
-    for scope, kind, entity, id, count in unread:
+    for nid, scope, kind, entity, id, read_at, event_key in entries:
+        task_tab = None
+        if scope == 'STUDENT' and entity == 'assignment' and kind in ('ASSIGNMENT_CREATED','ASSIGNMENT_DUE','ASSIGNMENT_OVERDUE'):
+            task_tab = 'assignments'
+        elif scope == 'SUBJECT_TEACHER':
+            if entity == 'join_request' and kind == 'CLASS_JOIN_REQUESTED': task_tab = 'classes'
+            elif entity == 'library_attempt' and kind == 'ESSAY_SUBMITTED': task_tab = 'ai-assistant'
+            elif entity == 'document' and kind == 'DOCUMENT_REVIEWED' and reviews.get(event_key) != 'PUBLISHED':
+                task_tab = 'ai-assistant'
+        elif scope == 'ADMIN':
+            if entity in ('document','question') and kind == 'REVIEW_REQUESTED': task_tab = 'content-review'
+            elif entity == 'teacher_request' and kind == 'ADMIN_REQUEST': task_tab = 'users'
+        if task_tab:
+            feature = TAB_FEATURES.get(scope, {}).get(task_tab)
+            pending = scope in roles and (entity,id) in tasks[scope,task_tab] and rules.get(scope,{}).get(feature,True)
+            states[nid] = {'is_task':True, 'task_pending':bool(pending), 'task_key':(scope,entity,id)}
+            continue
+        if read_at is not None:
+            continue
         if scope not in roles or kind in action_kinds:
             continue
         tab = None
@@ -142,7 +168,7 @@ async def navigation_badges(db, user):
         elif scope == 'PARENT' and entity == 'family_link' and id in parent_links:
             tab = 'dashboard'
         if tab and (entity, id) not in tasks[scope, tab]:
-            information[scope, tab] += count
+            information[scope, tab] += 1
 
     result = {}
     for scope in roles:
@@ -151,5 +177,8 @@ async def navigation_badges(db, user):
             if feature and rules.get(scope, {}).get(feature, True) is False:
                 continue
             pending, unread_count = len(tasks[scope, tab]), information[scope, tab]
-            result[scope][tab] = {'tasks': pending, 'unread': unread_count, 'total': pending + unread_count}
-    return result
+            # A task tab counts unfinished work only. Results and progress stay in
+            # the bell; reading those messages cannot change the task badge.
+            result[scope][tab] = {'tasks': pending, 'unread': unread_count, 'task_only':(scope,tab) in TASK_TABS,
+                'total': pending if (scope,tab) in TASK_TABS else pending + unread_count}
+    return (result, states) if with_notifications else result

@@ -12,12 +12,17 @@ class NotificationView(BaseModel):
     body: str
     read_at: datetime | None
     created_at: datetime
+    is_task: bool = False
+    task_pending: bool = False
 
 
 class NotificationPage(BaseModel):
     items: list[NotificationView]
     total: int
     unread_count: int
+    information_unread_count: int = 0
+    pending_task_count: int = 0
+    unseen_count: int = 0
     page: int
     page_size: int
 

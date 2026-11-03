@@ -44,7 +44,29 @@ htmlcov/
 .nox/
 .hypothesis/
 
-# Automated tests and their configuration are project source and remain tracked.
+# Local tests, their configuration and generated evidence.
+test/
+tests/
+__tests__/
+e2e/
+test_*.py
+*_test.py
+*_acceptance.py
+*.test.*
+*.spec.*
+conftest.py
+pytest.ini
+.pytest.ini
+playwright.config.*
+vitest.config.*
+jest.config.*
+junit*.xml
+test-results*.xml
+test-results*.json
+*-test-summary.json
+*-test-results.json
+*-browser-results.json
+*-test-fixture.json
 
 # Playwright E2E Testing
 test-results/
