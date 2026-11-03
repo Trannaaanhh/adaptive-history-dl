@@ -13,6 +13,8 @@ x-backend-env: &backend-env
   STUDIO_INTERNAL_TOKEN: ${STUDIO_INTERNAL_TOKEN:-}
   JWT_SECRET_KEY: ${JWT_SECRET_KEY:-local-week3-demo-change-before-deployment}
   BREVO_API_KEY: ${BREVO_API_KEY:-}
+  SMS_PROVIDER: ${SMS_PROVIDER:-auto}
+  BREVO_SMS_SENDER: ${BREVO_SMS_SENDER:-}
   SMS_GATEWAY_URL: ${SMS_GATEWAY_URL:-}
   SMS_GATEWAY_TOKEN: ${SMS_GATEWAY_TOKEN:-}
   BREVO_SENDER_EMAIL: ${BREVO_SENDER_EMAIL:-support@adaptivehistory.edu.vn}

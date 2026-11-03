@@ -3,7 +3,7 @@ import hashlib,hmac,secrets
 from datetime import datetime,timedelta,timezone
 from typing import Literal
 from fastapi import APIRouter,Depends,HTTPException
-from pydantic import BaseModel,EmailStr,Field,model_validator
+from pydantic import BaseModel,ConfigDict,EmailStr,Field,model_validator
 from sqlalchemy import select,text
 from sqlalchemy.exc import IntegrityError
 from src.core.database import get_db
@@ -13,9 +13,9 @@ from src.models.entities import User,UserRefreshToken
 from src.services.otp_delivery import deliver,normalize_phone
 router=APIRouter(prefix='/auth',tags=['Registration'])
 class Register(BaseModel):
+    model_config=ConfigDict(extra='forbid')
     username:str=Field(min_length=3,max_length=50,pattern=r'^[A-Za-z0-9_]+$')
-    email:EmailStr|None=None
-    phone_number:str|None=None
+    email:EmailStr
     full_name:str=Field(min_length=2,max_length=100)
     password:str=Field(min_length=8,max_length=72)
     confirm_password:str|None=None
@@ -24,8 +24,6 @@ class Register(BaseModel):
     introduction:str=Field(default='',max_length=2000)
     @model_validator(mode='after')
     def validate_input(self):
-        if not self.email and not self.phone_number:raise ValueError('Cần email hoặc số điện thoại nhận OTP')
-        if self.phone_number:self.phone_number=normalize_phone(self.phone_number)
         if len(self.password.encode())>72 or (self.confirm_password is not None and self.confirm_password!=self.password):raise ValueError('Mật khẩu không khớp hoặc vượt 72 byte')
         return self
 class Identify(BaseModel):
@@ -55,7 +53,7 @@ async def issue(db,user):
     await db.execute(text("UPDATE user_verification_codes SET is_used=true WHERE user_id=:id AND type='REGISTER_OTP'"),{'id':user.id})
 @router.post('/register')
 async def register(req:Register,db=Depends(get_db)):
-    user=User(username=req.username,email=str(req.email) if req.email else None,phone_number=req.phone_number,full_name=req.full_name,password_hash=get_password_hash(req.password),role='PARENT' if req.requested_role=='PARENT' else 'STUDENT',profile_completed=False,is_verified=False,is_active=True,status='ACTIVE',permissions={})
+    user=User(username=req.username,email=str(req.email),phone_number=None,full_name=req.full_name,password_hash=get_password_hash(req.password),role='PARENT' if req.requested_role=='PARENT' else 'STUDENT',profile_completed=False,is_verified=False,is_active=True,status='ACTIVE',permissions={})
     try:
         db.add(user);await db.flush()
         if req.requested_role=='TEACHER':
@@ -63,8 +61,8 @@ async def register(req:Register,db=Depends(get_db)):
             db.add(TeacherRoleRequest(user_id=user.id,school_name=req.school_name.strip() or 'Chờ khai báo đơn vị công tác',introduction=req.introduction))
         await issue(db,user);await db.commit()
     except IntegrityError:
-        await db.rollback();raise HTTPException(409,'Tên đăng nhập hoặc kênh liên hệ đã được sử dụng')
-    return {'success':True,'identifier':user.email or user.phone_number,'email':user.email,'expires_in_minutes':15,'message':'Mã OTP đã được gửi tới kênh đăng ký.'}
+        await db.rollback();raise HTTPException(409,'Tên đăng nhập hoặc email đã được sử dụng')
+    return {'success':True,'identifier':user.email,'email':user.email,'expires_in_minutes':15,'message':'Mã OTP đã được gửi tới email đăng ký.'}
 @router.post('/resend-otp')
 async def resend(req:Identify,db=Depends(get_db)):
     user=await find(db,req)

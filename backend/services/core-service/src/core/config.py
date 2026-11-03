@@ -63,6 +63,9 @@ class Settings(BaseSettings):
     BREVO_API_KEY: str = os.getenv("BREVO_API_KEY", "")
     BREVO_SENDER_EMAIL: str = os.getenv("BREVO_SENDER_EMAIL", "support@adaptivehistory.edu.vn")
     BREVO_SENDER_NAME: str = os.getenv("BREVO_SENDER_NAME", "Adaptive History LMS - Vietnam")
+    # auto preserves an explicitly configured legacy SMS gateway; otherwise Brevo.
+    SMS_PROVIDER: str = 'auto'
+    BREVO_SMS_SENDER: str = ''
     EMAIL_VERIFICATION_EXPIRY_MINUTES: int = 15
     DEV_ALLOW_DEFAULT_OTP: bool = os.getenv("DEV_ALLOW_DEFAULT_OTP", "false").lower() == "true"
     

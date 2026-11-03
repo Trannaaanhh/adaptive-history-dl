@@ -86,7 +86,7 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
     try {
       const res = await authApi.register({
         username,
-        ...(email.includes('@')?{email}:{phone_number:email}),
+        email,
         password,
         full_name: fullName,
         requested_role: requestedRole, school_name:String(data.get("school_name")||""),introduction:String(data.get("introduction")||"")
@@ -202,9 +202,9 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
                   </label>
                   <label>Tên đăng nhập*<input name="username" required minLength={3} maxLength={50} pattern="[A-Za-z0-9_]+" placeholder="Từ 3 ký tự: chữ, số, dấu gạch dưới"/></label>
                   <label>
-                    Email hoặc số điện thoại*
-                    <input name="email" type="text" placeholder="Email hoặc số điện thoại nhận OTP" required />
-                    <small>Mã OTP được gửi qua email hoặc SMS theo kênh đăng ký.</small>
+                    Email*
+                    <input name="email" type="email" autoComplete="email" placeholder="Nhập email để nhận mã xác thực" required />
+                    <small>Mã xác thực được gửi đến địa chỉ email này.</small>
                   </label>
                   <div className="registration-class-hint">
                     <strong>{requestedRole==='STUDENT'?'Vào lớp bằng mã do giáo viên cung cấp':requestedRole==='PARENT'?'Liên kết với con bằng mã riêng từ GVCN':'Quyền giáo viên cần được nhà trường xác minh'}</strong>
@@ -244,11 +244,11 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
 
             <SectionPanel title="Quy trình kích hoạt tài khoản" className="registration-next">
               <ol>
-                <li>1. Nhận mã OTP 6 chữ số qua Email / SMS</li>
+                <li>1. Nhận mã OTP 6 chữ số qua email</li>
                 <li>2. Xác thực và kích hoạt tài khoản</li>
                 <li>3. Khám phá Cây tri thức Lịch sử tương tác</li>
               </ol>
-              <p>Mã OTP có hiệu lực trong vòng 15 phút và được gửi qua kênh liên hệ. Không chia sẻ mã với người khác.</p>
+              <p>Mã OTP có hiệu lực trong vòng 15 phút và được gửi qua email. Không chia sẻ mã với người khác.</p>
               <div className="registration-next__note">
                 Tài khoản đã tạo trước đó? Chọn đăng nhập để tiếp tục lộ trình học tập.
               </div>
