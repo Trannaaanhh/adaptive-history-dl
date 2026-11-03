@@ -1,3 +1,12 @@
 
 weights/visual
 training/visual/output
+
+tests
+__pycache__
+**/__pycache__
+.pytest_cache
+scripts/benchmark_*.py
+scripts/simulate_cat.py
+scripts/smoke_*.py
+*.log

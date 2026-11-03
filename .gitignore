@@ -187,11 +187,8 @@ $RECYCLE.BIN/
 
 docs/benchmark_mastery_week6.json
 docs/BIEN_BAN_LUONG_THAT_2026_10_30.md
-docs/BIEN_BAN_NGHIEM_THU_TUAN_3_6.md
 docs/dependency-browser-results.json
 docs/GO_DU_LIEU_DEMO_RUNTIME.md
-docs/HUONG_DAN_CHAY_DU_AN.md
-docs/KE_HOACH_TIEN_DO_12_TUAN.md
 docs/mastery-browser-results.json
 docs/mastery-workflow-results.json
 docs/mastery-workflow-state.json
@@ -203,7 +200,6 @@ docs/runtime-browser-results.json
 docs/runtime-notebook-390.png
 docs/runtime-notebook-768.png
 docs/runtime-notebook-1440.png
-docs/TUAN_6_BAO_CAO_NGHIEM_THU_DEEP_LEARNING_DKT.md
 docs/TUAN_7_GOI_Y_HOC_TAP_THICH_UNG.md
 docs/ui-consistency-results.json
 docs/VA_DEPENDENCY_2026_10_30.md
@@ -337,3 +333,42 @@ docs/catalog-permissions-ui/
 /backend/data/visual-audit/
 /backend/services/ai-engine/weights/visual/
 /backend/services/ai-engine/training/visual/output/
+
+# Seed data and one-off preparation scripts stay local.
+/backend/data/seed/
+/backend/data/init-scripts/*seed*.sql
+/backend/services/core-service/migrations/*seed*.sql
+/backend/scripts/seed*.py
+/backend/scripts/*seed*.py
+/backend/scripts/repair_*.py
+/backend/scripts/export_*docx.py
+/frontend/packages/shared-api/data/
+/frontend/packages/shared-api/store.ts
+
+# Local verification tools; keep runtime and AI training code tracked.
+requirements-test*.txt
+docker-compose.*test*.yml
+scripts/*test*
+scripts/*spec*
+scripts/*smoke*
+scripts/*browser*
+backend/scripts/*test*
+backend/scripts/*acceptance*
+backend/services/ai-engine/scripts/benchmark_*.py
+backend/services/ai-engine/scripts/simulate_cat.py
+backend/services/ai-engine/scripts/smoke_*.py
+
+# Generated reports, evidence and design scratch files.
+/docs/*-results.json
+/docs/*-fixture.json
+/docs/*-acceptance.json
+/docs/*-summary.json
+/docs/*-ui/
+/docs/*.docx
+/docs/*.html
+/backend/data/image*.png
+/backend/data/pic/
+/ss.css
+
+# npm workspaces use the single lockfile at the repository root.
+/frontend/apps/*/package-lock.json

@@ -3,8 +3,7 @@ WORKDIR /workspace/backend/services/core-service
 COPY backend/services/core-service/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/services/core-service/ ./
-COPY backend/scripts/ /workspace/backend/scripts/
-COPY backend/data/ /workspace/backend/data/
+COPY backend/data/init-scripts/01_init_database.sql /workspace/backend/data/init-scripts/01_init_database.sql
 ENV PYTHONUNBUFFERED=1
 EXPOSE 8000
 CMD ["python", "bootstrap.py"]
