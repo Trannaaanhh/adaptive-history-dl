@@ -1,184 +1,133 @@
-"""Navigation counters: live business tasks survive marking the inbox as read.
-
-Each task is identified by its business entity, never by delivery/event count.
-Information counters use unread inbox entries, restricted to current access.
-"""
-from collections import defaultdict
-from sqlalchemy import select, func, text
-from src.models.user import Classroom, ClassroomStudent
-from src.models.assignment import LearningAssignment, AssignmentTarget
-from src.models.school import StaffAssignment, ClassJoinRequest, TeacherRoleRequest, ParentLink, SchoolNotice, PeerReview
-from src.models.workflows import TeachingDocument, ContentReview
-from src.models.question import Question
-from src.models.notification import Notification
-from src.services.workspaces import roles_for
-from src.services.school import teaching_class_ids
-from src.services.feature_access import config
-
+"""Request-scoped SQL inbox projection. No inbox history is materialized in Python."""
+import hashlib
+import json
+from sqlalchemy import text
 
 TAB_FEATURES = {
-    'STUDENT': {'dashboard': 'student', 'assignments': 'assignments', 'library': 'student'},
-    'SUBJECT_TEACHER': {'classes': 'reports', 'assignments': 'assignments', 'ai-assistant': 'documents', 'shared-drafts': 'shared_drafts'},
-    'ADMIN': {'users': 'users', 'staff-duties': 'classrooms', 'role-permissions': None, 'content-review': 'publication', 'operations': 'operations'},
-    'HOMEROOM_TEACHER': {'dashboard': 'homeroom'},
-    'HEAD_OF_DEPARTMENT': {'dashboard': 'peer_review'},
-    'PARENT': {'dashboard': 'family'},
-}
+ 'STUDENT':{'dashboard':'student','assignments':'assignments','library':'student'},
+ 'SUBJECT_TEACHER':{'classes':'reports','assignments':'assignments','ai-assistant':'documents','shared-drafts':'shared_drafts'},
+ 'ADMIN':{'users':'users','staff-duties':'classrooms','role-permissions':None,'content-review':'publication','operations':'operations'},
+ 'HOMEROOM_TEACHER':{'dashboard':'homeroom'},'HEAD_OF_DEPARTMENT':{'dashboard':'peer_review'},'PARENT':{'dashboard':'family'}}
+TASK_TABS={('STUDENT','assignments'),('SUBJECT_TEACHER','classes'),('SUBJECT_TEACHER','ai-assistant'),('SUBJECT_TEACHER','assignments'),('SUBJECT_TEACHER','shared-drafts'),('ADMIN','users'),('ADMIN','content-review'),('HOMEROOM_TEACHER','dashboard'),('HEAD_OF_DEPARTMENT','dashboard')}
 
-
-TASK_TABS = {('STUDENT','assignments'), ('SUBJECT_TEACHER','classes'),
-    ('SUBJECT_TEACHER','ai-assistant'), ('SUBJECT_TEACHER','assignments'),
-    ('SUBJECT_TEACHER','shared-drafts'), ('ADMIN','users'), ('ADMIN','content-review'),
-    ('HOMEROOM_TEACHER','dashboard'), ('HEAD_OF_DEPARTMENT','dashboard')}
-
-
-async def navigation_badges(db, user, *, with_notifications=False):
-    roles = {r['code'] for r in await roles_for(db, user)}
-    rules = (await config(db))['rules']
-    tasks = defaultdict(set)
-    information = defaultdict(int)
-    # Batch-load current access. There are no queries per inbox item.
-    own_rooms = set((await db.scalars(teaching_class_ids(user.id))).all()) if user.role == 'TEACHER' else set()
-    member_rooms = set((await db.scalars(select(ClassroomStudent.classroom_id).where(
-        ClassroomStudent.student_id == user.id, ClassroomStudent.is_active.is_(True)))).all())
-    assignments = (await db.execute(select(LearningAssignment, AssignmentTarget).join(
-        AssignmentTarget, AssignmentTarget.assignment_id == LearningAssignment.id).where(
-        AssignmentTarget.student_id == user.id, LearningAssignment.classroom_id.in_(member_rooms)))).all()
-    student_assignments = {a.id: (a, target) for a, target in assignments}
-    teacher_assignments = {a.id: a for a in (await db.scalars(select(LearningAssignment).where(
-        LearningAssignment.classroom_id.in_(own_rooms)))).all()}
-    docs = {d.id: d for d in (await db.scalars(select(TeachingDocument).where(TeachingDocument.owner_id == user.id))).all()}
-    duties = {s.id: s for s in (await db.scalars(select(StaffAssignment).join(Classroom,
-        Classroom.id == StaffAssignment.classroom_id).where(StaffAssignment.user_id == user.id,
-        StaffAssignment.is_active.is_(True), StaffAssignment.academic_year == Classroom.school_year))).all()}
-    requests = {r.id: r for r in (await db.scalars(select(ClassJoinRequest).where(
-        (ClassJoinRequest.student_id == user.id) | ClassJoinRequest.classroom_id.in_(own_rooms)))).all()}
-    attempts = {r['id']: r for r in (await db.execute(text("""
-        SELECT a.id,a.student_id,a.classroom_id,a.status,a.body,d.status AS document_status
-        FROM library_attempts a JOIN teaching_documents d ON d.id=a.document_id
-        WHERE a.student_id=:user OR a.classroom_id IN (
-          SELECT s.classroom_id FROM staff_assignments s JOIN classrooms c ON c.id=s.classroom_id
-          WHERE s.user_id=:user AND s.is_active AND s.role_scope='SUBJECT_TEACHER' AND s.academic_year=c.school_year)
-    """), {'user': user.id})).mappings()}
-
-    def task(scope, tab, kind, id):
-        tasks[scope, tab].add((kind, id))
-
+async def projection(db,user):
+    policy=(await db.execute(text("SELECT rules, ARRAY(SELECT DISTINCT s.role_scope FROM staff_assignments s JOIN classrooms c ON c.id=s.classroom_id WHERE :teacher AND s.user_id=:user AND s.is_active AND s.academic_year=c.school_year) scopes FROM role_feature_policy WHERE id=1"),{'user':user.id,'teacher':user.role=='TEACHER'})).mappings().one()
+    roles={('SUBJECT_TEACHER' if user.role=='TEACHER' else user.role),*policy['scopes']}
+    if user.role in ('TEACHER','ADMIN'):roles.add('PARENT')
+    rules=policy['rules']
+    tabs=[(scope,tab) for scope in sorted(roles) for tab,feature in TAB_FEATURES.get(scope,{}).items() if not feature or rules.get(scope,{}).get(feature,True)]
+    # All SQL fragments are code constants. User identity and policy are bound values.
+    tasks=["SELECT NULL::text scope,NULL::text tab,NULL::text entity,NULL::uuid entity_id WHERE false"]
+    def add(scope,tab,entity,query):
+        if (scope,tab) in tabs:tasks.append(f"SELECT '{scope}','{tab}','{entity}',q.id FROM ({query}) q")
     if 'STUDENT' in roles:
-        for id, (assignment, target) in student_assignments.items():
-            if target.status not in ('SUBMITTED', 'COMPLETED', 'GRADED', 'CANCELLED', 'REVOKED') and assignment.status == 'PUBLISHED':
-                task('STUDENT', 'assignments', 'assignment', id)
+        add('STUDENT','assignments','assignment',"SELECT a.id FROM learning_assignments a JOIN assignment_targets t ON t.assignment_id=a.id JOIN member_rooms m ON m.id=a.classroom_id WHERE t.student_id=:user AND a.status='PUBLISHED' AND t.status NOT IN ('SUBMITTED','COMPLETED','GRADED','CANCELLED','REVOKED')")
     if 'SUBJECT_TEACHER' in roles:
-        for request in requests.values():
-            if request.classroom_id in own_rooms and request.status == 'PENDING':
-                task('SUBJECT_TEACHER', 'classes', 'join_request', request.id)
-        for doc in docs.values():
-            if doc.status in ('REJECTED', 'NEEDS_REVISION'):
-                task('SUBJECT_TEACHER', 'ai-assistant', 'document', doc.id)
-        for row in attempts.values():
-            if row['classroom_id'] in own_rooms and row['status'] == 'SUBMITTED' and row['body'].get('activity_snapshot', {}).get('kind') == 'essay' and rules.get('SUBJECT_TEACHER', {}).get('reports', True):
-                task('SUBJECT_TEACHER', 'ai-assistant', 'library_attempt', row['id'])
-        # Superseded reviews must stop counting after the draft is resubmitted.
-        seen_drafts = set()
-        for review in (await db.scalars(select(PeerReview).where(PeerReview.owner_id == user.id,
-            PeerReview.classroom_id.in_(own_rooms)).order_by(PeerReview.created_at.desc(), PeerReview.id.desc()))).all():
-            if review.draft_id in seen_drafts:
-                continue
-            seen_drafts.add(review.draft_id)
-            if review.status in ('REJECTED', 'NEEDS_REVISION'):
-                task('SUBJECT_TEACHER', 'shared-drafts', 'peer_review', review.draft_id)
+        add('SUBJECT_TEACHER','classes','join_request',"SELECT id FROM class_join_requests WHERE classroom_id IN (SELECT id FROM own_rooms) AND status='PENDING'")
+        add('SUBJECT_TEACHER','ai-assistant','document',"SELECT id FROM teaching_documents WHERE owner_id=:user AND status IN ('REJECTED','NEEDS_REVISION')")
+        if rules.get('SUBJECT_TEACHER',{}).get('reports',True):
+            add('SUBJECT_TEACHER','ai-assistant','library_attempt',"SELECT id FROM library_attempts WHERE classroom_id IN (SELECT id FROM own_rooms) AND status='SUBMITTED' AND body->'activity_snapshot'->>'kind'='essay'")
+        add('SUBJECT_TEACHER','shared-drafts','peer_review',"SELECT draft_id id FROM (SELECT draft_id,status,row_number() OVER(PARTITION BY draft_id ORDER BY created_at DESC,id DESC) rn FROM question_peer_reviews WHERE owner_id=:user AND classroom_id IN (SELECT id FROM own_rooms)) latest WHERE rn=1 AND status IN ('REJECTED','NEEDS_REVISION')")
     if 'ADMIN' in roles:
-        for id in (await db.scalars(select(TeacherRoleRequest.id).where(TeacherRoleRequest.status == 'PENDING'))).all():
-            task('ADMIN', 'users', 'teacher_request', id)
-        for id in (await db.scalars(select(TeachingDocument.id).where(TeachingDocument.status == 'PENDING'))).all():
-            task('ADMIN', 'content-review', 'document', id)
-        for id in (await db.scalars(select(Question.id).where(Question.is_active.is_(True),
-            Question.review_status.in_(['PENDING', 'TEACHER_APPROVED'])))).all():
-            task('ADMIN', 'content-review', 'question', id)
-    for scope in ('HOMEROOM_TEACHER', 'HEAD_OF_DEPARTMENT'):
-        rooms = {s.classroom_id for s in duties.values() if s.role_scope == scope}
-        if scope == 'HOMEROOM_TEACHER':
-            ids = (await db.scalars(select(ParentLink.id).where(ParentLink.classroom_id.in_(rooms), ParentLink.status == 'PENDING'))).all()
-            kind = 'parent_link'
-        else:
-            ids = (await db.scalars(select(PeerReview.id).where(PeerReview.classroom_id.in_(rooms),
-                PeerReview.owner_id != user.id, PeerReview.status == 'PENDING'))).all()
-            kind = 'peer_review'
-        for id in ids:
-            task(scope, 'dashboard', kind, id)
+        add('ADMIN','users','teacher_request',"SELECT id FROM teacher_role_requests WHERE status='PENDING'")
+        add('ADMIN','content-review','document',"SELECT id FROM teaching_documents WHERE status='PENDING'")
+        add('ADMIN','content-review','question',"SELECT id FROM questions WHERE is_active AND review_status IN ('PENDING','TEACHER_APPROVED')")
+    if 'HOMEROOM_TEACHER' in roles:
+        add('HOMEROOM_TEACHER','dashboard','parent_link',"SELECT id FROM parent_student_links WHERE status='PENDING' AND classroom_id IN (SELECT classroom_id FROM duties WHERE role_scope='HOMEROOM_TEACHER')")
+    if 'HEAD_OF_DEPARTMENT' in roles:
+        add('HEAD_OF_DEPARTMENT','dashboard','peer_review',"SELECT id FROM question_peer_reviews WHERE status='PENDING' AND owner_id<>:user AND classroom_id IN (SELECT classroom_id FROM duties WHERE role_scope='HEAD_OF_DEPARTMENT')")
+    params={'user':user.id,'teacher':user.role=='TEACHER','student':'STUDENT' in roles,'tabs':json.dumps(tabs)}
+    sql="""WITH
+    tabs AS (SELECT value->>0 scope,value->>1 tab FROM jsonb_array_elements(CAST(:tabs AS jsonb))),
+    member_rooms AS (SELECT classroom_id id FROM classroom_students WHERE :student AND student_id=:user AND is_active),
+    duties AS (SELECT s.* FROM staff_assignments s JOIN classrooms c ON c.id=s.classroom_id WHERE :teacher AND s.user_id=:user AND s.is_active AND s.academic_year=c.school_year),
+    own_rooms AS (SELECT classroom_id id FROM duties WHERE role_scope='SUBJECT_TEACHER'),
+    tasks AS MATERIALIZED (SELECT DISTINCT * FROM (TASK_SQL) q),
+    labeled AS (SELECT n.*,
+      CASE
+       WHEN workspace='STUDENT' AND entity_type='assignment' AND kind IN ('ASSIGNMENT_CREATED','ASSIGNMENT_DUE','ASSIGNMENT_OVERDUE') THEN 'assignments'
+       WHEN workspace='SUBJECT_TEACHER' AND entity_type='join_request' AND kind='CLASS_JOIN_REQUESTED' THEN 'classes'
+       WHEN workspace='SUBJECT_TEACHER' AND entity_type='library_attempt' AND kind='ESSAY_SUBMITTED' THEN 'ai-assistant'
+       WHEN workspace='SUBJECT_TEACHER' AND entity_type='document' AND kind='DOCUMENT_REVIEWED' AND COALESCE((SELECT decision FROM content_reviews r WHERE n.event_key='document-reviewed:'||r.id::text),'')<>'PUBLISHED' THEN 'ai-assistant'
+       WHEN workspace='SUBJECT_TEACHER' AND entity_type='shared_draft' AND EXISTS(SELECT 1 FROM tasks t WHERE t.scope='SUBJECT_TEACHER' AND t.entity='peer_review' AND t.entity_id=n.entity_id) THEN 'shared-drafts'
+       WHEN workspace='ADMIN' AND entity_type IN ('document','question') AND kind='REVIEW_REQUESTED' THEN 'content-review'
+       WHEN workspace='ADMIN' AND entity_type='teacher_request' AND kind='ADMIN_REQUEST' THEN 'users'
+       WHEN workspace='HEAD_OF_DEPARTMENT' AND entity_type='peer_review' AND kind='REVIEW_REQUESTED' THEN 'dashboard'
+       WHEN workspace='HOMEROOM_TEACHER' AND entity_type='parent_link' AND kind IN ('REVIEW_REQUESTED','ADMIN_REQUEST') THEN 'dashboard'
+      END task_tab,
+      CASE WHEN read_at IS NOT NULL THEN NULL
+       WHEN workspace='STUDENT' THEN CASE
+        WHEN entity_type='assignment' AND kind<>'ASSIGNMENT_OVERDUE' AND EXISTS(SELECT 1 FROM assignment_targets t JOIN learning_assignments a ON a.id=t.assignment_id WHERE t.student_id=:user AND a.id=n.entity_id AND a.classroom_id IN (SELECT id FROM member_rooms)) THEN 'assignments'
+        WHEN entity_type='school_notice' AND EXISTS(SELECT 1 FROM school_notices x WHERE x.id=n.entity_id AND x.classroom_id IN (SELECT id FROM member_rooms) AND (x.student_id IS NULL OR x.student_id=:user)) THEN 'dashboard'
+        WHEN entity_type='classroom' AND entity_id IN (SELECT id FROM member_rooms) THEN 'dashboard'
+        WHEN entity_type='join_request' AND EXISTS(SELECT 1 FROM class_join_requests x WHERE x.id=n.entity_id AND x.student_id=:user) THEN 'dashboard'
+        WHEN entity_type='student_document' AND EXISTS(SELECT 1 FROM teaching_documents d JOIN classrooms c ON c.grade=d.grade AND c.textbook=d.textbook WHERE d.id=n.entity_id AND c.id IN (SELECT id FROM member_rooms) AND d.status='PUBLISHED' AND COALESCE(d.source_url,'')<>'' AND COALESCE(d.usage_rights,'')<>'') THEN 'library'
+        WHEN entity_type='library_attempt' AND EXISTS(SELECT 1 FROM library_attempts a JOIN teaching_documents d ON d.id=a.document_id WHERE a.id=n.entity_id AND a.student_id=:user AND d.status='PUBLISHED') THEN 'library' END
+       WHEN workspace='SUBJECT_TEACHER' THEN CASE
+        WHEN entity_type='assignment' AND EXISTS(SELECT 1 FROM learning_assignments a WHERE a.id=n.entity_id AND a.classroom_id IN (SELECT id FROM own_rooms)) THEN 'assignments'
+        WHEN entity_type='document' AND EXISTS(SELECT 1 FROM teaching_documents d WHERE d.id=n.entity_id AND d.owner_id=:user AND d.status='PUBLISHED') THEN 'ai-assistant'
+        WHEN entity_type='shared_draft' AND EXISTS(SELECT 1 FROM quiz_drafts d WHERE d.id=n.entity_id AND d.owner_id=:user) THEN 'shared-drafts'
+        WHEN entity_type='staff_assignment' AND entity_id IN (SELECT id FROM duties) THEN 'classes' END
+       WHEN workspace='ADMIN' THEN CASE entity_type WHEN 'admin_account' THEN 'users' WHEN 'admin_staff' THEN 'staff-duties' WHEN 'admin_policy' THEN 'role-permissions' WHEN 'audit' THEN 'operations' END
+       WHEN workspace IN ('HOMEROOM_TEACHER','HEAD_OF_DEPARTMENT') AND entity_type='staff_assignment' AND entity_id IN (SELECT id FROM duties) THEN 'dashboard'
+       WHEN workspace='PARENT' AND entity_type='family_request' AND EXISTS(SELECT 1 FROM parent_student_links p WHERE p.id=n.entity_id AND p.parent_id=:user) THEN 'dashboard'
+       WHEN workspace='PARENT' AND entity_type='family_link' AND EXISTS(SELECT 1 FROM parent_student_links p JOIN classroom_students s ON s.student_id=p.student_id AND s.classroom_id=p.classroom_id WHERE p.id=n.entity_id AND p.parent_id=:user AND p.status='APPROVED' AND s.is_active) THEN 'dashboard'
+      END info_tab
+      FROM notifications n WHERE n.recipient_id=:user),
+    classified AS (SELECT n.*,(task_tab IS NOT NULL) is_task,
+      EXISTS(SELECT 1 FROM tasks t WHERE t.scope=n.workspace AND t.tab=n.task_tab AND t.entity=CASE WHEN n.entity_type='shared_draft' THEN 'peer_review' ELSE n.entity_type END AND t.entity_id=n.entity_id) task_pending,
+      (task_tab IS NULL AND kind NOT IN ('ASSIGNMENT_CREATED','ASSIGNMENT_DUE','CLASS_JOIN_REQUESTED','REVIEW_REQUESTED','ADMIN_REQUEST','ESSAY_SUBMITTED') AND EXISTS(SELECT 1 FROM tabs t WHERE t.scope=n.workspace AND t.tab=n.info_tab)) info_valid,
+      row_number() OVER(PARTITION BY workspace,entity_type,entity_id,task_tab ORDER BY created_at DESC,id DESC) task_rank
+      FROM labeled n),
+    inbox AS MATERIALIZED (SELECT *,((is_task AND task_pending AND task_rank=1) OR (NOT is_task AND info_valid AND read_at IS NULL)) attention FROM classified),
+    badge_rows AS (SELECT t.scope,t.tab,
+       (SELECT count(*) FROM tasks x WHERE x.scope=t.scope AND x.tab=t.tab) tasks,
+       (SELECT count(*) FROM inbox n WHERE n.workspace=t.scope AND n.info_tab=t.tab AND n.info_valid AND NOT n.is_task AND n.read_at IS NULL) unread FROM tabs t),
+    stats AS (SELECT count(*) FILTER(WHERE NOT is_task AND info_valid AND read_at IS NULL) information_unread_count,
+       count(*) FILTER(WHERE is_task AND task_pending AND task_rank=1) pending_task_count,
+       count(*) FILTER(WHERE attention AND read_at IS NULL) unseen_count,
+       md5(COALESCE(sum(hashtextextended(id::text||COALESCE(read_at::text,'')||is_task::text||task_pending::text||info_valid::text,0)::numeric)::text,'')||COALESCE(max(created_at)::text,'')) cursor FROM inbox)
+    """.replace('TASK_SQL',' UNION ALL '.join(tasks))
+    return sql,params
 
-    notices = set((await db.scalars(select(SchoolNotice.id).where(SchoolNotice.classroom_id.in_(member_rooms),
-        (SchoolNotice.student_id.is_(None)) | (SchoolNotice.student_id == user.id)))).all())
-    published_docs = set((await db.scalars(select(TeachingDocument.id).join(Classroom,
-        (Classroom.grade == TeachingDocument.grade) & (Classroom.textbook == TeachingDocument.textbook)).where(
-        Classroom.id.in_(member_rooms), TeachingDocument.status == 'PUBLISHED',
-        TeachingDocument.source_url.is_not(None), TeachingDocument.source_url != '',
-        TeachingDocument.usage_rights.is_not(None), TeachingDocument.usage_rights != ''))).all())
-    parent_links = set((await db.scalars(select(ParentLink.id).join(ClassroomStudent,
-        (ClassroomStudent.student_id == ParentLink.student_id) & (ClassroomStudent.classroom_id == ParentLink.classroom_id)).where(
-        ParentLink.parent_id == user.id, ParentLink.status == 'APPROVED', ClassroomStudent.is_active.is_(True)))).all())
-    reviews = {f'document-reviewed:{r.id}': r.decision for r in (await db.scalars(
-        select(ContentReview).where(ContentReview.entity_type == 'DOCUMENT', ContentReview.entity_id.in_(docs)))).all()}
-    entries = (await db.execute(select(Notification.id, Notification.workspace, Notification.kind, Notification.entity_type,
-        Notification.entity_id, Notification.read_at, Notification.event_key).where(Notification.recipient_id == user.id)
-        .order_by(Notification.created_at.desc(), Notification.id.desc()))).all()
-    states = {}
-    # Action reminders never become information badges after their task is resolved.
-    action_kinds = {'ASSIGNMENT_CREATED', 'ASSIGNMENT_DUE', 'CLASS_JOIN_REQUESTED', 'REVIEW_REQUESTED', 'ADMIN_REQUEST', 'ESSAY_SUBMITTED'}
-    for nid, scope, kind, entity, id, read_at, event_key in entries:
-        task_tab = None
-        if scope == 'STUDENT' and entity == 'assignment' and kind in ('ASSIGNMENT_CREATED','ASSIGNMENT_DUE','ASSIGNMENT_OVERDUE'):
-            task_tab = 'assignments'
-        elif scope == 'SUBJECT_TEACHER':
-            if entity == 'join_request' and kind == 'CLASS_JOIN_REQUESTED': task_tab = 'classes'
-            elif entity == 'library_attempt' and kind == 'ESSAY_SUBMITTED': task_tab = 'ai-assistant'
-            elif entity == 'document' and kind == 'DOCUMENT_REVIEWED' and reviews.get(event_key) != 'PUBLISHED':
-                task_tab = 'ai-assistant'
-        elif scope == 'ADMIN':
-            if entity in ('document','question') and kind == 'REVIEW_REQUESTED': task_tab = 'content-review'
-            elif entity == 'teacher_request' and kind == 'ADMIN_REQUEST': task_tab = 'users'
-        if task_tab:
-            feature = TAB_FEATURES.get(scope, {}).get(task_tab)
-            pending = scope in roles and (entity,id) in tasks[scope,task_tab] and rules.get(scope,{}).get(feature,True)
-            states[nid] = {'is_task':True, 'task_pending':bool(pending), 'task_key':(scope,entity,id)}
-            continue
-        if read_at is not None:
-            continue
-        if scope not in roles or kind in action_kinds:
-            continue
-        tab = None
-        if scope == 'STUDENT':
-            if entity == 'assignment' and id in student_assignments and kind != 'ASSIGNMENT_OVERDUE': tab = 'assignments'
-            elif entity == 'school_notice' and id in notices: tab = 'dashboard'
-            elif entity == 'classroom' and id in member_rooms: tab = 'dashboard'
-            elif entity == 'join_request' and id in requests and requests[id].student_id == user.id: tab = 'dashboard'
-            elif entity == 'student_document' and id in published_docs: tab = 'library'
-            elif entity == 'library_attempt' and id in attempts and attempts[id]['student_id'] == user.id and attempts[id]['document_status'] == 'PUBLISHED': tab = 'library'
-        elif scope == 'SUBJECT_TEACHER':
-            if entity == 'assignment' and id in teacher_assignments: tab = 'assignments'
-            elif entity == 'document' and id in docs:
-                # A revision notification is represented by the live document task;
-                # resubmission clears it even while the old inbox row stays unread.
-                if docs[id].status == 'PUBLISHED': tab = 'ai-assistant'
-            elif entity == 'staff_assignment' and id in duties: tab = 'classes'
-        elif scope == 'ADMIN':
-            tab = {'admin_account':'users', 'admin_staff':'staff-duties', 'admin_policy':'role-permissions', 'audit':'operations'}.get(entity)
-        elif scope in ('HOMEROOM_TEACHER', 'HEAD_OF_DEPARTMENT') and entity == 'staff_assignment' and id in duties:
-            tab = 'dashboard'
-        elif scope == 'PARENT' and entity == 'family_link' and id in parent_links:
-            tab = 'dashboard'
-        if tab and (entity, id) not in tasks[scope, tab]:
-            information[scope, tab] += 1
+SUMMARY="""SELECT to_jsonb(s) stats,COALESCE((SELECT jsonb_agg(to_jsonb(b)) FROM badge_rows b),'[]'::jsonb) badges,
+ (SELECT md5(COALESCE(string_agg(scope||tab||entity||entity_id::text,',' ORDER BY scope,tab,entity,entity_id),'')) FROM tasks) task_cursor FROM stats s"""
 
-    result = {}
-    for scope in roles:
-        result[scope] = {}
-        for tab, feature in TAB_FEATURES.get(scope, {}).items():
-            if feature and rules.get(scope, {}).get(feature, True) is False:
-                continue
-            pending, unread_count = len(tasks[scope, tab]), information[scope, tab]
-            # A task tab counts unfinished work only. Results and progress stay in
-            # the bell; reading those messages cannot change the task badge.
-            result[scope][tab] = {'tasks': pending, 'unread': unread_count, 'task_only':(scope,tab) in TASK_TABS,
-                'total': pending if (scope,tab) in TASK_TABS else pending + unread_count}
-    return (result, states) if with_notifications else result
+def summary_result(row):
+    stats=dict(row['stats']);cursor=stats.pop('cursor');badges={}
+    for b in row['badges']:
+        task_only=(b['scope'],b['tab']) in TASK_TABS
+        badges.setdefault(b['scope'],{})[b['tab']]={'tasks':b['tasks'],'unread':b['unread'],'total':b['tasks'] if task_only else b['tasks']+b['unread'],'task_only':task_only}
+    result={**stats,'unread_count':stats['information_unread_count']+stats['pending_task_count'],'badges':badges}
+    result['revision']=hashlib.sha256(json.dumps([result,cursor,row['task_cursor']],sort_keys=True,default=str).encode()).hexdigest()
+    return result
+
+async def summary(db,user):
+    sql,params=await projection(db,user)
+    return summary_result((await db.execute(text(sql+SUMMARY),params)).mappings().one())
+
+async def listing(db,user,*,page,page_size,state,active_only,unread_only):
+    sql,params=await projection(db,user)
+    where=['true']
+    if active_only:where.append('attention')
+    if unread_only or state=='unread':where.append('read_at IS NULL')
+    elif state=='read':where.append('read_at IS NOT NULL')
+    elif state=='pending':where.append('is_task AND task_pending AND task_rank=1')
+    elif state=='completed':where.append('is_task AND NOT task_pending')
+    sql+=', filtered AS (SELECT * FROM inbox WHERE '+ ' AND '.join(where)+'), paged AS (SELECT id,kind,title,body,read_at,created_at,is_task,task_pending FROM filtered ORDER BY created_at DESC,id DESC LIMIT :limit OFFSET :offset) '
+    sql+=SUMMARY.removesuffix(' FROM stats s')+",(SELECT count(*) FROM filtered) total,COALESCE((SELECT jsonb_agg(to_jsonb(p) ORDER BY p.created_at DESC,p.id DESC) FROM paged p),'[]'::jsonb) items FROM stats s"
+    row=(await db.execute(text(sql),dict(params,limit=page_size,offset=(page-1)*page_size))).mappings().one()
+    return {**summary_result(row),'items':row['items'],'total':row['total'],'page':page,'page_size':page_size}
+
+async def item_state(db,user,id):
+    sql,params=await projection(db,user)
+    return (await db.execute(text(sql+'SELECT id,is_task,task_pending FROM inbox WHERE id=:id'),dict(params,id=id))).mappings().one()
+
+async def mark_related(db,user,row):
+    sql,params=await projection(db,user)
+    sql+=", changed AS (UPDATE notifications SET read_at=COALESCE(read_at,now()) WHERE recipient_id=:user AND (id=:id OR id IN (SELECT x.id FROM inbox x JOIN inbox y ON y.id=:id WHERE x.is_task AND y.is_task AND x.workspace=y.workspace AND x.entity_type=y.entity_type AND x.entity_id=y.entity_id)) RETURNING id) SELECT is_task,task_pending FROM inbox WHERE id=:id"
+    return (await db.execute(text(sql),dict(params,id=row.id))).mappings().one()
+
+async def navigation_badges(db,user,*,with_notifications=False):
+    if with_notifications:raise ValueError('Use paginated inbox projection instead of loading history')
+    return (await summary(db,user))['badges']

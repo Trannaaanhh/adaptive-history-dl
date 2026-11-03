@@ -164,6 +164,8 @@ async def request_link(payload:LinkInput,user=Depends(parent),db=Depends(get_db)
     if row is None:row=ParentLink(parent_id=user.id,student_id=pin.student_id);db.add(row)
     row.classroom_id=payload.classroom_id;row.relationship=payload.relationship;row.status='PENDING';row.review_note=None;row.reviewed_by=None
     pin.used_at=now();attempts.failures=0
+    from src.services.notification_events import family_link_requested
+    await family_link_requested(db,row)
     audit(db,user,'SCHOOL_REQUEST_FAMILY_LINK',pin.student_id);await db.commit()
     return {'status':'PENDING','message':'Đã gửi yêu cầu. GVCN cần xác minh trước khi bạn xem báo cáo.'}
 
@@ -185,6 +187,8 @@ async def review_link(link_id:UUID,payload:Decision,user=Depends(homeroom),db=De
     if payload.decision=='REVOKED' and row.status!='APPROVED':raise HTTPException(409,'Chỉ thu hồi liên kết đã duyệt')
     if payload.decision!='REVOKED' and row.status!='PENDING':raise HTTPException(409,'Yêu cầu đã được xử lý')
     row.status=payload.decision;row.review_note=payload.note;row.reviewed_by=user.id
+    from src.services.notification_events import family_link_decided
+    await family_link_decided(db,row)
     audit(db,user,'SCHOOL_FAMILY_LINK_'+payload.decision,row.id);await db.commit();return {'status':row.status}
 
 @router.get('/admin/parent-links')
@@ -261,6 +265,8 @@ async def submit_shared(draft_id:UUID,payload:SubmitReview,user=Depends(subject)
     row=PeerReview(draft_id=draft.id,classroom_id=room.id,owner_id=user.id,snapshot={'questions':draft.questions,'sources':[{'title':d.title,'source_url':d.source_url,'usage_rights':d.usage_rights} for d in docs]},fingerprint=digest)
     db.add(row);draft.configuration={**draft.configuration,'sharing_scope':'DEPARTMENT','review_classroom_id':str(room.id)}
     await db.flush()
+    from src.services.notification_events import peer_requested
+    await peer_requested(db,row)
     audit(db,user,'SCHOOL_SUBMIT_SHARED_DRAFT',draft.id);await db.commit();await db.refresh(row)
     return {'id':row.id,'status':row.status}
 
@@ -289,6 +295,8 @@ async def peer_decision(review_id:UUID,payload:PeerDecision,user=Depends(departm
     if fingerprint(draft)!=row.fingerprint:raise HTTPException(409,'Bản thảo đã sửa. Yêu cầu người soạn gửi phiên bản mới.')
     if payload.decision=='APPROVED' and not payload.historical_fact_verified:raise HTTPException(422,'Xác nhận đã đối chiếu sự kiện với nguồn trước khi phê duyệt')
     row.status=payload.decision;row.review_note=payload.note;row.reviewer_id=user.id;row.reviewed_at=now()
+    from src.services.notification_events import peer_decided
+    await peer_decided(db,row)
     audit(db,user,'SCHOOL_PEER_'+payload.decision,row.id);await db.commit()
     return {'status':row.status,'note':'Thẩm định chuyên môn không thay thế duyệt xuất bản nguồn.'}
 

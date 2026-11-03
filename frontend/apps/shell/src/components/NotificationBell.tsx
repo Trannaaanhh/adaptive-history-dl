@@ -28,7 +28,7 @@ export function NotificationDropdown(props: DropdownProps) {
     <div className="notification-dropdown__heading"><h2>Thông báo</h2><button type="button" onClick={props.onClose} aria-label="Đóng thông báo">×</button></div>
     <button type="button" disabled={busy || !(data?.unseen_count??data?.unread_count)} onClick={props.onReadAll}>Đánh dấu tất cả đã đọc</button>
     <p className="notification-reading-help">Đã đọc không có nghĩa là đã hoàn thành nhiệm vụ.</p>
-    {loading && <p role="status">Đang tải thông báo…</p>}
+    {loading && <p role="status">{data ? 'Đang cập nhật…' : 'Đang tải thông báo…'}</p>}
     {error && <p role="alert">{error} <button type="button" disabled={busy} onClick={props.onRetry}>Thử lại</button></p>}
     {!loading && !error && data?.items.length === 0 && <p>Không còn thông báo hoặc nhiệm vụ cần xử lý.</p>}
     <button type="button" onClick={props.onViewAll}>Xem toàn bộ thông báo</button>
@@ -56,6 +56,7 @@ export default function NotificationBell({onNavigate}: {onNavigate?: (tab: strin
   const counter=notificationCountStore(userId);
   const {count,unseen,pendingTasks,error:countError,revision:countRevision}=useSyncExternalStore(counter.subscribe,counter.getSnapshot,counter.getSnapshot);
   const [data, setData] = useState<NotificationPage | null>(null), [page, setPage] = useState(1);
+  const cachedPages=useRef(new Map<string,NotificationPage>());
   const [loading, setLoading] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), [version, setVersion] = useState(0);
   const lifetime = useRef<AbortController | null>(null), operation = useRef(false), generation = useRef(0);
   const refresh = () => {setVersion(value => value + 1); dispatchEvent(new Event('ah-notifications-changed'));};
@@ -69,9 +70,9 @@ export default function NotificationBell({onNavigate}: {onNavigate?: (tab: strin
 
   useEffect(() => {
     if (!open || !userId) return;
-    const controller = new AbortController(); setLoading(true); setError('');
-    notificationsApi.list(page, controller.signal,'all',true).then(result => {if (!controller.signal.aborted) {setData(result); counter.setCount(result.unread_count);}})
-      .catch(e => {if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'Không tải được thông báo.');})
+    const controller = new AbortController(); const cacheKey=userId+':'+page; setData(cachedPages.current.get(cacheKey)||null); setLoading(true); setError('');
+    notificationsApi.list(page, controller.signal,'all',true).then(result => {if (!controller.signal.aborted) {cachedPages.current.set(cacheKey,result); setData(result); counter.setCount(result.unread_count);}})
+      .catch(e => {if (!controller.signal.aborted) setError('Chưa cập nhật được thông báo. ' + (e instanceof Error ? e.message : 'Hãy thử lại.'));})
       .finally(() => {if (!controller.signal.aborted) setLoading(false);});
     return () => controller.abort();
   }, [open, page, version, userId, countRevision]);

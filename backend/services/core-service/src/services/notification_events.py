@@ -58,3 +58,21 @@ async def account_changed(db, account, actor, event_id=None):
     await notify_admins(db, event_key=f'account:{event_id or uuid4()}', kind='ACCOUNT_CHANGED',
         title='Tài khoản hoặc quyền đã thay đổi', body=f'{account.full_name} · {account.role} · {account.status}',
         entity_type='admin_account', entity_id=account.id)
+
+async def peer_requested(db,row):
+    await db.flush()
+    from src.models.school import StaffAssignment
+    recipients=(await db.scalars(select(StaffAssignment.user_id).join(Classroom,Classroom.id==StaffAssignment.classroom_id).where(StaffAssignment.classroom_id==row.classroom_id,StaffAssignment.role_scope=='HEAD_OF_DEPARTMENT',StaffAssignment.is_active.is_(True),StaffAssignment.academic_year==Classroom.school_year,StaffAssignment.user_id!=row.owner_id))).all()
+    await notify(db,recipients,event_key=f'shared-review:{row.id}',kind='REVIEW_REQUESTED',title='Đề dùng chung đang chờ thẩm định',body='Giáo viên đã gửi phiên bản đề để đối chiếu nguồn.',entity_type='peer_review',entity_id=row.id,workspace='HEAD_OF_DEPARTMENT')
+
+async def peer_decided(db,row):
+    await notify(db,[row.owner_id],event_key=f'shared-reviewed:{row.id}',kind='PEER_REVIEWED',title='Đề dùng chung đã có kết quả thẩm định',body=row.review_note or row.status,entity_type='shared_draft',entity_id=row.draft_id,workspace='SUBJECT_TEACHER')
+
+async def family_link_requested(db,row):
+    await db.flush()
+    from src.models.school import StaffAssignment
+    recipients=(await db.scalars(select(StaffAssignment.user_id).join(Classroom,Classroom.id==StaffAssignment.classroom_id).where(StaffAssignment.classroom_id==row.classroom_id,StaffAssignment.role_scope=='HOMEROOM_TEACHER',StaffAssignment.is_active.is_(True),StaffAssignment.academic_year==Classroom.school_year))).all()
+    await notify(db,recipients,event_key=f'parent-link-request:{row.id}:{uuid4()}',kind='REVIEW_REQUESTED',title='Liên kết phụ huynh đang chờ xác minh',body='Đối chiếu thông tin gia đình trước khi cấp quyền xem dữ liệu.',entity_type='parent_link',entity_id=row.id,workspace='HOMEROOM_TEACHER')
+
+async def family_link_decided(db,row):
+    await notify(db,[row.parent_id],event_key=f'parent-link-result:{row.id}:{row.status}:{uuid4()}',kind='FAMILY_UPDATE',title='Liên kết gia đình đã được cập nhật',body=row.review_note or row.status,entity_type='family_request',entity_id=row.id,workspace='PARENT')

@@ -208,6 +208,25 @@ async def resolve_target(db, user, notification):
             tab, feature = ('ai-assistant', 'documents') if kind == 'document' else ('questions', 'questions')
         else: raise HTTPException(404, 'Bạn không có quyền xem học liệu này')
         params = {f'{kind}Id': str(id)}
+    elif kind in ('peer_review','parent_link'):
+        from src.models.school import PeerReview,ParentLink
+        from src.services.workspaces import scoped_room
+        expected='HEAD_OF_DEPARTMENT' if kind=='peer_review' else 'HOMEROOM_TEACHER'
+        obj=await db.get(PeerReview if kind=='peer_review' else ParentLink,id)
+        if not obj or scope!=expected:raise HTTPException(404,'Không tìm thấy nhiệm vụ')
+        await scoped_room(db,user,expected,obj.classroom_id)
+        tab,feature='dashboard','peer_review' if kind=='peer_review' else 'homeroom'
+        params={'requestId':str(id),'classroomId':str(obj.classroom_id)}
+    elif kind=='shared_draft':
+        from src.models.workflows import QuizDraft
+        obj=await db.get(QuizDraft,id)
+        if not obj or obj.owner_id!=user.id or scope!='SUBJECT_TEACHER':raise HTTPException(404,'Không tìm thấy bản thảo của bạn')
+        tab,feature='shared-drafts','shared_drafts';params={'requestId':str(id)}
+    elif kind=='family_request':
+        from src.models.school import ParentLink
+        obj=await db.get(ParentLink,id)
+        if not obj or obj.parent_id!=user.id or scope!='PARENT':raise HTTPException(404,'Không tìm thấy yêu cầu của bạn')
+        tab,feature='dashboard','family';params={'requestId':str(id)}
     elif kind == 'staff_assignment':
         item = await db.get(StaffAssignment, id)
         room = await db.get(Classroom, item.classroom_id) if item else None

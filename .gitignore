@@ -372,3 +372,11 @@ backend/services/ai-engine/scripts/smoke_*.py
 
 # npm workspaces use the single lockfile at the repository root.
 /frontend/apps/*/package-lock.json
+
+# Required notification repair and acceptance tools.
+!backend/scripts/seed_test_class12.py
+!backend/scripts/tests/
+backend/scripts/tests/*
+!backend/scripts/tests/acceptance_test_class12.py
+!backend/scripts/tests/run_test_class12.py
+!scripts/notification-store.test.mjs
