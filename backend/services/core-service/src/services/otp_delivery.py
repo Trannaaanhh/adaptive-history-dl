@@ -61,11 +61,21 @@ async def deliver(user,code,purpose):
     if settings.ENVIRONMENT=='development' and settings.DEV_ALLOW_DEFAULT_OTP:
         log.warning('Development %s OTP for %s: %s',purpose,user.username,code);return True
     if user.email:
-        if not settings.BREVO_API_KEY:return False
+        if not settings.BREVO_API_KEY.strip() or not settings.BREVO_SENDER_EMAIL.strip():
+            log.warning('OTP provider=brevo_email configuration_missing (API key or verified sender email)')
+            return False
         label='đặt lại mật khẩu' if purpose=='RESET_PASSWORD' else 'xác thực tài khoản'
-        async with httpx.AsyncClient(timeout=15) as client:
-            response=await client.post('https://api.brevo.com/v3/smtp/email',headers={'api-key':settings.BREVO_API_KEY},json={'sender':{'name':settings.BREVO_SENDER_NAME,'email':settings.BREVO_SENDER_EMAIL},'to':[{'email':user.email,'name':user.full_name}],'subject':'Mã '+label+' · Hành trình Lịch sử Việt Nam','htmlContent':'<p>Xin chào '+escape(user.full_name)+'</p><p>Mã '+label+': <strong>'+code+'</strong>. Hiệu lực 15 phút. Không chia sẻ mã.</p>'})
-        return response.is_success
+        try:
+            async with httpx.AsyncClient(timeout=15) as client:
+                response=await client.post('https://api.brevo.com/v3/smtp/email',headers={'api-key':settings.BREVO_API_KEY},json={'sender':{'name':settings.BREVO_SENDER_NAME,'email':settings.BREVO_SENDER_EMAIL},'to':[{'email':user.email,'name':user.full_name}],'subject':'Mã '+label+' · Hành trình Lịch sử Việt Nam','htmlContent':'<p>Xin chào '+escape(user.full_name)+'</p><p>Mã '+label+': <strong>'+code+'</strong>. Hiệu lực 15 phút. Không chia sẻ mã.</p>'})
+        except httpx.HTTPError as exc:
+            log.warning('OTP provider=brevo_email transport_error=%s', type(exc).__name__)
+            return False
+        if not response.is_success:
+            log.warning('OTP provider=brevo_email rejected status=%s', response.status_code)
+            return False
+        log.info('OTP provider=brevo_email accepted')
+        return True
     provider = settings.SMS_PROVIDER.strip().lower()
     if provider == 'auto':
         provider = 'gateway' if os.getenv('SMS_GATEWAY_URL', '').strip() else 'brevo'
