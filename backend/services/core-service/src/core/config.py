@@ -39,6 +39,10 @@ class Settings(BaseSettings):
         database_url('postgresql+psycopg2')
     )
     
+    DB_POOL_SIZE: int = Field(default=5, ge=1, le=10)
+    DB_MAX_OVERFLOW: int = Field(default=0, ge=0, le=5)
+    DB_POOL_TIMEOUT: float = Field(default=20, gt=0, le=60)
+
     # Redis & Celery
     REDIS_URL: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
     CELERY_BROKER_URL: str = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/1")

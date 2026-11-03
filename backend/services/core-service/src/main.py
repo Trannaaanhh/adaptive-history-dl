@@ -45,6 +45,12 @@ app = FastAPI(
     redoc_url=f"{settings.API_V1_STR}/redoc",
 )
 
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
+
+@app.exception_handler(PoolTimeoutError)
+async def pool_busy(request, exc):
+    return JSONResponse(status_code=503,content={'detail':'Máy chủ đang bận xử lý. Vui lòng thử lại.'},headers={'Retry-After':'4'})
+
 # Cấu hình CORS cho 4 Micro-frontends (Shell, Portal, Teacher, Admin)
 app.add_middleware(
     CORSMiddleware,

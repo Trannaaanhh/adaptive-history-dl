@@ -26,8 +26,8 @@ Supabase: backup schema public đã thành công tại Downloads trước repair
 - Migration từ database test trống, seed 2 lần không trùng, 16 tài khoản đăng nhập, quyền sở hữu và phạm vi lớp.
 - API chuông/lịch sử cho các vai trò, revision ổn định, đọc tất cả vẫn giữ nhiệm vụ pending, từ chối đọc thông báo người khác, mở đúng đích.
 - Word đã xuất bản mở được, draft bị chặn; 2 học sinh bắt đầu/nộp bài; tổ trưởng duyệt đề; quyết định liên kết gửi thông báo trong cùng transaction.
-- 10.000 thông báo lịch sử, phân trang không trùng, 16 phiên/128 request: p95 297,06 ms, max 345,63 ms trên DB local qua ASGI TestClient. Đây không phải số đo cloud hoặc thời gian cập nhật UI.
-- EXPLAIN ANALYZE truy vấn đếm ở lịch sử 10.000: execution 63,26 ms, planning 5,72 ms. Chưa có căn cứ thêm index ngoài index hiện có; không tạo migration chỉ để bổ sung index trùng.
+- 10.000 thông báo lịch sử, phân trang không trùng, 16 phiên/128 request: p95 354,34 ms, max 501,07 ms trên DB local qua ASGI TestClient. Đây không phải số đo cloud hoặc thời gian cập nhật UI.
+- EXPLAIN ANALYZE truy vấn đếm ở lịch sử 10.000: execution 141,692 ms, planning 15,262 ms. Chưa có căn cứ thêm index ngoài index hiện có; không tạo migration chỉ để bổ sung index trùng.
 - 6 kiểm tra frontend: lịch 4 giây và revision, backoff, tab ẩn/hủy request, gộp sự kiện, đổi tài khoản, revision mới cùng số lượng.
 - Build toàn workspace và image Core/worker/Beat đã thành công. Starlette có cảnh báo deprecation TestClient/httpx, không làm test thất bại.
 
@@ -48,3 +48,9 @@ Trước deploy, production bản cũ: API đếm khoảng 4.751 ms, danh sách 
 Cần triển khai Core và 4 frontend từ cùng bản sửa; không cần migration schema mới. Core mới tương thích frontend cũ, frontend mới vẫn đọc được Core cũ. Beat phải chạy cùng Supabase/Redis với Render để xử lý các intent bị deferred.
 
 Mục tiêu p95 API <=700 ms và cập nhật UI <=5 giây phải đo riêng trên cloud khi đã warm. Kết quả local không chứng minh production đạt. Thời gian cold start/mất kết nối được ghi riêng; nếu chưa có bằng chứng thì giữ trạng thái chưa nghiệm thu tốc độ production.
+
+## Giới hạn kết nối và worker
+
+Core mặc định giữ tối đa 5 connection (DB_POOL_SIZE=5, DB_MAX_OVERFLOW=0), timeout chờ 20 giây; pool hết chỗ trả 503 có Retry-After thay vì lỗi không rõ. Có thể cấu hình bằng DB_POOL_SIZE/DB_MAX_OVERFLOW/DB_POOL_TIMEOUT. Cần tính tổng connection của Core, worker và các máy trước khi tăng trên Supabase Session Pooler.
+
+Đã phát hiện hai biến Celery trong file hybrid vẫn còn placeholder THAY_PORT, trong khi REDIS_URL thật ping được. Chỉ thay hai placeholder bằng cùng Redis cloud /0 đã cấu hình, giữ TLS kiểm chứng chứng chỉ; không ghi key/URL bí mật vào tài liệu. AI hybrid healthy, worker và Beat running. Production 16 phiên trước khi giới hạn pool có một mẫu HTTP 500; cần đo lại sau deploy giới hạn kết nối, chưa kết luận chắc nguyên nhân khi chưa có log Render tương ứng.
