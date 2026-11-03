@@ -97,12 +97,16 @@ async def update_note(note_id: UUID, payload: NoteInput,
 
 @router.get('/assignments')
 async def student_assignments(user: User = Depends(require_role('STUDENT')), db: AsyncSession = Depends(get_db)):
-    rows = (await db.execute(select(LearningAssignment, AssignmentTarget).join(
-        AssignmentTarget, AssignmentTarget.assignment_id == LearningAssignment.id).where(
+    from src.models.workflows import AssignmentQuiz
+    rows = (await db.execute(select(LearningAssignment, AssignmentTarget, AssignmentQuiz.assignment_id).join(
+        AssignmentTarget, AssignmentTarget.assignment_id == LearningAssignment.id).outerjoin(
+        AssignmentQuiz, AssignmentQuiz.assignment_id == LearningAssignment.id).where(
         AssignmentTarget.student_id == user.id).order_by(LearningAssignment.created_at.desc()))).all()
     return [{'id': str(a.id), 'classroom_id':str(a.classroom_id), 'title': a.title, 'description': a.description,
-             'due_date': a.due_date, 'status': target.status, 'score': target.score,
-             'submitted_at': target.submitted_at} for a, target in rows]
+             'due_date': a.due_date, 'status': 'COMPLETED' if target.status in ('SUBMITTED','COMPLETED','GRADED') else target.status,
+             'score': target.score, 'has_quiz': quiz_id is not None,
+             'score_max': 10 if not quiz_id or target.status in ('SUBMITTED','GRADED') else 100,
+             'submitted_at': target.submitted_at} for a, target, quiz_id in rows]
 
 @router.get("/review-pack")
 async def get_review_pack(topic_id: Optional[UUID] = None, current_user: User = Depends(require_role(["STUDENT"])), db: AsyncSession = Depends(get_db)):

@@ -155,6 +155,8 @@ async def create_assignment(
         ClassroomStudent.classroom_id == classroom.id, ClassroomStudent.is_active.is_(True)))).scalars().all()
     for student_id in students:
         db.add(AssignmentTarget(assignment_id=assign.id, student_id=student_id, status='PENDING'))
+    from src.services.notifications import assignment_created
+    await assignment_created(db,assign,students)
     await db.commit()
     await db.refresh(assign)
     return {"success": True, "id": str(assign.id), "message": "Giao bài tập thành công"}

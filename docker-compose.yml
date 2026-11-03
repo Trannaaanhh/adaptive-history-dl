@@ -134,6 +134,12 @@ services:
     restart: unless-stopped
     environment: *backend-env
     command: ['celery', '-A', 'src.workers.celery_app', 'beat', '--loglevel=info', '--schedule=/tmp/celerybeat-schedule']
+    healthcheck:
+      test: ['CMD', 'python', '-c', "from pathlib import Path; assert b'beat' in Path('/proc/1/cmdline').read_bytes(); assert list(Path('/tmp').glob('celerybeat-schedule*'))"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
     depends_on:
       core-service: {condition: service_healthy}
       redis: {condition: service_healthy}

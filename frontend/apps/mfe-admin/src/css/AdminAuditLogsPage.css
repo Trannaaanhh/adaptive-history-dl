@@ -48,23 +48,26 @@ body:has(.audit-log-page) .page-body {
   max-width: 1170px;
   height: 100%;
   margin: auto;
-  padding: 62px 0 0;
+  padding: 61px 0 0;
+  text-align: left;
 }
 .audit-log-masthead__inner p {
-  margin: 0 0 15px;
-  font-size: 27px;
+  margin: 0 0 16px;
   font-weight: 600;
+  font-size: 32px;
+  line-height: 1.15;
 }
 .audit-log-masthead__inner h1 {
   margin: 0;
-  font-size: 43px;
+  font-size: 46px;
   line-height: 1.2;
   font-weight: 900;
+  letter-spacing: .01em;
 }
 .audit-log-masthead__inner span {
   display: block;
-  margin-top: 11px;
-  font-size: 16px;
+  margin: 14px 0 0;
+  font-size: 23px;
 }
 .audit-log-masthead__statue {
   position: absolute;

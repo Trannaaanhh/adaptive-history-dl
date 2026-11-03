@@ -1,109 +1,149 @@
-"""Add document review, reading and quiz workflows without seeding content."""
+"""Frozen workflow schema; later ORM fields must not leak into revision 0006."""
 from alembic import op
-import sqlalchemy as sa
-from sqlalchemy.dialects.postgresql import UUID, JSONB
 revision = '0006_learning_workflows'
 down_revision = '0005_interaction_encoding'
 branch_labels = None
 depends_on = None
 
+
 def upgrade():
-    # Freeze this revision's schema. Runtime models include columns/FKs added by
-    # 0008, 0012 and 0021, whose dependencies do not exist at revision 0006.
-    op.create_table('teaching_documents',
-        sa.Column('id', UUID(), primary_key=True),
-        sa.Column('owner_id', UUID(), sa.ForeignKey('users.id'), nullable=False),
-        sa.Column('topic_id', UUID(), sa.ForeignKey('historical_topics.id'), nullable=False),
-        sa.Column('title', sa.String(200), nullable=False),
-        sa.Column('grade', sa.Integer(), nullable=False),
-        sa.Column('textbook', sa.String(120), nullable=False),
-        sa.Column('filename', sa.String(255), nullable=False),
-        sa.Column('sha256', sa.String(64), nullable=False),
-        sa.Column('file_bytes', sa.LargeBinary(), nullable=False),
-        sa.Column('text', sa.Text(), nullable=False),
-        sa.Column('chunks', JSONB(), nullable=False),
-        sa.Column('status', sa.String(20), nullable=False),
-        sa.Column('review_note', sa.Text()),
-        sa.Column('created_at', sa.DateTime(timezone=True), nullable=False))
-    op.create_index('ix_teaching_documents_owner_id', 'teaching_documents', ['owner_id'])
-    op.create_table('quiz_drafts',
-        sa.Column('id', UUID(), primary_key=True),
-        sa.Column('owner_id', UUID(), sa.ForeignKey('users.id'), nullable=False),
-        sa.Column('document_ids', JSONB(), nullable=False),
-        sa.Column('questions', JSONB(), nullable=False),
-        sa.Column('configuration', JSONB(), nullable=False),
-        sa.Column('model_version', sa.String(200)),
-        sa.Column('saved_question_ids', JSONB(), nullable=False),
-        sa.Column('created_at', sa.DateTime(timezone=True), nullable=False))
-    op.create_index('ix_quiz_drafts_owner_id', 'quiz_drafts', ['owner_id'])
-    op.create_table('question_provenance',
-        sa.Column('question_id', UUID(), sa.ForeignKey('questions.id', ondelete='CASCADE'), primary_key=True),
-        sa.Column('document_id', UUID(), sa.ForeignKey('teaching_documents.id')),
-        sa.Column('owner_id', UUID(), sa.ForeignKey('users.id'), nullable=False),
-        sa.Column('grade', sa.Integer(), nullable=False),
-        sa.Column('textbook', sa.String(120), nullable=False),
-        sa.Column('cognitive_level', sa.String(30), nullable=False),
-        sa.Column('source_quote', sa.Text(), nullable=False),
-        sa.Column('chunk_id', sa.String(40)))
-    op.create_table('reading_highlights',
-        sa.Column('id', UUID(), primary_key=True),
-        sa.Column('student_id', UUID(), sa.ForeignKey('users.id'), nullable=False),
-        sa.Column('document_id', UUID(), sa.ForeignKey('teaching_documents.id'), nullable=False),
-        sa.Column('note_id', UUID(), sa.ForeignKey('student_notebook_notes.id', ondelete='CASCADE'), nullable=False),
-        sa.Column('start_offset', sa.Integer(), nullable=False),
-        sa.Column('end_offset', sa.Integer(), nullable=False),
-        sa.Column('quote', sa.Text(), nullable=False),
-        sa.Column('color', sa.String(10), nullable=False),
-        sa.Column('created_at', sa.DateTime(timezone=True), nullable=False))
-    op.create_index('ix_reading_highlights_student_id', 'reading_highlights', ['student_id'])
-    op.create_table('study_flashcards',
-        sa.Column('id', UUID(), primary_key=True),
-        sa.Column('student_id', UUID(), sa.ForeignKey('users.id'), nullable=False),
-        sa.Column('note_id', UUID(), sa.ForeignKey('student_notebook_notes.id', ondelete='CASCADE'), nullable=False),
-        sa.Column('front', sa.Text(), nullable=False),
-        sa.Column('back', sa.Text(), nullable=False),
-        sa.Column('step', sa.Integer(), nullable=False),
-        sa.Column('due_at', sa.DateTime(timezone=True), nullable=False),
-        sa.UniqueConstraint('student_id', 'note_id'))
-    op.create_table('assignment_quizzes',
-        sa.Column('assignment_id', UUID(), sa.ForeignKey('learning_assignments.id', ondelete='CASCADE'), primary_key=True),
-        sa.Column('questions', JSONB(), nullable=False))
-    op.create_table('assignment_answers',
-        sa.Column('id', UUID(), primary_key=True),
-        sa.Column('assignment_id', UUID(), sa.ForeignKey('learning_assignments.id', ondelete='CASCADE'), nullable=False),
-        sa.Column('student_id', UUID(), sa.ForeignKey('users.id'), nullable=False),
-        sa.Column('answers', JSONB(), nullable=False),
-        sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
-        sa.UniqueConstraint('assignment_id', 'student_id'))
-    op.create_table('quiz_battles',
-        sa.Column('id', UUID(), primary_key=True),
-        sa.Column('code', sa.String(12), nullable=False, unique=True),
-        sa.Column('owner_id', UUID(), sa.ForeignKey('users.id'), nullable=False),
-        sa.Column('opponent_id', UUID(), sa.ForeignKey('users.id')),
-        sa.Column('mode', sa.String(10), nullable=False),
-        sa.Column('status', sa.String(20), nullable=False),
-        sa.Column('configuration', JSONB(), nullable=False),
-        sa.Column('questions', JSONB(), nullable=False),
-        sa.Column('answers', JSONB(), nullable=False),
-        sa.Column('started_at', sa.DateTime(timezone=True)),
-        sa.Column('created_at', sa.DateTime(timezone=True), nullable=False))
-    op.create_table('battle_ratings',
-        sa.Column('student_id', UUID(), sa.ForeignKey('users.id'), primary_key=True),
-        sa.Column('points', sa.Integer(), nullable=False),
-        sa.Column('wins', sa.Integer(), nullable=False))
-    op.create_table('campaign_events',
-        sa.Column('id', UUID(), primary_key=True),
-        sa.Column('topic_id', UUID(), sa.ForeignKey('historical_topics.id'), nullable=False),
-        sa.Column('owner_id', UUID(), sa.ForeignKey('users.id'), nullable=False),
-        sa.Column('title', sa.String(200), nullable=False),
-        sa.Column('date', sa.String(10), nullable=False),
-        sa.Column('description', sa.Text(), nullable=False),
-        sa.Column('source_url', sa.Text(), nullable=False),
-        sa.Column('geometry', JSONB(), nullable=False),
-        sa.Column('status', sa.String(20), nullable=False))
+    op.execute("""
+CREATE TABLE teaching_documents (
+	id UUID NOT NULL,
+	owner_id UUID NOT NULL,
+	topic_id UUID NOT NULL,
+	title VARCHAR(200) NOT NULL,
+	grade INTEGER NOT NULL,
+	textbook VARCHAR(30) NOT NULL,
+	filename VARCHAR(255) NOT NULL,
+	sha256 VARCHAR(64) NOT NULL,
+	file_bytes BYTEA NOT NULL,
+	text TEXT NOT NULL,
+	chunks JSONB NOT NULL,
+	status VARCHAR(20) NOT NULL,
+	review_note TEXT,
+	created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+	PRIMARY KEY (id),
+	FOREIGN KEY(owner_id) REFERENCES users (id),
+	FOREIGN KEY(topic_id) REFERENCES historical_topics (id)
+);
+CREATE INDEX ix_teaching_documents_owner_id ON teaching_documents (owner_id);
+CREATE TABLE quiz_drafts (
+	id UUID NOT NULL,
+	owner_id UUID NOT NULL,
+	document_ids JSONB NOT NULL,
+	questions JSONB NOT NULL,
+	configuration JSONB NOT NULL,
+	model_version VARCHAR(200),
+	saved_question_ids JSONB NOT NULL,
+	created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+	PRIMARY KEY (id),
+	FOREIGN KEY(owner_id) REFERENCES users (id)
+);
+CREATE INDEX ix_quiz_drafts_owner_id ON quiz_drafts (owner_id);
+CREATE TABLE question_provenance (
+	question_id UUID NOT NULL,
+	document_id UUID,
+	owner_id UUID NOT NULL,
+	grade INTEGER NOT NULL,
+	textbook VARCHAR(30) NOT NULL,
+	cognitive_level VARCHAR(30) NOT NULL,
+	source_quote TEXT NOT NULL,
+	chunk_id VARCHAR(40),
+	PRIMARY KEY (question_id),
+	FOREIGN KEY(question_id) REFERENCES questions (id) ON DELETE CASCADE,
+	FOREIGN KEY(document_id) REFERENCES teaching_documents (id),
+	FOREIGN KEY(owner_id) REFERENCES users (id)
+);
+CREATE TABLE reading_highlights (
+	id UUID NOT NULL,
+	student_id UUID NOT NULL,
+	document_id UUID NOT NULL,
+	note_id UUID NOT NULL,
+	start_offset INTEGER NOT NULL,
+	end_offset INTEGER NOT NULL,
+	quote TEXT NOT NULL,
+	color VARCHAR(10) NOT NULL,
+	created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+	PRIMARY KEY (id),
+	FOREIGN KEY(student_id) REFERENCES users (id),
+	FOREIGN KEY(document_id) REFERENCES teaching_documents (id),
+	FOREIGN KEY(note_id) REFERENCES student_notebook_notes (id) ON DELETE CASCADE
+);
+CREATE INDEX ix_reading_highlights_student_id ON reading_highlights (student_id);
+CREATE TABLE study_flashcards (
+	id UUID NOT NULL,
+	student_id UUID NOT NULL,
+	note_id UUID NOT NULL,
+	front TEXT NOT NULL,
+	back TEXT NOT NULL,
+	step INTEGER NOT NULL,
+	due_at TIMESTAMP WITH TIME ZONE NOT NULL,
+	PRIMARY KEY (id),
+	UNIQUE (student_id, note_id),
+	FOREIGN KEY(student_id) REFERENCES users (id),
+	FOREIGN KEY(note_id) REFERENCES student_notebook_notes (id) ON DELETE CASCADE
+);
+CREATE TABLE assignment_quizzes (
+	assignment_id UUID NOT NULL,
+	questions JSONB NOT NULL,
+	PRIMARY KEY (assignment_id),
+	FOREIGN KEY(assignment_id) REFERENCES learning_assignments (id) ON DELETE CASCADE
+);
+CREATE TABLE assignment_answers (
+	id UUID NOT NULL,
+	assignment_id UUID NOT NULL,
+	student_id UUID NOT NULL,
+	answers JSONB NOT NULL,
+	created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+	PRIMARY KEY (id),
+	UNIQUE (assignment_id, student_id),
+	FOREIGN KEY(assignment_id) REFERENCES learning_assignments (id) ON DELETE CASCADE,
+	FOREIGN KEY(student_id) REFERENCES users (id)
+);
+CREATE TABLE quiz_battles (
+	id UUID NOT NULL,
+	code VARCHAR(12) NOT NULL,
+	owner_id UUID NOT NULL,
+	opponent_id UUID,
+	mode VARCHAR(10) NOT NULL,
+	status VARCHAR(20) NOT NULL,
+	configuration JSONB NOT NULL,
+	questions JSONB NOT NULL,
+	answers JSONB NOT NULL,
+	started_at TIMESTAMP WITH TIME ZONE,
+	created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+	PRIMARY KEY (id),
+	UNIQUE (code),
+	FOREIGN KEY(owner_id) REFERENCES users (id),
+	FOREIGN KEY(opponent_id) REFERENCES users (id)
+);
+CREATE TABLE battle_ratings (
+	student_id UUID NOT NULL,
+	points INTEGER NOT NULL,
+	wins INTEGER NOT NULL,
+	PRIMARY KEY (student_id),
+	FOREIGN KEY(student_id) REFERENCES users (id)
+);
+CREATE TABLE campaign_events (
+	id UUID NOT NULL,
+	topic_id UUID NOT NULL,
+	owner_id UUID NOT NULL,
+	title VARCHAR(200) NOT NULL,
+	date VARCHAR(10) NOT NULL,
+	description TEXT NOT NULL,
+	source_url TEXT NOT NULL,
+	geometry JSONB NOT NULL,
+	status VARCHAR(20) NOT NULL,
+	PRIMARY KEY (id),
+	FOREIGN KEY(topic_id) REFERENCES historical_topics (id),
+	FOREIGN KEY(owner_id) REFERENCES users (id)
+);
+    """)
     op.create_check_constraint('ck_document_grade', 'teaching_documents', 'grade BETWEEN 6 AND 12')
     op.create_check_constraint('ck_question_grade', 'question_provenance', 'grade BETWEEN 6 AND 12')
     op.create_check_constraint('ck_highlight_offsets', 'reading_highlights', 'start_offset >= 0 AND end_offset > start_offset')
+
 
 def downgrade():
     raise RuntimeError('Destructive downgrade is disabled; restore a reviewed backup instead.')

@@ -143,7 +143,7 @@ export default function ArtifactScannerPage({ onNavigate }: ScannerProps) {
         </div>
       </header>
 
-      <PortalNavBar activeTab="map" onNavigate={go} />
+      <PortalNavBar activeTab="scanner" onNavigate={go} />
 
       {/* ── Main Content Container (Nền giấy tự nhiên) ── */}
       <main className="scanner-content">

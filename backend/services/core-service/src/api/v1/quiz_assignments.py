@@ -38,7 +38,7 @@ async def assigned(db,user,id,lock=False):
     assignment=await db.get(LearningAssignment,id)
     member=await db.scalar(select(ClassroomStudent.id).where(ClassroomStudent.classroom_id==assignment.classroom_id,ClassroomStudent.student_id==user.id,ClassroomStudent.is_active.is_(True))) if assignment else None
     if not target or not quiz or not member:raise HTTPException(404,'Không tìm thấy đề được giao cho bạn')
-    if target.status!='COMPLETED':
+    if target.status not in ('SUBMITTED','COMPLETED','GRADED'):
         ids=[UUID(q['id']) for q in quiz.questions]
         assignment=await db.get(LearningAssignment,id)
         count=await db.scalar(select(func.count()).select_from(Question).where(Question.id.in_(ids),available_question(assignment.teacher_id)))
@@ -48,6 +48,10 @@ async def assigned(db,user,id,lock=False):
 @router.get('/student/quiz-assignments/{assignment_id}')
 async def get_quiz(assignment_id:UUID,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
     target,quiz=await assigned(db,user,assignment_id,True)
+    if target.status in ('SUBMITTED','GRADED'):
+        return {'status':'COMPLETED','score':target.score,'score_max':10,'answers':None,
+            'duration_minutes':None,'started_at':target.started_at,'deadline_at':None,
+            'server_time':datetime.now(timezone.utc),'question_count':0,'questions':[]}
     await expire_attempt(db,target,quiz);await db.commit()
     answer=await db.scalar(select(AssignmentAnswer).where(AssignmentAnswer.assignment_id==assignment_id,AssignmentAnswer.student_id==user.id)) if target.status=='COMPLETED' else None
     return {'status':target.status,'score':target.score,'answers':answer.answers if answer else target.saved_answers,
@@ -57,6 +61,8 @@ async def get_quiz(assignment_id:UUID,user:User=Depends(student),db:AsyncSession
 @router.post('/student/quiz-assignments/{assignment_id}/start')
 async def start_quiz(assignment_id:UUID,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
     target,quiz=await assigned(db,user,assignment_id,True)
+    if target.status in ('SUBMITTED','GRADED'):
+        raise HTTPException(409,'Bài đã nộp theo dữ liệu cũ; không thể làm lại')
     await start_attempt(db,target,quiz);await db.commit()
     return {'status':target.status,'started_at':target.started_at,'deadline_at':target.deadline_at,'server_time':datetime.now(timezone.utc)}
 
@@ -66,16 +72,29 @@ class Answers(BaseModel):
 @router.put('/student/quiz-assignments/{assignment_id}/answers')
 async def save_answers(assignment_id:UUID,payload:Answers,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
     target,quiz=await assigned(db,user,assignment_id,True)
+    if target.status in ('SUBMITTED','GRADED'):
+        raise HTTPException(409,'Bài đã nộp theo dữ liệu cũ; không thể đổi đáp án')
     await expire_attempt(db,target,quiz)
     if target.status=='COMPLETED':
         await db.commit();raise HTTPException(409,'Bài đã chốt hoặc hết thời gian')
     if quiz.duration_minutes and not target.started_at:raise HTTPException(409,'Bắt đầu bài trước khi lưu đáp án')
-    validate_answers(quiz.questions,payload.answers);target.saved_answers=dict(payload.answers);await db.commit()
+    validate_answers(quiz.questions,payload.answers)
+    first_progress=not target.saved_answers and bool(payload.answers)
+    target.saved_answers=dict(payload.answers)
+    if first_progress:
+        from src.services.notifications import notify,class_teachers
+        assignment=await db.get(LearningAssignment,assignment_id)
+        await notify(db,await class_teachers(db,assignment.classroom_id),event_key=f'progress:{assignment_id}:{user.id}',
+            kind='ASSIGNMENT_PROGRESS',title='Học sinh đang làm bài tập',body=assignment.title,
+            entity_type='assignment',entity_id=assignment_id,workspace='SUBJECT_TEACHER')
+    await db.commit()
     return {'saved':True,'server_time':datetime.now(timezone.utc)}
 
 @router.post('/student/quiz-assignments/{assignment_id}/submit')
 async def submit(assignment_id:UUID,payload:Answers,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
     target,quiz=await assigned(db,user,assignment_id,True)
+    if target.status in ('SUBMITTED','GRADED'):
+        return {'score':target.score,'score_max':10,'reused':True}
     expired=await expire_attempt(db,target,quiz)
     previous=await db.scalar(select(AssignmentAnswer).where(AssignmentAnswer.assignment_id==assignment_id,AssignmentAnswer.student_id==user.id))
     if target.status=='COMPLETED':
@@ -125,6 +144,8 @@ async def remedial(payload:RemedialInput,user:User=Depends(teacher),db:AsyncSess
         snapshots=await snapshot_questions(db,ids,user.id)
         a=LearningAssignment(teacher_id=user.id,classroom_id=payload.classroom_id,title=title,target_type='SELECTED',description=f'Ôn bài học topic_id={gap.topic_id}; củng cố nội dung dưới 60%.')
         db.add(a);await db.flush();db.add(AssignmentQuiz(assignment_id=a.id,questions=snapshots));db.add(AssignmentTarget(assignment_id=a.id,student_id=gap.student_id));created.append(str(a.id))
+        from src.services.notifications import assignment_created
+        await assignment_created(db,a,[gap.student_id])
     await db.commit();return {'assignment_ids':created,'topics_without_questions':sorted(set(missing))}
 
 @router.get('/teacher/question-diagnostics')

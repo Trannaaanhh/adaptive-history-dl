@@ -11,7 +11,7 @@ export default defineConfig({
       exposes: {
         './TeacherApp': './src/TeacherApp.tsx',
       },
-      shared: ['react', 'react-dom'],
+      shared: ['react', 'react-dom', '@xyflow/react'],
     }),
   ],
   resolve: {

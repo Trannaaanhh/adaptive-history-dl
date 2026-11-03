@@ -1,19 +1,57 @@
-import {useEffect,useId,useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {apiFetch} from '@adaptive-history/shared-types';
 import {useData} from './WorkflowUI';
+import CatalogCombobox from './CatalogCombobox';
+
 type Catalog={books:{value:string;label:string}[];topics:{id:string;title:string;period_id:string}[];periods:{id:string;name:string}[]};
-export function BookField({name='textbook',value,defaultValue='',onChange,required=true}:{name?:string;value?:string;defaultValue?:string;onChange?:(s:string)=>void;required?:boolean}){
- const catalog=useData<Catalog>('/api/v1/catalog'),id=useId();const[local,setLocal]=useState(defaultValue);const current=value??local;
- const selected=catalog.data?.books.find(b=>b.value===current);
- const update=(s:string)=>{const book=catalog.data?.books.find(b=>b.label===s||b.value===s);const v=book?.value??s;setLocal(v);onChange?.(v);};
- return <><input name={name} type="hidden" value={current.trim()}/><input aria-label="Bộ sách: nhập hoặc chọn" list={id} value={selected?.label??current} onChange={e=>update(e.target.value)} maxLength={120} required={required} placeholder="Nhập tên mới hoặc chọn bộ sách"/><datalist id={id}>{catalog.data?.books.map(b=><option key={b.value} value={b.label}/>)}</datalist><select aria-label="Danh sách bộ sách" value={selected?.value??''} onChange={e=>update(e.target.value)}><option value="">Chọn từ danh mục</option>{catalog.data?.books.map(b=><option key={b.value} value={b.value}>{b.label}</option>)}</select>{catalog.error&&<small role="alert">Không tải được danh mục bộ sách. <button type="button" onClick={catalog.refresh}>Thử lại</button></small>}</>;
+
+export function BookField({name='textbook',value,defaultValue='',onChange,required=true}:{name?:string;value?:string;defaultValue?:string;onChange?:(s:string)=>void;required?:boolean}) {
+  const catalog=useData<Catalog>('/api/v1/catalog');
+  const[local,setLocal]=useState(defaultValue),current=value??local;
+  const selected=catalog.data?.books.find(book=>book.value===current);
+  const setValue=(next:string)=>{setLocal(next);onChange?.(next);};
+  const update=(text:string)=>{const book=catalog.data?.books.find(book=>book.value===text)??catalog.data?.books.find(book=>book.label===text);setValue(book?.value??text);};
+  return <>
+    <input name={name} type="hidden" value={current.trim()}/>
+    <CatalogCombobox label="Bộ sách" value={selected?.label??current} selectedValue={selected?.value}
+      options={catalog.data?.books||[]} onInput={update} onSelect={option=>setValue(option.value)}
+      maxLength={120} required={required} placeholder="Nhập hoặc chọn bộ sách"/>
+    {catalog.error&&<small role="alert">Không tải được bộ sách. <button type="button" onClick={catalog.refresh}>Thử lại</button></small>}
+  </>;
 }
-export function TopicField(){
- const catalog=useData<Catalog>('/api/v1/catalog'),listId=useId(),input=useRef<HTMLInputElement>(null);
- const[title,setTitle]=useState(''),[chosen,setChosen]=useState(''),[period,setPeriod]=useState(''),[adding,setAdding]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const choose=(id:string)=>{const t=catalog.data?.topics.find(t=>t.id===id);setChosen(id);setTitle(t?.title||'');setAdding(false);};
- useEffect(()=>{input.current?.setCustomValidity(chosen?'':'Chọn chủ đề đã có hoặc thêm chủ đề mới trước khi nạp tài liệu.');},[chosen,title]);
- async function create(){setBusy(true);setError('');try{const row=await apiFetch<{id:string;title:string}>('/api/v1/catalog/topics',{method:'POST',body:JSON.stringify({title,period_id:period})});setChosen(row.id);setTitle(row.title);setAdding(false);catalog.refresh();}catch(e){setError(e instanceof Error?e.message:'Không thêm được chủ đề');}finally{setBusy(false);}}
- return <div><label>Chủ đề<input ref={input} list={listId} value={title} required maxLength={200} placeholder="Gõ tên hoặc chọn chủ đề" onChange={e=>{setTitle(e.target.value);const matches=catalog.data?.topics.filter(t=>t.title===e.target.value)||[];setChosen(matches.length===1?matches[0].id:'');}}/></label><input type="hidden" name="topic_id" value={chosen}/><datalist id={listId}>{catalog.data?.topics.map(t=><option key={t.id} value={t.title}/>)}</datalist><select aria-label="Danh sách chủ đề" value={chosen} onChange={e=>choose(e.target.value)}><option value="">Chọn chủ đề đã có</option>{catalog.data?.topics.map(t=><option key={t.id} value={t.id}>{t.title} — {catalog.data?.periods.find(p=>p.id===t.period_id)?.name}</option>)}</select>
- <button type="button" disabled={!title.trim()||!!chosen} onClick={()=>setAdding(!adding)}>Thêm chủ đề mới</button>{adding&&<div><label>Thời kỳ của chủ đề<select value={period} onChange={e=>setPeriod(e.target.value)} required><option value="">Chọn thời kỳ</option>{catalog.data?.periods.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><p>Chủ đề mới chưa có điểm AI. Nội dung và tài liệu vẫn phải được duyệt trước khi xuất bản.</p><button type="button" disabled={busy||!period||!title.trim()} onClick={()=>void create()}>Lưu chủ đề mới</button></div>}{(error||catalog.error)&&<p role="alert">{error||'Không tải được chủ đề.'}<button type="button" onClick={catalog.refresh}>Thử lại</button></p>}</div>;
+
+export function TopicField() {
+  const catalog=useData<Catalog>('/api/v1/catalog'),input=useRef<HTMLInputElement>(null);
+  const[title,setTitle]=useState(''),[chosen,setChosen]=useState(''),[period,setPeriod]=useState('');
+  const[adding,setAdding]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  useEffect(()=>{input.current?.setCustomValidity(chosen?'':'Chọn chủ đề hoặc thêm mới.');},[chosen,title]);
+  function typeTitle(text:string) {
+    setTitle(text);setError('');
+    const matches=catalog.data?.topics.filter(topic=>topic.title.toLocaleLowerCase('vi')===text.trim().toLocaleLowerCase('vi'))||[];
+    setChosen(matches.length===1?matches[0].id:'');
+    if(matches.length===1)setAdding(false);
+  }
+  async function create() {
+    setBusy(true);setError('');
+    try {
+      const row=await apiFetch<{id:string;title:string}>('/api/v1/catalog/topics',{method:'POST',body:JSON.stringify({title:title.trim(),period_id:period})});
+      setChosen(row.id);setTitle(row.title);setAdding(false);catalog.refresh();
+    } catch(error) {setError(error instanceof Error?error.message:'Không thêm được chủ đề');}
+    finally {setBusy(false);}
+  }
+  return <div className="catalog-topic-field">
+    <label>Chủ đề<CatalogCombobox label="Chủ đề" inputRef={input} value={title} selectedValue={chosen}
+      options={catalog.data?.topics.map(topic=>({value:topic.id,label:topic.title,description:catalog.data?.periods.find(period=>period.id===topic.period_id)?.name}))||[]}
+      onInput={typeTitle} onSelect={option=>{setChosen(option.value);setTitle(option.label);setAdding(false);setError('');}}
+      required placeholder="Nhập hoặc chọn chủ đề"/></label>
+    <input type="hidden" name="topic_id" value={chosen}/>
+    {!!title.trim()&&!chosen&&<div className="catalog-topic-actions"><button type="button" aria-expanded={adding} onClick={()=>setAdding(!adding)}>+ Thêm chủ đề</button></div>}
+    {adding&&<div className="catalog-topic-create">
+      <label>Thời kỳ<select value={period} onChange={event=>setPeriod(event.target.value)} required>
+        <option value="">Chọn thời kỳ</option>{catalog.data?.periods.map(period=><option key={period.id} value={period.id}>{period.name}</option>)}
+      </select></label>
+      <button type="button" disabled={busy||!period||!title.trim()} onClick={()=>void create()}>{busy?'Đang lưu…':'Lưu chủ đề'}</button>
+    </div>}
+    {(error||catalog.error)&&<p role="alert">{error||'Không tải được chủ đề.'}{catalog.error&&<button type="button" onClick={catalog.refresh}>Thử lại</button>}</p>}
+  </div>;
 }

@@ -8,7 +8,7 @@ celery_app = Celery(
     "adaptive_history_tasks",
     broker=REDIS_BROKER,
     backend=REDIS_BACKEND,
-    include=['src.workers.interaction_tasks','src.workers.assistant_tasks'],
+    include=['src.workers.interaction_tasks','src.workers.assistant_tasks','src.workers.notification_tasks'],
 )
 
 celery_app.conf.update(
@@ -25,6 +25,9 @@ celery_app.conf.update(
     broker_transport_options={'visibility_timeout': 300},
     result_expires=86400,
     beat_schedule={
+        'notification-outbox-delivery': {'task':'tasks.deliver_pending_notifications','schedule':10.0},
+        'notification-digests': {'task':'tasks.notification_digests','schedule':60.0},
+        'assignment-deadline-notifications': {'task':'tasks.remind_due_assignments','schedule':60.0},
         'assistant-deadlines-and-retention': {'task':'tasks.assistant_maintenance','schedule':10.0},
         'encode-pending-interactions': {
             'task': 'tasks.dispatch_interaction_encoding', 'schedule': 10.0,

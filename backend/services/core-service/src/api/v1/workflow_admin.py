@@ -100,6 +100,11 @@ async def enroll(class_id:UUID,student_id:UUID,user:User=Depends(admin),db:Async
     student=await db.get(User,student_id)
     if not room or not student or student.role!='STUDENT':raise HTTPException(404,'Không tìm thấy lớp hoặc học sinh')
     row=(await db.execute(select(ClassroomStudent).where(ClassroomStudent.classroom_id==class_id,ClassroomStudent.student_id==student_id))).scalar_one_or_none()
+    newly_enrolled=row is None or not row.is_active
     if row:row.is_active=True
     else:db.add(ClassroomStudent(classroom_id=class_id,student_id=student_id))
+    if newly_enrolled:
+        from uuid import uuid4
+        from src.services.notifications import student_enrolled
+        await student_enrolled(db,room,student_id,uuid4())
     await db.commit();return {'enrolled':True}

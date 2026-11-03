@@ -152,6 +152,9 @@ async def create_question(
             order_index=idx + 1
         ))
 
+    from src.services.notifications import notify_admins
+    await notify_admins(db,event_key=f'question-submitted:{q.id}',kind='REVIEW_REQUESTED',
+        title='Câu hỏi mới cần phê duyệt',body=q.content[:300],entity_type='question',entity_id=q.id)
     await db.commit()
     return {"success": True, "id": str(q.id), "message": "Thêm câu hỏi thành công"}
 

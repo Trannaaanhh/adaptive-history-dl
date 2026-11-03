@@ -35,6 +35,8 @@ async def create_assignment(db,user,payload,commit=True):
     a=LearningAssignment(teacher_id=user.id,classroom_id=payload.classroom_id,title=payload.title,target_type='SELECTED' if payload.student_ids else 'ALL',due_date=due)
     db.add(a);await db.flush();db.add(AssignmentQuiz(assignment_id=a.id,questions=questions,duration_minutes=payload.duration_minutes))
     for sid in targets:db.add(AssignmentTarget(assignment_id=a.id,student_id=sid))
+    from src.services.notifications import assignment_created
+    await assignment_created(db,a,targets)
     result={'assignment_id':str(a.id),'students':len(targets),'questions':len(questions),'duration_minutes':payload.duration_minutes,'due_at':due.isoformat() if due else None}
     if commit:await db.commit()
     return result
@@ -51,6 +53,11 @@ async def finish_attempt(db,target,quiz,answers):
     target.saved_answers=dict(answers);target.score=100*sum(answers.get(q['id'])==q['correct_index'] for q in quiz.questions)/len(quiz.questions)
     target.status='COMPLETED';target.submitted_at=datetime.now(timezone.utc)
     db.add(AssignmentAnswer(assignment_id=target.assignment_id,student_id=target.student_id,answers=dict(answers)))
+    from src.services.notifications import assignment_submitted
+    await assignment_submitted(db,target.assignment_id,target.student_id)
+    from src.services.notification_events import assignment_result
+    assignment=await db.get(LearningAssignment,target.assignment_id)
+    await assignment_result(db,assignment,target.student_id,target.score)
 
 async def expire_attempt(db,target,quiz):
     assignment=await db.get(LearningAssignment,target.assignment_id)
@@ -63,8 +70,14 @@ async def expire_attempt(db,target,quiz):
 async def start_attempt(db,target,quiz):
     if target.status=='COMPLETED':return
     a=await db.get(LearningAssignment,target.assignment_id)
-    if not target.started_at:
+    first_start=not target.started_at
+    if first_start:
         target.started_at=datetime.now(timezone.utc)
         limits=[x for x in (a.due_date,target.started_at+timedelta(minutes=quiz.duration_minutes) if quiz.duration_minutes else None) if x]
         target.deadline_at=min(limits) if limits else None
     await expire_attempt(db,target,quiz)
+    if first_start and target.status!='COMPLETED':
+        from src.services.notifications import notify,class_teachers
+        await notify(db,await class_teachers(db,a.classroom_id),event_key=f'started:{target.assignment_id}:{target.student_id}',
+            kind='ASSIGNMENT_STARTED',title='Học sinh đã bắt đầu bài tập',body=a.title,
+            entity_type='assignment',entity_id=a.id,workspace='SUBJECT_TEACHER')

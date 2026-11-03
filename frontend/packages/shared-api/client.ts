@@ -1,4 +1,6 @@
-/** Live API adapter. Fixtures live separately in data/ and store.ts for tests only. */
+/** Live API adapter; runtime data always comes from the authenticated API. */
+export {notificationsApi, navigateNotification} from './notifications';
+export {notificationCountStore} from './notificationStore';
 import type {ApiError as ApiErrorShape,DemoAccount,GraphEdge,GraphNode,KnowledgeGraph,Period,RelationType,TopicDetail,TopicLearningProgress,UserRole} from '../shared-types/index';
 import {API_BASE_URL,tokenStorage,authorizedFetch} from '../shared-types/apiClient';
 export class ApiError extends Error implements ApiErrorShape{

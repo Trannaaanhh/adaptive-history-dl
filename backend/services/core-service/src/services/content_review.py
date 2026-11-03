@@ -38,7 +38,18 @@ async def decide_document(db,id,user,decision,note):
             if q.review_status=='APPROVED':q.review_status='TEACHER_APPROVED'
             q.is_active=False
     if decision=='REJECTED':await cancel_withdrawn_battles(db,[q.id for q in linked])
-    db.add(ContentReview(entity_type='DOCUMENT',entity_id=id,reviewer_id=user.id,decision=decision,note=note));return doc,False
+    review=ContentReview(entity_type='DOCUMENT',entity_id=id,reviewer_id=user.id,decision=decision,note=note)
+    db.add(review);await db.flush()
+    from src.services.notifications import notify
+    from src.models.user import User
+    owner=await db.get(User,doc.owner_id)
+    await notify(db,[doc.owner_id],event_key=f'document-reviewed:{review.id}',kind='DOCUMENT_REVIEWED',
+        title='Đã có kết quả duyệt học liệu',body=f'{doc.title} · '+('Đã xuất bản' if decision=='PUBLISHED' else 'Không được chấp nhận / đã thu hồi'),
+        entity_type='document',entity_id=id,workspace='ADMIN' if owner.role=='ADMIN' else 'SUBJECT_TEACHER')
+    if decision=='PUBLISHED':
+        from src.services.notification_events import document_published
+        await document_published(db,doc,review.id)
+    return doc,False
 async def decide_question(db,id,user,approved,note):
     provenance=await db.get(QuestionProvenance,id);doc=None
     if provenance and provenance.document_id:doc=await db.scalar(select(TeachingDocument).where(TeachingDocument.id==provenance.document_id).with_for_update().execution_options(populate_existing=True))

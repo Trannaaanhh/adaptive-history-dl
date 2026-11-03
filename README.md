@@ -18,7 +18,9 @@ Invoke-RestMethod http://localhost:8001/ready
 
 Shell: [localhost:3000](http://localhost:3000). Ba remote standalone: [Portal](http://localhost:3001), [Teacher](http://localhost:3002), [Admin](http://localhost:3003). Core Swagger: [/api/v1/docs](http://localhost:8000/api/v1/docs); AI: [/docs](http://localhost:8001/docs). PostgreSQL host port mặc định 5433, Redis 6379.
 
-Core bootstrap chạy migration trước API; head hiện tại `0020_visual_assets`. Không chạy seed học liệu tự động, không xóa volume. [Hướng dẫn chạy, backup và phục hồi](docs/HUONG_DAN_CHAY_DU_AN.md).
+Core bootstrap chạy migration trước API; head hiện tại `0023_notification_delivery`. Không chạy seed học liệu tự động, không xóa volume. [Hướng dẫn chạy, backup và phục hồi](docs/HUONG_DAN_CHAY_DU_AN.md).
+
+Repository giữ mã nguồn, cấu hình, migration, script chạy frontend, backup và pipeline huấn luyện AI. File seed/dữ liệu mẫu, công cụ kiểm thử, script sửa dữ liệu một lần và báo cáo sinh ra chỉ giữ local, không nằm trong Git hoặc Docker image. Checkout mới khởi tạo cấu trúc database bằng migration; dữ liệu nghiệp vụ được tạo qua ứng dụng hoặc phục hồi từ bản sao lưu riêng. Giữ `SEED_ON_STARTUP=false` khi chạy ứng dụng thông thường.
 
 ## Ai sử dụng và làm gì?
 

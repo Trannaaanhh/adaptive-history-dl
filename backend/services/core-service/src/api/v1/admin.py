@@ -61,6 +61,7 @@ async def update_user_role_and_permissions(
     if user.id == current_admin.id and req.status and req.status!='ACTIVE':
         raise HTTPException(400,'Không thể tự khóa hoặc ngừng hoạt động tài khoản quản trị đang đăng nhập')
 
+    before=(user.role,user.permissions,user.status,user.is_active)
     user.role = req.role.upper()
     if req.permissions is not None:
         user.permissions = req.permissions
@@ -68,6 +69,9 @@ async def update_user_role_and_permissions(
         user.status = req.status.upper()
         user.is_active = (user.status == "ACTIVE")
 
+    if before!=(user.role,user.permissions,user.status,user.is_active):
+        from src.services.notification_events import account_changed
+        await account_changed(db,user,current_admin)
     await db.commit()
     await db.refresh(user)
     return user
@@ -94,6 +98,8 @@ async def toggle_user_status(
         user.status = "ACTIVE"
         user.is_active = True
 
+    from src.services.notification_events import account_changed
+    await account_changed(db,user,current_admin)
     await db.commit()
     await db.refresh(user)
     return user
