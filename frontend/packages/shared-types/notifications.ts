@@ -37,6 +37,15 @@ export interface NotificationTarget {
 }
 
 export interface NavigationBadge {tasks:number; unread:number; total:number; task_only?:boolean;}
+/** Sum disjoint task/info counts, including responses from older Core versions. */
+export function navigationBadgePresentation(badge: NavigationBadge) {
+  const count = badge.tasks + badge.unread;
+  const label = [
+    badge.tasks ? `${badge.tasks} nhiệm vụ chưa hoàn thành` : '',
+    badge.unread ? `${badge.unread} thông báo chưa đọc` : '',
+  ].filter(Boolean).join(' · ');
+  return {count, label};
+}
 export type NavigationBadges = Partial<Record<NotificationWorkspace, Record<string, NavigationBadge>>>;
 export interface NotificationSummary {revision?:string;unread_count:number; badges:NavigationBadges; unseen_count?:number; pending_task_count?:number;}
 

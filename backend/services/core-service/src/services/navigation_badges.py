@@ -8,7 +8,6 @@ TAB_FEATURES = {
  'SUBJECT_TEACHER':{'classes':'reports','assignments':'assignments','ai-assistant':'documents','shared-drafts':'shared_drafts'},
  'ADMIN':{'users':'users','staff-duties':'classrooms','role-permissions':None,'content-review':'publication','operations':'operations'},
  'HOMEROOM_TEACHER':{'dashboard':'homeroom'},'HEAD_OF_DEPARTMENT':{'dashboard':'peer_review'},'PARENT':{'dashboard':'family'}}
-TASK_TABS={('STUDENT','assignments'),('SUBJECT_TEACHER','classes'),('SUBJECT_TEACHER','ai-assistant'),('SUBJECT_TEACHER','assignments'),('SUBJECT_TEACHER','shared-drafts'),('ADMIN','users'),('ADMIN','content-review'),('HOMEROOM_TEACHER','dashboard'),('HEAD_OF_DEPARTMENT','dashboard')}
 
 async def projection(db,user):
     # Policy and effective duties are resolved in the same SQL snapshot as counts.
@@ -96,8 +95,9 @@ SUMMARY="""SELECT to_jsonb(s) stats,COALESCE((SELECT jsonb_agg(to_jsonb(b)) FROM
 def summary_result(row):
     stats=dict(row['stats']);cursor=stats.pop('cursor');badges={}
     for b in row['badges']:
-        task_only=(b['scope'],b['tab']) in TASK_TABS
-        badges.setdefault(b['scope'],{})[b['tab']]={'tasks':b['tasks'],'unread':b['unread'],'total':b['tasks'] if task_only else b['tasks']+b['unread'],'task_only':task_only}
+        # info_valid excludes task notifications, so these counts do not overlap.
+        task_only=b['unread']==0
+        badges.setdefault(b['scope'],{})[b['tab']]={'tasks':b['tasks'],'unread':b['unread'],'total':b['tasks']+b['unread'],'task_only':task_only}
     result={**stats,'unread_count':stats['information_unread_count']+stats['pending_task_count'],'badges':badges}
     result['revision']=hashlib.sha256(json.dumps([result,cursor,row['task_cursor']],sort_keys=True,default=str).encode()).hexdigest()
     return result

@@ -388,3 +388,5 @@ backend/scripts/tests/*
 !scripts/post-merge-browser-check.mjs
 !backend/scripts/tests/post_merge_cat_acceptance.py
 !backend/scripts/tests/run_post_merge_docker.py
+
+!scripts/navigation-badges-browser.mjs

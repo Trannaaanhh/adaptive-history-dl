@@ -1,6 +1,6 @@
 import {createContext,useContext,useState,useSyncExternalStore,type CSSProperties} from 'react';
 import {Menu,X} from 'lucide-react';
-import {apiFetch,tokenStorage} from '@adaptive-history/shared-types';
+import {apiFetch,tokenStorage,navigationBadgePresentation} from '@adaptive-history/shared-types';
 import paper from '../assets/figma-home/paper.png';
 import pattern from '../assets/figma-home/pattern.png';
 import motif from '../assets/figma-home/history-motif.png';
@@ -26,9 +26,11 @@ export function HistoryNavigation({role,onNavigate,activeTab}:{role:keyof typeof
  const scope:NotificationWorkspace=role==='TEACHER'?'SUBJECT_TEACHER':role;
  function badge(tab:string){
   const value=badges[scope]?.[tab];
-  if(!value?.total)return null;
-  const description=(value.task_only?`${value.tasks} nhiệm vụ chưa hoàn thành`:`${value.unread} thông báo chưa đọc`)+(badgeError?' (chưa cập nhật được)':'');
-  return <span className={`history-tab-badge ${value.tasks?'has-tasks':'has-information'}`} data-badge-tasks={value.tasks} data-badge-unread={value.unread} title={description} aria-label={description}>{value.total>99?'99+':value.total}</span>;
+  if(!value)return null;
+  const {count,label}=navigationBadgePresentation(value);
+  if(!count)return null;
+  const description=label+(badgeError?' (chưa cập nhật được)':'');
+  return <span className={`history-tab-badge ${value.tasks?'has-tasks':'has-information'}`} data-badge-tasks={value.tasks} data-badge-unread={value.unread} title={description} aria-label={description}>{count>99?'99+':count}</span>;
  }
  function go(tab:string){setOpen(false);onNavigate?.(tab);dispatchEvent(new Event('ah-work-items-changed'));}
  async function logout(){setError('');try{await apiFetch('/api/v1/auth/logout',{method:'POST'});tokenStorage.clearSession();if(onNavigate)onNavigate('logout');else location.assign('/');}catch(e){setError(e instanceof Error?e.message:'Không đăng xuất được. Hãy thử lại.');}}
