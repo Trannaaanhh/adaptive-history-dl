@@ -11,3 +11,6 @@
 .homeroom-classes tbody tr:last-child td, .homeroom-classes tbody tr:last-child th { border-bottom: 0; }
 .homeroom-classes button { min-height: 34px; padding: 6px 11px; border: 1px solid #c3423f; border-radius: 8px; background: #fffaf0; color: #a9312f; font-size: 12px; font-weight: 700; cursor: pointer; }
 .homeroom-classes button:hover, .homeroom-classes button[aria-current='true'] { background: #c3423f; color: #fff5dd; }
+
+/* Row headings use black text on the light class-list background. */
+.workflow-content .homeroom-classes tbody th[scope="row"] { color: #000; }
