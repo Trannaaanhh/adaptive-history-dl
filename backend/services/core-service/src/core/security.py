@@ -1,7 +1,8 @@
+import bcrypt
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Union, Any, List
-from uuid import UUID
-from fastapi import Depends, HTTPException, status
+from uuid import UUID, uuid4
+from fastapi import Depends, HTTPException, status, Header, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jose import jwt, JWTError
 from passlib.context import CryptContext
@@ -20,20 +21,29 @@ security_bearer = HTTPBearer(auto_error=False)
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Kiểm tra mật khẩu nhập vào khớp với mật khẩu đã băm"""
-    return pwd_context.verify(plain_password, hashed_password)
+    try:
+        return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
+    except Exception:
+        try:
+            return pwd_context.verify(plain_password, hashed_password)
+        except Exception:
+            return False
 
 def get_password_hash(password: str) -> str:
     """Băm mật khẩu sử dụng bcrypt"""
-    return pwd_context.hash(password)
+    try:
+        return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt(rounds=12)).decode("utf-8")
+    except Exception:
+        return pwd_context.hash(password)
 
-def create_access_token(subject: Union[str, Any], expires_delta: Optional[timedelta] = None) -> str:
+def create_access_token(subject: Union[str, Any], expires_delta: Optional[timedelta] = None, token_version:int=0) -> str:
     """Tạo Access Token JWT ngắn hạn"""
     if expires_delta:
         expire = datetime.now(timezone.utc) + expires_delta
     else:
         expire = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     
-    to_encode = {"exp": expire, "sub": str(subject), "type": "access"}
+    to_encode = {"exp": expire, "sub": str(subject), "type": "access", "ver":token_version,"jti":str(uuid4())}
     encoded_jwt = jwt.encode(to_encode, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
     return encoded_jwt
 
@@ -44,7 +54,7 @@ def create_refresh_token(subject: Union[str, Any], expires_delta: Optional[timed
     else:
         expire = datetime.now(timezone.utc) + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
         
-    to_encode = {"exp": expire, "sub": str(subject), "type": "refresh"}
+    to_encode = {"exp": expire, "sub": str(subject), "type": "refresh", "jti":str(uuid4())}
     encoded_jwt = jwt.encode(to_encode, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
     return encoded_jwt
 
@@ -57,6 +67,7 @@ def decode_token(token: str) -> Optional[dict]:
         return None
 
 async def get_current_user(
+    request: Request,
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(security_bearer),
     db: AsyncSession = Depends(get_db)
 ) -> User:
@@ -88,11 +99,15 @@ async def get_current_user(
 
     if not user:
         raise credentials_exception
+    if payload.get('ver',0) != user.token_version:
+        raise credentials_exception
     if not user.is_active or user.status == "LOCKED":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Tài khoản này đã bị khóa hoặc ngừng hoạt động"
         )
+    from src.services.feature_access import enforce
+    await enforce(db,user,request)
     return user
 
 def require_role(allowed_roles: Union[List[str], str, tuple]):
@@ -101,10 +116,14 @@ def require_role(allowed_roles: Union[List[str], str, tuple]):
     else:
         roles_list = list(allowed_roles)
     """RBAC Guard: Chỉ cho phép các vai trò được chỉ định."""
-    async def role_checker(current_user: User = Depends(get_current_user)) -> User:
+    async def role_checker(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db), active: Optional[str] = Header(None,alias='X-Active-Role')) -> User:
         user_role = (current_user.role or "").upper()
+        if active:
+            from src.services.workspaces import validate_workspace
+            await validate_workspace(db,current_user,active)
+            user_role='TEACHER' if active=='SUBJECT_TEACHER' else active
         allowed = [r.upper() for r in roles_list]
-        if user_role not in allowed and "ADMIN" not in allowed and user_role != "ADMIN":
+        if user_role not in allowed:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"Bạn không có quyền thực hiện thao tác này. Yêu cầu một trong các quyền: {', '.join(roles_list)}"
@@ -114,7 +133,12 @@ def require_role(allowed_roles: Union[List[str], str, tuple]):
 
 def require_permission(permission_key: str):
     """Guard kiểm tra cờ quyền chi tiết trong permissions JSON."""
-    async def permission_checker(current_user: User = Depends(get_current_user)) -> User:
+    async def permission_checker(current_user: User = Depends(get_current_user),db: AsyncSession=Depends(get_db),active: Optional[str]=Header(None,alias='X-Active-Role')) -> User:
+        if active:
+            from src.services.workspaces import validate_workspace
+            await validate_workspace(db,current_user,active)
+            expected='SUBJECT_TEACHER' if current_user.role=='TEACHER' else current_user.role
+            if active!=expected:raise HTTPException(403,'Chuyển sang không gian được cấp quyền thao tác này')
         if (current_user.role or "").upper() == "ADMIN":
             return current_user
         perms = current_user.permissions or {}

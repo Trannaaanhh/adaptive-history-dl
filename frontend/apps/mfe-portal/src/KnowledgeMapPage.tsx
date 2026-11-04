@@ -1,5 +1,6 @@
 import { useMemo, useState, useEffect, type CSSProperties } from 'react';
 import type { RemoteAppProps, HistoricalPeriod } from '@adaptive-history/shared-types';
+import {API_BASE_URL} from '@adaptive-history/shared-types';
 import PortalNavBar from './PortalNavBar';
 import StudentKnowledgeCanvas from './StudentKnowledgeCanvas';
 import { normalizeMapTopics, type MapTopic, type MapTopicInput, type MapEdgeInput } from './knowledgeGraph';
@@ -14,30 +15,17 @@ import footerPattern from '../../shell/src/assets/figma-home/footer-pattern.png'
 
 type MapProps = Pick<RemoteAppProps, 'onNavigate'>;
 
-const API_BASE_URL = (import.meta as any).env?.VITE_CORE_API_URL || 'http://localhost:8000';
 
-const fallbackResistance = [
-  { id: 'c1010101-cccc-cccc-cccc-cccccccccccc', code: 'TOPIC_FR_01', title: 'Cách mạng Tháng Tám', historical_date: '1945-08-19', mastery_score: 92, pos_x: 50, pos_y: 50, summary: 'Tổng khởi nghĩa giành chính quyền thắng lợi, lập nước VNDCCH.' },
-  { id: 'c1020202-cccc-cccc-cccc-cccccccccccc', code: 'TOPIC_FR_02', title: 'Toàn quốc kháng chiến', historical_date: '1946-12-19', mastery_score: 88, pos_x: 320, pos_y: 50, summary: 'Lời kêu gọi Toàn quốc kháng chiến: Thà hy sinh tất cả chứ nhất định không chịu mất nước.' },
-  { id: 'c1030303-cccc-cccc-cccc-cccccccccccc', code: 'TOPIC_FR_03', title: 'Việt Bắc Thu–Đông', historical_date: '1947-10-07', mastery_score: 84, pos_x: 590, pos_y: 50, summary: 'Phá sản hoàn toàn chiến lược đánh nhanh thắng nhanh của thực dân Pháp.' },
-  { id: 'c1040404-cccc-cccc-cccc-cccccccccccc', code: 'TOPIC_FR_04', title: 'Biên Giới Thu–Đông', historical_date: '1950-09-16', mastery_score: 81, pos_x: 320, pos_y: 265, summary: 'Khai thông biên giới Việt - Trung, giành quyền chủ động chiến lược.' },
-  { id: 'c1060606-cccc-cccc-cccc-cccccccccccc', code: 'TOPIC_FR_06', title: 'Kế hoạch Nava', historical_date: '1953-05-07', mastery_score: 52, pos_x: 590, pos_y: 265, summary: 'Nỗ lực tuyệt vọng của thực dân Pháp với sự viện trợ của Mỹ.' },
-  { id: 'c1050505-cccc-cccc-cccc-cccccccccccc', code: 'TOPIC_FR_05', title: 'Chiến dịch Tây Bắc', historical_date: '1952-10-14', mastery_score: 68, pos_x: 50, pos_y: 480, summary: 'Giải phóng vùng đất đai rộng lớn Tây Bắc.' },
-  { id: 'c1070707-cccc-cccc-cccc-cccccccccccc', code: 'TOPIC_FR_07', title: 'Điện Biên Phủ', historical_date: '1954-05-07', mastery_score: 72, pos_x: 320, pos_y: 480, summary: 'Lừng lẫy năm châu, chấn động địa cầu, đập tan tập đoàn cứ điểm.' },
-  { id: 'c1080808-cccc-cccc-cccc-cccccccccccc', code: 'TOPIC_FR_08', title: 'Hiệp định Genève', historical_date: '1954-07-21', mastery_score: 0, pos_x: 590, pos_y: 480, summary: 'Công nhận độc lập, chủ quyền, thống nhất và toàn vẹn lãnh thổ Việt Nam.' },
-];
-
-const fallbackEdges: MapEdgeInput[] = [[0, 1], [1, 2], [1, 3], [2, 3], [3, 4], [3, 6], [4, 6], [5, 6], [6, 7]]
-  .map(([from, to]) => ({ source: fallbackResistance[from].id, target: fallbackResistance[to].id }));
 
 export default function KnowledgeMapPage({ onNavigate }: MapProps) {
   const [period, setPeriod] = useState<'1945–1954' | '1954–1975'>('1945–1954');
   const [periodsList, setPeriodsList] = useState<HistoricalPeriod[]>([]);
-  const [nodes, setNodes] = useState<MapTopic[]>(() => normalizeMapTopics(fallbackResistance));
-  const [edges, setEdges] = useState<MapEdgeInput[]>(fallbackEdges);
+  const [nodes, setNodes] = useState<MapTopic[]>([]);
+  const [edges, setEdges] = useState<MapEdgeInput[]>([]);
   const [selectedId, setSelectedId] = useState<string>('c1070707-cccc-cccc-cccc-cccccccccccc');
   const [loading, setLoading] = useState(true);
   const [apiError, setApiError] = useState<string | null>(null);
+  const [selectedDetail, setSelectedDetail] = useState<{ id: string; event_date?: string | null; historical_date?: string | null; summary?: string | null } | null>(null);
 
   // Fetch danh sách thời kỳ từ Backend FastAPI (:8000)
   useEffect(() => {
@@ -72,15 +60,28 @@ export default function KnowledgeMapPage({ onNavigate }: MapProps) {
           period === '1945–1954' ? p.start_year === 1945 : p.start_year === 1954
         );
         const periodParam = matchedPeriod ? `?period_id=${matchedPeriod.id}` : '';
-        const res = await fetch(`${API_BASE_URL}/api/v1/topics/graph${periodParam}`);
+        
+        const token = localStorage.getItem('ah_access_token')
+          || localStorage.getItem('access_token')
+          || localStorage.getItem('adaptive-history-access-token');
+        const headers: Record<string, string> = {};
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+
+        // Tuần 6: Ưu tiên gọi graph-with-mastery để lấy điểm DKT được tính từ AI Engine
+        const graphUrl = token 
+          ? `${API_BASE_URL}/api/v1/topics/graph-with-mastery${periodParam}`
+          : `${API_BASE_URL}/api/v1/topics/graph${periodParam}`;
+        
+        let res = await fetch(graphUrl, { headers });
+        if (!res.ok && token) {
+          res = await fetch(`${API_BASE_URL}/api/v1/topics/graph${periodParam}`);
+        }
         
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data: { nodes: MapTopicInput[]; edges: MapEdgeInput[] } = await res.json();
         if (isMounted) {
           // Current API returns all periods; retain the original coordinates from the teacher.
-          const periodNodes = data.nodes.filter(node => matchedPeriod
-            ? node.period_id === matchedPeriod.id
-            : node.code.startsWith(period === '1945–1954' ? 'TOPIC_FR_' : 'TOPIC_US_'));
+          const periodNodes = data.nodes.filter(node => !matchedPeriod || node.period_id === matchedPeriod.id);
           const normalizedNodes = normalizeMapTopics(periodNodes);
           setNodes(normalizedNodes);
           setEdges(data.edges || []);
@@ -89,8 +90,8 @@ export default function KnowledgeMapPage({ onNavigate }: MapProps) {
         }
       } catch (err: any) {
         if (isMounted) {
-          setNodes(period === '1945–1954' ? normalizeMapTopics(fallbackResistance) : []);
-          setEdges(period === '1945–1954' ? fallbackEdges : []);
+          setNodes([]);
+          setEdges([]);
           setApiError(`Lưu ý: Không kết nối được Backend (${API_BASE_URL}/api/v1/topics/graph). Vui lòng kiểm tra Docker container core-service.`);
         }
       } finally {
@@ -112,9 +113,21 @@ export default function KnowledgeMapPage({ onNavigate }: MapProps) {
     };
   }, [nodes, selectedId]);
 
+  useEffect(() => {
+    let mounted = true;
+    setSelectedDetail(null);
+    if (!selected.id) return () => { mounted = false; };
+    fetch(`${API_BASE_URL}/api/v1/topics/${selected.id}`)
+      .then(response => response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`)))
+      .then(detail => { if (mounted) setSelectedDetail(detail); })
+      .catch(() => { if (mounted) setSelectedDetail(null); });
+    return () => { mounted = false; };
+  }, [selected.id]);
+
+  const selectedDate = selectedDetail?.event_date || selectedDetail?.historical_date || selected.historical_date || selected.year || 'Chưa có niên đại';
+
   const masteryLabel = (value: number | null) => {
     if (value === null) return 'Chưa đánh giá';
-    if (value === 0) return 'Khóa';
     if (value >= 80) return 'Vững';
     if (value >= 60) return 'Củng cố';
     return 'Cần ôn';
@@ -193,13 +206,12 @@ export default function KnowledgeMapPage({ onNavigate }: MapProps) {
                   <span><i className="strong" /> ≥80% · Vững</span>
                   <span><i className="review" /> 60–79% · Củng cố</span>
                   <span><i className="weak" /> &lt;60% · Cần ôn</span>
-                  <span><i className="locked" /> Chưa mở</span>
+                  <span><i className="locked" /> Chưa đánh giá</span>
                 </div>
 
                 <p className="knowledge-map-note">
-                  Đang chọn: <strong>{selected.title}</strong> ({selected.historical_date || selected.year}) · 
-                  {selected.mastery === null ? ' Chưa có dữ liệu đánh giá.' : selected.mastery === 0
-                    ? ' Cần hoàn thành các chủ đề tiên quyết để mở khóa.' 
+                  Đang chọn: <strong>{selected.title}</strong> ({selectedDate}) ·
+                  {selected.mastery === null ? ' Chưa có dữ liệu đánh giá.'
                     : ` Mức độ làm chủ ${selected.mastery}% (${masteryLabel(selected.mastery)}).`}
                 </p>
               </div>
@@ -214,7 +226,7 @@ export default function KnowledgeMapPage({ onNavigate }: MapProps) {
                 <div>
                   <h4 style={{ margin: '0 0 6px', fontSize: 18, color: '#7c1c1c' }}>{selected.title}</h4>
                   <p style={{ margin: 0, fontSize: 13, color: '#8c827a' }}>
-                    Niên đại: <strong>{selected.historical_date || selected.year}</strong>
+                    Niên đại: <strong>{selectedDate}</strong>
                   </p>
                 </div>
 
@@ -227,7 +239,7 @@ export default function KnowledgeMapPage({ onNavigate }: MapProps) {
                   lineHeight: 1.5,
                   color: '#433d36'
                 }}>
-                  {selected.summary || 'Thông tin tóm tắt về diễn biến và ý nghĩa chiến lược của sự kiện lịch sử.'}
+                  {selectedDetail?.summary || selected.summary || 'Chưa có thông tin tóm tắt cho chủ đề này.'}
                 </div>
 
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 'auto' }}>

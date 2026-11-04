@@ -1,0 +1,39 @@
+.notification-bell {position:relative;display:inline-flex;align-items:center;flex-shrink:0;margin-left:auto;text-align:left;font-size:14px;}
+.notification-bell .notification-bell__trigger {position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px;border:1px solid var(--history-red, #c3423f);border-radius:24px;background:var(--history-card, #fff9ed);color:var(--history-red-dark, #a9312f);cursor:pointer;}
+.notification-badge {position:absolute;top:-6px;right:-6px;min-width:21px;padding:2px 4px;border-radius:12px;background:var(--history-red, #c3423f);color:#fff;font-size:11px;font-weight:bold;}
+.notification-dropdown {position:absolute;right:0;top:calc(100% + 10px);z-index:100;width:380px;max-width:calc(100vw - 32px);max-height:min(620px,75vh);overflow-y:auto;padding:16px;border:1px solid var(--history-border, #cbbca3);border-radius:8px;background:var(--history-card, #fff9ed);box-shadow:0 8px 28px #302b2433;color:var(--history-ink, #302b24);line-height:1.5;}
+.notification-dropdown__heading {display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.notification-dropdown h2 {margin:0;font-size:18px;}
+.notification-dropdown button {min-height:36px;padding:6px 10px;border:1px solid var(--history-border, #cbbca3);border-radius:6px;background:transparent;color:var(--history-red-dark, #a9312f);font:inherit;cursor:pointer;}
+.notification-dropdown button:disabled {opacity:.55;cursor:wait;}
+.notification-dropdown button:focus-visible,.notification-bell__trigger:focus-visible {outline:3px solid var(--primary-gold, #a87528);outline-offset:2px;}
+.notification-dropdown ul {list-style:none;margin:12px 0;padding:0;}
+.notification-dropdown li {padding:10px 6px;border-bottom:1px solid var(--history-border, #d8cdb7);overflow-wrap:anywhere;}
+.notification-dropdown .is-unread {background:var(--history-cream, #fff0d6);border-left:3px solid var(--history-red, #c3423f);}
+.notification-dropdown .notification-item__open {display:flex;flex-direction:column;gap:4px;width:100%;border:0;border-radius:0;text-align:left;color:inherit;}
+.notification-item__open time {font-size:12px;color:var(--history-muted, #75695d);}
+.notification-dropdown .notification-item__read {margin:6px 10px;font-size:12px;}
+.notification-dot {display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--history-red, #c3423f);}
+.notification-pagination {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.history-nav:has(> .notification-bell) {position:relative;overflow:visible;}
+.history-home .history-nav:has(> .notification-bell) {padding-right:76px;}
+.history-nav > .notification-bell {position:absolute;right:16px;top:calc(50% - 22px);margin:0;}
+.history-account-toolbar:has(.notification-bell) {z-index:10;}
+.history-account-toolbar > div:last-child {display:flex;align-items:center;gap:8px;}
+@media(min-width:901px){.history-home .history-nav:has(> .notification-bell) > .history-nav__items {grid-template-columns:repeat(6,minmax(0,218px));}}
+@media(max-width:900px){.history-nav > .notification-bell {position:absolute;right:12px;top:10px;margin:0;}.history-account-toolbar:has(.notification-bell) {flex-wrap:wrap;}.notification-dropdown {width:340px;}}
+@media(max-width:480px){.notification-dropdown {position:fixed;top:72px;right:12px;left:auto;max-height:calc(100dvh - 96px);width:calc(100vw - 24px);max-width:none;}}
+
+.notification-history article {padding:18px;border-bottom:1px solid var(--history-border);}
+.notification-history .is-unread {border-left:3px solid var(--history-red);background:var(--history-card);}
+.notification-history__body {white-space:pre-wrap;overflow-wrap:anywhere;}
+.notification-history time {color:var(--history-muted);}
+.notification-statuses {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0;font-size:12px;}
+.notification-task-status {display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid;border-radius:999px;font-size:12px;font-weight:700;line-height:1.4;}
+.notification-task-status.is-pending {background:#fff0c2;border-color:#d5a44a;color:#80500d;}
+.notification-task-status.is-complete {background:#eaf4e9;border-color:#a9caae;color:#27603d;}
+.notification-read-state {font-size:12px;color:var(--history-muted,#75695d);}
+.notification-dropdown .has-pending-task,.notification-history .has-pending-task {border-left:3px solid #b56b15;background:#fff5df;}
+.notification-task-action {margin-top:5px;font-size:13px;font-weight:700;color:#80500d;}
+.notification-reading-help {margin:8px 0 12px;font-size:12px;color:var(--history-muted,#75695d);}
+.notification-badge.is-pending-only {background:#f8d68d;color:#80500d;border:1px solid #b56b15;}

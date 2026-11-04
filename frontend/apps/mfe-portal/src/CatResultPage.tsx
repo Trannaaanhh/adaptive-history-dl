@@ -1,6 +1,8 @@
+import {HistoryMasthead,HistoryNavigation,HistoryFooter,historySurface} from '../../shell/src/components/HistoryChrome';
 ﻿import { useEffect, useState, type CSSProperties } from 'react';
 import { api, type CATResult, type RemoteAppProps } from '@adaptive-history/shared-types';
 import PortalNavBar from './PortalNavBar';
+import LiveRecommendation from './LiveRecommendation';
 import { lastCatId, navigateCat, stopLabels } from './catSession';
 import './css/CatResultPage.css';
 
@@ -45,22 +47,13 @@ export default function CatResultPage({ onNavigate }: ResultProps) {
     return option ? `${option.option_key}. ${option.content}` : 'Không có phương án';
   };
 
-  return <div className="result-page" style={{
+  return <div className="history-home result-page" style={{...historySurface,
     '--result-paper': `url(${paper})`, '--result-footer': `url(${footerPattern})`
   } as CSSProperties}>
-    <header className="result-masthead">
-      <img className="result-masthead__statue" src={monument} alt="" />
-      <img className="result-masthead__motif" src={historyMotif} alt="" />
-      <img className="result-masthead__drum" src={drum} alt="" />
-      <div className="result-masthead__inner">
-        <p>CỔNG HỌC TẬP THÍCH ỨNG • LỊCH SỬ VIỆT NAM</p>
-        <h1>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h1>
-        <span>Hiểu quá khứ • Kết nối tri thức • Vững bước tương lai</span>
-      </div>
-    </header>
-    <PortalNavBar activeTab="cat" onNavigate={go} />
+    <HistoryMasthead/>
+    <HistoryNavigation role="STUDENT" activeTab="cat" onNavigate={go}/>
     <main className="result-content">
-      <div className="result-heading"><h2>Kết quả kiểm tra thích ứng</h2><p>Kết quả được tính từ toàn bộ câu trả lời trong phiên CAT.</p></div>
+      <div className="result-heading"><h2>Kết quả kiểm tra kiến thức</h2><p>Kết quả được tính từ toàn bộ câu trả lời trong phiên CAT.</p></div>
       {loading && <p role="status">Đang tải kết quả…</p>}
       {error && <div role="alert" className="cat-result-message">
         <p>{error}</p>
@@ -69,9 +62,11 @@ export default function CatResultPage({ onNavigate }: ResultProps) {
       </div>}
       {empty && <div className="cat-result-message"><p>Bạn chưa có kết quả CAT.</p><button className="result-button" onClick={() => go('cat')}>Làm bài kiểm tra</button></div>}
       {!loading && !error && result && session && <>
+        <LiveRecommendation sessionId={session.session_id} onNavigate={onNavigate} autoOpen/>
         <section className="result-panel">
           <h3 className="result-panel__title">Tổng quan phiên kiểm tra</h3>
           <div className="result-panel__body">
+            <div className="result-stats"><div className="result-stat"><span>Số câu đã làm</span><b>{session.total_questions_answered}</b></div><div className="result-stat"><span>Số câu đúng</span><b>{result.correct_count}/{session.total_questions_answered}</b></div><div className="result-stat"><span>Thời gian trả lời</span><b>{result.total_response_time_seconds} giây</b></div></div><p>Mở Tiến độ để xem mức độ nắm bài theo chủ đề sau khi cập nhật xong. Kết quả này là đánh giá thử nghiệm.</p><details><summary>Chi tiết cách đánh giá</summary>
             <div className="result-stats">
               <div className="result-stat"><span>Năng lực ước lượng θ</span><b data-testid="cat-theta">{session.current_theta?.toFixed(3) ?? '—'}</b></div>
               <div className="result-stat"><span>Độ bất định posterior SD</span><b data-testid="cat-posterior-sd">{session.posterior_sd?.toFixed(3) ?? '—'}</b></div>
@@ -83,7 +78,7 @@ export default function CatResultPage({ onNavigate }: ResultProps) {
             <p>Tổng thời gian trả lời: {result.total_response_time_seconds} giây · Kết thúc {result.completed_at ? new Date(result.completed_at).toLocaleString('vi-VN') : '—'}.</p>
             <p className="cat-result-note">θ là năng lực trên thang IRT, không phải phần trăm thành thạo.
               {result.items.some(item => item.irt_parameters.status === 'ASSUMED') && ' Phiên có sử dụng tham số câu hỏi giả định; cần dữ liệu thực tế để hiệu chỉnh.'}</p>
-            <div className="result-actions">
+            </details><div className="result-actions">
               <button className="result-button result-button--solid" onClick={() => go('cat')}>Quay lại bài kiểm tra</button>
               <button className="result-button" onClick={() => go('map')}>Bản đồ tri thức</button>
             </div>
@@ -104,6 +99,6 @@ export default function CatResultPage({ onNavigate }: ResultProps) {
         </section>
       </>}
     </main>
-    <footer className="result-footer"><div><h2>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h2><p>Hệ thống Học tập Thích ứng Lịch sử Việt Nam</p></div></footer>
+    <HistoryFooter/>
   </div>;
 }

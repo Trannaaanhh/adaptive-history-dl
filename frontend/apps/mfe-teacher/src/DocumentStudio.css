@@ -1,0 +1,13 @@
+.document-studio .studio-toolbar {display:flex;justify-content:flex-end;margin:0 0 var(--history-space-4);}
+.document-studio .studio-toolbar button {margin:0;background:transparent;color:#a9312f;}
+.document-studio>.school-steps {gap:8px;margin:16px 0 26px;}
+.document-studio>.school-steps button {margin:0;padding:9px 16px;background:#fffaf0;color:#8d2d28;border-color:#d5c8b2;border-radius:8px;}
+.document-studio>.school-steps button[aria-current=step] {background:#c3423f;color:#fff1d6;border-color:#c3423f;box-shadow:none;}
+.document-studio .studio-tools {display:grid;gap:12px;margin-top:30px;}
+.document-studio .studio-tools>details {min-width:0;padding:0 18px;border:1px solid #d5c8b2;border-radius:10px;background:#fffaf080;}
+.document-studio .studio-tools>details>summary {padding:16px 0;font-size:16px;font-weight:600;cursor:pointer;}
+.document-studio .studio-tools>details[open] {padding-bottom:18px;}
+.document-studio .studio-tools summary::marker {color:#a9312f;}
+.document-studio .visual-pagination {display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:14px;}
+.document-studio .studio-tools>details:focus-within {border-color:#b79351;}
+@media(max-width:700px){.document-studio .studio-toolbar{justify-content:flex-start;margin:4px 0 14px;}.document-studio>.school-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}.document-studio>.school-steps button{font-size:12px;padding:9px 6px;}.document-studio .studio-tools>details{padding-inline:12px;}}

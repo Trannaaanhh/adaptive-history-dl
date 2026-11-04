@@ -15,8 +15,5 @@
     "dev:portal": "npm run dev -w @adaptive-history/mfe-portal",
     "dev:teacher": "npm run dev -w @adaptive-history/mfe-teacher",
     "dev:admin": "npm run dev -w @adaptive-history/mfe-admin"
-  },
-  "devDependencies": {
-    "@playwright/test": "1.51.1"
   }
 }

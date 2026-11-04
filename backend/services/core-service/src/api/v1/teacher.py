@@ -1,3 +1,4 @@
+from src.services.school import teaching_class_ids,owned_class
 from typing import List, Optional
 from uuid import UUID
 from datetime import datetime, timezone
@@ -17,6 +18,7 @@ from src.models.entities import (
 router = APIRouter(prefix="/teacher", tags=["Teacher Class Management & Analytics"])
 
 class AssignmentInput(BaseModel):
+    classroom_id: UUID
     title: str
     description: Optional[str] = None
     due_date: Optional[str] = None
@@ -24,23 +26,33 @@ class AssignmentInput(BaseModel):
 
 @router.get("/overview")
 async def get_teacher_overview(
+    class_id: Optional[UUID] = None,
+    current_teacher: User = Depends(require_role(["TEACHER", "ADMIN"])),
     db: AsyncSession = Depends(get_db)
 ):
-    """Lấy ma trận Heatmap độ thuần thục của học sinh trong lớp từ CSDL."""
-    # Lấy danh sách học sinh
-    students_res = await db.execute(
-        select(User).where(User.role == "STUDENT").order_by(User.full_name)
-    )
+    """Owned classroom heatmap; null means no assessment, never zero."""
+    classrooms = (await db.execute(select(Classroom).where(
+        Classroom.id.in_(teaching_class_ids(current_teacher.id))
+    ).order_by(Classroom.name, Classroom.id))).scalars().all()
+    if class_id is not None and class_id not in {room.id for room in classrooms}:
+        raise HTTPException(404, 'Không tìm thấy lớp học của bạn')
+    selected = next((room for room in classrooms if room.id == class_id), classrooms[0] if classrooms else None)
+    students_res = await db.execute(select(User).join(
+        ClassroomStudent, ClassroomStudent.student_id == User.id
+    ).where(ClassroomStudent.classroom_id == (selected.id if selected else None),
+            ClassroomStudent.is_active.is_(True), User.role == "STUDENT")
+        .distinct().order_by(User.full_name))
     students = students_res.scalars().all()
 
-    # Lấy 5 chủ đề cốt lõi
     topic_res = await db.execute(
-        select(HistoricalTopic).order_by(HistoricalTopic.pos_y).limit(5)
+        select(HistoricalTopic).order_by(HistoricalTopic.code)
     )
     topics = topic_res.scalars().all()
 
     # Lấy mastery scores
-    mastery_res = await db.execute(select(StudentTopicMastery))
+    mastery_res = await db.execute(select(StudentTopicMastery).where(
+        StudentTopicMastery.student_id.in_([student.id for student in students])
+    ))
     all_mastery = mastery_res.scalars().all()
     mastery_map = {(m.student_id, m.topic_id): m for m in all_mastery}
 
@@ -51,42 +63,39 @@ async def get_teacher_overview(
         scores = []
         for t in topics:
             m = mastery_map.get((s.id, t.id))
-            score_pct = int(round(m.mastery_score * 100)) if m else 70 # Mặc định tương đối nếu chưa đánh giá
+            score_pct = int(round(m.mastery_score * 100)) if m else None
             scores.append(score_pct)
 
         row = {
             "id": str(s.id),
             "name": s.full_name,
-            "august": scores[0] if len(scores) > 0 else 75,
-            "border": scores[1] if len(scores) > 1 else 70,
-            "northwest": scores[2] if len(scores) > 2 else 65,
-            "nava": scores[3] if len(scores) > 3 else 50,
-            "dienBien": scores[4] if len(scores) > 4 else 60,
+            "topic_scores": {str(t.id): score for t, score in zip(topics, scores)},
         }
         heatmap.append(row)
 
-        avg_score = sum(scores) / max(len(scores), 1)
-        if avg_score < 60:
+        measured = [score for score in scores if score is not None]
+        if not measured:
+            continue
+        avg_score = sum(measured) / len(measured)
+        gaps = [t.title for t, score in zip(topics, scores) if score is not None and score < 60]
+        reviews = [t.title for t, score in zip(topics, scores) if score is not None and 60 <= score < 80]
+        if gaps or reviews:
             support_students.append({
                 "id": str(s.id),
                 "name": s.full_name,
-                "score": f"{int(avg_score)}% • Đỏ",
-                "tier": "red",
-                "diagnosis": "Cần củng cố kiến thức chiến thuật và bối cảnh",
-                "recommendation": "Giao gói ôn 3 phút + làm lại bài test CAT"
-            })
-        elif avg_score < 75:
-            support_students.append({
-                "id": str(s.id),
-                "name": s.full_name,
-                "score": f"{int(avg_score)}% • Vàng",
-                "tier": "yellow",
-                "diagnosis": "Nắm vững sự kiện chính nhưng còn nhầm mốc thời gian",
-                "recommendation": "Luyện tập sơ đồ tiến trình sự kiện"
+                "score": f"{avg_score:.0f}%",
+                "tier": "red" if gaps else "yellow",
+                "diagnosis": f'{len(gaps)} chủ đề dưới 60%; {len(reviews)} chủ đề cần củng cố.',
+                "recommendation": 'Ôn: ' + '; '.join((gaps + reviews)[:3]),
+                "gap_topics": gaps,
+                "review_topics": reviews,
             })
 
     return {
-        "class_name": "Lớp 12A1 • THPT Chuyên",
+        "class_id": str(selected.id) if selected else None,
+        "class_name": selected.name if selected else None,
+        "classes": [{"id": str(room.id), "name": room.name} for room in classrooms],
+        "experimental": True,
         "total_students": len(students),
         "topics": [{"id": str(t.id), "title": t.title} for t in topics],
         "heatmap": heatmap,
@@ -94,10 +103,11 @@ async def get_teacher_overview(
     }
 
 @router.get("/assignments")
-async def list_assignments(db: AsyncSession = Depends(get_db)):
+async def list_assignments(current_teacher: User = Depends(require_role(["TEACHER", "ADMIN"])), db: AsyncSession = Depends(get_db)):
     """Lấy danh sách các bài tập đã giao từ CSDL."""
     res = await db.execute(
-        select(LearningAssignment).order_by(LearningAssignment.created_at.desc())
+        select(LearningAssignment).where(LearningAssignment.classroom_id.in_(teaching_class_ids(current_teacher.id)))
+        .order_by(LearningAssignment.created_at.desc())
     )
     assignments = res.scalars().all()
     return [
@@ -105,6 +115,8 @@ async def list_assignments(db: AsyncSession = Depends(get_db)):
             "id": str(a.id),
             "title": a.title,
             "description": a.description,
+            "classroom_id": str(a.classroom_id),
+            "due_date": a.due_date.isoformat() if a.due_date else None,
             "target_type": a.target_type,
             "status": a.status,
             "created_at": a.created_at.isoformat() if a.created_at else None
@@ -118,28 +130,33 @@ async def create_assignment(
     current_teacher: User = Depends(require_role(["TEACHER", "ADMIN"])),
     db: AsyncSession = Depends(get_db)
 ):
-    # Tìm lớp học đầu tiên của giáo viên hoặc lớp mẫu
-    class_res = await db.execute(select(Classroom).limit(1))
-    first_class = class_res.scalars().first()
-    if not first_class:
-        first_class = Classroom(
-            name="Lớp 12A1 - Lịch sử",
-            grade=12,
-            school_year="2025-2026",
-            class_code="12A1-LS",
-            teacher_id=current_teacher.id
-        )
-        db.add(first_class)
-        await db.flush()
+    classroom = await db.get(Classroom, payload.classroom_id)
+    await owned_class(db,current_teacher,payload.classroom_id)
+    if payload.target_type != 'ALL':
+        raise HTTPException(422, 'Chỉ hỗ trợ giao cho toàn bộ lớp ở phiên bản hiện tại')
+    if not payload.title.strip():
+        raise HTTPException(422, 'Tiêu đề bài tập không được trống')
+    try:
+        due_date = datetime.fromisoformat(payload.due_date.replace('Z', '+00:00')) if payload.due_date else None
+    except ValueError as exc:
+        raise HTTPException(422, 'Hạn nộp không hợp lệ') from exc
 
     assign = LearningAssignment(
         teacher_id=current_teacher.id,
-        classroom_id=first_class.id,
+        classroom_id=classroom.id,
         title=payload.title,
         description=payload.description,
-        target_type=payload.target_type
+        target_type=payload.target_type,
+        due_date=due_date,
     )
     db.add(assign)
+    await db.flush()
+    students = (await db.execute(select(ClassroomStudent.student_id).where(
+        ClassroomStudent.classroom_id == classroom.id, ClassroomStudent.is_active.is_(True)))).scalars().all()
+    for student_id in students:
+        db.add(AssignmentTarget(assignment_id=assign.id, student_id=student_id, status='PENDING'))
+    from src.services.notifications import assignment_created
+    await assignment_created(db,assign,students)
     await db.commit()
     await db.refresh(assign)
     return {"success": True, "id": str(assign.id), "message": "Giao bài tập thành công"}

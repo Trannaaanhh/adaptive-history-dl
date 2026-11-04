@@ -1,6 +1,9 @@
-export type UserRole = 'STUDENT' | 'TEACHER' | 'ADMIN';
+export type UserRole = 'STUDENT' | 'TEACHER' | 'ADMIN' | 'PARENT';
+export * from './school';
+export * from './notifications';
 
 export interface RemoteAppProps {
+  workspace?: 'STUDENT'|'SUBJECT_TEACHER'|'HOMEROOM_TEACHER'|'HEAD_OF_DEPARTMENT'|'PARENT'|'ADMIN';
   role: UserRole;
   activeTab: string;
   onNavigate?: (tab: string) => void;
@@ -129,7 +132,7 @@ export interface CATQuestion {
   options: QuestionOption[];
 }
 
-export type TopicLearningStatus = 'mastered' | 'review' | 'reinforce' | 'locked';
+export type TopicLearningStatus = 'mastered' | 'review' | 'reinforce' | 'locked' | 'unassessed';
 
 export interface TopicLearningProgress {
   student_id: string;

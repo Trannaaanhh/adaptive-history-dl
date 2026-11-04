@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
+import { useEffect,useMemo,useRef,useState } from 'react';
 import {
   ReactFlow, Background, Controls, Handle, Position, MarkerType, useNodesState,
-  type Node, type NodeProps,
+  type Node, type NodeProps,type ReactFlowInstance,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { normalizeMapEdges, type MapEdgeInput, type MapTopic } from './knowledgeGraph';
@@ -10,14 +10,15 @@ type TopicFlowNode = Node<{ topic: MapTopic; active: boolean }, 'topic'>;
 
 function TopicCard({ data }: NodeProps<TopicFlowNode>) {
   const { topic, active } = data;
-  const status = topic.mastery == null || topic.mastery === 0 ? 'locked'
+  const status = topic.learning_state === 'LOCKED' ? 'locked' : topic.mastery == null ? 'unassessed'
     : topic.mastery >= 80 ? 'mastered' : topic.mastery >= 60 ? 'review' : 'reinforce';
   return (
     <div className={`knowledge-flow-node knowledge-flow-node--${status}${active ? ' selected' : ''}`}>
       <Handle type="target" position={Position.Top} isConnectable={false} />
       <strong className="knowledge-flow-node__title">{topic.title}</strong>
       <span className="knowledge-flow-node__year">{topic.year}</span>
-      <b className="knowledge-flow-node__completion">{topic.mastery == null ? 'Chưa đánh giá' : topic.mastery === 0 ? 'Khóa' : `${topic.mastery}%`}</b>
+      <b className="knowledge-flow-node__completion">{topic.mastery == null ? 'Chưa đánh giá' : `${topic.mastery}%`}</b>
+      {topic.learning_state==='LOCKED'&&<small>Bị khóa: cần hoàn thành tiên quyết</small>}
       <Handle type="source" position={Position.Bottom} isConnectable={false} />
     </div>
   );
@@ -32,6 +33,15 @@ export default function StudentKnowledgeCanvas({ topics, relations, selectedId, 
   selectedId: string;
   onSelect: (id: string) => void;
 }) {
+  const container=useRef<HTMLDivElement>(null);
+  const [flow,setFlow]=useState<ReactFlowInstance<TopicFlowNode>|null>(null);
+  useEffect(()=>{
+    if(!container.current||!flow)return;
+    let timer:ReturnType<typeof setTimeout>;
+    const observer=new ResizeObserver(()=>{clearTimeout(timer);timer=setTimeout(()=>{void flow.fitView({padding:.18,duration:0});},80);});
+    observer.observe(container.current);
+    return()=>{observer.disconnect();clearTimeout(timer);};
+  },[flow]);
   const [nodes, , onNodesChange] = useNodesState<TopicFlowNode>(topics.map(topic => ({
     id: topic.id,
     type: 'topic',
@@ -51,9 +61,10 @@ export default function StudentKnowledgeCanvas({ topics, relations, selectedId, 
   })), [relations, topics]);
 
   return (
-    <div className="knowledge-map-canvas" aria-label="Bản đồ tri thức tương tác">
+    <div ref={container} className="knowledge-map-canvas" aria-label="Bản đồ tri thức tương tác">
       <ReactFlow
         nodes={displayedNodes}
+        onInit={setFlow}
         edges={edges}
         nodeTypes={nodeTypes}
         onNodesChange={onNodesChange}

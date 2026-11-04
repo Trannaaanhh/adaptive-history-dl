@@ -1,0 +1,55 @@
+name: adaptive-history-hybrid
+services:
+  ai-engine:
+    build: ../backend/services/ai-engine
+    restart: unless-stopped
+    env_file: ./.env.hybrid.local
+    environment:
+      AI_REQUIRE_INTERNAL_TOKEN: "true"
+      STUDIO_INTERNAL_TOKEN: ${STUDIO_INTERNAL_TOKEN:?Set the same internal token as Render}
+      KT_WEIGHTS_PATH: /app/weights/best_model.pt
+      VISUAL_MODEL_DIR: /app/weights/visual
+    ports: ["127.0.0.1:8011:8001"]
+    volumes:
+      - ../backend/services/ai-engine/weights:/app/weights:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/ready', timeout=4)"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+  celery-worker:
+    build:
+      context: ..
+      dockerfile: backend/services/core-service/Dockerfile
+      target: worker
+    image: adaptive-history-hybrid-worker
+    restart: unless-stopped
+    env_file: ./.env.hybrid.local
+    environment:
+      AI_ENGINE_URL: http://ai-engine:8001
+      ENVIRONMENT: production
+      DEV_ALLOW_DEFAULT_OTP: "false"
+      SQL_ECHO: "false"
+    command: ["celery", "-A", "src.workers.celery_app", "worker", "--loglevel=info", "--concurrency=2"]
+    volumes: ["hybrid_encodings:/workspace/backend/services/core-service/data/encoding"]
+    depends_on:
+      ai-engine: {condition: service_healthy}
+  celery-beat:
+    build:
+      context: ..
+      dockerfile: backend/services/core-service/Dockerfile
+      target: worker
+    image: adaptive-history-hybrid-worker
+    restart: unless-stopped
+    env_file: ./.env.hybrid.local
+    environment:
+      AI_ENGINE_URL: http://ai-engine:8001
+      ENVIRONMENT: production
+      DEV_ALLOW_DEFAULT_OTP: "false"
+      SQL_ECHO: "false"
+    command: ["celery", "-A", "src.workers.celery_app", "beat", "--loglevel=info", "--schedule=/tmp/celerybeat-schedule"]
+    depends_on:
+      ai-engine: {condition: service_healthy}
+volumes:
+  hybrid_encodings:

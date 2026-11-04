@@ -9,11 +9,21 @@ x-backend-env: &backend-env
   CELERY_BROKER_URL: redis://redis:6379/1
   CELERY_RESULT_BACKEND: redis://redis:6379/2
   AI_ENGINE_URL: http://ai-engine:8001
+  VISUAL_ASSET_DIR: /workspace/visual-assets
+  STUDIO_INTERNAL_TOKEN: ${STUDIO_INTERNAL_TOKEN:-}
   JWT_SECRET_KEY: ${JWT_SECRET_KEY:-local-week3-demo-change-before-deployment}
   BREVO_API_KEY: ${BREVO_API_KEY:-}
-  BREVO_SENDER_EMAIL: ${BREVO_SENDER_EMAIL:-support@adaptivehistory.edu.vn}
+  SMS_PROVIDER: ${SMS_PROVIDER:-auto}
+  BREVO_SMS_SENDER: ${BREVO_SMS_SENDER:-}
+  SMS_GATEWAY_URL: ${SMS_GATEWAY_URL:-}
+  SMS_GATEWAY_TOKEN: ${SMS_GATEWAY_TOKEN:-}
+  BREVO_SENDER_EMAIL: ${BREVO_SENDER_EMAIL:-}
   BREVO_SENDER_NAME: ${BREVO_SENDER_NAME:-Adaptive History LMS - Vietnam}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  GEMINI_MODEL: ${GEMINI_MODEL:-}
+  GEMINI_LIVE_MODEL: ${GEMINI_LIVE_MODEL:-}
   ENVIRONMENT: development
+  DEV_ALLOW_DEFAULT_OTP: ${DEV_ALLOW_DEFAULT_OTP:-false}
 x-frontend-build: &frontend-build
   context: .
   dockerfile: frontend/apps/shell/Dockerfile
@@ -37,7 +47,7 @@ services:
     ports: ["127.0.0.1:${POSTGRES_EXTERNAL_PORT:-5433}:5432"]
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./backend/data/init-scripts:/docker-entrypoint-initdb.d:ro
+      - ./backend/data/init-scripts/01_init_database.sql:/docker-entrypoint-initdb.d/01_init_database.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-adaptive_admin} -d ${POSTGRES_DB:-adaptive_history_db}"]
       interval: 5s
@@ -61,6 +71,11 @@ services:
     restart: unless-stopped
     environment: *backend-env
     ports: ["127.0.0.1:8000:8000"]
+    volumes:
+      - ./backend/services/core-service/src:/workspace/backend/services/core-service/src
+      - ./backend/services/core-service/alembic:/workspace/backend/services/core-service/alembic
+      - ./.env:/workspace/.env:ro
+      - visual_assets:/workspace/visual-assets
     depends_on:
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}
@@ -73,19 +88,34 @@ services:
   ai-engine:
     build: ./backend/services/ai-engine
     restart: unless-stopped
+    environment:
+      KT_WEIGHTS_PATH: ${KT_WEIGHTS_PATH:-/app/weights/best_model.pt}
+      VISUAL_MODEL_DIR: /app/weights/visual
+      STUDIO_INTERNAL_TOKEN: ${STUDIO_INTERNAL_TOKEN:-}
+      QUIZ_GENERATOR_URL: ${QUIZ_GENERATOR_URL:-}
+      QUIZ_GENERATOR_API_KEY: ${QUIZ_GENERATOR_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      VISUAL_GEMINI_ENABLED: ${VISUAL_GEMINI_ENABLED:-false}
     ports: ["127.0.0.1:8001:8001"]
+    volumes:
+      - ./backend/services/ai-engine/src:/app/src
+      - ./.env:/app/.env:ro
+      - ./backend/services/ai-engine/weights/visual:/app/weights/visual:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/ready', timeout=4)"]
       interval: 10s
       timeout: 5s
       retries: 10
   celery-worker:
-    image: adaptive-history-core:week3
+    image: adaptive-history-worker:module5
     build:
       context: .
       dockerfile: backend/services/core-service/Dockerfile
+      target: worker
     restart: unless-stopped
     environment: *backend-env
+    volumes: ['interaction_encodings:/workspace/backend/services/core-service/data/encoding']
     command: ["celery", "-A", "src.workers.celery_app", "worker", "--loglevel=info", "--concurrency=2"]
     depends_on:
       core-service: {condition: service_healthy}
@@ -95,6 +125,24 @@ services:
       interval: 20s
       timeout: 8s
       retries: 10
+  celery-beat:
+    image: adaptive-history-worker:module5
+    build:
+      context: .
+      dockerfile: backend/services/core-service/Dockerfile
+      target: worker
+    restart: unless-stopped
+    environment: *backend-env
+    command: ['celery', '-A', 'src.workers.celery_app', 'beat', '--loglevel=info', '--schedule=/tmp/celerybeat-schedule']
+    healthcheck:
+      test: ['CMD', 'python', '-c', "from pathlib import Path; assert b'beat' in Path('/proc/1/cmdline').read_bytes(); assert list(Path('/tmp').glob('celerybeat-schedule*'))"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    depends_on:
+      core-service: {condition: service_healthy}
+      redis: {condition: service_healthy}
   frontend-shell:
     <<: *web
     build:
@@ -128,3 +176,5 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  interaction_encodings:
+  visual_assets:

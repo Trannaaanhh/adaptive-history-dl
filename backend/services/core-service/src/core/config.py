@@ -1,4 +1,12 @@
 import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+_env_file = Path(__file__).resolve().parents[5] / '.env'
+if _env_file.exists():
+    load_dotenv(_env_file)
+else:
+    load_dotenv()
 from pydantic_settings import BaseSettings
 from pydantic import Field
 from typing import List
@@ -31,10 +39,16 @@ class Settings(BaseSettings):
         database_url('postgresql+psycopg2')
     )
     
+    DB_POOL_SIZE: int = Field(default=5, ge=1, le=10)
+    DB_MAX_OVERFLOW: int = Field(default=0, ge=0, le=5)
+    DB_POOL_TIMEOUT: float = Field(default=20, gt=0, le=60)
+
     # Redis & Celery
     REDIS_URL: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
     CELERY_BROKER_URL: str = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/1")
     CELERY_RESULT_BACKEND: str = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:6379/2")
+    ENCODING_OUTPUT_DIR: str = 'data/encoding'
+    ENCODING_SEQUENCE_LENGTH: int = Field(default=200, ge=2, le=4096)
     
     # JWT Security
     JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY", "ptit_adaptive_history_super_secret_jwt_key_2026")
@@ -44,15 +58,20 @@ class Settings(BaseSettings):
     
     # AI Engine URL
     AI_ENGINE_URL: str = os.getenv("AI_ENGINE_URL", "http://localhost:8001")
+    STUDIO_INTERNAL_TOKEN: str = os.getenv("STUDIO_INTERNAL_TOKEN", "")
     CAT_AI_TIMEOUT_SECONDS: float = Field(default=5.0, gt=0, le=30)
     CAT_AI_RETRIES: int = Field(default=1, ge=0, le=2)
+
     
     # Brevo Transactional Email
     BREVO_API_KEY: str = os.getenv("BREVO_API_KEY", "")
-    BREVO_SENDER_EMAIL: str = os.getenv("BREVO_SENDER_EMAIL", "support@adaptivehistory.edu.vn")
+    BREVO_SENDER_EMAIL: str = os.getenv("BREVO_SENDER_EMAIL", "")
     BREVO_SENDER_NAME: str = os.getenv("BREVO_SENDER_NAME", "Adaptive History LMS - Vietnam")
+    # auto preserves an explicitly configured legacy SMS gateway; otherwise Brevo.
+    SMS_PROVIDER: str = 'auto'
+    BREVO_SMS_SENDER: str = ''
     EMAIL_VERIFICATION_EXPIRY_MINUTES: int = 15
-    DEV_ALLOW_DEFAULT_OTP: bool = os.getenv("DEV_ALLOW_DEFAULT_OTP", "true").lower() == "true"
+    DEV_ALLOW_DEFAULT_OTP: bool = os.getenv("DEV_ALLOW_DEFAULT_OTP", "false").lower() == "true"
     
     # CORS
     BACKEND_CORS_ORIGINS: List[str] = [

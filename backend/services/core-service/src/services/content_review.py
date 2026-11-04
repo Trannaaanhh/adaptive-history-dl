@@ -1,0 +1,64 @@
+"""Shared eligibility, locking and audit for individual and bulk publication."""
+from urllib.parse import urlparse
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+from src.models.workflows import TeachingDocument,QuestionProvenance,ContentReview
+from src.models.question import Question
+from src.services.publication import cancel_withdrawn_battles
+def source_valid(url):
+    p=urlparse(url or '');return p.scheme in ('http','https') and bool(p.netloc)
+def document_reason(doc):
+    if doc.status=='PUBLISHED':return 'Đã xuất bản'
+    if doc.status!='PENDING':return 'Giáo viên chưa gửi duyệt'
+    if not source_valid(doc.source_url) or len((doc.usage_rights or '').strip())<5:return 'Cần URL nguồn và quyền sử dụng hợp lệ'
+    return None
+def question_reason(q,document=None,has_document=False):
+    if q.review_status=='APPROVED':return 'Đã duyệt'
+    if len((q.explanation or '').strip())<10:return 'Thiếu lời giải đầy đủ'
+    if len(q.options)!=4 or sum(bool(o.is_correct) for o in q.options)!=1 or any(not o.content.strip() for o in q.options):return 'Cần bốn phương án và đúng một đáp án'
+    if not q.source_reference:return 'Thiếu nguồn kiểm chứng'
+    if has_document:
+        if not document or document.status!='PUBLISHED' or not source_valid(document.source_url) or len((document.usage_rights or '').strip())<5:return 'Cần duyệt tài liệu nguồn trước'
+    elif not source_valid(q.source_reference):return 'Cần URL nguồn có thể truy xuất'
+    return None
+async def decide_document(db,id,user,decision,note):
+    doc=await db.scalar(select(TeachingDocument).where(TeachingDocument.id==id).with_for_update().execution_options(populate_existing=True))
+    if not doc:raise HTTPException(404,'Không tìm thấy tài liệu')
+    if doc.status==decision:return doc,True
+    if doc.status not in ('PENDING','PUBLISHED'):raise HTTPException(409,'Giáo viên chưa gửi duyệt')
+    if decision=='PUBLISHED' and document_reason(doc):raise HTTPException(422,document_reason(doc))
+    doc.status=decision;doc.review_note=note
+    linked=(await db.execute(select(Question).options(selectinload(Question.options)).join(QuestionProvenance,QuestionProvenance.question_id==Question.id).where(QuestionProvenance.document_id==id).order_by(Question.id).with_for_update())).scalars().all()
+    for q in linked:
+        if decision=='PUBLISHED' and q.review_status=='TEACHER_APPROVED' and question_reason(q,doc,True) is None:
+            q.review_status='APPROVED';q.is_active=True
+            db.add(ContentReview(entity_type='QUESTION',entity_id=q.id,reviewer_id=user.id,decision='APPROVED',note=note))
+        elif decision=='REJECTED':
+            if q.review_status=='APPROVED':q.review_status='TEACHER_APPROVED'
+            q.is_active=False
+    if decision=='REJECTED':await cancel_withdrawn_battles(db,[q.id for q in linked])
+    review=ContentReview(entity_type='DOCUMENT',entity_id=id,reviewer_id=user.id,decision=decision,note=note)
+    db.add(review);await db.flush()
+    from src.services.notifications import notify
+    from src.models.user import User
+    owner=await db.get(User,doc.owner_id)
+    await notify(db,[doc.owner_id],event_key=f'document-reviewed:{review.id}',kind='DOCUMENT_REVIEWED',
+        title='Đã có kết quả duyệt học liệu',body=f'{doc.title} · '+('Đã xuất bản' if decision=='PUBLISHED' else 'Không được chấp nhận / đã thu hồi'),
+        entity_type='document',entity_id=id,workspace='ADMIN' if owner.role=='ADMIN' else 'SUBJECT_TEACHER')
+    if decision=='PUBLISHED':
+        from src.services.notification_events import document_published
+        await document_published(db,doc,review.id)
+    return doc,False
+async def decide_question(db,id,user,approved,note):
+    provenance=await db.get(QuestionProvenance,id);doc=None
+    if provenance and provenance.document_id:doc=await db.scalar(select(TeachingDocument).where(TeachingDocument.id==provenance.document_id).with_for_update().execution_options(populate_existing=True))
+    q=await db.scalar(select(Question).options(selectinload(Question.options)).where(Question.id==id).with_for_update().execution_options(populate_existing=True))
+    if not q:raise HTTPException(404,'Không tìm thấy câu hỏi')
+    state='APPROVED' if approved else 'REJECTED'
+    if q.review_status==state:return q,True
+    reason=question_reason(q,doc,bool(provenance and provenance.document_id)) if approved else None
+    if reason:raise HTTPException(409 if 'nguồn trước' in reason else 422,reason)
+    q.review_status=state;q.is_active=approved
+    if not approved:await cancel_withdrawn_battles(db,[q.id])
+    db.add(ContentReview(entity_type='QUESTION',entity_id=id,reviewer_id=user.id,decision=state,note=note));return q,False

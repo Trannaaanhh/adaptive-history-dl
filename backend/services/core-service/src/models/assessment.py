@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 from sqlalchemy import (
-    Column, String, Boolean, Integer, Float, ForeignKey, DateTime, BigInteger, JSON, Index, text
+    Column, String, Boolean, Integer, Float, ForeignKey, DateTime, BigInteger, JSON, Index, UniqueConstraint, text
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
@@ -16,7 +16,11 @@ class CATSession(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     student_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     target_topic_id = Column(UUID(as_uuid=True), ForeignKey("historical_topics.id", ondelete="CASCADE"), nullable=True)
+    library_version = Column(String(100), nullable=True)
+    document_id = Column(UUID(as_uuid=True), ForeignKey('teaching_documents.id'), nullable=True)
     session_type = Column(String(30), default="ADAPTIVE_TEST")
+    grade = Column(Integer, nullable=True)
+    textbook = Column(String(120), nullable=True)
     started_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     completed_at = Column(DateTime(timezone=True), nullable=True)
     initial_theta = Column(Float, default=0.0)
@@ -43,6 +47,7 @@ class CATSession(Base):
 class UserInteraction(Base):
     __tablename__ = "user_interactions"
     __table_args__ = (
+        Index('ix_interaction_student_order', 'student_id', 'id'),
         Index('uq_cat_v1_question', 'session_id', 'question_id', unique=True,
               postgresql_where=text("engine_version IS NOT NULL"), sqlite_where=text("engine_version IS NOT NULL")),
         Index('uq_cat_v1_step', 'session_id', 'step_number', unique=True,
@@ -65,11 +70,16 @@ class UserInteraction(Base):
     posterior_sd = Column(Float, nullable=True)
     question_snapshot = Column(JSON, nullable=True)
     response_snapshot = Column(JSON, nullable=True)
+    # Freeze the canonical Question.topic_id at grading time; old rows stay NULL.
+    concept_id = Column(UUID(as_uuid=True), nullable=True)
 
     session = relationship("CATSession", back_populates="interactions")
 
 class StudentTopicMastery(Base):
     __tablename__ = "student_topic_mastery"
+    __table_args__ = (
+        UniqueConstraint('student_id', 'topic_id', name='uq_student_topic_mastery'),
+    )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     student_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)

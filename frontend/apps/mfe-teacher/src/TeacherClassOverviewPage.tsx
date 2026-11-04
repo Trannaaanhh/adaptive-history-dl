@@ -8,21 +8,14 @@ type OverviewProps = Pick<RemoteAppProps, 'onNavigate'>;
 type HeatmapRow = {
   id: string;
   name: string;
-  august: number; // Tháng Tám
-  border: number; // Biên Giới
-  northwest: number; // Tây Bắc
-  nava: number; // Nava
-  dienBien: number; // Điện Biên
+  august: number | null;
+  border: number | null;
+  northwest: number | null;
+  nava: number | null;
+  dienBien: number | null;
 };
 
-const initialHeatmapData: HeatmapRow[] = [
-  { id: 'hs-1', name: 'Nguyễn Minh Anh', august: 92, border: 81, northwest: 68, nava: 52, dienBien: 72 },
-  { id: 'hs-2', name: 'Trần Quốc Huy', august: 83, border: 76, northwest: 62, nava: 44, dienBien: 61 },
-  { id: 'hs-3', name: 'Phạm Đức Long', august: 75, border: 63, northwest: 55, nava: 39, dienBien: 54 },
-  { id: 'hs-4', name: 'Đỗ Thanh An', august: 88, border: 82, northwest: 71, nava: 65, dienBien: 76 },
-  { id: 'hs-5', name: 'Bùi Hà My', august: 91, border: 84, northwest: 74, nava: 67, dienBien: 79 },
-  { id: 'hs-6', name: 'Lê Ngọc Mai', august: 96, border: 92, northwest: 87, nava: 81, dienBien: 90 },
-];
+const initialHeatmapData: HeatmapRow[] = [];
 
 type SupportStudentItem = {
   id: string;
@@ -33,76 +26,7 @@ type SupportStudentItem = {
   recommendation: string;
 };
 
-const supportStudents: SupportStudentItem[] = [
-  {
-    id: 's1',
-    name: 'Nguyễn Minh Anh',
-    score: '52% • Đỏ',
-    tier: 'red',
-    diagnosis: 'Nhầm mục tiêu với kết quả',
-    recommendation: 'Ôn 3 phút + CAT',
-  },
-  {
-    id: 's2',
-    name: 'Trần Quốc Huy',
-    score: '44% • Đỏ',
-    tier: 'red',
-    diagnosis: 'Chưa rõ hai bước',
-    recommendation: 'Sơ đồ và câu dễ',
-  },
-  {
-    id: 's3',
-    name: 'Phạm Đức Long',
-    score: '39% • Đỏ',
-    tier: 'red',
-    diagnosis: 'Thiếu bối cảnh năm 1953',
-    recommendation: 'Đọc lại bài',
-  },
-  {
-    id: 's4',
-    name: 'Đỗ Thanh An',
-    score: '65% • Vàng',
-    tier: 'yellow',
-    diagnosis: 'Liên hệ Đông–Xuân còn yếu',
-    recommendation: 'Câu vận dụng vừa',
-  },
-  {
-    id: 's5',
-    name: 'Bùi Hà My',
-    score: '67% • Vàng',
-    tier: 'yellow',
-    diagnosis: 'Nhầm thời điểm bước 2',
-    recommendation: 'Bảng thời gian',
-  },
-];
-
-type NavaIssueItem = {
-  id: string;
-  issue: string;
-  count: string;
-  action: string;
-};
-
-const navaIssues: NavaIssueItem[] = [
-  {
-    id: 'ni-1',
-    issue: 'Nhầm mục tiêu đặt ra và kết quả thực tế',
-    count: '18/40',
-    action: 'So sánh mục tiêu / kết quả',
-  },
-  {
-    id: 'ni-2',
-    issue: 'Chưa phân biệt hai bước triển khai',
-    count: '14/40',
-    action: 'Sơ đồ mốc 1953–1954',
-  },
-  {
-    id: 'ni-3',
-    issue: 'Chưa hiểu tập trung – phân tán quân',
-    count: '11/40',
-    action: 'Liên hệ Đông–Xuân và Điện Biên',
-  },
-];
+const supportStudents: SupportStudentItem[] = [];
 
 export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
   const [activeNav, setActiveNav] = useState<'trang-chu' | 'bao-cao' | 'su-kien' | 'cau-hoi' | 'lop-hoc' | 'tu-lieu'>('bao-cao');
@@ -111,29 +35,37 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
   const [heatmapData, setHeatmapData] = useState<HeatmapRow[]>(initialHeatmapData);
   const [supportList, setSupportList] = useState<SupportStudentItem[]>(supportStudents);
 
-  const [classFilter, setClassFilter] = useState('12A1 · THPT Nguyễn Du');
-  const [timeFilter, setTimeFilter] = useState('05–12/10/2026');
+  const [className, setClassName] = useState<string | null>(null);
+  const [topicTitles, setTopicTitles] = useState<string[]>([]);
   const [hasLiveHeatmap, setHasLiveHeatmap] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   const currentUser = tokenStorage.getUser();
 
-  useEffect(() => {
-    async function fetchOverview() {
-      try {
-        const data = await api.getTeacherOverview();
-        if (data && data.heatmap && data.heatmap.length > 0) {
-          setHeatmapData(data.heatmap);
-          setHasLiveHeatmap(true);
-        }
-        if (data && data.support_students && data.support_students.length > 0) {
-          setSupportList(data.support_students);
-        }
-      } catch (err) {
-        console.warn('Lỗi nạp tổng quan giáo viên từ CSDL:', err);
-      }
+  async function fetchOverview() {
+    try {
+      const data = await api.getTeacherOverview();
+      setHeatmapData(data.heatmap || []);
+      setSupportList(data.support_students || []);
+      setClassName(data.class_name || null);
+      setTopicTitles((data.topics || []).map((topic: { title: string }) => topic.title));
+      setHasLiveHeatmap(true);
+      setLoadError(false);
+    } catch (err) {
+      console.warn('Lỗi nạp tổng quan giáo viên từ CSDL:', err);
+      setLoadError(true);
+      setHasLiveHeatmap(false);
     }
-    fetchOverview();
-  }, []);
+  }
+
+  useEffect(() => { void fetchOverview(); }, []);
+
+  const scores = heatmapData.flatMap(row => [row.august, row.border, row.northwest, row.nava, row.dienBien]).filter((score): score is number => score !== null);
+  const averageMastery = scores.length ? Math.round(scores.reduce((total, score) => total + score, 0) / scores.length) : null;
+  const navaScores = heatmapData.map(row => row.nava).filter((score): score is number => score !== null);
+  const navaGreen = navaScores.filter(score => score >= 80).length;
+  const navaYellow = navaScores.filter(score => score >= 60 && score < 80).length;
+  const navaRed = navaScores.filter(score => score < 60).length;
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -141,35 +73,44 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
   };
 
 
-  const getScoreClass = (score: number) => {
+  const getScoreClass = (score: number | null) => {
+    if (score === null) return 'teacher-overview-heatmap-cell--unknown';
     if (score >= 80) return 'teacher-overview-heatmap-cell--green';
     if (score >= 60) return 'teacher-overview-heatmap-cell--amber';
     return 'teacher-overview-heatmap-cell--red';
   };
 
-  const handleCellClick = (studentName: string, topic: string, score: number) => {
-    showToast(`Học sinh: ${studentName} • Chủ đề: ${topic} (${score}%). Nhấp để xem lỗi và lịch sử CAT.`);
+  const handleCellClick = (studentName: string, topic: string, score: number | null) => {
+    showToast(score === null ? `${studentName} • ${topic}: chưa có đánh giá.` : `${studentName} • ${topic}: ${score}%.`);
   };
 
   const handleExportExcel = () => {
-    showToast('Đang kết xuất báo cáo Excel tổng quan lớp 12A1...');
+    if (!heatmapData.length) { showToast('Chưa có dữ liệu lớp để xuất.'); return; }
+    const headers = ['Học sinh', ...Array.from({ length: 5 }, (_, index) => topicTitles[index] || `Chủ đề ${index + 1}`)];
+    const rows = heatmapData.map(row => [row.name, row.august, row.border, row.northwest, row.nava, row.dienBien]);
+    const csv = [headers, ...rows].map(row => row.map(value => `"${String(value ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'bao-cao-lop.csv';
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   const handleExportPdf = () => {
-    showToast('Đang kết xuất tài liệu PDF tổng quan & phân tích năng lực...');
+    window.print();
   };
 
   const handleRefresh = () => {
-    showToast('Đã làm mới dữ liệu báo cáo và heatmap thời gian thực!');
+    void fetchOverview();
   };
 
   const handleAssignRedYellow = () => {
-    showToast('Đang mở 1-Click giao bài tập củng cố Kế hoạch Nava cho 30 học sinh đỏ & vàng...');
     onNavigate?.('assignments');
   };
 
   return (
-    <TeacherPageFrame className="teacher-overview-page" activeTab="classes" onNavigate={onNavigate}>
+    <TeacherPageFrame className="teacher-overview-page" activeTab="report" onNavigate={onNavigate}>
       {toastMessage && (
         <div className="teacher-overview-toast" role="status" aria-live="polite">
           {toastMessage}
@@ -184,7 +125,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
         <div className="teacher-overview-heading">
           <h2>Tổng quan lớp & báo cáo học tập</h2>
           <p>
-            Lớp 12A1 · 40 học sinh · Chẩn đoán theo chủ đề, không dùng mastery để xếp loại học sinh. Các chỉ số tổng quan là dữ liệu minh họa.
+            {className || 'Chưa có lớp học'} · {heatmapData.length} học sinh · Chẩn đoán theo chủ đề, không dùng mastery để xếp loại học sinh.
           </p>
         </div>
 
@@ -195,26 +136,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
             <section className="teacher-overview-panel">
               <h3 className="teacher-overview-panel__title">TỔNG QUAN LỚP</h3>
               <div className="teacher-overview-panel__body">
-                <div className="teacher-overview-filter-grid">
-                  <div className="teacher-overview-field">
-                    <label>Lớp học</label>
-                    <input
-                      type="text"
-                      className="teacher-overview-input"
-                      value={classFilter}
-                      onChange={(e) => setClassFilter(e.target.value)}
-                    />
-                  </div>
-                  <div className="teacher-overview-field">
-                    <label>Khoảng thời gian</label>
-                    <input
-                      type="text"
-                      className="teacher-overview-input"
-                      value={timeFilter}
-                      onChange={(e) => setTimeFilter(e.target.value)}
-                    />
-                  </div>
-                </div>
+                {loadError && <p className="teacher-overview-note" role="alert">Không kết nối được API lớp học. Thử làm mới báo cáo.</p>}
 
                 <div className="teacher-overview-actions-row">
                   <button
@@ -222,14 +144,14 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                     className="teacher-overview-btn teacher-overview-btn--outline"
                     onClick={handleExportExcel}
                   >
-                    Xuất Excel
+                    Xuất CSV
                   </button>
                   <button
                     type="button"
                     className="teacher-overview-btn teacher-overview-btn--outline"
                     onClick={handleExportPdf}
                   >
-                    Xuất PDF
+                    In / lưu PDF
                   </button>
                   <button
                     type="button"
@@ -250,31 +172,31 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
 
                 <div className="teacher-overview-stats-grid">
                   <div className="teacher-overview-stat-card">
-                    <div className="teacher-overview-stat-number">75%</div>
-                    <div className="teacher-overview-stat-title">Hoàn thành bài tuần trước</div>
-                    <div className="teacher-overview-stat-sub">30/40 học sinh</div>
+                    <div className="teacher-overview-stat-number">{heatmapData.length}</div>
+                    <div className="teacher-overview-stat-title">Học sinh trong lớp</div>
+                    <div className="teacher-overview-stat-sub">Theo tài khoản được gán</div>
                   </div>
                   <div className="teacher-overview-stat-card">
-                    <div className="teacher-overview-stat-number">68%</div>
+                    <div className="teacher-overview-stat-number">{averageMastery === null ? '—' : `${averageMastery}%`}</div>
                     <div className="teacher-overview-stat-title">Mastery trung bình</div>
-                    <div className="teacher-overview-stat-sub">Tổng hợp 8 chủ đề</div>
+                    <div className="teacher-overview-stat-sub">{scores.length ? `${scores.length} kết quả đã đo` : 'Chưa có dữ liệu'}</div>
                   </div>
                   <div className="teacher-overview-stat-card">
-                    <div className="teacher-overview-stat-number">+6đ</div>
+                    <div className="teacher-overview-stat-number">—</div>
                     <div className="teacher-overview-stat-title">Tiến bộ tuần</div>
-                    <div className="teacher-overview-stat-sub">62% → 68%</div>
+                    <div className="teacher-overview-stat-sub">Chưa có dữ liệu thời gian</div>
                   </div>
                 </div>
 
-                <div className="teacher-overview-subhead">Phân bổ năng lực • Kế hoạch Nava</div>
+                <div className="teacher-overview-subhead">Phân bổ năng lực • {topicTitles[3] || 'Chủ đề thứ tư'}</div>
                 <div className="teacher-overview-pills">
-                  <span className="teacher-overview-pill teacher-overview-pill--green">Xanh ≥80% • 10 HS</span>
-                  <span className="teacher-overview-pill teacher-overview-pill--amber">Vàng 60–79% • 16 HS</span>
-                  <span className="teacher-overview-pill teacher-overview-pill--red">Đỏ &lt;60% • 14 HS</span>
+                  <span className="teacher-overview-pill teacher-overview-pill--green">Xanh ≥80% • {navaGreen} HS</span>
+                  <span className="teacher-overview-pill teacher-overview-pill--amber">Vàng 60–79% • {navaYellow} HS</span>
+                  <span className="teacher-overview-pill teacher-overview-pill--red">Đỏ &lt;60% • {navaRed} HS</span>
                 </div>
 
                 <p className="teacher-overview-note">
-                  30 học sinh đỏ/vàng cần củng cố Nava. Các nhóm thay đổi theo chủ đề và lần CAT mới nhất.
+                  {navaScores.length ? `${navaRed + navaYellow} học sinh đỏ/vàng cần củng cố chủ đề này.` : 'Chưa có kết quả CAT cho chủ đề này.'}
                 </p>
               </div>
             </section>
@@ -288,11 +210,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                     <thead>
                       <tr>
                         <th>Học sinh</th>
-                        <th>Tháng Tám</th>
-                        <th>Biên Giới</th>
-                        <th>Tây Bắc</th>
-                        <th>Nava</th>
-                        <th>Điện Biên</th>
+                        {Array.from({ length: 5 }, (_, index) => <th key={index}>{topicTitles[index] || `Chủ đề ${index + 1}`}</th>)}
                       </tr>
                     </thead>
                     <tbody>
@@ -302,41 +220,41 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                           <td>
                             <div
                               className={`teacher-overview-heatmap-cell ${getScoreClass(row.august)}`}
-                              onClick={() => handleCellClick(row.name, 'Tháng Tám', row.august)}
+                              onClick={() => handleCellClick(row.name, topicTitles[0] || 'Chủ đề 1', row.august)}
                             >
-                              {row.august}%
+                              {row.august === null ? 'Chưa đo' : `${row.august}%`}
                             </div>
                           </td>
                           <td>
                             <div
                               className={`teacher-overview-heatmap-cell ${getScoreClass(row.border)}`}
-                              onClick={() => handleCellClick(row.name, 'Biên Giới', row.border)}
+                              onClick={() => handleCellClick(row.name, topicTitles[1] || 'Chủ đề 2', row.border)}
                             >
-                              {row.border}%
+                              {row.border === null ? 'Chưa đo' : `${row.border}%`}
                             </div>
                           </td>
                           <td>
                             <div
                               className={`teacher-overview-heatmap-cell ${getScoreClass(row.northwest)}`}
-                              onClick={() => handleCellClick(row.name, 'Tây Bắc', row.northwest)}
+                              onClick={() => handleCellClick(row.name, topicTitles[2] || 'Chủ đề 3', row.northwest)}
                             >
-                              {row.northwest}%
+                              {row.northwest === null ? 'Chưa đo' : `${row.northwest}%`}
                             </div>
                           </td>
                           <td>
                             <div
                               className={`teacher-overview-heatmap-cell ${getScoreClass(row.nava)}`}
-                              onClick={() => handleCellClick(row.name, 'Nava', row.nava)}
+                              onClick={() => handleCellClick(row.name, topicTitles[3] || 'Chủ đề 4', row.nava)}
                             >
-                              {row.nava}%
+                              {row.nava === null ? 'Chưa đo' : `${row.nava}%`}
                             </div>
                           </td>
                           <td>
                             <div
                               className={`teacher-overview-heatmap-cell ${getScoreClass(row.dienBien)}`}
-                              onClick={() => handleCellClick(row.name, 'Điện Biên', row.dienBien)}
+                              onClick={() => handleCellClick(row.name, topicTitles[4] || 'Chủ đề 5', row.dienBien)}
                             >
-                              {row.dienBien}%
+                              {row.dienBien === null ? 'Chưa đo' : `${row.dienBien}%`}
                             </div>
                           </td>
                         </tr>
@@ -366,7 +284,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                 </div>
 
                 <p className="teacher-overview-note">
-                  {hasLiveHeatmap ? 'Heatmap cập nhật từ dữ liệu lớp' : `${heatmapData.length}/40 học sinh minh họa`} · Chọn ô để xem thông tin theo chủ đề.
+                  {loadError ? 'Không tải được dữ liệu lớp' : hasLiveHeatmap ? 'Heatmap cập nhật từ dữ liệu lớp' : 'Đang tải dữ liệu lớp'} · Ô “Chưa đo” là học sinh chưa có kết quả CAT.
                 </p>
               </div>
             </section>
@@ -380,7 +298,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                     <thead>
                       <tr>
                         <th>Học sinh</th>
-                        <th>Chủ đề Nava</th>
+                        <th>Mastery trung bình</th>
                         <th>Chẩn đoán</th>
                         <th>Gợi ý</th>
                       </tr>
@@ -416,45 +334,16 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                   >
                     Giao bài nhóm đỏ / vàng
                   </button>
-                  <button
-                    type="button"
-                    className="teacher-overview-btn teacher-overview-btn--outline"
-                    onClick={() => showToast('Hiển thị đầy đủ danh sách 30 học sinh cần hỗ trợ...')}
-                  >
-                    Xem đủ 30 học sinh
-                  </button>
+                  <span>{supportList.length ? `${supportList.length} học sinh cần hỗ trợ theo dữ liệu đã đo` : 'Chưa có học sinh được chẩn đoán'}</span>
                 </div>
               </div>
             </section>
 
             {/* Panel 4: CHẨN ĐOÁN KẾ HOẠCH NAVA */}
             <section className="teacher-overview-panel">
-              <h3 className="teacher-overview-panel__title">CHẨN ĐOÁN KẾ HOẠCH NAVA</h3>
+              <h3 className="teacher-overview-panel__title">CHẨN ĐOÁN THEO LỖI</h3>
               <div className="teacher-overview-panel__body">
-                <div className="teacher-overview-table-wrap">
-                  <table className="teacher-overview-table">
-                    <thead>
-                      <tr>
-                        <th>Lỗi thường gặp</th>
-                        <th>Số HS gặp lỗi</th>
-                        <th>Biện pháp</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {navaIssues.map((issue) => (
-                        <tr key={issue.id}>
-                          <td><strong>{issue.issue}</strong></td>
-                          <td>{issue.count}</td>
-                          <td>{issue.action}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="teacher-overview-callout">
-                  Một học sinh có thể mắc nhiều lỗi. Dùng trợ lý soạn nháp lộ trình 2 tuần, giáo viên duyệt trước khi giao.
-                </div>
+                <p className="teacher-overview-note">Chưa có dữ liệu phân loại lỗi theo câu hỏi để lập bảng chẩn đoán.</p>
 
                 <div className="teacher-overview-actions-row">
                   <button
@@ -472,63 +361,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
             <section className="teacher-overview-panel">
               <h3 className="teacher-overview-panel__title">TIẾN BỘ THEO TUẦN</h3>
               <div className="teacher-overview-panel__body">
-                <div className="teacher-overview-chart-box">
-                  <div className="teacher-overview-chart-title">Mastery trung bình</div>
-
-                  {/* SVG Line Chart */}
-                  <svg
-                    className="teacher-overview-chart-svg"
-                    viewBox="0 0 650 140"
-                    preserveAspectRatio="none"
-                    aria-label="Biểu đồ tiến bộ mastery theo tuần"
-                  >
-                    {/* Grid lines */}
-                    <line x1="40" y1="20" x2="610" y2="20" stroke="#f0ebe1" strokeWidth="1" />
-                    <line x1="40" y1="55" x2="610" y2="55" stroke="#f0ebe1" strokeWidth="1" />
-                    <line x1="40" y1="90" x2="610" y2="90" stroke="#f0ebe1" strokeWidth="1" />
-                    <line x1="40" y1="115" x2="610" y2="115" stroke="#e2ded5" strokeWidth="1" />
-
-                    {/* Trend line: 14/09 (48% -> y=88), 21/09 (54% -> y=76), 28/09 (59% -> y=66), 05/10 (62% -> y=60), 12/10 (68% -> y=46) */}
-                    <polyline
-                      fill="none"
-                      stroke="#c3423f"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      points="75,116 200,84 330,58 460,42 580,10"
-                    />
-
-                    {/* Nodes and Labels */}
-                    {/* 14/09 - 48% */}
-                    <circle cx="75" cy="88" r="3.5" fill="#c3423f" />
-                    <text x="75" y="103" textAnchor="middle" fill="#a83230" fontSize="11" fontWeight="800">48%</text>
-                    <text x="75" y="130" textAnchor="middle" fill="#746a5f" fontSize="11">14/09</text>
-
-                    {/* 21/09 - 54% */}
-                    <circle cx="200" cy="76" r="3.5" fill="#c3423f" />
-                    <text x="200" y="71" textAnchor="middle" fill="#a83230" fontSize="11" fontWeight="800">54%</text>
-                    <text x="200" y="130" textAnchor="middle" fill="#746a5f" fontSize="11">21/09</text>
-
-                    {/* 28/09 - 59% */}
-                    <circle cx="330" cy="66" r="3.5" fill="#c3423f" />
-                    <text x="330" y="45" textAnchor="middle" fill="#a83230" fontSize="11" fontWeight="800">59%</text>
-                    <text x="330" y="130" textAnchor="middle" fill="#746a5f" fontSize="11">28/09</text>
-
-                    {/* 05/10 - 62% */}
-                    <circle cx="460" cy="60" r="3.5" fill="#c3423f" />
-                    <text x="460" y="29" textAnchor="middle" fill="#a83230" fontSize="11" fontWeight="800">62%</text>
-                    <text x="460" y="130" textAnchor="middle" fill="#746a5f" fontSize="11">05/10</text>
-
-                    {/* 12/10 - 68% */}
-                    <circle cx="580" cy="46" r="3.5" fill="#c3423f" />
-                    <text x="580" y="7" textAnchor="middle" fill="#a83230" fontSize="11" fontWeight="800">68%</text>
-                    <text x="580" y="130" textAnchor="middle" fill="#746a5f" fontSize="11">12/10</text>
-                  </svg>
-                </div>
-
-                <p className="teacher-overview-note">
-                  Mastery trung bình lớp từ 62% lên 68% trong tuần. Đối chiếu cùng nhóm học sinh và chủ đề trước khi diễn giải.
-                </p>
+                <p className="teacher-overview-note">Chưa có dữ liệu mastery theo tuần để hiển thị biểu đồ.</p>
               </div>
             </section>
           </div>
@@ -540,10 +373,9 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
               <h4 className="teacher-overview-panel__title">TÀI KHOẢN</h4>
               <div className="teacher-overview-panel__body">
                 <div className="teacher-overview-account">
-                  <strong>{currentUser?.full_name || 'Trần Thu Hà'}</strong>
+                  <strong>{currentUser?.full_name || 'Chưa đăng nhập'}</strong>
                   <span className="teacher-overview-role-tag">{currentUser?.role || 'Giáo viên'}</span>
-                  <span className="teacher-overview-school-text">{currentUser?.email || 'THPT Nguyễn Du · Lớp 12A1'}</span>
-                  <span className="teacher-overview-mock-date">Dữ liệu minh họa · 12/10/2026</span>
+                  <span className="teacher-overview-school-text">{currentUser?.email || 'Chưa có email'}</span>
                   <button
                     type="button"
                     className="teacher-overview-btn--sidebar"
@@ -559,11 +391,8 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
             <div className="teacher-overview-panel">
               <h4 className="teacher-overview-panel__title">ƯU TIÊN TUẦN NÀY</h4>
               <div className="teacher-overview-panel__body">
-                <div className="teacher-overview-priority-name">Kế hoạch Nava</div>
-                <div className="teacher-overview-priority-stat">14 đỏ • 16 vàng</div>
-                <p className="teacher-overview-priority-desc">
-                  Bài ôn mới: 0/30 đã nộp. Hạn 14/10 lúc 21:00.
-                </p>
+                <div className="teacher-overview-priority-name">Chưa có dữ liệu ưu tiên</div>
+                <p className="teacher-overview-priority-desc">Xem danh sách bài giao và tiến độ thực tế.</p>
                 <button
                   type="button"
                   className="teacher-overview-btn--sidebar"

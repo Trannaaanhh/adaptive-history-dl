@@ -1,0 +1,55 @@
+.workflow {display:flex;flex-direction:column;min-height:100dvh;font:16px/var(--history-body-leading) var(--history-font-body);}
+.workflow .workflow-content {position:relative;z-index:1;width:min(1510px,calc(100% - 56px));min-width:0;margin:28px auto 64px;padding:32px 36px 42px;background:#fff9ed99;box-shadow:0 8px 20px #51412c26;flex:1;}
+.workflow-content>h2 {margin:0 0 var(--history-space-4);color:var(--history-red);font-size:30px;line-height:var(--history-heading-leading);}
+.workflow-content p {margin:0 0 var(--history-space-3);line-height:var(--history-body-leading);overflow-wrap:anywhere;}
+.workflow-content h3 {margin:0 0 var(--history-space-3);color:var(--history-red);font-size:19px;line-height:var(--history-heading-leading);}
+.workflow-content section {position:relative;min-width:0;margin:var(--history-section-gap) 0 var(--history-space-5);padding:30px 24px 24px;border:1px solid #bdb6a7;border-radius:5px 42px 5px 42px;}
+.workflow-content section>h3:first-child {display:table;max-width:100%;position:relative;margin:-48px 0 var(--history-space-5);padding:10px 20px;border-radius:28px;color:#ffe5b2;background:#c3423f;font-size:16px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;}
+.workflow-content article {min-width:0;padding:var(--history-space-4) 0;border-bottom:1px solid #d8cdb7;overflow-wrap:anywhere;}
+.workflow-content article:last-child {border-bottom:0;}
+.workflow-content label {display:flex;flex-direction:column;gap:var(--history-space-2);margin:var(--history-space-3) 0;font-size:14px;font-weight:600;min-width:0;}
+.workflow-content label:has(>input:is([type=radio],[type=checkbox])) {flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;}
+.workflow-content :is(input,textarea,select) {font:400 16px/1.4 Roboto,Arial,sans-serif;padding:11px 12px;min-height:44px;min-width:0;width:100%;border:1px solid #bfb8ae;border-radius:6px;background:#fff;color:#302b24;}
+.workflow-content input:is([type=radio],[type=checkbox]) {width:18px;height:18px;min-height:0;flex-shrink:0;margin-top:3px;accent-color:#c3423f;}
+.workflow-content input[type=file] {padding:10px;background:#fffaf0;}
+.workflow-content input::file-selector-button {border:0;background:#f0e5d2;color:#6e3429;padding:7px 12px;margin-right:12px;border-radius:4px;cursor:pointer;}
+.workflow-content textarea {min-height:120px;resize:vertical;}
+.workflow-content button {min-height:42px;padding:9px 18px;margin:4px 8px 4px 0;border:1px solid #c3423f;border-radius:24px;background:#c3423f;color:#ffe5b2;font:600 14px/1.4 Roboto,Arial,sans-serif;cursor:pointer;}
+.workflow-content button:hover {background:#a9312f;color:#fff2d7;}
+.workflow-content button:active {transform:translateY(1px);}
+.workflow-content button:disabled {opacity:.55;cursor:not-allowed;}
+.workflow-content :is(button,input,select,textarea):focus-visible {outline:3px solid #c99b52;outline-offset:3px;}
+.workflow-row {display:flex;flex-wrap:wrap;gap:var(--history-space-4);align-items:start;}
+.workflow-row>* {flex:1;min-width:180px;}
+.workflow-content form {max-width:100%;}
+.workflow-content form:has(input[name=current_password]) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;}
+.workflow-content form:has(input[name=current_password])>p {grid-column:1/-1;}
+.workflow-content form:has(input[name=current_password])>button {justify-self:start;}
+.workflow-content [role=alert] {padding:14px 16px;background:#fbe6de;border:1px solid #d8a095;border-radius:6px;color:#8e2521;}
+.workflow-content [role=status] {padding:14px 16px;background:#edf2e5;border:1px solid #b8c9a9;border-radius:6px;color:#355338;}
+.workflow-content table {border-collapse:collapse;width:100%;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums;}
+.workflow-content th,.workflow-content td {padding:12px;border:1px solid #d5c8b2;text-align:left;}
+.workflow-content th {background:#c3423f;color:#ffe5b2;font-weight:700;}
+.workflow-content tbody tr:nth-child(even) {background:#f1e8d680;}
+.workflow-scroll {max-width:100%;overflow:auto;}
+.workflow-list {max-height:560px;overflow:auto;padding:0 12px 0 0;overscroll-behavior:contain;scrollbar-color:#bba889 #f2e7d4;scrollbar-width:thin;}
+.workflow-list:focus-visible {outline:3px solid #c99b52;outline-offset:3px;}
+.workflow-content blockquote {border-left:3px solid #b79351;margin:16px 0;padding:16px 20px;background:#f3ebd8;}
+.workflow-content pre {max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;}
+.workflow-content a {color:#9c352e;text-underline-offset:3px;overflow-wrap:anywhere;}
+.workflow-content fieldset {border:1px solid #c7bda5;border-radius:5px 24px 5px 24px;margin:20px 0;padding:18px;min-width:0;}
+.workflow-content legend {padding:0 8px;font-weight:700;color:#a9312f;}
+.workflow-content img {max-width:100%;}
+.history-home dialog {max-width:min(680px,calc(100vw - 32px));max-height:85dvh;overflow:auto;margin:auto;padding:28px;border:1px solid #bdb6a7;border-radius:5px 36px 5px 36px;background:#fff9ed;color:#302b24;box-shadow:0 24px 80px #3d2e284d;}
+.history-home dialog::backdrop {background:#30231e99;}
+.workflow .history-footer {margin-top:auto;}
+.live-map-canvas {height:650px;min-width:0;margin:24px 0;border:1px solid #c8b99e;border-radius:6px;overflow:hidden;}
+@media(max-width:900px){.workflow .workflow-content {width:calc(100% - 36px);padding:26px 22px;margin-top:22px;}.workflow-content>h2 {font-size:26px;}.workflow-content form:has(input[name=current_password]) {grid-template-columns:1fr;}.workflow-content section {padding:28px 18px 20px;}}
+@media(max-width:560px){.workflow .workflow-content {width:calc(100% - 24px);padding:24px 14px;margin-bottom:36px;}.workflow-content>h2 {font-size:24px;}.workflow-content section {border-radius:5px 28px 5px 28px;padding-inline:14px;}.workflow-content section>h3:first-child {padding:10px 15px;font-size:14px;}.workflow-row {display:block;}.workflow-row>* {min-width:0;}.live-map-canvas {height:540px;}.workflow-content button {max-width:100%;}.workflow-content th,.workflow-content td {padding:9px;}}
+
+.workflow-content>.history-breadcrumb {margin:0 0 var(--history-space-4);font-size:14px;line-height:1.5;}
+.workflow-content h4 {margin:0 0 var(--history-space-2);line-height:1.4;}
+.workflow-content :is(ul,ol):not([role=listbox]) {line-height:var(--history-body-leading);}
+.workflow-content>details {margin:var(--history-space-4) 0;}
+.workflow-content details>summary {line-height:1.5;}
+.workflow-content p:last-child {margin-bottom:0;}

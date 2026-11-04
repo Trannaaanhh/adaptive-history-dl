@@ -71,6 +71,9 @@ async def build_graph(db: AsyncSession) -> dict:
                 "period_id": str(topic.period_id),
                 "coordinate_x": topic.coordinate_x,
                 "coordinate_y": topic.coordinate_y,
+                "event_date": topic.event_date,
+                "historical_date": topic.historical_date,
+                "summary": topic.summary,
             }
             for topic, _order in topics
         ],

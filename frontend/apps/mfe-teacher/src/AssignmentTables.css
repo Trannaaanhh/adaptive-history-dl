@@ -1,0 +1,23 @@
+.assignment-table-wrap { max-width: 100%; max-height: 560px; overflow: auto; margin: 14px 0 18px; border: 1px solid #dbcbb3; border-radius: 12px; background: #fffdf7; }
+.assignment-table-wrap:focus-visible { outline: 3px solid #e9c795; outline-offset: 2px; }
+.assignment-table-summary { position: sticky; top: 0; z-index: 2; padding: 11px 15px; border-bottom: 1px solid #e7dac8; background: #fff8e9; color: #834039; font-size: 12px; font-weight: 800; }
+.assignment-table { width: 100%; min-width: 750px; border-collapse: collapse; table-layout: fixed; }
+.assignment-table--students { min-width: 400px; }
+.assignment-table--work { min-width: 560px; }
+.assignment-table th, .assignment-table td { padding: 11px 13px; border-bottom: 1px solid #eee4d5; text-align: left; vertical-align: top; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.assignment-table th { position: sticky; top: 0; z-index: 1; background: #f3e7d3; color: #71352e; font-size: 12px; font-weight: 800; }
+.assignment-table-summary + .assignment-table th { top: 38px; }
+.assignment-table tr:last-child td { border-bottom: 0; }
+.assignment-table tbody tr:hover td { background: #fff5e7; }
+.assignment-table tbody tr.is-selected td { background: #fff0da; }
+.assignment-table__check { width: 62px; }
+.assignment-table__code { width: 110px; }
+.assignment-table__topic { width: 170px; }
+.assignment-table__source { width: 180px; }
+.assignment-table__date { width: 170px; }
+.assignment-table__action { width: 136px; }
+.assignment-table input[type='checkbox'] { width: 18px; height: 18px; margin: 1px 0 0; accent-color: #c3423f; cursor: pointer; }
+.assignment-table td strong { color: #7e332d; }
+.assignment-table td button { min-height: 34px; padding: 6px 11px; border: 1px solid #c3423f; border-radius: 8px; background: #fffaf0; color: #a9312f; font-size: 12px; font-weight: 700; cursor: pointer; }
+.assignment-table td button:hover { background: #c3423f; color: #fff5dd; }
+.assignment-table__empty { text-align: center !important; color: #746a60; }

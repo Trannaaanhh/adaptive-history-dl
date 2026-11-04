@@ -1,0 +1,88 @@
+.parent-workspace { --parent-red: #c3423f; --parent-dark: #87312d; --parent-cream: #fffaf0; --parent-border: #d9c9af; max-width: 1200px; color: #3b3028; }
+.parent-workspace__intro, .parent-workspace__panel, .parent-workspace__empty { margin: 18px 0 24px; padding: 24px; border: 1px solid var(--parent-border); border-radius: 16px; background: rgba(255, 251, 242, .9); box-shadow: 0 8px 25px rgba(94, 58, 30, .06); }
+.parent-workspace__intro { background: linear-gradient(115deg, #fff9e9 0%, #fff4e4 65%, #fce9dc 100%); }
+.parent-workspace__eyebrow { margin: 0 0 8px; color: var(--parent-red); font-size: 12px; font-weight: 800; letter-spacing: .12em; }
+.parent-workspace__intro h3 { margin: 0 0 8px; color: var(--parent-dark); font-size: clamp(22px, 3vw, 29px); }
+.parent-workspace__intro > p:not(.parent-workspace__eyebrow) { max-width: 700px; margin: 0; color: #6f6155; line-height: 1.6; }
+.parent-workspace__summary { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.parent-workspace__summary span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #e6d5b3; border-radius: 99px; background: #fffdf7; color: #69584a; font-size: 13px; }
+.parent-workspace__summary strong { color: var(--parent-red); font-size: 18px; }
+.parent-workspace__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 16px; margin: 20px 0 24px; }
+.parent-workspace__card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 184px; padding: 20px; border: 1px solid var(--parent-border); border-radius: 15px; background: #fffdf7; color: #3b3028; text-align: left; box-shadow: 0 6px 18px rgba(94, 58, 30, .05); cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+.parent-workspace__card:hover, .parent-workspace__card:focus-visible { border-color: var(--parent-red); box-shadow: 0 12px 24px rgba(147, 51, 42, .12); transform: translateY(-2px); }
+.parent-workspace__card-number { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #f8e5d6; color: var(--parent-red); font-size: 12px; font-weight: 800; }
+.parent-workspace__card strong { color: var(--parent-dark); font-size: 18px; }
+.parent-workspace__card > span:nth-child(3) { flex: 1; color: #6f6155; font-size: 13px; line-height: 1.55; }
+.parent-workspace__card-action { display: inline-flex; align-items: center; gap: 8px; color: var(--parent-red); font-size: 13px; font-weight: 800; }
+.parent-workspace__notice, .parent-workspace__model-note { padding: 13px 16px; border: 1px solid #e7d1a4; border-radius: 10px; background: #fff1d2; color: #725330; font-size: 13px; line-height: 1.5; }
+.parent-workspace__notice button { padding: 0; border: 0; background: transparent; color: var(--parent-dark); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.parent-workspace__section-intro { max-width: 780px; margin: 14px 0 20px; color: #6f6155; line-height: 1.6; }
+.parent-workspace__panel h3, .parent-workspace__empty h3 { margin: 0 0 12px; color: var(--parent-dark); font-size: 20px; }
+.parent-workspace__panel > p { color: #6f6155; font-size: 13px; line-height: 1.55; }
+.parent-workspace__panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+.parent-workspace__panel-heading h3 { margin: 0; }
+.parent-workspace__panel-heading button, .parent-workspace__student-bar button, .parent-workspace__table-wrap button, .parent-workspace__invitation button { min-height: 36px; padding: 6px 12px; border: 1px solid var(--parent-red); border-radius: 8px; background: #fffaf0; color: var(--parent-dark); font-size: 12px; font-weight: 700; cursor: pointer; }
+.parent-workspace__panel-heading button:hover, .parent-workspace__student-bar button:hover, .parent-workspace__table-wrap button:hover, .parent-workspace__invitation button:hover { background: var(--parent-red); color: #fff5dd; }
+.parent-workspace__panel-heading button:disabled, .parent-workspace__student-bar button:disabled { opacity: .5; cursor: wait; }
+.parent-workspace__form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr); align-items: end; gap: 16px; }
+.parent-workspace__form label, .parent-workspace__student-bar label { display: flex; flex-direction: column; gap: 7px; min-width: 0; color: #594a40; font-size: 13px; font-weight: 700; }
+.parent-workspace__form input, .parent-workspace__form select, .parent-workspace__student-bar select { box-sizing: border-box; width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid #cfc0ab; border-radius: 9px; background: #fff; color: #342824; font: 14px Roboto, Arial, sans-serif; }
+.parent-workspace__form input:focus, .parent-workspace__form select:focus, .parent-workspace__student-bar select:focus { outline: 3px solid #ead4a4; border-color: var(--parent-red); }
+.parent-workspace__invitation { display: flex; gap: 8px; }
+.parent-workspace__invitation input { min-width: 0; }
+.parent-workspace__invitation button { flex: none; }
+.parent-workspace__primary { min-height: 44px; padding: 10px 16px; border: 1px solid var(--parent-red); border-radius: 9px; background: var(--parent-red); color: #fff5dd; font-size: 13px; font-weight: 800; cursor: pointer; }
+.parent-workspace__primary:hover { background: #a9312f; }
+.parent-workspace__primary:disabled { opacity: .6; cursor: wait; }
+.parent-workspace__form > .parent-workspace__primary { justify-self: start; grid-column: 1 / -1; }
+.parent-workspace__student-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 15px 0 22px; padding: 16px; border: 1px solid var(--parent-border); border-radius: 12px; background: #fff9eb; }
+.parent-workspace__student-bar label { flex: 1 1 250px; }
+.parent-workspace__student-bar button { min-height: 44px; }
+.parent-workspace__table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid #ddcdb4; border-radius: 11px; background: #fffdf8; }
+.parent-workspace__table-wrap:focus-visible { outline: 3px solid #e9c795; outline-offset: 2px; }
+.parent-workspace__table-wrap table { width: 100%; min-width: 560px; border-collapse: collapse; }
+.parent-workspace__table-wrap th, .parent-workspace__table-wrap td { padding: 12px 14px; border-bottom: 1px solid #eee4d5; text-align: left; vertical-align: top; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.parent-workspace__table-wrap thead th { background: #f3e7d3; color: #71352e; font-size: 12px; font-weight: 800; }
+.parent-workspace__table-wrap tbody tr:hover td, .parent-workspace__table-wrap tbody tr:hover th { background: #fff5e7; }
+.parent-workspace__table-wrap tbody tr:last-child td, .parent-workspace__table-wrap tbody tr:last-child th { border-bottom: 0; }
+.parent-workspace__table-wrap meter { display: block; width: min(100%, 150px); height: 10px; margin-top: 5px; accent-color: var(--parent-red); }
+.parent-workspace__badge { display: inline-block; padding: 4px 9px; border-radius: 99px; background: #f7e5da; color: var(--parent-dark); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.parent-workspace__notice-detail { margin-top: 16px; padding: 18px; border: 1px solid #e1d0b7; border-radius: 10px; background: #fff9ed; }
+.parent-workspace__notice-detail h4 { margin: 0 0 10px; color: var(--parent-dark); }
+.parent-workspace__notice-detail p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.parent-workspace__notice-detail small { color: #7b7066; }
+.parent-workspace__empty { max-width: 720px; }
+.parent-workspace__empty p { color: #6f6155; line-height: 1.6; }
+.parent-workspace__teachers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 20px; }
+.parent-workspace__teacher-card { border: 1px solid #ddcdb4; border-radius: 13px; background: #fffdf8; padding: 20px; }
+.parent-workspace__teacher-card h4 { margin: 0 0 18px; color: #a63733; font-size: 17px; }
+.parent-workspace__teacher-card dl { margin: 0; display: grid; gap: 12px; }
+.parent-workspace__teacher-card dl > div { display: grid; grid-template-columns: minmax(110px, 38%) 1fr; gap: 8px; padding-bottom: 11px; border-bottom: 1px solid #eee4d5; }
+.parent-workspace__teacher-card dl > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.parent-workspace__teacher-card dt { color: #75695c; font-size: 13px; }
+.parent-workspace__teacher-card dd { margin: 0; color: #322721; font-weight: 700; overflow-wrap: anywhere; }
+.parent-workspace__teacher-card a { color: #a63733; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 700px) { .parent-workspace__teachers { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .parent-workspace__form { grid-template-columns: 1fr; } .parent-workspace__form > .parent-workspace__primary { grid-column: 1; } .parent-workspace__intro, .parent-workspace__panel, .parent-workspace__empty { padding: 18px; } }
+
+/* Keep the parent layout distinct from the shared workflow form and section styles. */
+.workflow-content .parent-workspace__intro,
+.workflow-content .parent-workspace__panel,
+.workflow-content .parent-workspace__empty { margin: 18px 0 24px; padding: 24px; border: 1px solid var(--parent-border); border-radius: 16px; }
+.workflow-content .parent-workspace__panel > h3:first-child,
+.workflow-content .parent-workspace__empty > h3:first-child { display: block; position: static; margin: 0 0 12px; padding: 0; border-radius: 0; background: transparent; color: var(--parent-dark); font-size: 20px; text-transform: none; letter-spacing: normal; }
+.workflow-content .parent-workspace__card { display: flex; min-height: 184px; margin: 0; padding: 20px; border: 1px solid var(--parent-border); border-radius: 15px; background: #fffdf7; color: #3b3028; font-family: inherit; }
+.workflow-content .parent-workspace__card:hover,
+.workflow-content .parent-workspace__card:focus-visible { border-color: var(--parent-red); background: #fff8ec; color: #3b3028; }
+.workflow-content .parent-workspace__teacher-card { padding: 22px 24px; border: 1px solid #ddcdb4; border-radius: 13px; }
+.workflow-content .parent-workspace__teacher-card:last-child { border-bottom: 1px solid #ddcdb4; }
+.workflow-content .parent-workspace__teacher-card h4 { margin-bottom: 16px; }
+.workflow-content .parent-workspace__teacher-card dl > div { grid-template-columns: minmax(115px, 36%) minmax(0, 1fr); align-items: baseline; gap: 16px; }
+.workflow-content .parent-workspace__primary { min-height: 44px; margin: 0; padding: 10px 16px; border-radius: 9px; background: var(--parent-red); color: #fff5dd; }
+.workflow-content .parent-workspace__table-wrap th,
+.workflow-content .parent-workspace__table-wrap td { border: 0; border-bottom: 1px solid #eee4d5; }
+.workflow-content .parent-workspace__table-wrap thead th { background: #f3e7d3; color: #71352e; }
+.workflow-content .parent-workspace__table-wrap tbody th { background: transparent; color: #3b3028; }
+.workflow-content .parent-workspace__student-bar label,
+.workflow-content .parent-workspace__form label { margin: 0; }
+@media (max-width: 700px) { .workflow-content .parent-workspace__intro, .workflow-content .parent-workspace__panel, .workflow-content .parent-workspace__empty { padding: 18px; } .workflow-content .parent-workspace__teacher-card { padding: 18px; } }

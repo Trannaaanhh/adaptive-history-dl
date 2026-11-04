@@ -1,4 +1,5 @@
 from typing import Literal
+from datetime import datetime
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -139,6 +140,14 @@ class GraphNode(DTO):
     period_id: str
     coordinate_x: float
     coordinate_y: float
+    event_date: str | None = None
+    historical_date: str | None = None
+    summary: str | None = None
+    mastery_score: float | None = None
+    color_status: str | None = None
+    learning_state: str | None = None
+    locked_by: list[str] = []
+    mastery_updated_at: datetime | None = None
 
     @field_validator("id", "period_id", mode="before")
     @classmethod

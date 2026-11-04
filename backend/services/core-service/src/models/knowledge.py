@@ -11,6 +11,7 @@ class HistoricalPeriod(Base):
     __tablename__ = "historical_periods"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    public_id = Column(String(180), nullable=False, unique=True, default=lambda: "custom-" + uuid.uuid4().hex)
     name = Column(String(150), nullable=False)
     slug = Column(String(150), nullable=True)
     start_year = Column(Integer, nullable=False)
@@ -25,6 +26,7 @@ class HistoricalTopic(Base):
     __tablename__ = "historical_topics"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    public_id = Column(String(180), nullable=False, unique=True, default=lambda: "custom-" + uuid.uuid4().hex)
     period_id = Column(UUID(as_uuid=True), ForeignKey("historical_periods.id", ondelete="CASCADE"), nullable=False)
     code = Column(String(50), unique=True, nullable=False, index=True)
     title = Column(String(200), nullable=False)
@@ -49,6 +51,7 @@ class TopicRelation(Base):
     __tablename__ = "topic_relations"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    public_id = Column(String(180), nullable=False, unique=True, default=lambda: "custom-" + uuid.uuid4().hex)
     source_topic_id = Column(UUID(as_uuid=True), ForeignKey("historical_topics.id", ondelete="CASCADE"), nullable=False)
     target_topic_id = Column(UUID(as_uuid=True), ForeignKey("historical_topics.id", ondelete="CASCADE"), nullable=False)
     relation_type = Column(String(50), default="PREREQUISITE") # PREREQUISITE, CAUSAL, CHRONOLOGICAL

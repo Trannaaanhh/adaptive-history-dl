@@ -1,0 +1,7 @@
+.session-table-wrap { max-width: 100%; overflow-x: auto; margin: 14px 0 18px; border: 1px solid #dbcbb3; border-radius: 12px; background: #fffdf7; }
+.session-table-wrap:focus-visible { outline: 3px solid #e9c795; outline-offset: 2px; }
+.session-table { width: 100%; min-width: 560px; border-collapse: collapse; }
+.session-table th, .session-table td { padding: 12px 14px; border-bottom: 1px solid #eee4d5; text-align: left; font-size: 13px; }
+.session-table thead th { background: #f3e7d3; color: #71352e; font-size: 12px; }
+.session-table tbody tr:hover td { background: #fff5e7; }
+.session-table tbody tr:last-child td { border-bottom: 0; }

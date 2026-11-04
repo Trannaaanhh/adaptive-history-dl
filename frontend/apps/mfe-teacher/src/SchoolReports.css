@@ -1,0 +1,28 @@
+.report-legend {display:flex;flex-wrap:wrap;gap:10px 18px;font-size:13px;color:#635a4e;}
+.report-legend span {display:inline-flex;gap:6px;align-items:center;}
+.report-legend i {width:12px;height:12px;border-radius:3px;border:1px solid #d5c8b2;}
+.class-report .is-strong {background:#e0efd9;}
+.class-report .is-review,.report-count.is-review {background:#fff0bf;}
+.class-report .is-low,.report-count.is-low {background:#ffe1d9;}
+.class-report .is-unmeasured {background:#f0ece5;color:#75695d;}
+.report-toolbar {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;}
+.workflow-content .report-toolbar label {margin:0;align-items:center;}
+.report-heatmap {max-height:520px;border:1px solid #d5c8b2;border-radius:9px;}
+.workflow-content .report-heatmap table {width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;}
+.workflow-content .report-heatmap th,.workflow-content .report-heatmap td {border:0;border-right:1px solid #d5c8b2;border-bottom:1px solid #d5c8b2;padding:12px;min-width:122px;max-width:150px;}
+.workflow-content .report-heatmap thead th {position:sticky;top:0;z-index:2;background:#efe4cf;color:#59412d;font-size:12px;line-height:1.45;vertical-align:top;}
+.workflow-content .report-heatmap tr>:first-child {position:sticky;left:0;min-width:210px;max-width:210px;white-space:normal;background:#fffbf2;color:#302b24;z-index:1;box-shadow:2px 0 4px #4c392515;}
+.workflow-content .report-heatmap thead tr>:first-child {z-index:3;background:#efe4cf;}
+.workflow-content .report-heatmap .report-score {text-align:center;font-size:13px;}
+.workflow-content .report-support-table {border:1px solid #d5c8b2;border-radius:9px;margin-bottom:16px;}
+.workflow-content .report-support-table table {min-width:680px;}
+.workflow-content .report-support-table thead th {background:#efe4cf;color:#59412d;white-space:nowrap;}
+.workflow-content .report-support-table tbody th {background:#fffbf2;color:#302b24;font-weight:600;width:23%;min-width:170px;}
+.workflow-content .report-support-table :is(th,td) {border:0;border-bottom:1px solid #ded3c0;vertical-align:middle;}
+.workflow-content .report-support-table td:nth-child(2),.workflow-content .report-support-table td:nth-child(3) {text-align:center;width:14%;}
+.workflow-content .report-support-table thead th:nth-child(2),.workflow-content .report-support-table thead th:nth-child(3) {text-align:center;}
+.report-support-table small {font-weight:400;color:#75695d;}
+.report-support-table ul {margin:0;padding-left:17px;font-size:13px;line-height:1.6;}
+.report-support-table li+li {margin-top:3px;}
+.report-count {display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:28px;padding:0 8px;border-radius:6px;font-size:14px;font-weight:700;color:#734831;}
+@media(max-width:560px){.report-toolbar{flex-wrap:wrap;}.report-legend{gap:8px 12px;font-size:12px;}.workflow-content .report-heatmap tr>:first-child{min-width:155px;max-width:155px;}.workflow-content .report-heatmap th,.workflow-content .report-heatmap td{padding:10px;min-width:112px;}.report-support-table ul{font-size:12px;}}

@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800;900&display=swap');
 
-:root {
+.knowledge-map-page,
+.knowledge-page {
   --history-red: #c3423f;
   --history-red-dark: #a83230;
   --history-cream: #ffe5b2;
@@ -188,11 +189,15 @@
 /* Student page and its React Flow viewport. */
 .knowledge-page { color: var(--history-ink); font-family: Roboto, Arial, sans-serif; background: var(--history-paper) var(--knowledge-paper) center / cover; }
 .knowledge-page *, .knowledge-page *::before, .knowledge-page *::after { box-sizing: border-box; }
-.knowledge-masthead { position: relative; min-height: 220px; overflow: hidden; background: var(--history-red); color: var(--history-cream); }
-.knowledge-masthead > img { position: absolute; height: 100%; opacity: .2; pointer-events: none; }
-.knowledge-masthead__statue { left: 0; }.knowledge-masthead__motif { left: 35%; }.knowledge-masthead__drum { right: 0; }
-.knowledge-masthead__inner { position: relative; padding: 42px 5%; text-align: center; }
-.knowledge-masthead__inner h1 { font-size: clamp(24px, 3vw, 38px); }
+.knowledge-masthead { height: 268px; position: relative; overflow: hidden; background: var(--history-red); color: var(--history-cream); }
+.knowledge-masthead::after { content: ''; position: absolute; inset: 0; background-image: var(--knowledge-paper); background-size: cover; opacity: .1; mix-blend-mode: soft-light; pointer-events: none; }
+.knowledge-masthead__inner { position: relative; z-index: 2; max-width: 1170px; height: 100%; margin: 0 auto; padding: 61px 0 0; text-align: left; }
+.knowledge-masthead__inner p { margin: 0 0 16px; font-weight: 600; font-size: 32px; line-height: 1.15; color: var(--history-cream); }
+.knowledge-masthead__inner h1 { margin: 0; font-size: 46px; line-height: 1.2; font-weight: 900; letter-spacing: .01em; color: var(--history-cream); }
+.knowledge-masthead__inner span { display: block; margin: 14px 0 0; font-size: 23px; color: var(--history-cream); }
+.knowledge-masthead__statue { position: absolute; z-index: 1; width: 714px; height: 402px; object-fit: cover; object-position: center 38%; left: max(calc((100vw - 1920px) / 2 - 96px), -96px); top: -35px; opacity: .92; mix-blend-mode: multiply; pointer-events: none; }
+.knowledge-masthead__motif { position: absolute; width: 1000px; height: 1000px; object-fit: contain; right: 14%; top: -610px; opacity: .08; pointer-events: none; }
+.knowledge-masthead__drum { position: absolute; width: 714px; height: 714px; object-fit: contain; right: max(calc((100vw - 1920px) / 2 - 137px), -137px); top: -223px; opacity: .88; pointer-events: none; }
 .knowledge-content { max-width: 1600px; margin: auto; padding: 24px; }
 .knowledge-breadcrumb, .knowledge-intro p { color: var(--history-muted); font-size: 14px; }
 .knowledge-intro h2 { color: var(--history-red); }

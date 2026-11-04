@@ -13,7 +13,7 @@ class User(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     username = Column(String(50), unique=True, nullable=False, index=True)
-    email = Column(String(100), unique=True, nullable=False, index=True)
+    email = Column(String(100), unique=True, nullable=True, index=True)
     password_hash = Column(String(255), nullable=False)
     full_name = Column(String(100), nullable=False)
     role = Column(String(20), nullable=False, default="STUDENT") # STUDENT, TEACHER, ADMIN
@@ -22,6 +22,9 @@ class User(Base):
     is_verified = Column(Boolean, default=False)
     permissions = Column(JSONB, default=dict)
     status = Column(String(20), default="ACTIVE")
+    phone_number = Column(String(20), unique=True, nullable=True)
+    profile_completed = Column(Boolean, nullable=False, default=True, server_default='true')
+    token_version = Column(Integer, nullable=False, default=0, server_default='0')
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
@@ -61,11 +64,13 @@ class Classroom(Base):
     __tablename__ = "classrooms"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    code = Column(String(20), unique=True, nullable=False)
     name = Column(String(100), nullable=False)
     grade = Column(Integer, nullable=False) # Lớp 10, 11, 12
     school_year = Column(String(20), nullable=False)
-    class_code = Column(String(10), unique=True, nullable=False, index=True)
+    class_code = Column(String(20), unique=True, nullable=False, index=True)
     teacher_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False)
+    textbook = Column(String(120), nullable=True)
     chatbot_enabled = Column(Boolean, default=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
@@ -77,7 +82,9 @@ class ClassroomStudent(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     classroom_id = Column(UUID(as_uuid=True), ForeignKey("classrooms.id", ondelete="CASCADE"), nullable=False)
     student_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    is_active = Column(Boolean, default=True)
     joined_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     classroom = relationship("Classroom", back_populates="students")
     student = relationship("User", back_populates="student_classes")
+

@@ -1,0 +1,29 @@
+.school-data-list { min-width: 0; margin: 16px 0 22px; }
+.school-data-list__toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 14px; }
+.school-data-list__toolbar label { display: flex; flex: 1 1 230px; flex-direction: column; gap: 6px; min-width: 0; margin: 0; font-size: 13px; font-weight: 700; }
+.school-data-list__toolbar input, .school-data-list__toolbar select { box-sizing: border-box; width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid #d2c4ae; border-radius: 9px; background: #fffdf8; color: #342824; font: inherit; }
+.school-data-list__toolbar input:focus, .school-data-list__toolbar select:focus { outline: 3px solid #ead4a4; border-color: #b9413e; }
+.school-data-list__count { padding: 9px 12px; border-radius: 99px; background: #f3e8d6; color: #8d352e; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.school-data-list__scroll { max-width: 100%; overflow-x: auto; border: 1px solid #dbcbb3; border-radius: 12px; background: #fffdf7; }
+.school-data-list__scroll:focus-visible { outline: 3px solid #e9c795; outline-offset: 2px; }
+.school-data-table { width: 100%; min-width: 560px; border-collapse: collapse; table-layout: fixed; }
+.school-data-table th, .school-data-table td { box-sizing: border-box; padding: 13px 14px; border-bottom: 1px solid #ece2d2; text-align: left; vertical-align: top; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.school-data-table thead th { background: #f4e9d5; color: #73362f; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.school-data-table tbody tr:last-child > td { border-bottom: 0; }
+.school-data-table tbody tr:not(.school-data-table__detail-row):hover td { background: #fff5e7; }
+.school-data-table tbody tr.is-expanded td { background: #fff0dc; }
+.school-data-table__number { width: 56px; color: #87796c; font-variant-numeric: tabular-nums; }
+.school-data-table__action { width: 128px; }
+.school-data-table__action button { min-height: 34px; padding: 6px 10px; border: 1px solid #c3423f; border-radius: 8px; background: #fffaf0; color: #a9312f; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.school-data-table__action button:hover, .school-data-table__action button:focus-visible { background: #c3423f; color: #fff5dd; }
+.school-data-table__summary { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.school-data-table__status { display: inline-block; padding: 4px 8px; border-radius: 99px; background: #f7e5da; color: #8d352e; font-weight: 700; white-space: nowrap; }
+.school-data-table__detail-row > td { padding: 0 14px 14px; background: #fffaf0; }
+.school-data-table__detail > article { margin: 0; padding: 16px 18px; border: 1px solid #e5d6c1; border-radius: 9px; background: #fffdf8; }
+.school-data-table__detail h3, .school-data-table__detail h4 { margin-top: 0; }
+.school-data-table__detail .workflow-row { flex-wrap: wrap; }
+.school-data-table__empty { text-align: center !important; color: #746a60; }
+.school-data-list__pagination { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding-top: 12px; color: #6d6054; font-size: 12px; }
+.school-data-list__pagination button { min-height: 34px; padding: 6px 11px; border: 1px solid #d6c6ae; border-radius: 8px; background: #fffaf0; color: #8d352e; cursor: pointer; }
+.school-data-list__pagination button:disabled { opacity: .5; cursor: default; }
+@media (max-width: 650px) { .school-data-list__toolbar label { flex-basis: 100%; } .school-data-list__pagination { justify-content: center; } }

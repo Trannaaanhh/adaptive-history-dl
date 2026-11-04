@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS classrooms (
     code VARCHAR(20) UNIQUE NOT NULL,
     class_code VARCHAR(20) UNIQUE,
     name VARCHAR(100) NOT NULL,
-    grade INTEGER NOT NULL CHECK (grade IN (10, 11, 12)),
+    grade INTEGER NOT NULL CHECK (grade BETWEEN 6 AND 12),
     school_year VARCHAR(20) NOT NULL,
     teacher_id UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
     chatbot_enabled BOOLEAN DEFAULT TRUE,

@@ -1,7 +1,7 @@
-﻿from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, Literal
 from uuid import UUID
 from datetime import datetime
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 # ==============================================================================
 # AUTH & USER DTOS
@@ -9,7 +9,7 @@ from pydantic import BaseModel, EmailStr, Field
 
 class UserBase(BaseModel):
     username: str
-    email: EmailStr
+    email: EmailStr | None = None
     full_name: str
     role: str = "STUDENT"
 
@@ -17,17 +17,26 @@ class UserCreate(UserBase):
     password: str
 
 class RegisterRequest(BaseModel):
-    username: str = Field(..., min_length=3, max_length=50)
-    email: EmailStr
-    password: str = Field(..., min_length=6)
+    requested_role: Literal["STUDENT","TEACHER","PARENT"] = "STUDENT"
+    school_name: str = Field(default="",max_length=200)
+    introduction: str = Field(default="",max_length=2000)
+    username: str = Field(..., min_length=3, max_length=50,pattern=r'^[A-Za-z0-9_]+$')
+    email: EmailStr | None = None
+    password: str = Field(..., min_length=8,max_length=72)
     full_name: str = Field(..., min_length=2, max_length=100)
 
+    @field_validator('password')
+    @classmethod
+    def password_bytes(cls,value):
+        if len(value.encode('utf-8'))>72:raise ValueError('Mật khẩu tối đa 72 byte UTF-8')
+        return value
+
 class VerifyEmailRequest(BaseModel):
-    email: EmailStr
+    email: EmailStr | None = None
     otp_code: str = Field(..., min_length=6, max_length=10)
 
 class ResendOtpRequest(BaseModel):
-    email: EmailStr
+    email: EmailStr | None = None
 
 class UserLogin(BaseModel):
     username: str
@@ -37,6 +46,9 @@ class RefreshTokenRequest(BaseModel):
     refresh_token: str
 
 class UserResponse(UserBase):
+    profile_completed: bool = True
+    available_roles: list[dict] = Field(default_factory=list)
+    active_role: Optional[str] = None
     id: UUID
     avatar_url: Optional[str] = None
     is_active: bool
@@ -147,3 +159,5 @@ class KnowledgeGraphResponse(BaseModel):
 # ==============================================================================
 
 from src.schemas.cat import (StartCATRequest, OptionDTO, QuestionDTO, CATNextQuestionResponse, SubmitAnswerRequest, SubmitAnswerResponse)
+
+

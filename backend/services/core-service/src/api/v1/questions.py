@@ -5,16 +5,18 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from typing import Literal
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from sqlalchemy import or_
 from sqlalchemy.orm import selectinload
 
 from src.core.database import get_db
-from src.core.security import get_current_user
+from src.core.security import get_current_user, require_role
+from src.services.publication import available_question
 from src.models.entities import Question, QuestionOption, HistoricalTopic, User, CATSession, UserInteraction
 
 router = APIRouter(prefix="/questions", tags=["Question Bank Management"])
 
 
-async def question_manager(user: User = Depends(get_current_user)):
+async def question_manager(user: User = Depends(require_role(['TEACHER','ADMIN']))):
     if user.role.upper() not in ('TEACHER', 'ADMIN'):
         raise HTTPException(403, 'Chỉ giáo viên và quản trị viên được truy cập ngân hàng đáp án')
     return user
@@ -61,6 +63,8 @@ async def list_questions(
 ):
     """Lấy danh sách câu hỏi ngân hàng kèm các đáp án và thông số IRT."""
     stmt = select(Question).options(selectinload(Question.options), selectinload(Question.topic))
+    if current_user.role.upper() != 'ADMIN':
+        stmt=stmt.where(or_(Question.created_by==current_user.id,available_question()))
     if topic_id:
         stmt = stmt.where(Question.topic_id == topic_id)
     if difficulty and difficulty.upper() != "ALL":
@@ -71,10 +75,18 @@ async def list_questions(
     stmt = stmt.order_by(Question.created_at.desc()).limit(limit)
     res = await db.execute(stmt)
     questions = res.scalars().all()
+    from src.models.workflows import QuestionProvenance,TeachingDocument
+    metadata=(await db.execute(select(QuestionProvenance.question_id,TeachingDocument.title,QuestionProvenance.grade,QuestionProvenance.textbook)
+        .outerjoin(TeachingDocument,TeachingDocument.id==QuestionProvenance.document_id)
+        .where(QuestionProvenance.question_id.in_([q.id for q in questions])))).all()
+    source_by_id={qid:{'source_title':title,'grade':grade,'textbook':book} for qid,title,grade,book in metadata}
 
     return [
         {
             "id": str(q.id),
+            "source_title": source_by_id.get(q.id,{}).get('source_title'),
+            "grade": source_by_id.get(q.id,{}).get('grade'),
+            "textbook": source_by_id.get(q.id,{}).get('textbook'),
             "code": f"Q-{str(q.id)[:6].upper()}",
             "topic_id": str(q.topic_id),
             "topic_title": q.topic.title if q.topic else "",
@@ -87,6 +99,10 @@ async def list_questions(
             "irt_calibration_note": q.irt_calibration_note,
             "explanation": q.explanation,
             "source_reference": q.source_reference,
+            "review_status": q.review_status,
+            "usage_scope": q.usage_scope,
+            "is_active": q.is_active,
+            "created_by": str(q.created_by) if q.created_by else None,
             "options": [
                 {
                     "id": str(o.id),
@@ -119,7 +135,10 @@ async def create_question(
         irt_parameter_status=payload.irt_parameter_status,
         irt_calibration_note=payload.irt_calibration_note,
         explanation=payload.explanation,
-        source_reference=payload.source_reference
+        source_reference=payload.source_reference,
+        created_by=current_user.id,
+        review_status='PENDING',
+        is_active=False
     )
     db.add(q)
     await db.flush()
@@ -133,6 +152,9 @@ async def create_question(
             order_index=idx + 1
         ))
 
+    from src.services.notifications import notify_admins
+    await notify_admins(db,event_key=f'question-submitted:{q.id}',kind='REVIEW_REQUESTED',
+        title='Câu hỏi mới cần phê duyệt',body=q.content[:300],entity_type='question',entity_id=q.id)
     await db.commit()
     return {"success": True, "id": str(q.id), "message": "Thêm câu hỏi thành công"}
 
@@ -146,6 +168,8 @@ async def delete_question(
     q = res.scalars().first()
     if not q:
         raise HTTPException(status_code=404, detail="Không tìm thấy câu hỏi")
+    if current_user.role.upper() != 'ADMIN' and q.created_by != current_user.id:
+        raise HTTPException(403, 'Chỉ tác giả hoặc quản trị viên được xóa câu hỏi')
     used = (await db.execute(select(UserInteraction.id).where(UserInteraction.question_id == question_id).limit(1))).first()
     pending = (await db.execute(select(CATSession.id).where(CATSession.pending_question_id == question_id).limit(1))).first()
     if used or pending:

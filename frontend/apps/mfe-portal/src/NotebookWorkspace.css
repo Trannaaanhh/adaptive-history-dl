@@ -1,0 +1,43 @@
+.student-notebook {color:#302b24;}
+.student-notebook__toolbar {display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 18px;border-bottom:1px solid #d8cbb6;}
+.student-notebook__tabs {display:flex;align-items:center;gap:6px;}
+.workflow-content .student-notebook__tabs button {margin:0 0 -1px;padding:10px 16px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:#684d42;}
+.workflow-content .student-notebook__tabs button:hover {color:#a9312f;background:#f4ead9;}
+.workflow-content .student-notebook__tabs button.is-active {border-bottom-color:#c3423f;color:#a9312f;}
+.student-notebook__tabs span {display:inline-block;margin-left:5px;padding:1px 7px;border-radius:12px;background:#f0e4d0;font-size:12px;}
+.workflow-content .student-notebook__new {margin:0 0 8px;white-space:nowrap;}
+.student-notebook__panel {min-height:180px;}
+.student-notebook__layout {display:grid;grid-template-columns:minmax(230px,36%) minmax(0,1fr);gap:18px;align-items:start;}
+.student-notebook__list {display:grid;gap:8px;}
+.workflow-content .student-notebook__note {display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;min-width:0;margin:0;padding:12px 14px;border:1px solid #dfd2bb;border-radius:9px;background:#fffaf1;color:#302b24;text-align:left;}
+.workflow-content .student-notebook__note:hover,.workflow-content .student-notebook__note.is-selected {border-color:#c3423f;background:#fff2dd;color:#302b24;}
+.student-notebook__note strong,.student-notebook__note span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.student-notebook__note strong {font-size:15px;color:#9b302d;}
+.student-notebook__note span {font-weight:400;color:#685c50;}
+.student-notebook__note small,.student-notebook__detail small,.student-notebook__card small {font-size:12px;color:#766c61;}
+.student-notebook__detail {min-height:180px;padding:18px 20px;border:1px solid #dfd2bb;border-radius:10px;background:#fffaf1;}
+.student-notebook__detail-heading {display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;}
+.workflow-content .student-notebook__detail-heading h3 {margin:0 0 10px;overflow-wrap:anywhere;}
+.workflow-content .student-notebook__content {max-height:320px;overflow:auto;margin:0 0 16px;padding:12px 0;white-space:pre-wrap;}
+.workflow-content .student-notebook__hint {margin:0;color:#766c61;}
+.student-notebook__actions {display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.workflow-content .student-notebook__actions button {margin:0;padding:7px 12px;min-height:36px;font-size:13px;}
+.workflow-content .student-notebook__actions .student-notebook__danger {border-color:#aa6c62;background:transparent;color:#a9312f;}
+.workflow-content .student-notebook__actions .student-notebook__danger:hover {background:#fbe6de;}
+.student-notebook__form {margin:0 0 18px;padding:16px 20px;border:1px solid #dfd2bb;border-radius:10px;background:#fff8ea;}
+.student-notebook__form-heading {display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.workflow-content .student-notebook__form-heading h3 {margin:0;}
+.workflow-content .student-notebook__form-heading .student-notebook__text-button {margin:0;border:0;background:transparent;color:#a9312f;}
+.workflow-content .student-notebook__form label {margin:10px 0;}
+.workflow-content .student-notebook__form textarea {min-height:82px;}
+.student-notebook__cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.student-notebook__card {display:flex;flex-direction:column;gap:8px;min-width:0;padding:16px;border:1px solid #dfd2bb;border-radius:10px;background:#fffaf1;}
+.student-notebook__card strong {overflow-wrap:anywhere;color:#9b302d;}
+.student-notebook__card .student-notebook__actions {margin-top:auto;}
+.workflow-content .student-notebook__answer {margin:0;padding:10px 12px;border-left:3px solid #c3423f;background:#f4ead9;white-space:pre-wrap;}
+.student-notebook__pagination {display:flex;justify-content:center;align-items:center;gap:8px;margin:12px 0;}
+.student-notebook__pagination span {white-space:nowrap;font-size:13px;color:#766c61;}
+.workflow-content .student-notebook__pagination button {min-height:34px;margin:0;padding:5px 12px;font-size:12px;}
+.workflow-content .student-notebook__empty {padding:20px;border:1px dashed #d5c7ae;border-radius:8px;color:#685c50;}
+@media(max-width:760px){.student-notebook__layout {grid-template-columns:1fr;}.student-notebook__cards {grid-template-columns:1fr;}.student-notebook__detail {min-height:0;}}
+@media(max-width:480px){.student-notebook__toolbar {flex-wrap:wrap;}.student-notebook__tabs {width:100%;}.workflow-content .student-notebook__new {margin:0 0 12px;}.student-notebook__detail {padding:14px;}}

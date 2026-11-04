@@ -1,25 +1,30 @@
 import { useState } from 'react';
+import NotificationBell from '../../shell/src/components/NotificationBell';
 import navDetail from './assets/nav-detail.svg';
 import './css/TeacherNavBar.css';
 
-export type TeacherNavTab = 'home' | 'classes' | 'dag' | 'assignments' | 'questions' | 'ai-assistant' | 'media';
+export type TeacherNavTab = 'home' | 'report' | 'drag' | 'classes' | 'dag' | 'assignments' | 'questions' | 'ai-assistant' | 'media';
 
 interface TeacherNavBarProps {
-  activeTab: TeacherNavTab;
+  activeTab: string;
   onNavigate?: (tab: string) => void;
 }
 
 const teacherNavItems: Array<[string, TeacherNavTab]> = [
   ['Trang chủ', 'home'],
-  ['Báo cáo', 'classes'],
-  ['Sự kiện', 'dag'],
+  ['Báo cáo', 'report'],
+  ['Sự kiện', 'drag'],
   ['Câu hỏi', 'questions'],
+  ['Nạp tài liệu', 'ai-assistant'],
   ['Lớp học', 'assignments'],
+  ['Trợ lý AI', 'ai-assistant'],
   ['Tư liệu', 'media'],
 ];
 
 export default function TeacherNavBar({ activeTab, onNavigate }: TeacherNavBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const normalizedActive = activeTab === 'classes' ? 'report' : activeTab === 'dag' ? 'drag' : activeTab;
 
   const handleClick = (tab: TeacherNavTab) => {
     setMenuOpen(false);
@@ -31,7 +36,7 @@ export default function TeacherNavBar({ activeTab, onNavigate }: TeacherNavBarPr
   };
 
   return (
-    <nav className={`history-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng giáo viên">
+    <nav className={`history-nav history-nav--teacher ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng giáo viên">
       <button
         type="button"
         className="history-nav__toggle"
@@ -39,13 +44,12 @@ export default function TeacherNavBar({ activeTab, onNavigate }: TeacherNavBarPr
         aria-expanded={menuOpen}
         aria-label={menuOpen ? 'Đóng điều hướng' : 'Mở điều hướng'}
       >
-        <span>{menuOpen ? '✕' : '☰'}</span>
         <span>Điều hướng Cổng Giáo viên</span>
       </button>
 
       <div className="history-nav__items">
         {teacherNavItems.map(([label, tab]) => {
-          const isActive = tab === activeTab;
+          const isActive = tab === normalizedActive;
           return (
             <button
               key={tab}
@@ -60,6 +64,7 @@ export default function TeacherNavBar({ activeTab, onNavigate }: TeacherNavBarPr
           );
         })}
       </div>
+      <NotificationBell onNavigate={onNavigate}/>
     </nav>
   );
 }

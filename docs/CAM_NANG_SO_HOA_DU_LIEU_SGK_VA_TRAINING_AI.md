@@ -1,4 +1,7 @@
 # CẨM NANG TOÀN DIỆN: THU THẬP, SỐ HÓA DỮ LIỆU SGK LỊCH SỬ BỘ GIÁO DỤC (LỚP 1–12), CƠ SỞ DỮ LIỆU & HUẤN LUYỆN CÁC MÔ HÌNH AI
+
+> **Đối chiếu 02/11/2026:** Cẩm nang là hướng dẫn chuẩn bị dữ liệu/huấn luyện, không chứng minh đã có SGK đầy đủ hoặc đã fine-tune bằng tương tác Lịch sử thật. Checkpoint live vẫn unverified và test AUC 0,695943; chỉ cập nhật kết luận khi có bằng chứng mới. [Hiện trạng và backlog](HIEN_TRANG_HE_THONG_2026_11_02.md).
+
 *(Tài liệu Kỹ thuật Chuyên sâu dành cho Đồ án Tốt nghiệp Kỹ sư CNTT - PTIT)*
 
 **HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG**  

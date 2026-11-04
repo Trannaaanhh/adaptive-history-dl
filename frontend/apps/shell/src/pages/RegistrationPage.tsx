@@ -1,5 +1,6 @@
+import {HistoryMasthead} from '../components/HistoryChrome';
 import { useState, useRef, useEffect, type CSSProperties, type FormEvent } from 'react';
-import { ChevronRight, Menu, X, Mail, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
+import { ChevronRight, Mail, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 import type { UserRole } from '@adaptive-history/shared-types';
 import { SectionPanel } from '../components/SectionPanel';
 import { authApi, tokenStorage } from '../services/apiClient';
@@ -31,6 +32,7 @@ const navItems = [
 ] as const;
 
 export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavigateHome }: RegistrationPageProps) {
+  const [requestedRole,setRequestedRole]=useState<'STUDENT'|'TEACHER'|'PARENT'>('STUDENT');
   const [menuOpen, setMenuOpen] = useState(false);
   const [notice, setNotice] = useState<{ text: string; isError: boolean } | null>(null);
   const [loading, setLoading] = useState(false);
@@ -78,8 +80,7 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
       return;
     }
 
-    // Tự sinh username từ email nếu người dùng chỉ nhập họ tên
-    const username = email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '');
+    const username=String(data.get('username')||'').trim();
 
     setLoading(true);
     try {
@@ -87,7 +88,8 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
         username,
         email,
         password,
-        full_name: fullName
+        full_name: fullName,
+        requested_role: requestedRole, school_name:String(data.get("school_name")||""),introduction:String(data.get("introduction")||"")
       });
       setRegisteredEmail(email);
       setShowOtpModal(true);
@@ -131,12 +133,12 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
     setOtpError(null);
     try {
       const tokens = await authApi.verifyEmail({
-        email: registeredEmail,
+        identifier: registeredEmail,
         otp_code: otpCode
       });
       tokenStorage.saveSession(tokens);
       setShowOtpModal(false);
-      onOpenPortal('STUDENT');
+      onOpenPortal(tokenStorage.getUser()?.role||'STUDENT');
     } catch (err: any) {
       setOtpError(err.message || 'Mã xác thực không hợp lệ hoặc đã hết hạn.');
     } finally {
@@ -165,25 +167,15 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
       <div className="history-home__ornament history-home__ornament--left" aria-hidden="true" />
       <div className="history-home__ornament history-home__ornament--right" aria-hidden="true" />
       
-      <header className="history-masthead">
-        <img className="history-masthead__statue" src={monument} alt="Tượng đài lịch sử" />
-        <img className="history-masthead__motif" src={historyMotif} alt="" />
-        <img className="history-masthead__drum" src={drum} alt="Họa tiết trống đồng" />
-        <div className="history-masthead__inner">
-          <p className="history-masthead__eyebrow">CỔNG HỌC TẬP THÍCH ỨNG • LỊCH SỬ VIỆT NAM</p>
-          <h1>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h1>
-          <p className="history-masthead__tagline">Hiểu quá khứ • Kết nối tri thức • Vững bước tương lai</p>
-        </div>
-      </header>
+      <HistoryMasthead/>
 
       <nav className={`history-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng chính">
         <button className="history-nav__toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label={menuOpen ? 'Đóng điều hướng' : 'Mở điều hướng'}>
-          {menuOpen ? <X /> : <Menu />}
           <span>Điều hướng</span>
         </button>
         <div className="history-nav__items">
           {navItems.map(([label, target]) => (
-            <button key={target} className={`history-nav__item ${target === 'login' ? 'is-active' : ''}`} onClick={() => navigate(target)}>
+            <button key={target} className={`history-nav__item ${target === 'login' ? 'is-active' : ''}`} aria-current={target === 'login' ? 'location' : undefined} onClick={() => navigate(target)}>
               {target === 'login' && <img src={navDetail} alt="" />}
               {label}
             </button>
@@ -192,9 +184,9 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
       </nav>
 
       <main className="history-content registration-page__content">
-        <p className="history-breadcrumb">Trang chủ / Cổng học tập / Tạo tài khoản học sinh</p>
+        <p className="history-breadcrumb">Trang chủ / Cổng học tập / Tạo tài khoản học tập</p>
         <div className="history-intro registration-page__intro">
-          <h2>Tạo tài khoản học sinh</h2>
+          <h2>Tạo tài khoản học tập</h2>
           <p>Tham gia lớp học để bắt đầu hành trình Lịch sử cá nhân hóa của riêng em.</p>
         </div>
 
@@ -202,38 +194,34 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
           <div className="history-main-column registration-page__main">
             <SectionPanel title="Thông tin đăng ký" className="registration-panel">
               <form className="registration-form" onSubmit={handleRegister}>
-                <div className="registration-form__fields">
+                <label>Bạn đăng ký để<select name="requested_role" value={requestedRole} onChange={e=>setRequestedRole(e.target.value as "STUDENT"|"TEACHER"|"PARENT")}><option value="STUDENT">Học sinh — tham gia lớp và tự học</option><option value="TEACHER">Giáo viên — gửi yêu cầu nhà trường cấp quyền</option><option value="PARENT">Phụ huynh — theo dõi con sau khi GVCN xác minh</option></select></label>{requestedRole==="TEACHER"&&<><label>Trường công tác (khai báo sau cũng được)<input name="school_name" minLength={2} maxLength={200}/></label><label>Thông tin để nhà trường xác minh<textarea name="introduction" maxLength={2000}/></label><p>Xác thực email xong, bạn vẫn cần chờ quản trị viên duyệt quyền giáo viên.</p></>}<div className="registration-form__fields">
                   <label>
                     Họ và tên*
-                    <input name="fullName" placeholder="Nguyễn Văn Hùng" required />
+                    <input name="fullName" placeholder="Nhập họ và tên của bạn" required />
                   </label>
+                  <label>Tên đăng nhập*<input name="username" required minLength={3} maxLength={50} pattern="[A-Za-z0-9_]+" placeholder="Từ 3 ký tự: chữ, số, dấu gạch dưới"/></label>
                   <label>
-                    Mã lớp*
-                    <input name="classCode" defaultValue="ND-12A1-2026" required />
-                    <small>Mã lớp do nhà trường / giáo viên cung cấp.</small>
-                  </label>
-                  <label>
-                    Email xác thực (Brevo)*
-                    <input name="email" type="email" placeholder="hocsinh@ptit.edu.vn" required />
-                    <small>Mã OTP 6 số sẽ được gửi tới email này để kích hoạt.</small>
+                    Email*
+                    <input name="email" type="email" autoComplete="email" placeholder="Nhập email để nhận mã xác thực" required />
+                    <small>Mã xác thực được gửi đến địa chỉ email này.</small>
                   </label>
                   <div className="registration-class-hint">
-                    <strong>Thông tin lớp học chuẩn: THPT Nguyễn Du • 12A1</strong>
-                    <b>Vai trò: HỌC SINH (Student)</b>
-                    <span>Em được tự do khám phá Bản đồ tri thức DAG, làm bài kiểm tra thích ứng CAT, luyện tập 3 phút và hỏi đáp AI Tutor.</span>
+                    <strong>{requestedRole==='STUDENT'?'Vào lớp bằng mã do giáo viên cung cấp':requestedRole==='PARENT'?'Liên kết với con bằng mã riêng từ GVCN':'Quyền giáo viên cần được nhà trường xác minh'}</strong>
+                    <b>{requestedRole==='STUDENT'?'Vai trò: Học sinh':requestedRole==='PARENT'?'Vai trò: Phụ huynh — chưa được xem dữ liệu con':'Sau xác thực: Chờ xét duyệt quyền giáo viên'}</b>
+                    <span>{requestedRole==='STUDENT'?'Sau xác thực email, gửi yêu cầu vào lớp và chờ được chấp nhận. Em vẫn có thể tự học từ học liệu đã duyệt.':requestedRole==='PARENT'?'Sau xác thực email, nhập mã liên kết do GVCN gửi riêng và chờ xác minh.':'Xác thực email không tự cấp quyền giáo viên. Quản trị viên cần kiểm tra thông tin, cấp quyền rồi phân công lớp.'}</span>
                   </div>
                   <label>
                     Mật khẩu*
-                    <input name="password" type="password" minLength={6} placeholder="Tối thiểu 6 ký tự" required />
+                    <input name="password" type="password" minLength={8} placeholder="Tối thiểu 8 ký tự" required />
                   </label>
                   <label>
                     Xác nhận mật khẩu*
-                    <input name="confirmPassword" type="password" minLength={6} placeholder="Nhập lại mật khẩu" required />
+                    <input name="confirmPassword" type="password" minLength={8} placeholder="Nhập lại mật khẩu" required />
                   </label>
                 </div>
 
                 <label className="registration-terms">
-                  <input type="checkbox" required defaultChecked /> Tôi đồng ý với Điều khoản sử dụng và Cam kết học tập Lịch sử.
+                  <input type="checkbox" required /> Tôi đồng ý với Điều khoản sử dụng và Cam kết học tập Lịch sử.
                 </label>
 
                 <div className="registration-actions">
@@ -255,11 +243,11 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
 
             <SectionPanel title="Quy trình kích hoạt tài khoản" className="registration-next">
               <ol>
-                <li>1. Nhận mã OTP 6 chữ số qua Brevo Email</li>
+                <li>1. Nhận mã OTP 6 chữ số qua email</li>
                 <li>2. Xác thực và kích hoạt tài khoản</li>
                 <li>3. Khám phá Cây tri thức Lịch sử tương tác</li>
               </ol>
-              <p>Mã OTP có hiệu lực trong vòng 15 phút. Trong môi trường kiểm thử cục bộ, mã OTP cũng được hiển thị trực tiếp trong server log.</p>
+              <p>Mã OTP có hiệu lực trong vòng 15 phút và được gửi qua email. Không chia sẻ mã với người khác.</p>
               <div className="registration-next__note">
                 Tài khoản đã tạo trước đó? Chọn đăng nhập để tiếp tục lộ trình học tập.
               </div>
@@ -286,7 +274,7 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
           <div className="otp-modal-card">
             <div className="otp-modal-header">
               <Mail size={36} color="#b84037" style={{ margin: '0 auto 8px', display: 'block' }} />
-              <h3>Xác Thực Email (Brevo OTP)</h3>
+              <h3>Xác thực tài khoản bằng OTP</h3>
               <p>Hệ thống đã gửi mã OTP 6 số tới: <strong>{registeredEmail}</strong></p>
             </div>
 
@@ -367,3 +355,4 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
     </div>
   );
 }
+

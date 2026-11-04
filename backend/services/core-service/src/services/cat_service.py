@@ -19,7 +19,8 @@ def ensure_v1(session: CATSession):
 
 def session_config(session: CATSession) -> CATConfig:
     return CATConfig(irt_model=session.irt_model, min_questions=session.min_questions,
-                     max_questions=session.max_questions, precision_threshold=session.precision_threshold)
+                     max_questions=session.max_questions, precision_threshold=session.precision_threshold,
+                     grade=session.grade,textbook=session.textbook,document_id=session.document_id,library_version=session.library_version)
 
 
 def public_question(snapshot: dict | None):
@@ -64,13 +65,21 @@ async def owned_session(db, session_id: UUID, user_id: UUID, lock=False):
     return session
 
 
-async def candidates(db, topic_id, answered_ids, model):
-    statement = select(Question).options(selectinload(Question.options), selectinload(Question.topic)).where(Question.is_active.is_(True))
+async def candidates(db, topic_id, answered_ids, model, grade=None, textbook=None, document_id=None):
+    statement = select(Question).options(selectinload(Question.options), selectinload(Question.topic)).where(available_question())
+    if grade is not None:
+        from src.models.workflows import QuestionProvenance
+        statement = statement.join(QuestionProvenance).where(QuestionProvenance.grade==grade,QuestionProvenance.textbook==textbook)
+    if document_id is not None:
+        from src.models.workflows import QuestionProvenance
+        statement=statement.where(Question.id.in_(select(QuestionProvenance.question_id).where(QuestionProvenance.document_id==document_id)))
     if topic_id is not None:
         statement = statement.where(Question.topic_id == topic_id)
     if answered_ids:
         statement = statement.where(Question.id.notin_(answered_ids))
     questions = (await db.execute(statement.order_by(Question.id))).scalars().all()
+    from src.models.workflows import QuestionProvenance
+    levels=dict((await db.execute(select(QuestionProvenance.question_id,QuestionProvenance.cognitive_level).where(QuestionProvenance.question_id.in_([q.id for q in questions])))).all()) if questions else {}
     valid = {}
     for question in questions:
         try:
@@ -87,9 +96,10 @@ async def candidates(db, topic_id, answered_ids, model):
         if question.irt_parameter_status not in ('ASSUMED', 'CALIBRATED'):
             continue
         valid[str(question.id)] = {
-            'question': {'id': str(question.id), 'content': question.content, 'difficulty_level': question.difficulty_level,
+            'question': {'id': str(question.id), 'content': question.content, 'difficulty_level': question.difficulty_level, 'cognitive_level': levels.get(question.id),
                          'options': [{'id': str(o.id), 'option_key': o.option_key, 'content': o.content} for o in options]},
             'correct_option_id': str(next(o.id for o in options if o.is_correct)),
+            'concept_id': str(question.topic_id),
             'explanation': question.explanation,
             'topic_title': question.topic.title if question.topic else None,
             'irt_parameters': {'a': a, 'b': b, 'c': 0.0 if model == '2PL' else c, 'source_c': c,
@@ -112,3 +122,4 @@ def calculation_payload(session, history, bank):
                                 'irt_b': item['irt_parameters']['b'], 'irt_c': item['irt_parameters']['c']}
                                for question_id, item in bank.items()],
     }
+from src.services.publication import available_question
