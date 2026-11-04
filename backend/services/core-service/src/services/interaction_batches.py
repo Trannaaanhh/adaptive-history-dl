@@ -53,7 +53,7 @@ def to_torch_tensors(batch):
 
 
 def build_student_batches(student_id, database_url, batch_size=32):
-    """Rebuild the student's batch snapshot inside one serialized transaction."""
+    """Export canonical, frozen interaction concepts inside one transaction."""
     import psycopg2
     from psycopg2.extras import Json
 
@@ -63,11 +63,10 @@ def build_student_batches(student_id, database_url, batch_size=32):
             with connection.cursor() as cursor:
                 cursor.execute("SELECT pg_advisory_xact_lock(%s, hashtext(%s))", (310005, student_id))
                 cursor.execute("""
-                    SELECT i.session_id::text, q.topic_id::text, i.is_correct, i.id
+                    SELECT i.session_id::text, i.concept_id::text, i.is_correct, i.id
                     FROM user_interactions AS i
                     JOIN cat_sessions AS s ON s.id = i.session_id
-                    JOIN questions AS q ON q.id = i.question_id
-                    WHERE i.student_id = %s AND s.student_id = %s
+                    WHERE i.student_id = %s AND s.student_id = %s AND i.concept_id IS NOT NULL
                     ORDER BY s.started_at, s.id, i.step_number, i.id
                 """, (student_id, student_id))
                 rows = cursor.fetchall()
@@ -77,10 +76,10 @@ def build_student_batches(student_id, database_url, batch_size=32):
                 topics = sorted({row[1] for row in rows})
                 for topic_id in topics:
                     cursor.execute("""
-                        INSERT INTO concept_vocabulary (topic_id) VALUES (%s)
-                        ON CONFLICT (topic_id) DO NOTHING
+                        INSERT INTO concept_indices (concept_id) VALUES (%s)
+                        ON CONFLICT (concept_id) DO NOTHING
                     """, (topic_id,))
-                cursor.execute("SELECT id, topic_id::text FROM concept_vocabulary WHERE topic_id = ANY(%s::uuid[])",
+                cursor.execute("SELECT index, concept_id::text FROM concept_indices WHERE concept_id = ANY(%s::uuid[])",
                                (topics,))
                 vocabulary = {topic_id: concept_id for concept_id, topic_id in cursor.fetchall()}
                 payload = encode_interactions(rows, vocabulary, batch_size)

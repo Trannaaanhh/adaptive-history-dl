@@ -1,18 +1,20 @@
-import { api, tokenStorage, type AuthUser, type CATSessionState, type CATStopReason } from '@adaptive-history/shared-types';
+import { api, tokenStorage, type AuthUser, type CATConfig, type CATSessionState, type CATStopReason } from '@adaptive-history/shared-types';
+import {readLearningScope} from './learningScope';
 
 const starts = new Map<string, Promise<CATSessionState>>();
 const owner = () => tokenStorage.getUser<AuthUser>()?.id ?? 'anonymous';
-const key = (topic?: string) => `ah_cat:${owner()}:${topic || 'all'}`;
+const key = (topic?: string,scope:Partial<CATConfig>=readLearningScope()) => `ah_cat:${owner()}:${topic || 'all'}:${scope.grade||'none'}:${scope.textbook||'none'}`;
 
 export const stopLabels: Record<CATStopReason, string> = {
-  MANUAL_FINISH: 'Đã kết thúc bài kiểm tra theo yêu cầu',
   PRECISION_REACHED: 'Đạt độ chính xác yêu cầu',
   MAX_QUESTIONS: 'Đạt số câu tối đa',
   BANK_EXHAUSTED: 'Đã hết câu hỏi hợp lệ trong phạm vi kiểm tra',
+  MANUAL_FINISH: 'Đã kết thúc bài kiểm tra theo yêu cầu',
+  USER_FINISHED: 'Học sinh chủ động kết thúc bài',
 };
 
 export function rememberCat(session: CATSessionState, topic?: string) {
-  localStorage.setItem(key(topic), session.session_id);
+  localStorage.setItem(key(topic,session.config), session.session_id);
   localStorage.setItem(`ah_cat_latest:${owner()}`, session.session_id);
   const url = new URL(window.location.href);
   url.searchParams.set('catSession', session.session_id);
@@ -24,22 +26,25 @@ export function lastCatId() {
   return new URLSearchParams(window.location.search).get('catSession') || localStorage.getItem(`ah_cat_latest:${owner()}`);
 }
 
-export function restoreOrStartCat(topic?: string, fresh = false): Promise<CATSessionState> {
-  const scope = key(topic);
+export function restoreOrStartCat(topic?: string, fresh = false, config:Partial<CATConfig>=readLearningScope()): Promise<CATSessionState> {
+  const scope = key(topic,config);
   if (starts.has(scope)) return starts.get(scope)!;
   const operation = (async () => {
     if (!tokenStorage.getAccessToken()) throw new Error('Vui lòng đăng nhập tài khoản học sinh để làm bài kiểm tra.');
+    if (!config.textbook?.trim()) throw new Error('Chọn khối và bộ sách trước khi bắt đầu kiểm tra.');
     const requestKey = `${scope}:start_request`;
     // Resolve a possibly committed start before an older URL/storage session.
     // Retrying must reuse the same idempotency key even for a fresh-start click.
     const pendingRequest = localStorage.getItem(requestKey);
-    const config = topic ? { min_questions: 1, max_questions: 10 } : {};
     if (pendingRequest) return api.startCat(topic, undefined, config, pendingRequest);
     if (!fresh) {
       const id = new URLSearchParams(window.location.search).get('catSession') || localStorage.getItem(scope);
-      if (id) return api.getCatSession(id);
+      if (id) {
+        const prior=await api.getCatSession(id);
+        if(prior.config.grade===config.grade&&prior.config.textbook===config.textbook)return prior;
+      }
       const active = await api.getActiveCat(topic);
-      if (active) return active;
+      if (active&&active.config.grade===config.grade&&active.config.textbook===config.textbook) return active;
     }
     const requestId = crypto.randomUUID();
     localStorage.setItem(requestKey, requestId);

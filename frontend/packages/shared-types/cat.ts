@@ -1,9 +1,11 @@
-export type CATStopReason = 'PRECISION_REACHED' | 'MAX_QUESTIONS' | 'BANK_EXHAUSTED' | 'MANUAL_FINISH';
+export type CATStopReason = 'PRECISION_REACHED' | 'MAX_QUESTIONS' | 'BANK_EXHAUSTED' | 'USER_FINISHED' | 'MANUAL_FINISH';
 export interface CATConfig {
   irt_model: '2PL' | '3PL';
   min_questions: number;
   max_questions: number;
   precision_threshold: number;
+  grade?:number|null;
+  textbook?:string|null;
 }
 export interface CATItem {
   id: string;

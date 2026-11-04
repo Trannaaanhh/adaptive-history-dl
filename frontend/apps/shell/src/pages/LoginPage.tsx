@@ -1,5 +1,7 @@
+import {PasswordRecovery} from './PasswordRecovery';
+import {HistoryMasthead} from '../components/HistoryChrome';
 import { useState, type CSSProperties, type FormEvent } from 'react';
-import { ArrowRight, ChevronRight, Menu, X, ShieldAlert, CheckCircle, UserCheck } from 'lucide-react';
+import { ArrowRight, ChevronRight, ShieldAlert, CheckCircle, UserCheck } from 'lucide-react';
 import type { UserRole } from '@adaptive-history/shared-types';
 import { SectionPanel } from '../components/SectionPanel';
 import { authApi, tokenStorage } from '../services/apiClient';
@@ -29,29 +31,22 @@ const navItems = [
 ] as const;
 
 export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigateHome, initialNotice, targetRole }: LoginPageProps) {
+  const [recovery,setRecovery]=useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [loginNotice, setLoginNotice] = useState<{ text: string; isError: boolean } | null>(() => {
     if (initialNotice) return initialNotice;
     if (targetRole === 'TEACHER') {
-      return { text: '⚠️ Yêu cầu đăng nhập tài khoản Giáo viên để truy cập cổng sư phạm.', isError: true };
+      return { text: 'Đăng nhập bằng tài khoản giáo viên.', isError: true };
     }
     if (targetRole === 'ADMIN') {
-      return { text: '⚠️ Yêu cầu đăng nhập tài khoản Quản trị viên để truy cập bảng điều khiển hệ thống.', isError: true };
+      return { text: 'Đăng nhập bằng tài khoản quản trị viên.', isError: true };
     }
     return null;
   });
   const [loading, setLoading] = useState(false);
 
-  // Form states - Tự động điền tài khoản mẫu phù hợp với targetRole nếu có
-  const [usernameInput, setUsernameInput] = useState(() => {
-    if (targetRole === 'TEACHER') return 'giaovien1';
-    if (targetRole === 'ADMIN') return 'admin';
-    return '';
-  });
-  const [passwordInput, setPasswordInput] = useState(() => {
-    if (targetRole === 'TEACHER' || targetRole === 'ADMIN') return 'Password@123';
-    return '';
-  });
+  const [usernameInput,setUsernameInput]=useState('');
+  const [passwordInput,setPasswordInput]=useState('');
 
   const navigate = (target: string) => {
     setMenuOpen(false);
@@ -78,7 +73,7 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
       });
 
       tokenStorage.saveSession(tokens);
-      setLoginNotice({ text: `Đăng nhập thành công! Đang chuyển hướng vào Cổng ${tokens.user.role}...`, isError: false });
+      setLoginNotice({ text: 'Đăng nhập thành công. Đang mở việc cần làm của bạn…', isError: false });
 
       setTimeout(() => {
         onOpenPortal(tokens.user.role);
@@ -90,37 +85,20 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
     }
   };
 
-  // Nạp tài khoản mẫu kiểm thử
-  const fillSampleAccount = (user: string, pass: string) => {
-    setUsernameInput(user);
-    setPasswordInput(pass);
-    setLoginNotice({ text: `Đã điền tài khoản mẫu: ${user}`, isError: false });
-  };
-
   return (
     <div className="history-home login-page" style={{ '--paper-image': `url(${paper})`, '--pattern-image': `url(${pattern})` } as CSSProperties}>
       <div className="history-home__ornament history-home__ornament--left" aria-hidden="true" />
       <div className="history-home__ornament history-home__ornament--right" aria-hidden="true" />
-      
-      <header className="history-masthead">
-        <img className="history-masthead__statue" src={monument} alt="Tượng đài lịch sử" />
-        <img className="history-masthead__motif" src={historyMotif} alt="" />
-        <img className="history-masthead__drum" src={drum} alt="Họa tiết trống đồng" />
-        <div className="history-masthead__inner">
-          <p className="history-masthead__eyebrow">CỔNG HỌC TẬP THÍCH ỨNG • LỊCH SỬ VIỆT NAM</p>
-          <h1>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h1>
-          <p className="history-masthead__tagline">Hiểu quá khứ • Kết nối tri thức • Vững bước tương lai</p>
-        </div>
-      </header>
+
+      <HistoryMasthead/>
 
       <nav className={`history-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng chính">
         <button className="history-nav__toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label={menuOpen ? 'Đóng điều hướng' : 'Mở điều hướng'}>
-          {menuOpen ? <X /> : <Menu />}
           <span>Điều hướng</span>
         </button>
         <div className="history-nav__items">
           {navItems.map(([label, target]) => (
-            <button key={target} className={`history-nav__item ${target === 'login' ? 'is-active' : ''}`} onClick={() => navigate(target)}>
+            <button key={target} className={`history-nav__item ${target === 'login' ? 'is-active' : ''}`} aria-current={target === 'login' ? 'page' : undefined} onClick={() => navigate(target)}>
               {target === 'login' && <img src={navDetail} alt="" />}
               {label}
             </button>
@@ -129,24 +107,20 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
       </nav>
 
       <main className="history-content login-page__content">
-        <p className="history-breadcrumb">Trang chủ / Cổng học tập / Đăng nhập tài khoản</p>
-        <div className="history-intro login-page__intro">
-          <h2>Đăng nhập cổng học tập</h2>
-          <p>Sử dụng tài khoản hệ thống để truy cập không gian tri thức cá nhân hóa theo vai trò.</p>
-        </div>
+        <p className="history-breadcrumb">Trang chủ / Đăng nhập</p>
 
         <div className="history-layout login-page__layout">
           <div className="history-main-column login-page__main">
-            <SectionPanel title="Đăng nhập tài khoản" className="login-panel">
+            <SectionPanel title="Đăng nhập" className="login-panel">
               <div className="login-panel__grid">
                 <form id="login-form" className="login-form" onSubmit={handleLogin}>
                   <label>
-                    Email hoặc Tên đăng nhập
+                    Email hoặc tên đăng nhập
                     <input
                       type="text"
                       name="username"
                       autoComplete="username"
-                      placeholder="hocsinh1@ptit.edu.vn"
+                      placeholder="Nhập email hoặc tên đăng nhập"
                       value={usernameInput}
                       onChange={e => setUsernameInput(e.target.value)}
                       required
@@ -165,9 +139,7 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
                     />
                   </label>
 
-                  <label className="login-form__remember">
-                    <input type="checkbox" name="remember" defaultChecked /> Ghi nhớ đăng nhập trên thiết bị này
-                  </label>
+
 
                   <div className="login-form__actions">
                     <button className="history-button history-button--solid" type="submit" disabled={loading}>
@@ -176,7 +148,7 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
                     <button
                       className="login-form__forgot"
                       type="button"
-                      onClick={() => setLoginNotice({ text: 'Để đặt lại mật khẩu, vui lòng liên hệ giáo viên phụ trách lớp hoặc quản trị viên.', isError: false })}
+                      onClick={() => setRecovery(true)}
                     >
                       Quên mật khẩu?
                     </button>
@@ -185,7 +157,7 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
                   <p className="login-form__signup">
                     Chưa có tài khoản?{' '}
                     <button type="button" onClick={onRegister}>
-                      Đăng ký học sinh mới <ArrowRight size={13} />
+                      Đăng ký <ArrowRight size={13} />
                     </button>
                   </p>
 
@@ -209,67 +181,14 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
                     </div>
                   )}
 
-                  {/* Seeded Accounts Quick Selection */}
-                  <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px dashed #d1c7bc' }}>
-                    <p style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 700, color: '#7c1c1c' }}>
-                      ⚡ Tài khoản mẫu kiểm thử nhanh (Seeded in PostgreSQL):
-                    </p>
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                      <button
-                        type="button"
-                        onClick={() => fillSampleAccount('hocsinh1', 'secret')}
-                        style={{ padding: '4px 8px', fontSize: 11, borderRadius: 6, border: '1px solid #b84037', background: '#fff', cursor: 'pointer', color: '#7c1c1c' }}
-                      >
-                        🎓 Học sinh (hocsinh1)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => fillSampleAccount('giaovien1', 'secret')}
-                        style={{ padding: '4px 8px', fontSize: 11, borderRadius: 6, border: '1px solid #b84037', background: '#fff', cursor: 'pointer', color: '#7c1c1c' }}
-                      >
-                        👩‍🏫 Giáo viên (giaovien1)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => fillSampleAccount('admin', 'secret')}
-                        style={{ padding: '4px 8px', fontSize: 11, borderRadius: 6, border: '1px solid #b84037', background: '#fff', cursor: 'pointer', color: '#7c1c1c' }}
-                      >
-                        🛡️ Quản trị viên (admin)
-                      </button>
-                    </div>
-                  </div>
                 </form>
-
-                <div className="login-role-guide">
-                  <h3>Tài khoản mẫu theo vai trò (Bấm để điền)</h3>
-                  <button type="button" onClick={() => fillSampleAccount('hocsinh1', 'secret')}>
-                    <strong>🎓 Học sinh (hocsinh1)</strong>
-                    <span>→ Điền tài khoản • Bản đồ DAG, bài tập thích ứng CAT</span>
-                  </button>
-                  <button type="button" onClick={() => fillSampleAccount('giaovien1', 'secret')}>
-                    <strong>👩‍🏫 Giáo viên (giaovien1)</strong>
-                    <span>→ Điền tài khoản • Tổng quan lớp, ngân hàng đề IRT</span>
-                  </button>
-                  <button type="button" onClick={() => fillSampleAccount('admin', 'secret')}>
-                    <strong>🛡️ Quản trị viên (admin)</strong>
-                    <span>→ Điền tài khoản • Quản lý tài khoản, RBAC, Audit Logs</span>
-                  </button>
-                </div>
+                {recovery&&<PasswordRecovery onClose={()=>setRecovery(false)}/>}
+                <nav className="login-quick-links" aria-label="Liên kết hỗ trợ"><button type="button" onClick={()=>onNavigateHome('curriculum')}>Chương trình Lịch sử <ChevronRight size={14}/></button><button type="button" onClick={()=>onNavigateHome('guide')}>Hướng dẫn sử dụng <ChevronRight size={14}/></button></nav>
               </div>
             </SectionPanel>
           </div>
 
-          <aside className="history-sidebar login-page__sidebar" id="quick-access">
-            <SectionPanel title="Truy cập nhanh" className="quick-access">
-              <div className="quick-access__links">
-                <button onClick={() => onNavigateHome('curriculum')}>Chương trình Lịch sử <ChevronRight size={15} /></button>
-                <button type="button" onClick={() => fillSampleAccount('hocsinh1', 'secret')}>Cổng học sinh (Điền mẫu) <ChevronRight size={15} /></button>
-                <button type="button" onClick={() => fillSampleAccount('giaovien1', 'secret')}>Cổng giáo viên (Điền mẫu) <ChevronRight size={15} /></button>
-                <button type="button" onClick={() => fillSampleAccount('admin', 'secret')}>Cổng quản trị (Điền mẫu) <ChevronRight size={15} /></button>
-                <button onClick={() => onNavigateHome('guide')}>Hướng dẫn sử dụng <ChevronRight size={15} /></button>
-              </div>
-            </SectionPanel>
-          </aside>
+
         </div>
       </main>
 

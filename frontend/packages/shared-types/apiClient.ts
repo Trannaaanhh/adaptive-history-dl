@@ -5,10 +5,16 @@ import type { CATConfig, CATSessionState, CATSubmitResponse, CATResult } from '.
  * Dùng chung cho tất cả Micro-frontends (shell, mfe-portal, mfe-teacher, mfe-admin).
  */
 
-export const API_BASE_URL = 
+export const API_BASE_URL = (
   (typeof window !== 'undefined' && (window as any).__CORE_API_URL__) ||
+  (import.meta as any).env?.VITE_CORE_API_URL ||
   (typeof (globalThis as any).process !== 'undefined' && (globalThis as any).process?.env?.VITE_CORE_API_URL) ||
-  'http://localhost:8000';
+  'http://localhost:8000'
+).replace(/\/+$/, '');
+
+export const SHELL_URL = (import.meta as any).env?.VITE_SHELL_URL ||
+  (typeof window !== 'undefined' && !['3001', '3002', '3003'].includes(window.location.port)
+    ? window.location.origin : 'http://localhost:3000');
 
 
 const ACCESS_TOKEN_KEY = 'ah_access_token';
@@ -44,12 +50,35 @@ export const tokenStorage = {
     localStorage.removeItem(ACCESS_TOKEN_KEY);
     localStorage.removeItem(REFRESH_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    localStorage.removeItem('access_token');localStorage.removeItem('adaptive_history_access_token');
   }
 };
 
 /**
  * Universal Fetch wrapper thuần túy, tự động đính kèm Token và xử lý lỗi
  */
+// One refresh operation across separately loaded federation bundles.
+const refreshKey=Symbol.for('adaptive-history.refresh');
+type SessionRuntime={promise?:Promise<string|null>};
+function runtime():SessionRuntime{const host=globalThis as any;return host[refreshKey]||(host[refreshKey]={});}
+function expireSession(){tokenStorage.clearSession();if(typeof window!=='undefined')window.dispatchEvent(new Event('ah-session-expired'));}
+export async function authorizedFetch(endpoint:string,options:RequestInit={}):Promise<Response>{
+ const headers=new Headers(options.headers);const original=tokenStorage.getAccessToken();if(original&&!headers.has('Authorization'))headers.set('Authorization','Bearer '+original);
+ let response=await fetch(API_BASE_URL+endpoint,{...options,headers});
+ if(response.status!==401||!original||headers.get('Authorization')!=='Bearer '+original||endpoint.startsWith('/api/v1/auth/')&&endpoint!=='/api/v1/auth/me')return response;
+ let next=tokenStorage.getAccessToken();
+ if(next===original){
+  const state=runtime();if(!state.promise){const refresh=tokenStorage.getRefreshToken();
+   if(!refresh){expireSession();return response;}
+   state.promise=(async()=>{const r=await fetch(API_BASE_URL+'/api/v1/auth/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refresh})});
+    if(!r.ok){if([401,403].includes(r.status)&&tokenStorage.getRefreshToken()===refresh)expireSession();if(r.status>=500)throw Error('Dịch vụ gia hạn phiên tạm thời không sẵn sàng. Hãy thử lại.');return null;}
+    const tokens=await r.json();if(tokenStorage.getRefreshToken()!==refresh)return tokenStorage.getAccessToken();tokenStorage.saveSession(tokens);return tokens.access_token as string;
+   })().finally(()=>{state.promise=undefined;});}
+  next=await state.promise;
+ }
+ if(!next)return response;headers.set('Authorization','Bearer '+next);response=await fetch(API_BASE_URL+endpoint,{...options,headers});if(response.status===401&&tokenStorage.getAccessToken()===next)expireSession();return response;
+}
+
 export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `${API_BASE_URL}${endpoint}`;
   const headers = new Headers(options.headers || {});
@@ -58,6 +87,8 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
     headers.set('Content-Type', 'application/json');
   }
 
+  const workspace=localStorage.getItem('ah_workspace:'+tokenStorage.getUser()?.id);
+  if(workspace&&!headers.has('X-Active-Role'))headers.set('X-Active-Role',workspace);
   const token = tokenStorage.getAccessToken();
   if (token && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${token}`);
@@ -65,23 +96,45 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
 
   let response: Response;
   try {
-    response = await fetch(url, { ...options, headers });
+    response = await authorizedFetch(endpoint, { ...options, headers });
   } catch (err: any) {
-    throw new Error(`Không thể kết nối đến máy chủ Backend (:8000). Vui lòng đảm bảo Backend đang chạy.`);
+    throw new Error('Không kết nối được dịch vụ. Hãy kiểm tra mạng và thử lại.');
   }
 
   if (!response.ok) {
     let errorDetail = 'Lỗi kết nối máy chủ';
     try {
       const errJson = await response.json();
-      errorDetail = errJson.detail || errJson.message || JSON.stringify(errJson);
+      if (typeof errJson.detail === 'string') {
+        errorDetail = errJson.detail;
+      } else if (Array.isArray(errJson.detail)) {
+        errorDetail = errJson.detail
+          .map((d: any) => {
+            if (typeof d === 'string') return d;
+            const field = d.loc ? d.loc.slice(1).join('.') : '';
+            return field ? `${field}: ${d.msg || JSON.stringify(d)}` : (d.msg || JSON.stringify(d));
+          })
+          .join('; ');
+      } else if (errJson.detail && typeof errJson.detail === 'object') {
+        errorDetail = errJson.detail.message || JSON.stringify(errJson.detail);
+      } else {
+        errorDetail = errJson.message || JSON.stringify(errJson);
+      }
     } catch {
       errorDetail = response.statusText || `Lỗi HTTP ${response.status}`;
     }
     throw new Error(errorDetail);
   }
 
-  return response.json() as Promise<T>;
+  const data = await response.json() as T;
+  // Navigation tasks follow successful business changes, including automatic
+  // grading on GET. The shared store coalesces refreshes across all remotes.
+  if (typeof window !== 'undefined' && (!['GET','HEAD'].includes((options.method || 'GET').toUpperCase())
+      || /^\/api\/v1\/student\/quiz-assignments\/[^/?]+$/.test(endpoint))
+      && !endpoint.startsWith('/api/v1/auth/') && !endpoint.startsWith('/api/v1/notifications')) {
+    dispatchEvent(new Event('ah-work-items-changed'));
+  }
+  return data;
 }
 
 // ==============================================================================
@@ -108,7 +161,7 @@ export const api = {
     });
   },
   submitCat: (sessionId: string, questionId: string, optionId: string, seconds: number = 30, submissionId?: string) => {
-    return apiFetch<CATSubmitResponse>('/api/v1/cat/submit-answer', {
+    return apiFetch<CATSubmitResponse>('/api/v1/cat/submit', {
       method: 'POST',
       body: JSON.stringify({
         session_id: sessionId,
@@ -120,9 +173,8 @@ export const api = {
     });
   },
 
-  finishCat: (sessionId: string) => apiFetch<CATSessionState>('/api/v1/cat/finish', {
-    method: 'POST',
-    body: JSON.stringify({ session_id: sessionId })
+  finishCat: (sessionId: string) => apiFetch<CATResult>('/api/v1/cat/finish', {
+    method: 'POST', body: JSON.stringify({ session_id: sessionId })
   }),
   getCatSession: (id: string) => apiFetch<CATSessionState>(`/api/v1/cat/sessions/${encodeURIComponent(id)}`),
   getActiveCat: (topicId?: string) => apiFetch<CATSessionState | null>(`/api/v1/cat/sessions/active${topicId ? `?topic_id=${encodeURIComponent(topicId)}` : ''}`),

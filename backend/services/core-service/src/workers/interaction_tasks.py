@@ -165,6 +165,9 @@ def encode_interactions(self, student_id):
             checkpoint = db.execute(select(InteractionEncodingState.encoded_through,
                                            InteractionEncodingState.last_task_id).where(
                 InteractionEncodingState.student_id == UUID(student_id))).one_or_none()
+        from src.services.interaction_batches import build_student_batches
+        # Export first: any failure leaves the durable watermark dirty for Beat.
+        build_student_batches(student_id, settings.SYNC_DATABASE_URL)
         return encode_student(student_id, self.request.id)
     except Exception as exc:
         logger.exception('Interaction encoding failed for student=%s', student_id)

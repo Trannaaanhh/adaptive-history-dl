@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import navDetail from './assets/nav-detail.svg';
 import './css/PortalNavBar.css';
 
-export type PortalNavTab = 'home' | 'map' | 'lessons' | 'cat' | 'chat' | 'notebook' | 'profile';
+export type PortalNavTab = 'home' | 'map' | 'lessons' | 'cat' | 'scanner' | 'chat' | 'notebook' | 'profile';
 
 interface PortalNavBarProps {
   activeTab: PortalNavTab;
@@ -14,6 +14,7 @@ const portalNavItems: Array<[string, PortalNavTab]> = [
   ['Bản đồ', 'map'],
   ['Bài học', 'lessons'],
   ['Bài tập & CAT', 'cat'],
+  ['Quét tư liệu', 'scanner'],
   ['Gia sư AI', 'chat'],
   ['Sổ tay', 'notebook'],
   ['Hồ sơ & bảo mật', 'profile'],

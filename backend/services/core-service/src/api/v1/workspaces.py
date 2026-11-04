@@ -209,23 +209,29 @@ async def child_link(db,user,student_id):
     await member(db,student_id,row.classroom_id)
     return row
 
+async def contact_teacher(user=Depends(get_current_user)):
+    if user.role != 'TEACHER':
+        raise HTTPException(403, 'Chỉ giáo viên được cập nhật số liên hệ của mình')
+    return user
+
+
 class TeacherContactInput(Input):
     contact_phone: str = Field(default='', max_length=30)
 
 @router.get('/teacher/contact')
-async def teacher_contact(user=Depends(require_role('TEACHER')), db=Depends(get_db)):
+async def teacher_contact(user=Depends(contact_teacher), db=Depends(get_db)):
     phone = await db.scalar(text("SELECT NULLIF(data->>'contact_phone', '') FROM user_profiles WHERE user_id=:id"), {'id': user.id})
     return {'contact_phone': phone}
 
 @router.put('/teacher/contact')
-async def update_teacher_contact(payload:TeacherContactInput, user=Depends(require_role('TEACHER')), db=Depends(get_db)):
+async def update_teacher_contact(payload:TeacherContactInput, user=Depends(contact_teacher), db=Depends(get_db)):
     phone = re.sub(r'[\s.\-]', '', payload.contact_phone)
     if phone and not re.fullmatch(r'\+?[0-9]{9,15}', phone):
         raise HTTPException(422, 'Số điện thoại liên hệ phải gồm 9–15 chữ số, có thể bắt đầu bằng dấu +')
     await db.execute(text("""
-        INSERT INTO user_profiles(user_id, data) VALUES (:id, jsonb_build_object('contact_phone', :phone))
+        INSERT INTO user_profiles(user_id, data) VALUES (:id, jsonb_build_object('contact_phone', CAST(:phone AS text)))
         ON CONFLICT(user_id) DO UPDATE SET
-          data=user_profiles.data || jsonb_build_object('contact_phone', :phone), updated_at=now()
+          data=user_profiles.data || jsonb_build_object('contact_phone', CAST(:phone AS text)), updated_at=now()
     """), {'id': user.id, 'phone': phone})
     await db.commit()
     return {'contact_phone': phone or None}

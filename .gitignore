@@ -380,3 +380,11 @@ backend/scripts/tests/*
 !backend/scripts/tests/acceptance_test_class12.py
 !backend/scripts/tests/run_test_class12.py
 !scripts/notification-store.test.mjs
+
+# Keep regression tests for integration contracts after branch merges.
+!backend/tests/
+!backend/tests/test_post_merge_regressions.py
+!scripts/api-client.test.mjs
+!scripts/post-merge-browser-check.mjs
+!backend/scripts/tests/post_merge_cat_acceptance.py
+!backend/scripts/tests/run_post_merge_docker.py

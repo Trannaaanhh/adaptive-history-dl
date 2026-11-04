@@ -1,3 +1,4 @@
+from src.services.document_studio import Book
 """Public CAT contract. Answer keys are available only in completed results."""
 from datetime import datetime
 from typing import Literal
@@ -5,15 +6,19 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-StopReason = Literal['PRECISION_REACHED', 'MAX_QUESTIONS', 'BANK_EXHAUSTED', 'MANUAL_FINISH']
+StopReason = Literal['PRECISION_REACHED', 'MAX_QUESTIONS', 'BANK_EXHAUSTED', 'USER_FINISHED', 'MANUAL_FINISH']
 
 
 class CATConfig(BaseModel):
+    library_version: str | None = Field(default=None,max_length=100)
+    document_id: UUID | None = None
     model_config = ConfigDict(allow_inf_nan=False)
     irt_model: Literal['2PL', '3PL'] = '3PL'
     min_questions: int = Field(default=5, ge=1, le=100, strict=True)
     max_questions: int = Field(default=20, ge=1, le=100, strict=True)
     precision_threshold: float = Field(default=0.35, gt=0, le=3)
+    grade: int | None = Field(default=None, ge=6, le=12)
+    textbook: Book | None = None
 
     @model_validator(mode='after')
     def valid_limits(self):
@@ -23,6 +28,12 @@ class CATConfig(BaseModel):
 
 
 class StartCATRequest(CATConfig):
+    grade: int | None = Field(default=None, ge=6, le=12)
+    textbook: Book | None = None
+    @model_validator(mode='after')
+    def complete_context(self):
+        if (self.grade is None) != (self.textbook is None): raise ValueError('Chọn cả khối và bộ sách')
+        return self
     topic_id: str | None = Field(default=None, max_length=180)
     request_id: UUID | None = None
 
@@ -34,6 +45,7 @@ class OptionDTO(BaseModel):
 
 
 class QuestionDTO(BaseModel):
+    cognitive_level: str | None = None
     id: UUID
     content: str
     difficulty_level: str
@@ -59,6 +71,7 @@ class CATNextQuestionResponse(BaseModel):
 
 
 class SubmitAnswerRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
     session_id: UUID
     question_id: UUID
     selected_option_id: UUID
@@ -67,6 +80,7 @@ class SubmitAnswerRequest(BaseModel):
 
 
 class FinishCATRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
     session_id: UUID
 
 
