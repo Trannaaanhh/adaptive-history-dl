@@ -30,6 +30,7 @@ export default function LiveCampaignPage({onNavigate}:Pick<RemoteAppProps,'onNav
  const scrollTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const popupRef=useRef<HTMLDivElement>(null);
  const detail=milestones.find(event=>event.id===popup?.id);
+ const currentEvent=milestones[index];
 
  function cancelHoverClose(){if(hoverTimer.current){clearTimeout(hoverTimer.current);hoverTimer.current=null;}}
  function hideHoverSoon(){cancelHoverClose();hoverTimer.current=setTimeout(()=>setHoverId(null),260);}
@@ -104,11 +105,12 @@ export default function LiveCampaignPage({onNavigate}:Pick<RemoteAppProps,'onNav
   {!events.loading&&milestones.length===0&&<p>Chưa có mốc lịch sử được duyệt. Hãy quay lại Khám phá để mở học liệu hiện có.</p>}
   {milestones.length>0&&<div className="student-era-timeline">
    <nav className="student-era-timeline__years" ref={years} aria-label="Các mốc thời gian">
-    {milestones.map((event,position)=><button key={event.id} type="button" aria-current={position===index?'step':undefined} onClick={()=>go(position)} title={event.title}>
+    {milestones.map((event,position)=><button key={event.id} type="button" aria-current={position===index?'step':undefined} onClick={()=>go(position)}>
      <time>{event.date}</time><small>{event.title}</small>
     </button>)}
    </nav>
    <section className="student-era-timeline__stage" aria-label="Trục thời gian lịch sử">
+    <div key={currentEvent?.id||'timeline-empty'} className="student-era-timeline__background" aria-hidden="true" style={currentEvent?.preview_image?.url?{backgroundImage:`url("${currentEvent.preview_image.url}")`}:undefined}/>
     <div className="student-era-timeline__stage-top"><span>HÀNH TRÌNH LỊCH SỬ</span><span aria-live="polite">{index+1} / {milestones.length}</span></div>
     <div className="student-era-timeline__viewport" ref={viewport} tabIndex={0} aria-label="Kéo hoặc vuốt để xem các mốc lịch sử"
      onScroll={event=>{const element=event.currentTarget;if(scrollTimer.current)clearTimeout(scrollTimer.current);scrollTimer.current=setTimeout(()=>selectNearest(element),170);}}
@@ -137,7 +139,11 @@ export default function LiveCampaignPage({onNavigate}:Pick<RemoteAppProps,'onNav
     </div>
    </section>
   </div>}
-  {detail&&popup&&createPortal(<div ref={popupRef} className="student-timeline__popup" role="dialog" aria-label={`Tư liệu về ${detail.title}`} tabIndex={-1}
+  {detail&&<section key={detail.id} className="student-era-timeline__detail" aria-live="polite">
+   <div className="student-era-timeline__detail-copy"><span className="student-era-timeline__detail-kicker">MỐC ĐANG XEM</span><time>{detail.date}</time><h2>{detail.title}</h2><p>{detail.description}</p><div className="student-era-timeline__detail-links">{detail.source_url&&<a href={detail.source_url} target="_blank" rel="noreferrer">Đọc tư liệu gốc ↗</a>}{detail.preview_image?.source_url&&<a href={detail.preview_image.source_url} target="_blank" rel="noreferrer">Nguồn hình ảnh ↗</a>}</div></div>
+   <div className="student-era-timeline__detail-media"><EventImage event={detail}/><small>{detail.preview_image?.credit||'Tư liệu lịch sử đã được duyệt'}</small></div>
+  </section>}
+  {detail&&popup&&createPortal(<div key={detail.id} ref={popupRef} className="student-timeline__popup" role="dialog" aria-label={`Tư liệu về ${detail.title}`} tabIndex={-1}
    style={{left:popup.x,top:popup.y}} onPointerEnter={cancelClose} onPointerLeave={()=>{if(!popup.pinned)closeSoon();}}>
    <button className="student-timeline__popup-close" type="button" aria-label="Đóng thông tin chi tiết" onClick={()=>setPopup(null)}>×</button>
    <time>{detail.date}</time><h3>{detail.title}</h3><p>{detail.description}</p>

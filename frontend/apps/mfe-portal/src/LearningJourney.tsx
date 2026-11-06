@@ -35,7 +35,7 @@ export default function LearningJourney({workspace,onSource,onPage,onTool}:{work
  return <div className="learning-journey">
   <button className="learning-journey__mobile-toggle" aria-expanded={menuOpen} onClick={()=>setMenuOpen(!menuOpen)}>Chặng {stage+1}/{stages.length}: {stages[stage]} ▾</button>
   <nav className={menuOpen?'is-open':''} aria-label="Các chặng học">
-   <h2>Hành trình bài học</h2>{stages.map((name,index)=><button key={name} aria-current={stage===index?'step':undefined} onClick={()=>go(index)}>{index+1}. {name}</button>)}
+   <div className="learning-journey__nav-heading"><span className="learning-journey__kicker">LEARNING PATH</span><h2>Hành trình bài học</h2><p>{stage+1}/{stages.length} chặng đang học</p></div>{stages.map((name,index)=><button key={name} aria-current={stage===index?'step':undefined} onClick={()=>go(index)}><span className="learning-journey__step-number">{index+1}</span><span>{name}</span>{index<stage&&<span className="learning-journey__step-state" aria-label="Đã hoàn thành">✓</span>}</button>)}
    <button className="learning-journey__source" onClick={onSource}>Xem tài liệu gốc</button>
   </nav>
   <div className="learning-journey__content" ref={content} onScroll={event=>localStorage.setItem(key+':scroll:'+stage,String(event.currentTarget.scrollTop))}>
