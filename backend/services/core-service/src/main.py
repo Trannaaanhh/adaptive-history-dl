@@ -162,3 +162,17 @@ app.include_router(assistant_router,prefix=settings.API_V1_STR)
 from src.api.v1.notifications import router as notifications_router
 app.include_router(notifications_router, prefix=settings.API_V1_STR)
 
+from src.api.v1.lesson_plans import router as lesson_plans_router
+app.include_router(lesson_plans_router, prefix=settings.API_V1_STR)
+
+from src.api.v1.assignment_results import router as assignment_results_router
+app.include_router(assignment_results_router, prefix=settings.API_V1_STR)
+from src.api.v1.lesson_plan_ai import router as lesson_plan_ai_router
+app.include_router(lesson_plan_ai_router, prefix=settings.API_V1_STR)
+from src.api.v1.slide_decks import router as slide_decks_router
+app.include_router(slide_decks_router, prefix=settings.API_V1_STR)
+from src.api.v1.teaching_rooms import router as teaching_rooms_router
+app.include_router(teaching_rooms_router, prefix=settings.API_V1_STR)
+from src.api.v1.teaching_schedule import router as teaching_schedule_router
+app.include_router(teaching_schedule_router, prefix=settings.API_V1_STR)
+

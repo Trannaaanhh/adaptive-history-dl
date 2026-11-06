@@ -14,9 +14,15 @@ const portals: Record<UserRole, { path: string; defaultTab: string; tabs: string
     aliases: { result: 'cat-result', progress: 'assignments', tasks: 'assignments', homework: 'assignments', 'cat-progress': 'assignments', 'review-3min': 'review', scan: 'scanner', tutor: 'chat', companion: 'chat', notes: 'notebook' },
   },
   TEACHER: {
-    path: 'teacher', defaultTab: 'report',
-    tabs: ['report', 'drag', 'questions', 'assignments', 'ai-assistant', 'media'],
-    aliases: { classes: 'report', reports: 'report', overview: 'report', heatmap: 'report', 'bao-cao': 'report', 'tong-quan': 'report', dag: 'drag', editor: 'drag', curriculum: 'drag', 'knowledge-graph': 'drag', 'su-kien': 'drag', 'cay-su-kien': 'drag', bank: 'questions', 'question-bank': 'questions', 'cau-hoi': 'questions', assign: 'assignments', assignment: 'assignments', 'lop-hoc': 'assignments', assistant: 'ai-assistant', ai: 'ai-assistant', tutor: 'ai-assistant', 'tro-ly': 'ai-assistant', library: 'media', 'tu-lieu': 'media' },
+    path: 'teacher', defaultTab: 'today',
+    tabs: ['today', 'lesson-plans', 'materials', 'classes', 'results', 'report', 'drag', 'questions', 'assignments', 'ai-assistant', 'media'],
+    aliases: {
+      dashboard: 'today', home: 'today', 'hom-nay': 'today',
+      plans: 'lesson-plans', 'bai-giang': 'lesson-plans', 'giao-an': 'lesson-plans',
+      materials: 'materials', 'ai-assistant': 'materials', media: 'materials', library: 'materials', 'tu-lieu': 'materials', bank: 'materials', questions: 'materials', 'question-bank': 'materials', 'cau-hoi': 'materials', dag: 'materials', editor: 'materials', curriculum: 'materials', 'knowledge-graph': 'materials', 'su-kien': 'materials', 'cay-su-kien': 'materials', 'shared-drafts': 'materials', 'campaign-editor': 'materials',
+      classes: 'classes', assign: 'classes', assignment: 'classes', assignments: 'classes', 'lop-hoc': 'classes',
+      results: 'results', reports: 'results', report: 'results', overview: 'results', heatmap: 'results', 'bao-cao': 'results', 'tong-quan': 'results', 'ket-qua': 'results'
+    },
   },
   ADMIN: {
     path: 'admin', defaultTab: 'users',

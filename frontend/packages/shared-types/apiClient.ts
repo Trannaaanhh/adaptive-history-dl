@@ -123,7 +123,7 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
     } catch {
       errorDetail = response.statusText || `Lỗi HTTP ${response.status}`;
     }
-    throw new Error(errorDetail);
+    throw Object.assign(new Error(errorDetail), {status: response.status});
   }
 
   const data = await response.json() as T;

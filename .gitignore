@@ -44,10 +44,13 @@ htmlcov/
 .nox/
 .hypothesis/
 
-# Local tests, their configuration and generated evidence.
+# Test directories and test artifacts
 test/
 tests/
 __tests__/
+/backend/services/core-service/tests/
+/backend/tests/
+/backend/scripts/tests/
 e2e/
 test_*.py
 *_test.py
@@ -73,6 +76,7 @@ test-results/
 playwright-report/
 blob-report/
 .playwright/
+.playwright-mcp/
 playwright/.auth/
 *.har
 
@@ -372,21 +376,5 @@ backend/services/ai-engine/scripts/smoke_*.py
 
 # npm workspaces use the single lockfile at the repository root.
 /frontend/apps/*/package-lock.json
-
-# Required notification repair and acceptance tools.
-!backend/scripts/seed_test_class12.py
-!backend/scripts/tests/
-backend/scripts/tests/*
-!backend/scripts/tests/acceptance_test_class12.py
-!backend/scripts/tests/run_test_class12.py
-!scripts/notification-store.test.mjs
-
-# Keep regression tests for integration contracts after branch merges.
-!backend/tests/
-!backend/tests/test_post_merge_regressions.py
-!scripts/api-client.test.mjs
-!scripts/post-merge-browser-check.mjs
-!backend/scripts/tests/post_merge_cat_acceptance.py
-!backend/scripts/tests/run_post_merge_docker.py
-
-!scripts/navigation-badges-browser.mjs
+/.npm-cache/
+/output/

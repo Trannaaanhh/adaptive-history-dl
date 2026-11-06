@@ -23,3 +23,7 @@
 .recommendation-panel article {padding:16px 0;border-bottom:1px solid #d8cdb7;}
 .recommendation-panel button {margin:5px 8px 5px 0;padding:10px 16px;border:1px solid #c3423f;border-radius:24px;background:#c3423f;color:#ffe5b2;}
 @media(max-width:900px){.history-workspace-nav {min-height:62px;}.history-workspace-nav .history-nav__items {display:none;}.history-workspace-nav.is-open .history-nav__items {display:grid;}.history-workspace-nav .history-nav__item {height:auto;min-height:48px;white-space:normal;font-size:14px;padding:12px;}.history-account-toolbar {width:calc(100% - 36px);font-size:13px;}.history-account-toolbar span {overflow-wrap:anywhere;}}
+
+[data-workspace=TEACHER] .history-account-toolbar {font-size:16px;flex-wrap:wrap;}
+[data-workspace=TEACHER] .history-account-toolbar :is(button,select) {min-height:44px;font-size:16px;}
+[data-workspace=TEACHER] .history-account-toolbar :is(label,span) {min-width:0;}

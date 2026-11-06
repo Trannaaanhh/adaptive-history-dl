@@ -1,5 +1,6 @@
 FROM python:3.11-slim AS core
 WORKDIR /workspace/backend/services/core-service
+RUN apt-get update && apt-get install -y --no-install-recommends libcairo2 && rm -rf /var/lib/apt/lists/*
 COPY backend/services/core-service/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/services/core-service/ ./

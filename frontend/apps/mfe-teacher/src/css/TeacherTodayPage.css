@@ -1,0 +1,26 @@
+.teacher-today {display:grid;gap:24px;min-width:0;}
+.teacher-today .today-overview {margin:16px 0 0;}
+.today-overview-content {display:flex;gap:24px;align-items:center;justify-content:space-between;}
+.today-overview-content>.today-table-wrap {flex:1;}
+.today-hero-actions {display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+.today-summary-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
+.today-card {display:flex;flex-direction:column;gap:16px;min-width:0;padding:20px;border:1px solid #c9bda8;border-radius:8px 28px 8px 28px;background:#fffdf8;}
+.today-card__head {display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.teacher-today .today-card__head h3 {margin:0;color:#302b24;font-size:19px;}
+.today-card__badge {flex-shrink:0;padding:4px 10px;border-radius:16px;background:#f4e7d1;color:#71501f;font-size:14px;font-weight:600;}
+.today-table-wrap {min-width:0;max-width:100%;overflow:auto;border:1px solid #d5c8b2;border-radius:8px;background:#fff;}
+.teacher-today .today-class-table {font-size:15px;}
+.teacher-today .today-class-table th {width:112px;background:#f4e7d1;color:#483828;white-space:nowrap;}
+.teacher-today .today-data-table {font-size:15px;}
+.today-data-table th {white-space:nowrap;}
+.today-data-table td {vertical-align:middle;}
+.today-data-table td:first-child {min-width:160px;overflow-wrap:anywhere;}
+.today-data-table td:nth-child(2) {width:100px;white-space:nowrap;}
+.today-data-table td:last-child {width:120px;white-space:nowrap;}
+.today-data-table small {display:block;margin-top:4px;color:#685e51;font-size:14px;}
+.today-data-table time {font-size:14px;}
+.today-card__footer {display:flex;justify-content:flex-end;margin-top:auto;}
+.today-quick-nav {display:flex;flex-wrap:wrap;gap:10px;padding:16px;border:1px solid #d5c8b2;border-radius:12px;background:#f5eedf;}
+.today-quick-nav button {flex:1 1 140px;}
+@media(max-width:1100px) {.today-summary-grid {grid-template-columns:1fr;}.today-overview-content {align-items:stretch;flex-direction:column;}}
+@media(max-width:560px) {.today-card {padding:14px 12px;}.today-card__head {align-items:flex-start;}.today-hero-actions>* {flex:1;}.teacher-today .today-class-table {min-width:450px;}.today-quick-nav {padding:12px;}}

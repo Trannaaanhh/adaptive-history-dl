@@ -1,4 +1,4 @@
-import {createContext,useContext,useState,useSyncExternalStore,type CSSProperties} from 'react';
+import {createContext,useContext,useState,useEffect,useSyncExternalStore,type CSSProperties} from 'react';
 import {Menu,X} from 'lucide-react';
 import {apiFetch,tokenStorage,navigationBadgePresentation} from '@adaptive-history/shared-types';
 import paper from '../assets/figma-home/paper.png';
@@ -14,13 +14,35 @@ import RoleContextSwitcher from './RoleContextSwitcher';
 import NotificationBell from './NotificationBell';
 import {notificationCountStore} from '@adaptive-history/shared-api';
 import type {NotificationWorkspace} from '@adaptive-history/shared-types';
+import {requestNavigation} from '../navigationGuard';
 
 export const historySurface={'--paper-image':`url(${paper})`,'--pattern-image':`url(${pattern})`,'--footer-pattern':`url(${footerPattern})`} as CSSProperties;
 export const HistoryRouteContext=createContext('');
 export function HistoryMasthead(){return <header className="history-masthead"><img className="history-masthead__statue" src={monument} alt="Tượng đài minh họa"/><img className="history-masthead__motif" src={motif} alt=""/><img className="history-masthead__drum" src={drum} alt="Họa tiết trống đồng"/><div className="history-masthead__inner"><p className="history-masthead__eyebrow">CỔNG HỌC TẬP THÍCH ỨNG • LỊCH SỬ VIỆT NAM</p><h1>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h1><p className="history-masthead__tagline">Hiểu quá khứ • Kết nối tri thức • Vững bước tương lai</p></div></header>;}
-export const roleMenus={STUDENT:[['Tổng quan','dashboard'],['Bài của lớp','assignments'],['Tự học','library'],['Tiến độ','map'],['Sổ tay','notebook'],['Trợ lý','chat'],['Khám phá','explore']],TEACHER:[['Tổng quan','dashboard'],['Lớp học','classes'],['Học liệu','ai-assistant'],['Bài tập','assignments'],['Báo cáo','reports'],['Đề dùng chung','shared-drafts'],['Trợ lý','assistant-chat'],['Nâng cao','advanced']],ADMIN:[['Tổng quan','dashboard'],['Lớp học','classrooms'],['Tài khoản','users'],['Phân công','staff-duties'],['Phân quyền','role-permissions'],['Duyệt học liệu','content-review'],['Vận hành','operations']],PARENT:[['Tổng quan','dashboard'],['Liên kết con','parent-links'],['Giáo viên của con','parent-teachers'],['Tiến độ','parent-progress'],['Bài tập','parent-assignments'],['Kiểm tra','parent-tests'],['Thông báo lớp','parent-notices']],HOMEROOM_TEACHER:[['Lớp chủ nhiệm','dashboard']],HEAD_OF_DEPARTMENT:[['Thẩm định và báo cáo','dashboard']]};
+export const roleMenus={STUDENT:[['Tổng quan','dashboard'],['Bài của lớp','assignments'],['Tự học','library'],['Tiến độ','map'],['Sổ tay','notebook'],['Trợ lý','chat'],['Khám phá','explore']],TEACHER:[['Hôm nay','today'],['Bài giảng','lesson-plans'],['Học liệu','materials'],['Lớp học','classes'],['Kết quả','results']],ADMIN:[['Tổng quan','dashboard'],['Lớp học','classrooms'],['Tài khoản','users'],['Phân công','staff-duties'],['Phân quyền','role-permissions'],['Duyệt học liệu','content-review'],['Vận hành','operations']],PARENT:[['Tổng quan','dashboard'],['Liên kết con','parent-links'],['Giáo viên của con','parent-teachers'],['Tiến độ','parent-progress'],['Bài tập','parent-assignments'],['Kiểm tra','parent-tests'],['Thông báo lớp','parent-notices']],HOMEROOM_TEACHER:[['Lớp chủ nhiệm','dashboard']],HEAD_OF_DEPARTMENT:[['Thẩm định và báo cáo','dashboard']]};
+export function cleanDisplayName(name?: string, role?: string): string {
+  if (!name) return 'Chưa đăng nhập';
+  return name.replace(/\s*\((Giáo viên|Học sinh)\)\s*$/iu, '').trim();
+}
+
 export function HistoryNavigation({role,onNavigate,activeTab}:{role:keyof typeof roleMenus;onNavigate?:(tab:string)=>void;activeTab?:string}){
- const[open,setOpen]=useState(false),[error,setError]=useState('');const route=useContext(HistoryRouteContext);const raw=activeTab||route||'dashboard';const current=role==='STUDENT'?({cat:'library','cat-result':'library',review:'library','review-3min':'library',battle:'explore',campaign:'explore','my-classes':'dashboard'}[raw]||raw):role==='TEACHER'?({bank:'advanced',dag:'advanced','campaign-editor':'advanced',media:'ai-assistant'}[raw]||raw):({monitor:'operations',guardrails:'operations',audit:'operations','teacher-requests':'users'}[raw]||raw);const user=tokenStorage.getUser();
+ const[open,setOpen]=useState(false),[error,setError]=useState('');const route=useContext(HistoryRouteContext);const raw=activeTab||route||'dashboard';const current=role==='STUDENT'?({cat:'library','cat-result':'library',review:'library','review-3min':'library',battle:'explore',campaign:'explore','my-classes':'dashboard'}[raw]||raw):role==='TEACHER'?({dashboard:'today',home:'today','hom-nay':'today','slide-studio':'lesson-plans',plans:'lesson-plans','bai-giang':'lesson-plans','giao-an':'lesson-plans','ai-assistant':'materials',media:'materials',library:'materials','tu-lieu':'materials',bank:'materials',questions:'materials','question-bank':'materials','cau-hoi':'materials','shared-drafts':'materials',dag:'materials',editor:'materials',curriculum:'materials','campaign-editor':'materials',advanced:'materials','hoc-lieu':'materials','live-rooms':'classes',timetable:'classes',assignments:'classes',assign:'classes','lop-hoc':'classes',reports:'results',report:'results',overview:'results',heatmap:'results','bao-cao':'results','tong-quan':'results','ket-qua':'results'}[raw]||raw):({timetable:'staff-duties',monitor:'operations',guardrails:'operations',audit:'operations','teacher-requests':'users'}[raw]||raw);
+ const [user, setUser] = useState(() => tokenStorage.getUser());
+
+ useEffect(() => {
+  const controller = new AbortController();
+  const userId = tokenStorage.getUser()?.id;
+  if (tokenStorage.getAccessToken()) {
+    apiFetch<any>('/api/v1/auth/me', {signal: controller.signal}).then(fresh => {
+      if (!controller.signal.aborted && fresh?.id === userId && tokenStorage.getUser()?.id === userId && tokenStorage.getAccessToken()) {
+        setUser(fresh);
+        localStorage.setItem('ah_user', JSON.stringify(fresh));
+      }
+    }).catch(() => {});
+  }
+  return () => controller.abort();
+ }, []);
+
  const counter=notificationCountStore(user?.id);
  const {badges,error:badgeError}=useSyncExternalStore(counter.subscribe,counter.getSnapshot,counter.getSnapshot);
  const scope:NotificationWorkspace=role==='TEACHER'?'SUBJECT_TEACHER':role;
@@ -33,7 +55,7 @@ export function HistoryNavigation({role,onNavigate,activeTab}:{role:keyof typeof
   return <span className={`history-tab-badge ${value.tasks?'has-tasks':'has-information'}`} data-badge-tasks={value.tasks} data-badge-unread={value.unread} title={description} aria-label={description}>{count>99?'99+':count}</span>;
  }
  function go(tab:string){setOpen(false);onNavigate?.(tab);dispatchEvent(new Event('ah-work-items-changed'));}
- async function logout(){setError('');try{await apiFetch('/api/v1/auth/logout',{method:'POST'});tokenStorage.clearSession();if(onNavigate)onNavigate('logout');else location.assign('/');}catch(e){setError(e instanceof Error?e.message:'Không đăng xuất được. Hãy thử lại.');}}
- return <><nav className={`history-nav history-workspace-nav ${open?'is-open':''}`} aria-label="Điều hướng"><button className="history-nav__toggle" onClick={()=>setOpen(!open)} aria-expanded={open}>{open?<X/>:<Menu/>}<span>Điều hướng</span></button><div className="history-nav__items"><button className="history-nav__item" onClick={()=>go('home')}>Trang chủ</button>{roleMenus[role].map(([label,tab])=><button key={tab} data-tab={tab} aria-current={current===tab?'page':undefined} className={`history-nav__item ${current===tab?'is-active':''}`} onClick={()=>go(tab)}>{current===tab&&<img src={navDetail} alt=""/>}{label}{badge(tab)}</button>)}</div></nav><div className="history-account-toolbar"><RoleContextSwitcher/><span><strong>{user?.full_name||'Chưa đăng nhập'}</strong> · {role==='STUDENT'?'Học sinh':role==='TEACHER'?'Giáo viên':role==='PARENT'?'Phụ huynh':role==='HOMEROOM_TEACHER'?'GVCN':role==='HEAD_OF_DEPARTMENT'?'Tổ trưởng':'Quản trị viên'}</span><div><NotificationBell onNavigate={onNavigate}/><button onClick={()=>go('profile')}>Hồ sơ</button>{user&&<button onClick={()=>void logout()}>Đăng xuất</button>}</div></div>{error&&<p className="history-session-error" role="alert">{error}</p>}</>;
+ async function logout(){if(!requestNavigation())return;setError('');try{await apiFetch('/api/v1/auth/logout',{method:'POST'});tokenStorage.clearSession();if(onNavigate)onNavigate('logout');else location.assign('/');}catch(e){setError(e instanceof Error?e.message:'Không đăng xuất được. Hãy thử lại.');}}
+ return <><nav className={`history-nav history-workspace-nav ${open?'is-open':''}`} aria-label="Điều hướng"><button className="history-nav__toggle" onClick={()=>setOpen(!open)} aria-expanded={open}>{open?<X/>:<Menu/>}<span>Điều hướng</span></button><div className="history-nav__items"><button className="history-nav__item" onClick={()=>go('home')}>Trang chủ</button>{roleMenus[role].map(([label,tab])=><button key={tab} data-tab={tab} aria-current={current===tab?'page':undefined} className={`history-nav__item ${current===tab?'is-active':''}`} onClick={()=>go(tab)}>{current===tab&&<img src={navDetail} alt=""/>}{label}{badge(tab)}</button>)}</div></nav><div className="history-account-toolbar"><RoleContextSwitcher/><span><strong>{cleanDisplayName(user?.full_name, role)}</strong> · {role==='STUDENT'?'Học sinh':role==='TEACHER'?'Giáo viên':role==='PARENT'?'Phụ huynh':role==='HOMEROOM_TEACHER'?'GVCN':role==='HEAD_OF_DEPARTMENT'?'Tổ trưởng':'Quản trị viên'}</span><div><NotificationBell onNavigate={onNavigate}/><button onClick={()=>go('profile')}>Hồ sơ</button>{user&&<button onClick={()=>void logout()}>Đăng xuất</button>}</div></div>{error&&<p className="history-session-error" role="alert">{error}</p>}</>;
 }
 export function HistoryFooter(){return <footer className="history-footer" style={historySurface}><div><h2>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h2><p>Học liệu có nguồn • Giáo viên biên soạn • Quản trị viên thẩm định</p></div><div><h3>Ba cổng • Một hành trình tri thức</h3><p>Học sinh • Giáo viên • Quản trị viên</p><p>Hệ thống học tập thích ứng Lịch sử Việt Nam</p></div></footer>;}
