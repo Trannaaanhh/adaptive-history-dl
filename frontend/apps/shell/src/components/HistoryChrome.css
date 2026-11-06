@@ -23,3 +23,7 @@
 .recommendation-panel article {padding:16px 0;border-bottom:1px solid #d8cdb7;}
 .recommendation-panel button {margin:5px 8px 5px 0;padding:10px 16px;border:1px solid #c3423f;border-radius:24px;background:#c3423f;color:#ffe5b2;}
 @media(max-width:900px){.history-workspace-nav {min-height:62px;}.history-workspace-nav .history-nav__items {display:none;}.history-workspace-nav.is-open .history-nav__items {display:grid;}.history-workspace-nav .history-nav__item {height:auto;min-height:48px;white-space:normal;font-size:14px;padding:12px;}.history-account-toolbar {width:calc(100% - 36px);font-size:13px;}.history-account-toolbar span {overflow-wrap:anywhere;}}
+.student-account-menu {position:relative;z-index:20;}
+.student-account-menu summary {display:list-item;min-height:42px;padding:9px 14px;border:1px solid #c3423f;border-radius:24px;color:#9b302d;background:#fffaf1;cursor:pointer;}
+.student-account-menu[open] > div {position:absolute;right:0;top:calc(100% + 6px);width:min(340px,calc(100vw - 32px));padding:14px;border:1px solid #d9c6ab;border-radius:12px;background:#fffaf1;box-shadow:0 12px 28px #4a302c33;}
+.student-account-menu[open] > div > button {display:block;width:100%;text-align:left;}

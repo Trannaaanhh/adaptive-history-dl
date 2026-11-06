@@ -1,0 +1,9 @@
+.student-today__focus{background:#fff8ea;border-color:#d6b879!important;}
+.student-today__focus h4{font-size:21px;color:#832e29;}
+.student-today__focus>button{font-size:16px;min-height:46px;}
+.student-today__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+.workflow-content .student-today__grid section{margin:12px 0;padding:22px 20px;border-radius:12px;background:#fffaf1;}
+.workflow-content .student-today__grid h3{margin:0 0 12px;color:#9b302d;}
+.workflow-content .student-today__grid button{margin-top:auto;}
+.student-today__progress{margin-top:18px;}
+@media(max-width:850px){.student-today__grid{grid-template-columns:1fr;}}

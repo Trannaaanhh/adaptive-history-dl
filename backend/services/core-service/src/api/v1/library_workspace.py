@@ -111,7 +111,7 @@ async def workspace(document_id:uuid.UUID,user=Depends(student),db=Depends(get_d
     attempts=await rows(db,'SELECT id,activity_id,body,result,status,revision FROM library_attempts WHERE student_id=:s AND document_id=:d AND version=:v',s=user.id,d=doc.id,v=version(doc,cfg))
     attempts=[{**dict(a),'body':{k:v for k,v in a['body'].items() if k!='activity_snapshot'}} for a in attempts]
     marks=await rows(db,'SELECT m.*,n.note_content FROM library_marks m LEFT JOIN student_notebook_notes n ON n.id=m.note_id WHERE m.student_id=:s AND m.document_id=:d AND m.source_sha=:sha ORDER BY m.created_at DESC',s=user.id,d=doc.id,sha=doc.sha256)
-    return {'document':{'id':str(doc.id),'title':doc.title,'filename':doc.filename,'text':doc.text,'sha256':doc.sha256,'grade':doc.grade,'textbook':doc.textbook},'pages':pages,'page_kind':'SOURCE_PDF' if doc.filename.lower().endswith('.pdf') else 'READER','version':version(doc,cfg),'metadata':cfg['metadata'],'activities':learner_activities(cfg['activities']),'progress':await progress(db,user,doc,cfg,pages),'attempts':attempts,'marks':marks}
+    return {'document':{'id':str(doc.id),'title':doc.title,'filename':doc.filename,'text':doc.text,'sha256':doc.sha256,'grade':doc.grade,'textbook':doc.textbook,'topic_id':str(doc.topic_id) if doc.topic_id else None},'pages':pages,'page_kind':'SOURCE_PDF' if doc.filename.lower().endswith('.pdf') else 'READER','version':version(doc,cfg),'metadata':cfg['metadata'],'activities':learner_activities(cfg['activities']),'progress':await progress(db,user,doc,cfg,pages),'attempts':attempts,'marks':marks}
 
 class Reading(Input):
     version:str
