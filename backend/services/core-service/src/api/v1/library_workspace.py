@@ -18,6 +18,11 @@ router=APIRouter(tags=['Learning workspace'])
 student=require_role('STUDENT');teacher=require_role(['TEACHER','ADMIN'])
 class Input(BaseModel):
     model_config=ConfigDict(extra='forbid')
+class JourneySections(Input):
+    context:str=Field(default='',max_length=4000)
+    development:str=Field(default='',max_length=4000)
+    outcome:str=Field(default='',max_length=4000)
+    timeline_relevant:bool=True
 class Metadata(Input):
     stage:str=Field(default='',max_length=120)
     kind:str=Field(default='',max_length=60)
@@ -26,6 +31,12 @@ class Metadata(Input):
     review_organization:str=Field(default='',max_length=200)
     cover_url:HttpUrl|None=None
     featured:bool=False
+    journey_sections:JourneySections=Field(default_factory=JourneySections)
+class RelatedSource(Input):
+    title:str=Field(min_length=1,max_length=200,pattern=r'.*\S.*')
+    quote:str=Field(min_length=1,max_length=5000,pattern=r'[\s\S]*\S[\s\S]*')
+    source_url:HttpUrl
+    relation:str=Field(min_length=1,max_length=1000,pattern=r'[\s\S]*\S[\s\S]*')
 class Activity(Input):
     id:str=Field(min_length=1,max_length=60,pattern=r'^[a-zA-Z0-9_-]+$')
     kind:str=Field(pattern='^(essay|flashcard|timeline|cat)$')
@@ -38,6 +49,8 @@ class Activity(Input):
     back:str=Field(default='',max_length=6000)
     rubric:list[dict]=Field(default_factory=list,max_length=10)
     events:list[dict]=Field(default_factory=list,max_length=30)
+    exercise_type:str=Field(default='general',pattern='^(general|cause_effect|source_analysis|comparison|argument|historian)$')
+    related_source:RelatedSource|None=None
 class Edit(Input):
     revision:int=Field(ge=1)
     metadata:Metadata
@@ -76,6 +89,9 @@ async def save_design(document_id:uuid.UUID,payload:Edit,user=Depends(teacher),d
             if not a['prompt'].strip() or not a['quote'] or not a['rubric']:raise HTTPException(422,'Tự luận cần đề bài, nguồn trích và rubric')
             if any(not isinstance(r.get('label'),str) or not r['label'].strip() or type(r.get('max_score')) not in (float,int) or not 0<r['max_score']<=100 for r in a['rubric']):raise HTTPException(422,'Tiêu chí và điểm tối đa không hợp lệ')
             if sum(r['max_score'] for r in a['rubric'])>100:raise HTTPException(422,'Tổng điểm rubric tối đa 100')
+            if a['exercise_type']=='comparison' and not a['related_source']:raise HTTPException(422,'So sánh Việt Nam–thế giới cần mối liên hệ và nguồn đã biên tập')
+            if a['related_source'] and a['exercise_type'] not in ('comparison','historian'):raise HTTPException(422,'Nguồn đối chiếu chỉ dùng cho bài so sánh hoặc Làm nhà sử học')
+        elif a['exercise_type']!='general' or a['related_source']:raise HTTPException(422,'Loại bài lập luận chỉ áp dụng cho tự luận')
         if a['kind']=='flashcard' and (not a['prompt'].strip() or not a['back'].strip()):raise HTTPException(422,'Thẻ cần mặt trước và mặt sau')
         if a['kind']=='timeline':
             events=a['events']
@@ -111,7 +127,7 @@ async def workspace(document_id:uuid.UUID,user=Depends(student),db=Depends(get_d
     attempts=await rows(db,'SELECT id,activity_id,body,result,status,revision FROM library_attempts WHERE student_id=:s AND document_id=:d AND version=:v',s=user.id,d=doc.id,v=version(doc,cfg))
     attempts=[{**dict(a),'body':{k:v for k,v in a['body'].items() if k!='activity_snapshot'}} for a in attempts]
     marks=await rows(db,'SELECT m.*,n.note_content FROM library_marks m LEFT JOIN student_notebook_notes n ON n.id=m.note_id WHERE m.student_id=:s AND m.document_id=:d AND m.source_sha=:sha ORDER BY m.created_at DESC',s=user.id,d=doc.id,sha=doc.sha256)
-    return {'document':{'id':str(doc.id),'title':doc.title,'filename':doc.filename,'text':doc.text,'sha256':doc.sha256,'grade':doc.grade,'textbook':doc.textbook,'topic_id':str(doc.topic_id) if doc.topic_id else None},'pages':pages,'page_kind':'SOURCE_PDF' if doc.filename.lower().endswith('.pdf') else 'READER','version':version(doc,cfg),'metadata':cfg['metadata'],'activities':learner_activities(cfg['activities']),'progress':await progress(db,user,doc,cfg,pages),'attempts':attempts,'marks':marks}
+    return {'document':{'id':str(doc.id),'title':doc.title,'filename':doc.filename,'text':doc.text,'sha256':doc.sha256,'grade':doc.grade,'textbook':doc.textbook,'topic_id':str(doc.topic_id) if doc.topic_id else None,'source_url':doc.source_url},'pages':pages,'page_kind':'SOURCE_PDF' if doc.filename.lower().endswith('.pdf') else 'READER','version':version(doc,cfg),'metadata':cfg['metadata'],'activities':learner_activities(cfg['activities']),'progress':await progress(db,user,doc,cfg,pages),'attempts':attempts,'marks':marks}
 
 class Reading(Input):
     version:str
@@ -156,6 +172,7 @@ class AttemptInput(Input):
     version:str
     revision:int=Field(ge=0)
     answer:str=Field(default='',max_length=30000)
+    evidence_refs:list[str]=Field(default_factory=list,max_length=2)
     order:list[str]=Field(default_factory=list,max_length=30)
     submit:bool=False
     classroom_id:uuid.UUID|None=None
@@ -175,6 +192,12 @@ async def attempt(document_id:uuid.UUID,activity_id:str,payload:AttemptInput,use
         room=await db.get(Classroom,payload.classroom_id)
         if room.grade!=doc.grade or room.textbook!=doc.textbook:raise HTTPException(422,'Chọn lớp cùng khối và bộ sách')
     if payload.submit and activity['kind']=='essay' and not payload.answer.strip():raise HTTPException(422,'Nhập bài làm trước khi nộp')
+    if activity['kind']=='essay':
+        allowed_quotes={activity['quote']}
+        if activity.get('related_source'):allowed_quotes.add(activity['related_source']['quote'])
+        if len(set(payload.evidence_refs))!=len(payload.evidence_refs) or any(ref not in allowed_quotes for ref in payload.evidence_refs):raise HTTPException(422,'Dẫn chứng phải thuộc nguồn đã được duyệt')
+        if payload.submit and activity.get('exercise_type')=='historian' and not payload.evidence_refs:raise HTTPException(422,'Kết luận cần ít nhất một dẫn chứng từ nguồn đã duyệt')
+    elif payload.evidence_refs:raise HTTPException(422,'Hoạt động này không nhận dẫn chứng tự luận')
     result=None
     if payload.submit and activity['kind']=='timeline':
         correct=activity['correct_order']
@@ -233,7 +256,10 @@ async def assess(attempt_id:uuid.UUID,user=Depends(student),db=Depends(get_db)):
     if not found:raise HTTPException(404,'Không tìm thấy bài làm')
     item=found[0];activity=item['body']['activity_snapshot'];await published(db,item['document_id'])
     if item['status']!='SUBMITTED' or activity['kind']!='essay':raise HTTPException(409,'Chỉ nhận xét bài tự luận đã nộp và chưa chấm chính thức')
-    result=await ai_request(user,{'mode':'essay','source':activity['quote'],'message':activity['prompt'],'rubric':activity['rubric'],'answer':item['body']['answer']})
+    related=activity.get('related_source')
+    source=activity['quote']+(('\nNguồn đối chiếu: '+related['title']+'\n'+related['quote']+'\nMối liên hệ đã biên tập: '+related['relation']) if related else '')
+    answer=item['body']['answer']+'\nDẫn chứng đã chọn: '+'; '.join(item['body'].get('evidence_refs',[]))
+    result=await ai_request(user,{'mode':'essay','source':source,'message':activity['prompt'],'rubric':activity['rubric'],'answer':answer})
     doc=await db.get(TeachingDocument,item['document_id']);await db.refresh(doc)
     if doc.status!='PUBLISHED':raise HTTPException(404,'Nguồn đã được thu hồi')
     updated=await db.execute(text("UPDATE library_attempts SET result=CAST(:result AS jsonb) WHERE id=:id AND status='SUBMITTED' AND revision=:revision"),{'result':json.dumps({'proposal':result,'official':False}),'id':attempt_id,'revision':item['revision']})
