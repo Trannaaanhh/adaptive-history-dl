@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
 import type {RemoteAppProps} from '@adaptive-history/shared-types';
+import {tokenStorage} from '@adaptive-history/shared-types';
 import {WorkflowFrame, useData, Load} from '../../shell/src/components/WorkflowUI';
 import {useSchoolClasses, bookLabel} from '../../shell/src/components/SchoolContext';
 import {lessonPlansApi, type LessonPlanSummary} from './api/lessonPlansApi';
@@ -48,6 +49,23 @@ export default function TeacherTodayPage({onNavigate}: Pick<RemoteAppProps, 'onN
 
   const room = school.activeClass;
   const className = room?.name.replace(/^lớp\s+/i, '') || '';
+  const todaySlots = schedule.data?.items.filter(slot => slot.teacher_id === tokenStorage.getUser()?.id && (!room || slot.classroom_id === room.id)) || [];
+  const currentTime = new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(new Date());
+  const nextSlot = todaySlots.find(slot => slot.end_time.slice(0, 5) > currentTime);
+  function startLesson(slot: any) {
+    if (slot.links.live_room_id) {
+      sessionStorage.setItem('ah_host_room', slot.links.live_room_id);
+      onNavigate?.('live-rooms');
+    } else if (slot.links.deck_id) {
+      sessionStorage.setItem('ah_active_slide_deck_id', slot.links.deck_id);
+      onNavigate?.('slide-studio');
+    } else if (slot.links.lesson_plan_id) {
+      localStorage.setItem('ah_active_lesson_plan_id', slot.links.lesson_plan_id);
+      onNavigate?.('lesson-plans');
+    } else {
+      onNavigate?.('live-rooms');
+    }
+  }
   const recentAssignments = (assignments.data || []).filter(item => !room || item.classroom_id === room.id);
   const quickLinks = [
     ['Giáo án', 'lesson-plans'], ['Học liệu', 'materials'], ['Lớp học', 'classes'],
@@ -68,6 +86,7 @@ export default function TeacherTodayPage({onNavigate}: Pick<RemoteAppProps, 'onN
           </div> : <p>{school.classes.length ? 'Chọn lớp ở thanh trên.' : 'Chưa có lớp được phân công.'}</p>}
           <div className="today-hero-actions">
             <button type="button" onClick={() => onNavigate?.('lesson-plans')}>Chuẩn bị bài</button>
+            <button type="button" disabled={!room || !nextSlot} onClick={() => nextSlot && startLesson(nextSlot)}>Bắt đầu tiết dạy</button>
             <button type="button" disabled={!room} onClick={() => onNavigate?.('classes')}>Mở lớp học</button>
           </div>
         </div>
@@ -75,7 +94,7 @@ export default function TeacherTodayPage({onNavigate}: Pick<RemoteAppProps, 'onN
       </section>
 
       <div className="today-summary-grid">
-        <div className="today-card"><h3>Tiết dạy hôm nay</h3><Load {...schedule}/>{schedule.data?.items.filter(s=>!room||s.classroom_id===room.id).map(s=><section key={s.id}><strong>{s.start_time.slice(0,5)} · {s.title}</strong><p>Phòng {s.room}</p>{s.links.lesson_plan_id?<button onClick={()=>{localStorage.setItem('ah_active_lesson_plan_id',s.links.lesson_plan_id);onNavigate?.('lesson-plans');}}>Mở giáo án</button>:null}{s.links.deck_id?<button onClick={()=>{sessionStorage.setItem('ah_active_slide_deck_id',s.links.deck_id);onNavigate?.('slide-studio');}}>Mở slide</button>:null}{s.links.live_room_id?<button onClick={()=>{sessionStorage.setItem('ah_host_room',s.links.live_room_id);onNavigate?.('live-rooms');}}>Mở phòng</button>:null}</section>)}{schedule.data&&!schedule.data.items.some(s=>!room||s.classroom_id===room.id)?<p>Hôm nay chưa có tiết được duyệt.</p>:null}<button onClick={()=>onNavigate?.('timetable')}>Xem lịch dạy</button></div>
+        <div className="today-card"><h3>Tiết dạy hôm nay</h3><Load {...schedule}/>{todaySlots.map(s=><section key={s.id}><strong>{s.start_time.slice(0,5)} · {s.title}</strong><p>Phòng {s.room}</p>{s.links.lesson_plan_id?<button onClick={()=>{localStorage.setItem('ah_active_lesson_plan_id',s.links.lesson_plan_id);onNavigate?.('lesson-plans');}}>Mở giáo án</button>:null}{s.links.deck_id?<button onClick={()=>{sessionStorage.setItem('ah_active_slide_deck_id',s.links.deck_id);onNavigate?.('slide-studio');}}>Mở slide</button>:null}{s.links.live_room_id?<button onClick={()=>{sessionStorage.setItem('ah_host_room',s.links.live_room_id);onNavigate?.('live-rooms');}}>Mở phòng</button>:null}</section>)}{schedule.data&&!todaySlots.length?<p>Hôm nay chưa có tiết được duyệt.</p>:null}<button onClick={()=>onNavigate?.('timetable')}>Xem lịch dạy</button></div>
         <div className="today-card">
           <div className="today-card__head"><h3>Giáo án nháp</h3><span className="today-card__badge">{loadingDrafts || draftError ? '—' : draftCount} bản nháp</span></div>
           <Load loading={loadingDrafts} error={draftError} refresh={() => setDraftVersion(value => value + 1)}/>

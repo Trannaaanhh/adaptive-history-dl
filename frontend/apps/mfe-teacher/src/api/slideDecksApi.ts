@@ -18,6 +18,21 @@ export const slideDecksApi={
  fromPlan(id:string){return apiFetch<SlideDeck>(`${SLIDE_DECKS_PATH}/from-plan/${encodeURIComponent(id)}`,{method:'POST'});},
 };
 
+// Search every page of the existing list API, rather than only the visible page.
+export async function searchSlideDecks(classroomId:string,query:string,offset=0,limit=20,signal?:AbortSignal):Promise<DeckList>{
+ const term=query.trim().toLocaleLowerCase('vi');
+ if(!term)return slideDecksApi.list(classroomId,offset,limit,signal);
+ const matches:DeckSummary[]=[];
+ let scanned=0;
+ while(!signal?.aborted){
+  const page=await slideDecksApi.list(classroomId,scanned,100,signal);
+  matches.push(...page.items.filter(row=>row.title.toLocaleLowerCase('vi').includes(term)));
+  scanned+=page.items.length;
+  if(!page.items.length||scanned>=page.total)break;
+ }
+ return {items:matches.slice(offset,offset+limit),total:matches.length};
+}
+
 // The existing list response has no lesson_plan_id: inspect details without
 // changing the backend contract, in bounded batches and newest-first order.
 export async function findDeckForPlan(planId:string,classroomId:string,signal:AbortSignal):Promise<SlideDeck|null>{
