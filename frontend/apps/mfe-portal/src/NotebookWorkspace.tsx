@@ -3,17 +3,17 @@ import {apiFetch} from '@adaptive-history/shared-types';
 import {Feedback, Load, useAction, useData} from '../../shell/src/components/WorkflowUI';
 import './NotebookWorkspace.css';
 
-type Note = {id: string; title: string; content: string; created_at: string};
+type Note = {id: string; title: string; content: string; created_at: string; topic_id?:string|null};
 type Card = {id: string; front: string; back: string; due_at: string};
-type Tab = 'notes' | 'cards';
+type Tab = 'notes' | 'cards' | 'sources' | 'timeline';
 
 const PAGE_SIZE = 6;
 
-export default function NotebookWorkspace() {
+export default function NotebookWorkspace({initialTab='notes',cardsOnly=false}:{initialTab?:Tab;cardsOnly?:boolean}) {
   const notes = useData<Note[]>('/api/v1/student/notes');
   const cards = useData<Card[]>('/api/v1/student/flashcards');
   const action = useAction();
-  const [tab, setTab] = useState<Tab>('notes');
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Note | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -21,8 +21,9 @@ export default function NotebookWorkspace() {
   const [cardPage, setCardPage] = useState(1);
   const [showBack, setShowBack] = useState<Record<string, boolean>>({});
 
-  const noteList = notes.data ?? [];
-  const cardList = cards.data ?? [];
+  const allNotes = notes.data ?? [];
+  const noteList = allNotes.filter(note=>tab==='timeline'?note.title.startsWith('[Mốc] '):tab==='sources'?note.title.includes(' · Trang '):!note.title.startsWith('[Mốc] ')&&!note.title.startsWith('[Ôn lại] ')&&!note.title.includes(' · Trang '));
+  const cardList = cardsOnly?(cards.data ?? []).filter(card=>Date.parse(card.due_at)<=Date.now()):(cards.data ?? []);
   const notePages = Math.max(1, Math.ceil(noteList.length / PAGE_SIZE));
   const cardPages = Math.max(1, Math.ceil(cardList.length / PAGE_SIZE));
   const currentNotePage = Math.min(notePage, notePages);
@@ -50,11 +51,13 @@ export default function NotebookWorkspace() {
 
   return <div className="student-notebook">
     <div className="student-notebook__toolbar">
-      <div className="student-notebook__tabs" role="tablist" aria-label="Nội dung sổ tay">
-        <button type="button" role="tab" aria-selected={tab === 'notes'} className={tab === 'notes' ? 'is-active' : ''} onClick={() => setTab('notes')}>Ghi chú <span>{noteList.length}</span></button>
+      {cardsOnly?<h3>Thẻ ôn đến hạn</h3>:<><div className="student-notebook__tabs" role="tablist" aria-label="Nội dung sổ tay">
+        <button type="button" role="tab" aria-selected={tab === 'notes'} className={tab === 'notes' ? 'is-active' : ''} onClick={() => {setTab('notes');setSelectedId(null);}}>Ghi chú <span>{allNotes.filter(note=>!note.title.startsWith('[Mốc] ')&&!note.title.startsWith('[Ôn lại] ')&&!note.title.includes(' · Trang ')).length}</span></button>
+        <button type="button" role="tab" aria-selected={tab === 'sources'} className={tab === 'sources' ? 'is-active' : ''} onClick={() => {setTab('sources');setSelectedId(null);}}>Tư liệu đã lưu <span>{allNotes.filter(note=>note.title.includes(' · Trang ')).length}</span></button>
+        <button type="button" role="tab" aria-selected={tab === 'timeline'} className={tab === 'timeline' ? 'is-active' : ''} onClick={() => {setTab('timeline');setSelectedId(null);}}>Timeline cá nhân <span>{allNotes.filter(note=>note.title.startsWith('[Mốc] ')).length}</span></button>
         <button type="button" role="tab" aria-selected={tab === 'cards'} className={tab === 'cards' ? 'is-active' : ''} onClick={() => setTab('cards')}>Thẻ ôn <span>{cardList.length}</span></button>
       </div>
-      <button type="button" className="student-notebook__new" onClick={formOpen ? closeForm : openNewNote}>{formOpen ? 'Đóng biểu mẫu' : '+ Tạo ghi chú'}</button>
+      <button type="button" className="student-notebook__new" onClick={formOpen ? closeForm : openNewNote}>{formOpen ? 'Đóng biểu mẫu' : '+ Tạo ghi chú'}</button></>}
     </div>
 
     <Feedback {...action}/>
@@ -66,7 +69,7 @@ export default function NotebookWorkspace() {
       void action.run(async () => {
         await apiFetch('/api/v1/student/notes' + (editing ? '/' + editing.id : ''), {
           method: editing ? 'PUT' : 'POST',
-          body: JSON.stringify({title: values.get('title'), content: values.get('content')}),
+          body: JSON.stringify({title: values.get('title'), content: values.get('content'), topic_id:editing?.topic_id||null}),
         });
         closeForm();
         notes.refresh();
@@ -79,9 +82,9 @@ export default function NotebookWorkspace() {
       <button disabled={action.busy} type="submit">Lưu ghi chú</button>
     </form>}
 
-    {tab === 'notes' && <div role="tabpanel" className="student-notebook__panel">
+    {tab !== 'cards' && <div role="tabpanel" className="student-notebook__panel">
       <Load {...notes}/>
-      {!notes.loading && !notes.error && noteList.length === 0 && <p className="student-notebook__empty">Bạn chưa có ghi chú. Hãy tạo ghi chú mới hoặc lưu đoạn trích khi đọc học liệu.</p>}
+      {!notes.loading && !notes.error && noteList.length === 0 && <p className="student-notebook__empty">{tab==='timeline'?'Chưa có mốc được lưu. Mở hành trình học và lưu một mốc diễn biến đã duyệt.':tab==='sources'?'Chưa có tư liệu đã lưu. Hãy chọn một đoạn trong tài liệu gốc và lưu vào Sổ tay.':'Bạn chưa có ghi chú. Hãy tạo ghi chú mới hoặc lưu đoạn trích khi đọc học liệu.'}</p>}
       {noteList.length > 0 && <div className="student-notebook__layout">
         <div className="student-notebook__list" aria-label="Danh sách ghi chú">
           {visibleNotes.map(note => <button key={note.id} type="button" className={`student-notebook__note ${selectedId === note.id ? 'is-selected' : ''}`} onClick={() => setSelectedId(selectedId === note.id ? null : note.id)} aria-expanded={selectedId === note.id}>
@@ -122,7 +125,7 @@ export default function NotebookWorkspace() {
 
     {tab === 'cards' && <div role="tabpanel" className="student-notebook__panel">
       <Load {...cards}/>
-      {!cards.loading && !cards.error && cardList.length === 0 && <p className="student-notebook__empty">Chưa có thẻ ôn. Mở ghi chú và chọn “Tạo thẻ ôn” để bắt đầu.</p>}
+      {!cards.loading && !cards.error && cardList.length === 0 && <p className="student-notebook__empty">{cardsOnly?'Hôm nay chưa có thẻ đến hạn ôn.':'Chưa có thẻ ôn. Mở ghi chú và chọn “Tạo thẻ ôn” để bắt đầu.'}</p>}
       {cardList.length > 0 && <>
         <div className="student-notebook__cards">{visibleCards.map(card => {
           const due = Date.parse(card.due_at) <= Date.now();

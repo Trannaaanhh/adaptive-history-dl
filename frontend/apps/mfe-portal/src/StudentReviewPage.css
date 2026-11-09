@@ -1,0 +1,5 @@
+.student-review-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;border-bottom:1px solid #dac9ae;}
+.workflow-content .student-review-nav button{margin:0 0 -1px;border-radius:8px 8px 0 0;background:#f3e6d2;color:#803e33;}
+.workflow-content .student-review-nav button[aria-selected="true"]{background:#c3423f;color:#fff3d9;}
+.student-review-mistakes article{padding:14px 0;border-bottom:1px solid #dccdb4;}
+.student-review-mistakes article p{white-space:pre-wrap;}
