@@ -22,3 +22,5 @@ Pillow==11.3.0
 numpy==2.2.5
 
 websockets==17.4
+
+cloudinary==1.47.0

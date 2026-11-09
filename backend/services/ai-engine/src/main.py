@@ -173,3 +173,6 @@ app.include_router(visual_router)
 
 from src.visual.gemini import router as visual_gemini_router
 app.include_router(visual_gemini_router)
+
+from src.visual.explain import router as visual_explain_router
+app.include_router(visual_explain_router)

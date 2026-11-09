@@ -26,9 +26,10 @@ def validate_image(raw,quality=False):
     return im
 
 def review_reason(row):
-    url=urlparse(row['source_url'])
+    source=(row['source_url'] or '').strip()
+    url=urlparse(source)
     if not row['title'].strip() or not row['description'].strip():return 'Cần tên và mô tả đã đối chiếu'
-    if url.scheme not in ('http','https') or not url.netloc or len(row['usage_rights'].strip())<5:return 'Cần URL nguồn và điều kiện sử dụng'
+    if source and (url.scheme not in ('http','https') or not url.netloc):return 'URL nguồn cần bắt đầu bằng http:// hoặc https://'
     if not row['metadata_verified']:return 'Cần xác nhận đã kiểm tra metadata'
     return None
 
@@ -36,3 +37,31 @@ async def view(db,row):
     links=(await db.execute(text('SELECT grade,textbook,label,topic_id FROM visual_asset_curriculum_links WHERE asset_id=:id ORDER BY grade,label'),{'id':row['id']})).mappings().all()
     documents=(await db.execute(text("SELECT DISTINCT d.id,d.title,d.grade,d.textbook FROM teaching_documents d JOIN visual_asset_curriculum_links l ON l.topic_id=d.topic_id AND l.grade=d.grade WHERE l.asset_id=:id AND d.status='PUBLISHED' AND (l.textbook='' OR l.textbook=d.textbook) ORDER BY d.title"),{'id':row['id']})).mappings().all()
     return {k:row[k] for k in ('id','title','description','source_url','usage_rights','status','metadata_verified','review_note','sha256','group_id')}|{'linked_documents':[dict(x) for x in documents],'curriculum':[dict(x) for x in links],'image_url':'/api/v1/rag/assets/'+str(row['id'])+'/image'}
+
+
+def asset_available(row):
+    """Cheap reference check; remote bytes are verified when read, not on every frame."""
+    if row.get('storage_provider', 'LOCAL') == 'LOCAL':
+        return asset_path(row['relative_path']).is_file()
+    if row.get('storage_provider') != 'CLOUDINARY':
+        return False
+    from src.services import cloudinary_storage
+    try:
+        cloudinary_storage.validate_reference(row.get('storage_metadata'), row['sha256'])
+        return True
+    except cloudinary_storage.StorageError:
+        return False
+
+
+async def image_bytes(row):
+    import asyncio
+    if row.get('storage_provider', 'LOCAL') == 'LOCAL':
+        path=asset_path(row['relative_path'])
+        if not path.is_file():raise HTTPException(404,'Chưa có file ảnh')
+        return await asyncio.to_thread(path.read_bytes)
+    if row.get('storage_provider') != 'CLOUDINARY':raise HTTPException(503,'Kho ảnh chưa được cấu hình')
+    from src.services import cloudinary_storage
+    try:
+        return await asyncio.to_thread(cloudinary_storage.download,row.get('storage_metadata'),row['sha256'])
+    except cloudinary_storage.StorageError:
+        raise HTTPException(503,'Ảnh online tạm thời chưa truy cập được. Hãy thử lại sau.') from None

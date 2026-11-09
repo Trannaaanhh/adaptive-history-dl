@@ -8,7 +8,7 @@ if _env_file.exists():
 else:
     load_dotenv()
 from pydantic_settings import BaseSettings
-from pydantic import Field
+from pydantic import Field, SecretStr
 from typing import List
 from sqlalchemy.engine import URL
 
@@ -56,6 +56,12 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 1 day for dev convenience
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
     
+    # External image storage: backend only; never exposed through VITE variables.
+    VISUAL_STORAGE_PROVIDER: str = 'local'
+    CLOUDINARY_CLOUD_NAME: str = ''
+    CLOUDINARY_API_KEY: SecretStr = SecretStr('')
+    CLOUDINARY_API_SECRET: SecretStr = SecretStr('')
+
     # AI Engine URL
     AI_ENGINE_URL: str = os.getenv("AI_ENGINE_URL", "http://localhost:8001")
     STUDIO_INTERNAL_TOKEN: str = os.getenv("STUDIO_INTERNAL_TOKEN", "")

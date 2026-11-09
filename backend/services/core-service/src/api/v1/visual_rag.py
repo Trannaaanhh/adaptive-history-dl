@@ -2,13 +2,13 @@
 import hashlib,io,json,math,time,uuid,base64
 import httpx
 from fastapi import APIRouter,Depends,HTTPException,File,UploadFile,Query,Form
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse,Response
 from pydantic import BaseModel,Field,ConfigDict
 from sqlalchemy import text
 from src.core.database import get_db
 from src.core.security import require_role,get_current_user
 from src.core.config import settings
-from src.services.visual_assets import storage,asset_path,validate_image,review_reason,view
+from src.services.visual_assets import storage,asset_path,validate_image,review_reason,view,asset_available,image_bytes
 from src.models.workflows import ContentReview
 router=APIRouter(prefix='/rag',tags=['Visual retrieval'])
 student=require_role('STUDENT');editor=require_role(['TEACHER','ADMIN']);admin=require_role('ADMIN')
@@ -26,8 +26,9 @@ async def capabilities(user=Depends(get_current_user),db=Depends(get_db)):
     except HTTPException as exc:return {'ready':False,'reason':exc.detail,'max_bytes':2097152}
     meta=info.get('metadata') or {};count=0
     if info.get('ready'):
-        count=await db.scalar(text("SELECT count(DISTINCT a.id) FROM visual_assets a JOIN visual_asset_embeddings e ON e.asset_id=a.id WHERE a.status='APPROVED' AND a.metadata_verified AND e.model_version=:m AND e.index_version=:v"),{'m':meta['model_version'],'v':meta['index_version']})
-    return {'ready':bool(info.get('ready') and count),'reason':info.get('error') or ('' if count else 'Chưa có tư liệu đã duyệt và index tương thích'),'model_version':meta.get('model_version'),'index_version':meta.get('index_version'),'indexed_assets':count,'max_bytes':2097152,'gemini_ready':bool(info.get('gemini',{}).get('ready')),'gemini_reason':info.get('gemini',{}).get('reason','')}
+        from src.services.cloudinary_storage import configured
+        count=await db.scalar(text("SELECT count(DISTINCT a.id) FROM visual_assets a JOIN visual_asset_embeddings e ON e.asset_id=a.id WHERE a.status='APPROVED' AND a.metadata_verified AND e.model_version=:m AND e.index_version=:v AND (a.storage_provider='LOCAL' OR :cloud_ready)"),{'m':meta['model_version'],'v':meta['index_version'],'cloud_ready':configured()})
+    return {'ready':bool(info.get('ready') and count),'reason':info.get('error') or ('' if count else 'Chưa có tư liệu đã duyệt và index tương thích'),'model_version':meta.get('model_version'),'index_version':meta.get('index_version'),'indexed_assets':count,'max_bytes':2097152,'gemini_ready':bool(info.get('gemini',{}).get('ready')),'gemini_reason':info.get('gemini',{}).get('reason',''),'analysis_ready':bool(info.get('gemini',{}).get('ready'))}
 
 @router.post('/visual-query')
 async def query(image:UploadFile=File(...),user=Depends(student),db=Depends(get_db)):
@@ -54,11 +55,12 @@ async def query(image:UploadFile=File(...),user=Depends(student),db=Depends(get_
       SELECT * FROM ranked WHERE rn=1 ORDER BY similarity DESC,id LIMIT 5"""),{'vector':json.dumps(vector),'model':model,'idx':index})).mappings().all()
     matches=[]
     for row in records:
-        if review_reason(row) is None and asset_path(row['relative_path']).is_file():matches.append({**await view(db,row),'similarity':float(row['similarity'])})
+        if review_reason(row) is None and asset_available(row):matches.append({**await view(db,row),'similarity':float(row['similarity'])})
+    if records and not matches:raise HTTPException(503,'Ảnh đối chiếu trong kho chưa sẵn sàng')
     state='NO_MATCH'
     if matches and matches[0]['similarity']>=threshold:
         gap=matches[0]['similarity']-matches[1]['similarity'] if len(matches)>1 else 2.0
-        state='MATCHED' if gap>=margin else 'UNCERTAIN'
+        state='MATCHED' if gap>=margin and len(matches)==len(records) else 'UNCERTAIN'
     return {'status':state,'result':matches[0] if state=='MATCHED' else None,'candidates':matches if state=='UNCERTAIN' else [],'model_version':model,'index_version':index,'elapsed_ms':round((time.perf_counter()-start)*1000,2),'match_method':'IMAGE_RETRIEVAL'}
 
 async def accessible(db,id,user,lock=False):
@@ -71,9 +73,18 @@ async def accessible(db,id,user,lock=False):
 
 @router.get('/assets/{id}/image')
 async def image_file(id:uuid.UUID,user=Depends(require_role(['STUDENT','TEACHER','ADMIN'])),db=Depends(get_db)):
-    row=await accessible(db,id,user);path=asset_path(row['relative_path'])
-    if not path.is_file():raise HTTPException(404,'Chưa có file ảnh')
-    return FileResponse(path,headers={'Cache-Control':'private, no-store'})
+    row=await accessible(db,id,user)
+    if row.get('storage_provider','LOCAL')=='LOCAL':
+        path=asset_path(row['relative_path'])
+        if not path.is_file():raise HTTPException(404,'Chưa có file ảnh')
+        return FileResponse(path,headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'})
+    raw=await image_bytes(row)
+    await accessible(db,id,user)  # permission/publication may change while downloading
+    from PIL import Image
+    with Image.open(io.BytesIO(raw)) as image:
+        mime={'JPEG':'image/jpeg','MPO':'image/jpeg','PNG':'image/png','WEBP':'image/webp'}.get(image.format)
+    if not mime:raise HTTPException(502,'Định dạng ảnh lưu trữ không hợp lệ')
+    return Response(raw,media_type=mime,headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'})
 
 @router.get('/manage/assets')
 async def listing(q:str='',status:str='ALL',page:int=Query(default=1,ge=1),user=Depends(editor),db=Depends(get_db)):
@@ -87,9 +98,19 @@ async def listing(q:str='',status:str='ALL',page:int=Query(default=1,ge=1),user=
 async def upload(image:UploadFile=File(...),user=Depends(editor),db=Depends(get_db)):
     raw=await image.read(2097153);im=validate_image(raw);buf=io.BytesIO();im.save(buf,format='JPEG',quality=95);raw=buf.getvalue();sha=hashlib.sha256(raw).hexdigest()
     if await db.scalar(text('SELECT id FROM visual_assets WHERE sha256=:s'),{'s':sha}):raise HTTPException(409,'Ảnh đã có trong kho')
-    id=uuid.uuid4();relative=sha+'.jpg';root=storage();root.mkdir(parents=True,exist_ok=True);target=asset_path(relative)
-    if not target.exists():target.write_bytes(raw)
-    await db.execute(text('INSERT INTO visual_assets(id,owner_id,relative_path,sha256,group_id) VALUES(:id,:owner,:path,:sha,:group)'),{'id':id,'owner':user.id,'path':relative,'sha':sha,'group':'sha256:'+sha});await db.commit()
+    import os,asyncio
+    provider=os.getenv('VISUAL_STORAGE_PROVIDER','local').lower()
+    id=uuid.uuid4();relative=sha+'.jpg';reference={}
+    if provider=='cloudinary':
+        from src.services import cloudinary_storage
+        try:reference=await asyncio.to_thread(cloudinary_storage.upload,raw,sha)
+        except cloudinary_storage.StorageError:raise HTTPException(503,'Chưa tải được ảnh lên kho online. Hãy thử lại sau.') from None
+        relative=''
+    elif provider=='local':
+        root=storage();root.mkdir(parents=True,exist_ok=True);target=asset_path(relative)
+        if not target.exists():target.write_bytes(raw)
+    else:raise HTTPException(503,'Cấu hình kho ảnh không hợp lệ')
+    await db.execute(text('INSERT INTO visual_assets(id,owner_id,relative_path,sha256,group_id,storage_provider,storage_metadata) VALUES(:id,:owner,:path,:sha,:group,:provider,CAST(:metadata AS jsonb))'),{'id':id,'owner':user.id,'path':relative,'sha':sha,'group':'sha256:'+sha,'provider':provider.upper(),'metadata':json.dumps(reference)});await db.commit()
     return await view(db,await accessible(db,id,user))
 
 class Link(BaseModel):
@@ -162,7 +183,8 @@ async def _assist(image,allow_external,user,db):
         parts=[]
         for candidate in candidates:
             row=await accessible(db,uuid.UUID(str(candidate['id'])),user)
-            with __import__('PIL.Image',fromlist=['Image']).open(asset_path(row['relative_path'])) as reference:
+            reference_raw=await image_bytes(row)
+            with __import__('PIL.Image',fromlist=['Image']).open(io.BytesIO(reference_raw)) as reference:
                 from PIL import ImageOps
                 reference=ImageOps.exif_transpose(reference).convert('RGB');reference.thumbnail((512,512));buf=io.BytesIO();reference.save(buf,'JPEG',quality=80)
             parts.append({'asset_id':str(row['id']),'title':row['title'],'description':row['description'],'source_url':row['source_url'],'reference_image_b64':base64.b64encode(buf.getvalue()).decode()})
@@ -199,3 +221,71 @@ async def assist(image:UploadFile=File(...),allow_external:bool=Form(False),user
     result=await _assist(image,allow_external,user,db)
     result['assistant']['elapsed_ms']=round((time.perf_counter()-started)*1000,2)
     return result
+
+
+class UnverifiedAnalysis(BaseModel):
+    model_config=ConfigDict(extra='forbid',str_strip_whitespace=True)
+    assessment:str=Field(pattern='^(POSSIBLE|UNKNOWN)$')
+    observations:list[str]=Field(min_length=1,max_length=6)
+    possible_identification:str=Field(max_length=500)
+    historical_context:str=Field(max_length=1800)
+    uncertainties:list[str]=Field(min_length=1,max_length=6)
+    verification_steps:list[str]=Field(min_length=1,max_length=5)
+
+
+@router.post('/visual-explain')
+async def explain_unknown(image:UploadFile=File(...),allow_external:bool=Form(False),user=Depends(student),db=Depends(get_db)):
+    """Explicit user action only. Never persist the frame, explanation or mastery."""
+    if not allow_external:raise HTTPException(422,'Cần đồng ý gửi ảnh tới dịch vụ AI để phân tích')
+    started=time.perf_counter();raw=await image.read(2097153);im=validate_image(raw,quality=True);await image.seek(0)
+    try:
+        native=await query(image,user,db)
+    except HTTPException as error:
+        if error.status_code not in (502,503):raise
+        native={'status':'UNAVAILABLE','result':None,'candidates':[],'model_version':None,'index_version':None,
+                'elapsed_ms':0,'match_method':'IMAGE_RETRIEVAL','reason':'Kho nhận diện chưa sẵn sàng; không phải kết quả không khớp.'}
+    if native.get('status')=='MATCHED':
+        return {**native,'assistant':{'status':'SKIPPED','message':'Đã tìm được tư liệu trong kho. Ưu tiên nguồn đã duyệt.'}}
+    if not settings.STUDIO_INTERNAL_TOKEN:raise HTTPException(503,'Chưa cấu hình dịch vụ AI nội bộ')
+    info=await model_info()
+    if not info.get('gemini',{}).get('ready'):raise HTTPException(503,'Phân tích AI chưa sẵn sàng. Bạn vẫn có thể tra cứu kho khi mô hình đã được cài.')
+    from redis.asyncio import Redis
+    redis=Redis.from_url(settings.REDIS_URL,socket_connect_timeout=2,socket_timeout=2)
+    key='visual-assist:'+str(user.id);token=uuid.uuid4().hex;locked=False
+    try:
+        locked=bool(await redis.set(key,token,nx=True,ex=40))
+        if not locked:raise HTTPException(429,'Đang xử lý ảnh hoặc cần chờ vài giây. Không gửi thêm khung hình.')
+        im.thumbnail((960,960));buffer=io.BytesIO();im.save(buffer,'JPEG',quality=85)
+        async with httpx.AsyncClient(timeout=30,follow_redirects=False) as client:
+            response=await client.post(settings.AI_ENGINE_URL.rstrip('/')+'/rag/explain',
+                headers={'X-Studio-Token':settings.STUDIO_INTERNAL_TOKEN},
+                json={'image_b64':base64.b64encode(buffer.getvalue()).decode()})
+        if response.status_code==429:raise HTTPException(429,'AI đang giới hạn tần suất hoặc hết hạn mức. Hãy thử lại sau.')
+        if response.status_code!=200:raise HTTPException(503,'Chưa phân tích được ảnh. Hãy thử lại sau; không có thông tin thay thế.')
+        if len(response.content)>100000:raise ValueError('Analysis response too large')
+        payload=response.json()
+        if (payload.get('output_kind')!='UNVERIFIED_VISUAL_ANALYSIS' or payload.get('status')!='UNVERIFIED'
+            or payload.get('review_status')!='UNREVIEWED' or payload.get('source_status')!='NOT_VERIFIED' or payload.get('sources')!=[]):
+            raise ValueError('Incorrect explanation provenance')
+        analysis=UnverifiedAnalysis.model_validate(payload['analysis']).model_dump()
+        strings=analysis['observations']+analysis['uncertainties']+analysis['verification_steps']
+        if any(not text.strip() or len(text)>700 for text in strings):raise ValueError('Invalid analysis')
+        import re
+        if re.search(r'https?://|www\.',json.dumps(analysis,ensure_ascii=False),re.I):raise ValueError('Unsupported sources')
+        if analysis['assessment']=='UNKNOWN':analysis['possible_identification']='';analysis['historical_context']=''
+        # Re-check approved candidates after the provider call; never revive revoked data.
+        native=await refresh_native(db,native,user)
+        return {**native,'assistant':{'status':'UNVERIFIED','analysis':analysis,'output_kind':'UNVERIFIED_VISUAL_ANALYSIS',
+            'review_status':'UNREVIEWED','source_status':'NOT_VERIFIED','sources':[],
+            'message':'AI phân tích — chưa được thẩm định. Cần đối chiếu nguồn trước khi sử dụng.',
+            'model_version':str(payload.get('model_version',''))[:200],
+            'elapsed_ms':round((time.perf_counter()-started)*1000,2)}}
+    except HTTPException:raise
+    except (httpx.HTTPError,ValueError,KeyError,TypeError):raise HTTPException(502,'AI chưa trả được phân tích hợp lệ. Hãy thử lại sau.') from None
+    except Exception:raise HTTPException(503,'Dịch vụ phân tích ảnh tạm thời chưa sẵn sàng.') from None
+    finally:
+        if locked:
+            try:await redis.eval("if redis.call('get',KEYS[1])==ARGV[1] then return redis.call('expire',KEYS[1],5) else return 0 end",1,key,token)
+            except Exception:pass
+        try:await redis.aclose()
+        except Exception:pass
