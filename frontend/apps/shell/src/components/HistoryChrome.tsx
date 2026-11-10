@@ -1,6 +1,6 @@
 import {createContext,useContext,useState,useEffect,useSyncExternalStore,type CSSProperties} from 'react';
 import {Menu,X} from 'lucide-react';
-import {apiFetch,tokenStorage,navigationBadgePresentation} from '@adaptive-history/shared-types';
+import {apiFetch,tokenStorage,navigationBadgePresentation,navigationBadgeForTab} from '@adaptive-history/shared-types';
 import paper from '../assets/figma-home/paper.png';
 import pattern from '../assets/figma-home/pattern.png';
 import motif from '../assets/figma-home/history-motif.png';
@@ -49,7 +49,7 @@ export function HistoryNavigation({role,onNavigate,activeTab}:{role:keyof typeof
  const {badges,error:badgeError}=useSyncExternalStore(counter.subscribe,counter.getSnapshot,counter.getSnapshot);
  const scope:NotificationWorkspace=role==='TEACHER'?'SUBJECT_TEACHER':role;
  function badge(tab:string){
-  const value=badges[scope]?.[tab];
+  const value=navigationBadgeForTab(badges,scope,tab);
   if(!value)return null;
   const {count,label}=navigationBadgePresentation(value);
   if(!count)return null;

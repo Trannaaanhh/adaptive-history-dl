@@ -47,6 +47,20 @@ export function navigationBadgePresentation(badge: NavigationBadge) {
   return {count, label};
 }
 export type NavigationBadges = Partial<Record<NotificationWorkspace, Record<string, NavigationBadge>>>;
+/** Fold existing API badge keys into the merged workspace navigation groups. */
+export function navigationBadgeForTab(badges: NavigationBadges, scope: NotificationWorkspace, tab: string): NavigationBadge | undefined {
+  const groups: Partial<Record<NotificationWorkspace, Record<string, string[]>>> = {
+    STUDENT: {'my-classes': ['assignments'], explore: ['library']},
+    SUBJECT_TEACHER: {materials: ['ai-assistant', 'shared-drafts'], classes: ['classes', 'assignments']},
+  };
+  const keys = [...new Set(groups[scope]?.[tab] ?? [tab])];
+  const items = keys.map(key => badges[scope]?.[key]).filter((item): item is NavigationBadge => !!item);
+  if (!items.length) return undefined;
+  const tasks = items.reduce((count, item) => count + item.tasks, 0);
+  const unread = items.reduce((count, item) => count + item.unread, 0);
+  return {tasks, unread, total: tasks + unread, task_only: unread === 0};
+}
+
 export interface NotificationSummary {revision?:string;unread_count:number; badges:NavigationBadges; unseen_count?:number; pending_task_count?:number;}
 
 export const notificationNeedsAttention = (item:NotificationItem) => item.is_task ? !!item.task_pending : !item.read_at;

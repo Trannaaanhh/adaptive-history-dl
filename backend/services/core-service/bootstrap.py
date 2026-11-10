@@ -12,4 +12,4 @@ if os.getenv('SEED_ON_STARTUP', 'false').lower() == 'true':
         raise RuntimeError('SEED_ON_STARTUP requires the local seed script and dataset. '
                            'Mount or copy them into the container before enabling seeding.')
     subprocess.run([sys.executable, str(seed_script), '--apply'], check=True)
-os.execvp('uvicorn', ['uvicorn','src.main:app','--host','0.0.0.0','--port','8000'])
+os.execvp('uvicorn', ['uvicorn','src.main:app','--host','0.0.0.0','--port',os.getenv('PORT', '8000')])
