@@ -3,6 +3,12 @@ import react from '@vitejs/plugin-react';
 import federation from '@originjs/vite-plugin-federation';
 
 export default defineConfig({
+  // Resolve lazy assets from the remote module, not the Shell document origin.
+  experimental: {
+    renderBuiltUrl(filename, {hostType}) {
+      return hostType === 'html' ? '/' + filename : {relative: true};
+    },
+  },
   plugins: [
     react(),
     federation({
