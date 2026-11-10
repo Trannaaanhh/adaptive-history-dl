@@ -1,13 +1,18 @@
+import {WorkflowFrame} from '../../shell/src/components/WorkflowUI';
+import {lazy,Suspense} from 'react';
 import {SchoolDashboard,TeacherRequestsPage,ExplorePage} from '../../shell/src/components/SchoolWorkspace';
-import ProfilePage from '../../mfe-portal/src/LiveProfilePage';
+
 import {HistoryRouteContext} from '../../shell/src/components/HistoryChrome';
 import type {RemoteAppProps} from '@adaptive-history/shared-types';
-import TimetablePage from '../../mfe-teacher/src/TimetablePage';
-import ContentReviewPage from './ContentReviewPage';
-import LiveClassesPage from './SchoolClassesPage';
-import LiveAdminPage from './LiveAdminPage';
-import RolePermissionsPage from './RolePermissionsPage';
-import StaffDutiesPage from './StaffDutiesPage';
+
+const ProfilePage=lazy(()=>import('../../mfe-portal/src/LiveProfilePage'));
+const TimetablePage=lazy(()=>import('../../mfe-teacher/src/TimetablePage'));
+const ContentReviewPage=lazy(()=>import('./ContentReviewPage'));
+const LiveClassesPage=lazy(()=>import('./SchoolClassesPage'));
+const LiveAdminPage=lazy(()=>import('./LiveAdminPage'));
+const RolePermissionsPage=lazy(()=>import('./RolePermissionsPage'));
+const StaffDutiesPage=lazy(()=>import('./StaffDutiesPage'));
+
 function AdminRoutes({role='ADMIN',activeTab='dashboard',onNavigate}:Partial<RemoteAppProps>){
  if(role!=='ADMIN')return <p role="alert">Cần đăng nhập tài khoản quản trị viên.</p>;
  if(activeTab==='role-permissions')return <RolePermissionsPage onNavigate={onNavigate}/>;
@@ -25,4 +30,4 @@ function AdminRoutes({role='ADMIN',activeTab='dashboard',onNavigate}:Partial<Rem
  return <LiveAdminPage view="users" onNavigate={onNavigate}/>;
 }
 
-export default function AdminApp(props:Partial<RemoteAppProps>){return <HistoryRouteContext.Provider value={props.activeTab||'dashboard'}><div data-active-tab={props.activeTab||'dashboard'}><AdminRoutes {...props}/></div></HistoryRouteContext.Provider>;}
+export default function AdminApp(props:Partial<RemoteAppProps>){return <HistoryRouteContext.Provider value={props.activeTab||'dashboard'}><div data-active-tab={props.activeTab||'dashboard'}><Suspense fallback={<WorkflowFrame role={props.role||'ADMIN'} title="Đang tải nội dung" onNavigate={props.onNavigate}><p role="status">Đang tải nội dung…</p></WorkflowFrame>}><AdminRoutes {...props}/></Suspense></div></HistoryRouteContext.Provider>;}

@@ -9,10 +9,18 @@ import {HistoryMasthead,HistoryNavigation,HistoryFooter,historySurface,roleMenus
 import './WorkflowUI.css';
 
 export function useData<T>(url:string|null){
- const [data,setData]=useState<T|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(false),[version,setVersion]=useState(0);
- useEffect(()=>{if(!url){setData(null);return;}let active=true;const controller=new AbortController();setLoading(true);setError('');setData(null);
- apiFetch<T>(url,{signal:controller.signal}).then(value=>{if(active)setData(value);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;controller.abort();};},[url,version]);
- return {data,error,loading,refresh:()=>setVersion(v=>v+1)};
+ const user=tokenStorage.getUser();
+ const identity=JSON.stringify([user?.id,localStorage.getItem('ah_workspace:'+user?.id),url]);
+ const[state,setState]=useState<{identity:string;data:T|null;error:string;loading:boolean}>({identity,data:null,error:'',loading:Boolean(url)}),[version,setVersion]=useState(0);
+ useEffect(()=>{
+  if(!url){setState({identity,data:null,error:'',loading:false});return;}
+  let active=true;const controller=new AbortController();
+  setState(old=>({identity,data:old.identity===identity?old.data:null,error:'',loading:true}));
+  apiFetch<T>(url,{signal:controller.signal}).then(data=>{if(active)setState({identity,data,error:'',loading:false});}).catch(e=>{if(active)setState(old=>({...old,data:[401,403,404].includes(e.status)?null:old.data,error:e.message,loading:false}));});
+  return()=>{active=false;controller.abort();};
+ },[identity,version]);
+ const current=state.identity===identity?state:{data:null,error:'',loading:Boolean(url)};
+ return {data:current.data,error:current.error,loading:current.loading,refresh:()=>setVersion(v=>v+1)};
 }
 export function Load({loading,error,refresh}:{loading:boolean;error:string;refresh:()=>void}){return <>{loading&&<p role="status">Đang tải dữ liệu…</p>}{error&&<p role="alert">{error} <button onClick={refresh}>Thử lại</button></p>}</>;}
 export function useAction(){const[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');return{busy,message,error,setMessage,run:async(action:()=>Promise<void>)=>{setBusy(true);setError('');setMessage('');try{await action();}catch(e){setError(e instanceof Error?e.message:'Không thực hiện được');}finally{setBusy(false);}}};}

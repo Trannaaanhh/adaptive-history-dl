@@ -1,22 +1,24 @@
+import {WorkflowFrame} from '../../shell/src/components/WorkflowUI';
 import {SchoolDashboard,StudentClassesPage} from '../../shell/src/components/SchoolWorkspace';
 import {HistoryRouteContext} from '../../shell/src/components/HistoryChrome';
-import React from 'react';
+import React,{lazy,Suspense} from 'react';
 import type { RemoteAppProps } from '@adaptive-history/shared-types';
-import ProfileSecurityPage from './LiveProfilePage';
-import KnowledgeMapPage from './LiveKnowledgeMapPage';
-import LessonDetailPage from './LiveLearningPage';
-import CatExamPage from './CatExamPage';
-import CatResultPage from './CatResultPage';
-import ReviewThreeMinPage from './LiveReviewPage';
-import LiveServicePage from './LiveServicePage';
-import LiveLearningPage from './LiveLearningPage';
-import LiveBattlePage from './LiveBattlePage';
-import LiveCampaignPage from './LiveCampaignPage';
-import ParentWorkspace from './ParentWorkspace';
-import StudentTodayPage from './StudentTodayPage';
-import StudentExplorePage from './StudentExplorePage';
-import StudentReviewPage from './StudentReviewPage';
-import StudentClassHub from './StudentClassHub';
+
+const ProfileSecurityPage=lazy(()=>import('./LiveProfilePage'));
+const KnowledgeMapPage=lazy(()=>import('./LiveKnowledgeMapPage'));
+const LessonDetailPage=lazy(()=>import('./LiveLearningPage'));
+const CatExamPage=lazy(()=>import('./CatExamPage'));
+const CatResultPage=lazy(()=>import('./CatResultPage'));
+const ReviewThreeMinPage=lazy(()=>import('./LiveReviewPage'));
+const LiveServicePage=lazy(()=>import('./LiveServicePage'));
+const LiveLearningPage=lazy(()=>import('./LiveLearningPage'));
+const LiveBattlePage=lazy(()=>import('./LiveBattlePage'));
+const LiveCampaignPage=lazy(()=>import('./LiveCampaignPage'));
+const ParentWorkspace=lazy(()=>import('./ParentWorkspace'));
+const StudentTodayPage=lazy(()=>import('./StudentTodayPage'));
+const StudentExplorePage=lazy(()=>import('./StudentExplorePage'));
+const StudentReviewPage=lazy(()=>import('./StudentReviewPage'));
+const StudentClassHub=lazy(()=>import('./StudentClassHub'));
 
 function PortalRoutes({role='STUDENT',activeTab='dashboard',onNavigate}: Partial<RemoteAppProps>) {
 if(role==='PARENT')return activeTab==='profile'?<ProfileSecurityPage role="PARENT" onNavigate={onNavigate}/>:<ParentWorkspace activeTab={activeTab} onNavigate={onNavigate}/>;
@@ -46,4 +48,4 @@ if (role === 'STUDENT' && (activeTab === 'notebook' || activeTab === 'notes')) r
 return <div data-remote="mfe-portal">Tính năng này sẽ được phát triển ở các tuần tiếp theo.</div>;
 }
 
-export default function PortalApp(props:Partial<RemoteAppProps>){return <HistoryRouteContext.Provider value={props.activeTab||'dashboard'}><div data-active-tab={props.activeTab||'dashboard'}><PortalRoutes {...props}/></div></HistoryRouteContext.Provider>;}
+export default function PortalApp(props:Partial<RemoteAppProps>){return <HistoryRouteContext.Provider value={props.activeTab||'dashboard'}><div data-active-tab={props.activeTab||'dashboard'}><Suspense fallback={<WorkflowFrame role={props.role||'STUDENT'} title="Đang tải nội dung" onNavigate={props.onNavigate}><p role="status">Đang tải nội dung…</p></WorkflowFrame>}><PortalRoutes {...props}/></Suspense></div></HistoryRouteContext.Provider>;}

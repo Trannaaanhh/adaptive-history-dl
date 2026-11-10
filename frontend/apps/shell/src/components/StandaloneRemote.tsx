@@ -1,9 +1,9 @@
 import NotificationHistoryPage from './NotificationHistoryPage';
-import {useEffect,useState,type ComponentType} from 'react';
+import {lazy,Suspense,useEffect,useState,type ComponentType} from 'react';
 import {apiFetch,tokenStorage,SHELL_URL,type RemoteAppProps,type UserRole} from '@adaptive-history/shared-types';
 import {selectedWorkspace} from './RoleContextSwitcher';
-import ParentWorkspace from '../../../mfe-portal/src/ParentWorkspace';
-import ProfilePage from '../../../mfe-portal/src/LiveProfilePage';
+const ParentWorkspace=lazy(()=>import('../../../mfe-portal/src/ParentWorkspace'));
+const ProfilePage=lazy(()=>import('../../../mfe-portal/src/LiveProfilePage'));
 import {requestNavigation} from '../navigationGuard';
 import useNavigationHistory from '../useNavigationHistory';
 export default function StandaloneRemote({App,role,initialTab}:{App:ComponentType<Partial<RemoteAppProps>>;role:UserRole;initialTab:string}){
@@ -17,6 +17,6 @@ export default function StandaloneRemote({App,role,initialTab}:{App:ComponentTyp
  function navigate(next:string,force=false){if(!force&&next!=='logout'&&!requestNavigation())return;if(next==='logout'){tokenStorage.clearSession();location.assign(SHELL_URL);return;}if(next==='home'){location.assign(SHELL_URL);return;}const u=new URL(location.href);u.searchParams.set('tab',next);pushHistory(u);setTab(next);scrollTo(0,0);}
  if(!allowed)return <main><p role={authError?'alert':'status'}>{authError||'Đang kiểm tra quyền truy cập…'}</p>{authError&&<button onClick={()=>location.assign(SHELL_URL+'/?view=login')}>Mở trang đăng nhập</button>}</main>;
  if(tab==='notifications')return <NotificationHistoryPage role={workspace==='SUBJECT_TEACHER'?'TEACHER':workspace||role} onNavigate={navigate}/>;
- if(workspace==='PARENT')return tab==='profile'?<ProfilePage role="PARENT" onNavigate={navigate}/>:<ParentWorkspace onNavigate={navigate}/>;
+ if(workspace==='PARENT')return <Suspense fallback={<p role="status">Đang tải nội dung…</p>}>{tab==='profile'?<ProfilePage role="PARENT" onNavigate={navigate}/>:<ParentWorkspace onNavigate={navigate}/>}</Suspense>;
  return <App key={workspace} workspace={workspace} role={role} activeTab={tab} onNavigate={navigate} currentUser={tokenStorage.getUser()} onLogout={()=>{void apiFetch('/api/v1/auth/logout',{method:'POST'}).finally(()=>{tokenStorage.clearSession();location.assign(SHELL_URL);});}}/>;
 }

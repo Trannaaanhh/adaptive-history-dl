@@ -1,5 +1,5 @@
 import {AccountOnboarding} from './pages/AccountSetup';
-import {useEffect,useState} from 'react';
+import {lazy,Suspense,useEffect,useState} from 'react';
 import {RemoteView} from './RemoteView';
 import type {UserRole,AuthUser} from '@adaptive-history/shared-types';
 import HomePage from './pages/HomePage';
@@ -9,7 +9,7 @@ import {authApi,tokenStorage} from './services/apiClient';
 import './pages/ProfileHost.css';
 import {selectedWorkspace} from './components/RoleContextSwitcher';
 import {requestNavigation} from './navigationGuard';
-import RoomJoinPage from '../../mfe-teacher/src/RoomJoinPage';
+const RoomJoinPage=lazy(()=>import('../../mfe-teacher/src/RoomJoinPage'));
 import useNavigationHistory from './useNavigationHistory';
 import {resolveWorkspaceTab} from './routing';
 type View='home'|'login'|'register'|'workspace';
@@ -39,7 +39,7 @@ export default function App(){
  }
  function openPortal(role:UserRole){const user=tokenStorage.getUser();setTarget(role);if(!user){setNotice({text:'Đăng nhập để mở không gian của bạn.',isError:false});navigate('login');return;}if(user.role!==role){setNotice({text:'Tài khoản hiện tại chưa được cấp quyền cho không gian này. Hãy đăng nhập đúng tài khoản hoặc gửi yêu cầu cấp quyền giáo viên trong Hồ sơ.',isError:true});navigate('login');return;}setUser(user);setWorkspace(selectedWorkspace());setNotice(null);navigate('dashboard');}
  function homeSection(id:string){navigate('home');setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'}),0);}
- if(new URLSearchParams(location.search).has('join'))return <RoomJoinPage/>;
+ if(new URLSearchParams(location.search).has('join'))return <Suspense fallback={<main><p role="status">Đang mở phòng học…</p></main>}><RoomJoinPage/></Suspense>;
  if(screen.view==='register')return <RegistrationPage onHome={()=>navigate('home')} onLogin={()=>navigate('login')} onOpenPortal={openPortal} onNavigateHome={homeSection}/>;
  if(screen.view==='login'||(screen.view==='workspace'&&!currentUser))return <LoginPage onHome={()=>navigate('home')} onRegister={()=>navigate('register')} onOpenPortal={openPortal} onNavigateHome={homeSection} initialNotice={notice} targetRole={target}/>;
  if(screen.view==='workspace'&&currentUser&&(currentUser as any).profile_completed===false)return <AccountOnboarding onComplete={()=>setUser(tokenStorage.getUser())}/>;

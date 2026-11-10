@@ -1,23 +1,27 @@
-import React from 'react';
+import {WorkflowFrame} from '../../shell/src/components/WorkflowUI';
+import React,{lazy,Suspense} from 'react';
 import type { RemoteAppProps } from '@adaptive-history/shared-types';
-import AssistantPage from '../../mfe-portal/src/AssistantPage';
-import ProfilePage from '../../mfe-portal/src/LiveProfilePage';
+
 import { TeacherClassesPage, ExplorePage } from '../../shell/src/components/SchoolWorkspace';
 import { HistoryRouteContext } from '../../shell/src/components/HistoryChrome';
 
-import TimetablePage from './TimetablePage';
-import LiveRoomsPage from './LiveRoomsPage';
-import SlideStudioPage from './SlideStudioPage';
-import TeacherTodayPage from './TeacherTodayPage';
-import TeacherLessonPlansPage from './TeacherLessonPlansPage';
-import DocumentStudioPage from './DocumentStudioPage';
-import QuestionBankPage from './LiveQuestionBankPage';
-import SchoolAssignmentsPage from './SchoolAssignmentsPage';
-import SchoolReportsPage from './SchoolReportsPage';
-import StaffWorkspaces, { SharedDraftSubmissions } from './StaffWorkspaces';
-import TeacherKnowledgeGraphPage from './TeacherKnowledgeGraphPage';
-import CampaignEditorPage from './CampaignEditorPage';
 import './css/TeacherControls.css';
+
+const AssistantPage=lazy(()=>import('../../mfe-portal/src/AssistantPage'));
+const ProfilePage=lazy(()=>import('../../mfe-portal/src/LiveProfilePage'));
+const TimetablePage=lazy(()=>import('./TimetablePage'));
+const LiveRoomsPage=lazy(()=>import('./LiveRoomsPage'));
+const SlideStudioPage=lazy(()=>import('./SlideStudioPage'));
+const TeacherTodayPage=lazy(()=>import('./TeacherTodayPage'));
+const TeacherLessonPlansPage=lazy(()=>import('./TeacherLessonPlansPage'));
+const DocumentStudioPage=lazy(()=>import('./DocumentStudioPage'));
+const QuestionBankPage=lazy(()=>import('./LiveQuestionBankPage'));
+const SchoolAssignmentsPage=lazy(()=>import('./SchoolAssignmentsPage'));
+const SchoolReportsPage=lazy(()=>import('./SchoolReportsPage'));
+const TeacherKnowledgeGraphPage=lazy(()=>import('./TeacherKnowledgeGraphPage'));
+const CampaignEditorPage=lazy(()=>import('./CampaignEditorPage'));
+const StaffWorkspaces=lazy(()=>import('./StaffWorkspaces'));
+const SharedDraftSubmissions=lazy(()=>import('./StaffWorkspaces').then(module=>({default:module.SharedDraftSubmissions})));
 
 function TeacherRoutes({
   role = 'TEACHER',
@@ -174,7 +178,7 @@ export default function TeacherApp(props: Partial<RemoteAppProps>) {
   return (
     <HistoryRouteContext.Provider value={tab}>
       <div className="teacher-ui" data-active-tab={tab}>
-        <TeacherRoutes {...props} activeTab={tab} />
+        <Suspense fallback={<WorkflowFrame role={props.workspace==='HOMEROOM_TEACHER'||props.workspace==='HEAD_OF_DEPARTMENT'?props.workspace:props.role||'TEACHER'} title="Đang tải nội dung" onNavigate={props.onNavigate}><p role="status">Đang tải nội dung…</p></WorkflowFrame>}><TeacherRoutes {...props} activeTab={tab} /></Suspense>
       </div>
     </HistoryRouteContext.Provider>
   );
