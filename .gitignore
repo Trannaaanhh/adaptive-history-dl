@@ -378,3 +378,48 @@ backend/services/ai-engine/scripts/smoke_*.py
 /frontend/apps/*/package-lock.json
 /.npm-cache/
 /output/
+
+# Required notification repair and acceptance tools.
+!backend/scripts/seed_test_class12.py
+!backend/scripts/tests/
+backend/scripts/tests/*
+!backend/scripts/tests/acceptance_test_class12.py
+!backend/scripts/tests/run_test_class12.py
+!scripts/notification-store.test.mjs
+
+# Keep regression tests for integration contracts after branch merges.
+!backend/tests/
+!backend/tests/test_post_merge_regressions.py
+!scripts/api-client.test.mjs
+!scripts/post-merge-browser-check.mjs
+!backend/scripts/tests/post_merge_cat_acceptance.py
+!backend/scripts/tests/run_post_merge_docker.py
+
+!scripts/navigation-badges-browser.mjs
+
+# Local-only Week 8 training, import tools and evidence (runtime-only release).
+# Already tracked files remain tracked; these rules do not remove source/history.
+/backend/services/ai-engine/training/visual/
+/backend/data/visual-catalog/
+/backend/scripts/complete_visual_catalog.py
+/backend/scripts/import_visual_assets.py
+/backend/scripts/register_visual_cloudinary.py
+/backend/scripts/upload_visual_cloudinary.py
+/backend/scripts/tests/test_cloudinary_database.py
+/backend/scripts/tests/test_visual_import_database.py
+/backend/scripts/tests/acceptance_test_class12.py
+/backend/tests/test_visual_*.py
+/backend/tests/test_post_merge_regressions.py
+/scripts/navigation-badges-browser.mjs
+/scripts/visual-explain-browser.mjs
+/scripts/notification-store.test.mjs
+/docs/notification-badges/
+/docs/CATALOG_706_2026_11_09.md
+/docs/CLOUDINARY_VISUAL_STORAGE_2026_11_09.md
+/docs/HUONG_DAN_HOAN_THIEN_TUAN8.md
+/docs/KAGGLE_LUU_MODEL_TUAN8_2026_11_05.md
+/docs/SUA_BADGE_DIEU_HUONG_2026_11_04.md
+/docs/SUA_NOTEBOOK_TUAN8_OUTPUT_2026_11_04.md
+/docs/TUAN8_COLAB_DRIVE_2026_11_05.md
+/docs/TUAN8_GEMINI_ANH_NGOAI_KHO_2026_11_09.md
+/docs/TUAN8_TICH_HOP_CHECKPOINT_2026_11_09.md
