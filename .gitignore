@@ -417,3 +417,6 @@ backend/scripts/tests/*
 /docs/TUAN8_COLAB_DRIVE_2026_11_05.md
 /docs/TUAN8_GEMINI_ANH_NGOAI_KHO_2026_11_09.md
 /docs/TUAN8_TICH_HOP_CHECKPOINT_2026_11_09.md
+
+# Local tunnel executable; never a deployment source file.
+/cloudflared.exe
