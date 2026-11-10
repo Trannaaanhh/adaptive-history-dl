@@ -1,4 +1,5 @@
 import type { AuthUser, UserRole } from '@adaptive-history/shared-types';
+import type { WorkspaceCode } from './components/RoleContextSwitcher';
 
 export type ShellRoute =
   | { page: 'home' }
@@ -15,12 +16,12 @@ const portals: Record<UserRole, { path: string; defaultTab: string; tabs: string
   },
   TEACHER: {
     path: 'teacher', defaultTab: 'today',
-    tabs: ['today', 'lesson-plans', 'materials', 'classes', 'results', 'report', 'drag', 'questions', 'assignments', 'ai-assistant', 'media'],
+    tabs: ['today', 'lesson-plans', 'materials', 'bank', 'shared-drafts', 'dag', 'campaign-editor', 'advanced', 'classes', 'classrooms', 'assignments', 'results', 'profile', 'assistant-chat', 'voice-assistant', 'timetable', 'live-rooms', 'slide-studio'],
     aliases: {
       dashboard: 'today', home: 'today', 'hom-nay': 'today',
       plans: 'lesson-plans', 'bai-giang': 'lesson-plans', 'giao-an': 'lesson-plans',
-      materials: 'materials', 'ai-assistant': 'materials', media: 'materials', library: 'materials', 'tu-lieu': 'materials', bank: 'materials', questions: 'materials', 'question-bank': 'materials', 'cau-hoi': 'materials', dag: 'materials', editor: 'materials', curriculum: 'materials', 'knowledge-graph': 'materials', 'su-kien': 'materials', 'cay-su-kien': 'materials', 'shared-drafts': 'materials', 'campaign-editor': 'materials',
-      classes: 'classes', assign: 'classes', assignment: 'classes', assignments: 'classes', 'lop-hoc': 'classes',
+      'ai-assistant': 'materials', media: 'materials', library: 'materials', 'tu-lieu': 'materials', 'hoc-lieu': 'materials', questions: 'bank', 'question-bank': 'bank', 'cau-hoi': 'bank', editor: 'dag', curriculum: 'dag', 'knowledge-graph': 'dag', 'cay-su-kien': 'dag', drag: 'dag',
+      assign: 'assignments', assignment: 'assignments', 'lop-hoc': 'classes',
       results: 'results', reports: 'results', report: 'results', overview: 'results', heatmap: 'results', 'bao-cao': 'results', 'tong-quan': 'results', 'ket-qua': 'results'
     },
   },
@@ -30,6 +31,14 @@ const portals: Record<UserRole, { path: string; defaultTab: string; tabs: string
     aliases: { rbac: 'users', 'tai-khoan': 'users', 'an-toan': 'guardrails', safety: 'guardrails', logs: 'audit', 'nhat-ky': 'audit', monitor: 'system', 'giam-sat': 'system', health: 'system' },
   },
 };
+
+/** Preserve supported deep links; match the subject-teacher remote's fallback. */
+export function resolveWorkspaceTab(role: UserRole, tab: string, workspace?: WorkspaceCode): string {
+  if (role !== 'TEACHER' || workspace === 'HOMEROOM_TEACHER' || workspace === 'HEAD_OF_DEPARTMENT' || workspace === 'PARENT' || tab === 'notifications') return tab;
+  const config = portals.TEACHER;
+  const normalized = config.aliases[tab] ?? tab;
+  return config.tabs.includes(normalized) ? tab : config.defaultTab;
+}
 
 export function portalRoute(role: UserRole, tab?: string): Extract<ShellRoute, { page: 'portal' }> {
   const config = portals[role];

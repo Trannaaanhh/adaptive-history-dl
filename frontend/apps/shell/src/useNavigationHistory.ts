@@ -26,9 +26,10 @@ export default function useNavigationHistory(onPop: () => void) {
     return () => removeEventListener('popstate', pop);
   }, []);
 
-  return (url: URL) => {
-    const index = current.current.index + 1;
-    history.pushState({ahNavigationIndex: index}, '', url);
+  return (url: URL, replace = false) => {
+    const index = current.current.index + (replace ? 0 : 1);
+    if (replace) history.replaceState({...history.state, ahNavigationIndex: index}, '', url);
+    else history.pushState({ahNavigationIndex: index}, '', url);
     current.current = {url: url.href, index};
   };
 }

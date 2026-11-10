@@ -11,6 +11,7 @@ import {selectedWorkspace} from './components/RoleContextSwitcher';
 import {requestNavigation} from './navigationGuard';
 import RoomJoinPage from '../../mfe-teacher/src/RoomJoinPage';
 import useNavigationHistory from './useNavigationHistory';
+import {resolveWorkspaceTab} from './routing';
 type View='home'|'login'|'register'|'workspace';
 function route(){const q=new URLSearchParams(location.search),cat=q.get('catView');const view=q.get('view');const legacyTeacher=location.pathname.startsWith('/teacher');return {view:(cat||legacyTeacher?'workspace':['login','register','workspace'].includes(view||'')?view:'home') as View,tab:q.get('tab')||(cat==='result'?'cat-result':cat==='exam'?'cat':legacyTeacher?(location.pathname.split('/')[2]||'dashboard'):'dashboard')};}
 export default function App(){
@@ -18,6 +19,14 @@ export default function App(){
  const pushHistory=useNavigationHistory(()=>{setScreen(route());setUser(tokenStorage.getUser());});
  useEffect(()=>{const expired=()=>{setUser(null);setNotice({text:'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',isError:false});navigate('login',true);};addEventListener('ah-session-expired',expired);return()=>removeEventListener('ah-session-expired',expired);},[]);
  const[workspace,setWorkspace]=useState(selectedWorkspace);
+ const scope=workspace||selectedWorkspace();
+ const activeTab=currentUser?resolveWorkspaceTab(currentUser.role,screen.tab,scope):screen.tab;
+ useEffect(()=>{
+  if(screen.view!=='workspace'||activeTab===screen.tab)return;
+  const url=new URL(location.href);url.pathname='/';url.searchParams.set('view','workspace');url.searchParams.set('tab',activeTab);
+  url.searchParams.delete('catView');url.searchParams.delete('catSession');
+  pushHistory(url,true);setScreen({...screen,tab:activeTab});
+ },[screen.view,screen.tab,activeTab]);
  useEffect(()=>{const changed=()=>{setWorkspace(selectedWorkspace());navigate('dashboard',true);};addEventListener('ah-workspace-changed',changed);return()=>removeEventListener('ah-workspace-changed',changed);},[]);
  function navigate(tab:string,force=false){
   if(!force&&tab!=='logout'&&!requestNavigation())return;
@@ -35,6 +44,5 @@ export default function App(){
  if(screen.view==='login'||(screen.view==='workspace'&&!currentUser))return <LoginPage onHome={()=>navigate('home')} onRegister={()=>navigate('register')} onOpenPortal={openPortal} onNavigateHome={homeSection} initialNotice={notice} targetRole={target}/>;
  if(screen.view==='workspace'&&currentUser&&(currentUser as any).profile_completed===false)return <AccountOnboarding onComplete={()=>setUser(tokenStorage.getUser())}/>;
  if(screen.view==='home')return <HomePage currentUser={currentUser} onOpenPortal={openPortal} onOpenLogin={()=>navigate('login')} onLogout={()=>{void authApi.logout().catch(()=>{}).then(()=>navigate('logout'));}} onNavigate={navigate}/>;
- const scope=workspace||selectedWorkspace();
- return <div className="student-profile-host"><RemoteView key={scope} workspace={scope} role={scope==='PARENT'?'PARENT':currentUser!.role} activeTab={screen.tab} onNavigate={navigate} currentUser={currentUser} onLogout={()=>{void authApi.logout().then(()=>navigate('logout'));}}/></div>;
+ return <div className="student-profile-host"><RemoteView key={scope} workspace={scope} role={scope==='PARENT'?'PARENT':currentUser!.role} activeTab={activeTab} onNavigate={navigate} currentUser={currentUser} onLogout={()=>{void authApi.logout().then(()=>navigate('logout'));}}/></div>;
 }

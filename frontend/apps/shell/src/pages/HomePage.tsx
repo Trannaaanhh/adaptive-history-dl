@@ -3,6 +3,7 @@ import NotificationBell from '../components/NotificationBell';
 import HomeAccountMenu from '../components/HomeAccountMenu';
 import type {AuthUser} from '@adaptive-history/shared-types';
 import {useState,type CSSProperties} from 'react';
+import useModalDialog from '../useModalDialog';
 import {ArrowRight,BookOpen,ChevronRight,GraduationCap,ShieldCheck,Map,Menu,X} from 'lucide-react';
 import {SectionPanel} from '../components/SectionPanel';
 import {useData,Load} from '../components/WorkflowUI';
@@ -22,6 +23,7 @@ const navItems=[['Trang chủ','home'],['Chương trình','curriculum'],['Bài �
 export default function HomePage({currentUser,onOpenPortal,onOpenLogin,onLogout,onNavigate}:{currentUser:AuthUser|null;onOpenPortal:(role:Role)=>void;onOpenLogin:()=>void;onLogout:()=>void;onNavigate?:(tab:string)=>void}){
  const catalog=useData<Catalog>('/api/v1/learning/catalog'),[mobileNav,setMobileNav]=useState(false),[modal,setModal]=useState<{title:string;description:string}|null>(null);
  const data=catalog.data;
+ const dialog=useModalDialog(!!modal);
  function navigate(target:string){setMobileNav(false);if(target==='login'){onOpenLogin();return;}document.getElementById(target)?.scrollIntoView({behavior:'smooth',block:'start'});}
  const guide=()=>setModal({title:'Bắt đầu học tập',description:'Đăng ký và xác thực tài khoản, vào cổng học sinh, chọn khối và bộ sách trong thư viện. Đọc học liệu đã duyệt, làm bài được giao hoặc CAT, rồi xem gợi ý ôn tập và lưu ghi chú của riêng bạn.'});
  return <div className="history-home" id="home" style={{'--paper-image':`url(${paper})`,'--pattern-image':`url(${pattern})`} as CSSProperties}>
@@ -39,6 +41,6 @@ export default function HomePage({currentUser,onOpenPortal,onOpenLogin,onLogout,
  <SectionPanel id="guide" title="Hướng dẫn"><ul className="history-guide"><li>Đăng ký và xác thực tài khoản</li><li>Được phân vào lớp học</li><li>Chọn khối và bộ sách</li><li>Đọc tài liệu đã duyệt</li><li>Làm bài và xem gợi ý</li></ul><button className="history-button history-button--outline" onClick={guide}>Đọc hướng dẫn</button></SectionPanel>
  <SectionPanel title="Học liệu hiện có" className="history-program-summary"><p>{data?data.documents.length:'—'} tài liệu đã xuất bản</p><p>{data?data.approved_questions:'—'} câu hỏi đã duyệt</p><span>Nội dung đang được mở rộng theo quy trình kiểm tra nguồn.</span></SectionPanel></aside></div></main>
  <div className="history-footer-gap"/><footer className="history-footer" style={{'--footer-pattern':`url(${footerPattern})`} as CSSProperties}><div><h2>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h2><p>Học liệu có nguồn • Giáo viên biên soạn • Quản trị viên thẩm định</p><button className="history-button history-button--outline" onClick={guide}>Hướng dẫn sử dụng</button></div><div><h3>Ba cổng • Một hành trình tri thức</h3><p>Học sinh • Giáo viên • Quản trị viên</p><p>Hệ thống học tập thích ứng Lịch sử Việt Nam</p></div></footer>
- {modal&&<div className="history-modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setModal(null);}}><section className="history-modal" role="dialog" aria-modal="true" aria-labelledby="history-modal-title"><button className="history-modal__close" onClick={()=>setModal(null)} aria-label="Đóng"><X/></button><h2 id="history-modal-title">{modal.title}</h2><p>{modal.description}</p><button className="history-button history-button--solid" onClick={()=>{setModal(null);onOpenPortal('STUDENT');}}><BookOpen size={17}/> Mở cổng học sinh</button></section></div>}
+ {modal&&<dialog ref={dialog} className="history-modal-backdrop" aria-labelledby="history-modal-title" onCancel={e=>{e.preventDefault();setModal(null);}} onMouseDown={e=>{if(e.target===e.currentTarget)setModal(null);}}><section className="history-modal"><button className="history-modal__close" onClick={()=>setModal(null)} aria-label="Đóng"><X/></button><h2 id="history-modal-title">{modal.title}</h2><p>{modal.description}</p><button className="history-button history-button--solid" onClick={()=>{setModal(null);onOpenPortal('STUDENT');}}><BookOpen size={17}/> Mở cổng học sinh</button></section></dialog>}
  </div>;
 }
