@@ -2,6 +2,7 @@ import {useState, type FormEvent} from 'react';
 import {createPortal} from 'react-dom';
 import {ArrowLeft, CheckCircle2, KeyRound, Mail, ShieldCheck, X} from 'lucide-react';
 import {apiFetch} from '../services/apiClient';
+import useModalDialog from '../useModalDialog';
 import './PasswordRecovery.css';
 
 type RecoveryStep = 'identify' | 'verify' | 'complete';
@@ -11,6 +12,7 @@ export function PasswordRecovery({onClose}: {onClose: () => void}) {
   const [identifier, setIdentifier] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const dialog = useModalDialog(true);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,16 +46,15 @@ export function PasswordRecovery({onClose}: {onClose: () => void}) {
   }
 
   return createPortal(
-    <div className="password-recovery-backdrop" onMouseDown={event => {
+    <dialog ref={dialog} className="password-recovery-backdrop"
+      aria-labelledby="password-recovery-title"
+      aria-describedby="password-recovery-description"
+      onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}
+      onMouseDown={event => {
       if (event.target === event.currentTarget && !busy) onClose();
     }}>
       <section
         className="password-recovery"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="password-recovery-title"
-        aria-describedby="password-recovery-description"
-        onKeyDown={event => { if (event.key === 'Escape' && !busy) onClose(); }}
       >
         <div className="password-recovery__topline" />
         <button className="password-recovery__close" type="button" onClick={onClose} disabled={busy} aria-label="Đóng hộp đặt lại mật khẩu">
@@ -127,7 +128,7 @@ export function PasswordRecovery({onClose}: {onClose: () => void}) {
           </form>
         )}
       </section>
-    </div>,
+    </dialog>,
     document.body,
   );
 }

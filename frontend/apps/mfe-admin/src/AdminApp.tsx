@@ -2,6 +2,7 @@ import {SchoolDashboard,TeacherRequestsPage,ExplorePage} from '../../shell/src/c
 import ProfilePage from '../../mfe-portal/src/LiveProfilePage';
 import {HistoryRouteContext} from '../../shell/src/components/HistoryChrome';
 import type {RemoteAppProps} from '@adaptive-history/shared-types';
+import TimetablePage from '../../mfe-teacher/src/TimetablePage';
 import ContentReviewPage from './ContentReviewPage';
 import LiveClassesPage from './SchoolClassesPage';
 import LiveAdminPage from './LiveAdminPage';
@@ -10,6 +11,7 @@ import StaffDutiesPage from './StaffDutiesPage';
 function AdminRoutes({role='ADMIN',activeTab='dashboard',onNavigate}:Partial<RemoteAppProps>){
  if(role!=='ADMIN')return <p role="alert">Cần đăng nhập tài khoản quản trị viên.</p>;
  if(activeTab==='role-permissions')return <RolePermissionsPage onNavigate={onNavigate}/>;
+ if(activeTab==='timetable')return <TimetablePage scope='ADMIN' onNavigate={onNavigate}/>;
  if(activeTab==='staff-duties')return <StaffDutiesPage onNavigate={onNavigate}/>;
  if(activeTab==='dashboard')return <SchoolDashboard role="ADMIN" onNavigate={onNavigate}/>;
  if(activeTab==='teacher-requests')return <TeacherRequestsPage onNavigate={onNavigate}/>;

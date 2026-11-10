@@ -1,6 +1,6 @@
 .student-notebook {color:#302b24;}
 .student-notebook__toolbar {display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 18px;border-bottom:1px solid #d8cbb6;}
-.student-notebook__tabs {display:flex;align-items:center;gap:6px;}
+.student-notebook__tabs {display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
 .workflow-content .student-notebook__tabs button {margin:0 0 -1px;padding:10px 16px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:#684d42;}
 .workflow-content .student-notebook__tabs button:hover {color:#a9312f;background:#f4ead9;}
 .workflow-content .student-notebook__tabs button.is-active {border-bottom-color:#c3423f;color:#a9312f;}

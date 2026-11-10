@@ -3,40 +3,105 @@ import NotificationBell from '../../shell/src/components/NotificationBell';
 import navDetail from './assets/nav-detail.svg';
 import './css/TeacherNavBar.css';
 
-export type TeacherNavTab = 'home' | 'report' | 'drag' | 'classes' | 'dag' | 'assignments' | 'questions' | 'ai-assistant' | 'media';
+export type TeacherMainTab = 'today' | 'lesson-plans' | 'materials' | 'classes' | 'results';
+
+export type TeacherNavTab =
+  | TeacherMainTab
+  | 'home'
+  | 'dashboard'
+  | 'report'
+  | 'reports'
+  | 'drag'
+  | 'classes'
+  | 'dag'
+  | 'assignments'
+  | 'questions'
+  | 'bank'
+  | 'ai-assistant'
+  | 'media'
+  | 'shared-drafts'
+  | 'campaign-editor';
 
 interface TeacherNavBarProps {
   activeTab: string;
   onNavigate?: (tab: string) => void;
 }
 
-const teacherNavItems: Array<[string, TeacherNavTab]> = [
-  ['Trang chủ', 'home'],
-  ['Báo cáo', 'report'],
-  ['Sự kiện', 'drag'],
-  ['Câu hỏi', 'questions'],
-  ['Nạp tài liệu', 'ai-assistant'],
-  ['Lớp học', 'assignments'],
-  ['Trợ lý AI', 'ai-assistant'],
-  ['Tư liệu', 'media'],
+const teacherNavItems: Array<[string, TeacherMainTab]> = [
+  ['Hôm nay', 'today'],
+  ['Bài giảng', 'lesson-plans'],
+  ['Học liệu', 'materials'],
+  ['Lớp học', 'classes'],
+  ['Kết quả', 'results'],
 ];
+
+export function normalizeTeacherTab(tab: string): TeacherMainTab {
+  const map: Record<string, TeacherMainTab> = {
+    today: 'today',
+    home: 'today',
+    dashboard: 'today',
+    'hom-nay': 'today',
+
+    'lesson-plans': 'lesson-plans',
+    plans: 'lesson-plans',
+    'bai-giang': 'lesson-plans',
+    'giao-an': 'lesson-plans',
+
+    materials: 'materials',
+    'ai-assistant': 'materials',
+    media: 'materials',
+    library: 'materials',
+    'tu-lieu': 'materials',
+    bank: 'materials',
+    questions: 'materials',
+    'question-bank': 'materials',
+    'cau-hoi': 'materials',
+    dag: 'materials',
+    drag: 'materials',
+    editor: 'materials',
+    curriculum: 'materials',
+    'knowledge-graph': 'materials',
+    'su-kien': 'materials',
+    'cay-su-kien': 'materials',
+    'shared-drafts': 'materials',
+    'campaign-editor': 'materials',
+    advanced: 'materials',
+    'hoc-lieu': 'materials',
+
+    classes: 'classes',
+    classrooms: 'classes',
+    assignments: 'classes',
+    assign: 'classes',
+    'lop-hoc': 'classes',
+
+    results: 'results',
+    reports: 'results',
+    report: 'results',
+    overview: 'results',
+    heatmap: 'results',
+    'bao-cao': 'results',
+    'tong-quan': 'results',
+    'ket-qua': 'results',
+  };
+
+  return map[tab] || 'today';
+}
 
 export default function TeacherNavBar({ activeTab, onNavigate }: TeacherNavBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const normalizedActive = activeTab === 'classes' ? 'report' : activeTab === 'dag' ? 'drag' : activeTab;
+  const normalizedActive = normalizeTeacherTab(activeTab);
 
-  const handleClick = (tab: TeacherNavTab) => {
+  const handleClick = (tab: TeacherMainTab) => {
     setMenuOpen(false);
-    if (tab === 'home') {
-      onNavigate?.('home');
-      return;
-    }
     onNavigate?.(tab);
   };
 
   return (
-    <nav className={`history-nav history-nav--teacher ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng giáo viên">
+    <nav
+      className={`history-nav history-nav--teacher ${menuOpen ? 'is-open' : ''}`}
+      aria-label="Điều hướng chính giáo viên"
+    >
       <button
         type="button"
         className="history-nav__toggle"
@@ -64,7 +129,7 @@ export default function TeacherNavBar({ activeTab, onNavigate }: TeacherNavBarPr
           );
         })}
       </div>
-      <NotificationBell onNavigate={onNavigate}/>
+      <NotificationBell onNavigate={onNavigate} />
     </nav>
   );
 }

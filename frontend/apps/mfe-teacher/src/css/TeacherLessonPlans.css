@@ -1,0 +1,502 @@
+/* ==============================================================================
+   TeacherLessonPlans.css - Quản lý Giáo án & Kế hoạch bài dạy
+   Chuẩn nhận diện Lịch sử & Design tokens hiện có
+   ============================================================================== */
+
+.lesson-plans-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Thanh điều hướng nội bộ phân hệ Bài giảng */
+.plans-nav-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 2px solid var(--studio-border, #bdb8a7);
+  padding-bottom: 2px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+
+.plans-nav-tab {
+  padding: 10px 20px;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--studio-ink, #302a23);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+.plans-nav-tab:hover {
+  color: var(--studio-red, #c3423f);
+  background: #fdf5e8;
+}
+
+.plans-nav-tab.is-active {
+  color: var(--studio-red, #c3423f);
+  border-bottom-color: var(--studio-red, #c3423f);
+  font-weight: 700;
+}
+
+/* Thanh công cụ và bộ lọc */
+.plans-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px 20px;
+  background: #ffffffaa;
+  border: 1px solid var(--studio-border, #bdb8a7);
+  border-radius: 12px;
+}
+
+.plans-filters {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.plans-filters label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--studio-ink, #302a23);
+}
+
+.plans-filters select,
+.plans-filters input {
+  padding: 8px 14px;
+  min-height: 40px;
+  border: 1px solid var(--studio-border, #bdb8a7);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+/* Bảng danh sách giáo án */
+.plans-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1.5px solid var(--studio-border, #bdb8a7);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(48, 42, 35, 0.05);
+}
+
+.plans-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+.plans-table th {
+  background: var(--studio-red, #c3423f);
+  color: var(--studio-cream, #ffe5b2);
+  font-weight: 700;
+  padding: 14px 16px;
+  white-space: nowrap;
+}
+
+.plans-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #f0eade;
+  color: var(--studio-ink, #302a23);
+  vertical-align: middle;
+}
+
+.plans-table tr:hover td {
+  background: #fdfaf2;
+}
+
+.plan-title-cell {
+  font-weight: 700;
+  color: var(--studio-ink, #302a23);
+}
+
+.plan-badge-draft {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: #fff1cc;
+  color: #a9782c;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.plan-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Trình soạn thảo 5 bước */
+.editor-wizard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.wizard-steps {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.wizard-step-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  min-height: 44px;
+  border: 1px solid var(--studio-border, #bdb8a7);
+  border-radius: 24px;
+  background: #fff;
+  color: var(--studio-ink, #302a23);
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+
+.wizard-step-btn.is-active {
+  background: var(--studio-red, #c3423f);
+  color: var(--studio-cream, #ffe5b2);
+  border-color: var(--studio-red, #c3423f);
+  font-weight: 700;
+}
+
+.wizard-step-btn:hover:not(.is-active) {
+  border-color: var(--studio-red, #c3423f);
+  background: #fff9f6;
+}
+
+.wizard-panel {
+  padding: 24px;
+  border: 1.5px solid var(--studio-border, #bdb8a7);
+  border-radius: 8px 32px 8px 32px;
+  background: #ffffffdd;
+  box-shadow: 0 4px 16px rgba(48, 42, 35, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.wizard-panel h3 {
+  margin: 0 0 6px;
+  color: var(--studio-red, #c3423f);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--studio-ink, #302a23);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--studio-border, #bdb8a7);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--studio-ink, #302a23);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.form-group textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.form-group small {
+  color: var(--studio-muted, #7c7468);
+  font-size: 0.85rem;
+}
+
+/* Danh sách mục tiêu */
+.objectives-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.objective-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.objective-item input {
+  flex: 1;
+}
+
+.btn-remove {
+  padding: 8px 12px;
+  min-height: 40px;
+  border: 1px solid #df8076;
+  border-radius: 6px;
+  background: #fff0ee;
+  color: #c3423f;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  min-height: 40px;
+  border: 1.5px dashed var(--studio-red, #c3423f);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--studio-red, #c3423f);
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 6px;
+  align-self: flex-start;
+}
+
+/* Thẻ hoạt động học tập */
+.activities-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.activity-card {
+  border: 1.5px solid var(--studio-border, #bdb8a7);
+  border-radius: 8px 24px 8px 24px;
+  background: #fffcf7;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.activity-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px dashed #d5ccbc;
+  padding-bottom: 10px;
+}
+
+.activity-card__title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--studio-red, #c3423f);
+}
+
+.duration-meter {
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #f7f1e6;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.duration-meter.is-over {
+  background: #ffe3df;
+  color: #c3423f;
+  font-weight: 700;
+}
+
+/* Khung trạng thái lưu */
+.save-status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: #f8f5ee;
+  border: 1px solid #e2dcd0;
+}
+
+.save-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.save-status--clean {
+  color: #3b744e;
+}
+
+.save-status--dirty {
+  color: #a9782c;
+}
+
+.save-status--saving {
+  color: #2563eb;
+}
+
+.save-status--error {
+  color: #c3423f;
+}
+
+/* Modal xem lịch sử */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.modal-dialog {
+  width: min(850px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #fefbf4 var(--studio-paper) center top / 1600px auto repeat;
+  border: 2px solid var(--studio-border, #bdb8a7);
+  border-radius: 8px 32px 8px 32px;
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--studio-border, #bdb8a7);
+  padding-bottom: 12px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  color: var(--studio-red, #c3423f);
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+/* Thẻ lộ trình sắp tới */
+.roadmap-placeholder {
+  text-align: center;
+  padding: 40px 24px;
+  background: #ffffffdd;
+  border: 1.5px dashed var(--studio-border, #bdb8a7);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.roadmap-placeholder h3 {
+  margin: 0;
+  color: var(--studio-red, #c3423f);
+  font-size: 1.35rem;
+}
+
+.roadmap-placeholder p {
+  max-width: 650px;
+  color: var(--studio-muted, #7c7468);
+  margin: 0;
+  line-height: 1.6;
+}
+
+.workflow-content .editor-wizard {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lesson-plans-container,
+.lesson-plans-container > *,
+.lesson-plans-container .wizard-panel,
+.lesson-plans-container .activity-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.lesson-plans-container :is(.plans-nav-tabs, .wizard-steps, .plans-table-wrap) {
+  max-width: 100%;
+}
+
+.workflow .lesson-plans-container :is(button, input, select, textarea) {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.workflow .lesson-plans-container :is(label, small, .save-status-badge) {font-size:16px;}
+
+.workflow .lesson-plans-container button,
+.workflow .lesson-plans-container th {
+  background: #a3312f;
+  color: #fff;
+}
+
+.workflow .lesson-plans-container .plans-nav-tab:not(.is-active),
+.workflow .lesson-plans-container .wizard-step-btn:not(.is-active) {
+  background: #fff;
+  color: #7d2422;
+}
+
+.lesson-plans-container .plan-badge-draft,
+.lesson-plans-container .save-status--dirty {
+  color: #72501b;
+}
+
+.history-home dialog.lesson-plan-versions-dialog {
+  width: min(850px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  padding: 0;
+}
+
+.lesson-plan-versions-dialog .modal-dialog {
+  width: 100%;
+  max-height: 85dvh;
+}
+
+.lesson-plans-container .plan-summary-table th {width:140px;background:#f4e7d1;color:#483828;}
+.lesson-plans-container .plan-activities-table {min-width:720px;}
+.lesson-plans-container .plan-activities-table :is(th,td) {white-space:pre-wrap;overflow-wrap:anywhere;vertical-align:top;}
+.lesson-plans-container .plan-activities-table tbody th {background:#f4e7d1;color:#483828;}
+
+@media (max-width: 560px) {
+  .lesson-plans-container :is(.wizard-panel, .activity-card) { padding: 16px 12px; }
+  .lesson-plans-container :is(.plans-toolbar, .save-status-bar, .activity-card__header) { gap: 10px; }
+  .lesson-plans-container :is(.plans-filters, .plans-filters label) { width: 100%; }
+  .lesson-plans-container .plans-filters label { align-items: stretch; flex-direction: column; }
+  .lesson-plan-versions-dialog .modal-dialog { padding: 16px 12px; }
+}

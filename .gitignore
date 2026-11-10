@@ -44,10 +44,13 @@ htmlcov/
 .nox/
 .hypothesis/
 
-# Local tests, their configuration and generated evidence.
+# Test directories and test artifacts
 test/
 tests/
 __tests__/
+/backend/services/core-service/tests/
+/backend/tests/
+/backend/scripts/tests/
 e2e/
 test_*.py
 *_test.py
@@ -73,6 +76,7 @@ test-results/
 playwright-report/
 blob-report/
 .playwright/
+.playwright-mcp/
 playwright/.auth/
 *.har
 
@@ -372,6 +376,8 @@ backend/services/ai-engine/scripts/smoke_*.py
 
 # npm workspaces use the single lockfile at the repository root.
 /frontend/apps/*/package-lock.json
+/.npm-cache/
+/output/
 
 # Required notification repair and acceptance tools.
 !backend/scripts/seed_test_class12.py

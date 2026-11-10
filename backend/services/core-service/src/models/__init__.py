@@ -85,3 +85,9 @@ __all__ = [
 
 from src.models.school import TeacherRoleRequest, ClassJoinRequest, StaffAssignment, ParentLink, ParentLinkPin, LinkAttempt, SchoolNotice, PeerReview
 from src.models.notification import Notification
+from src.models.lesson_plans import LessonPlan, LessonPlanVersion
+
+__all__ += ['LessonPlan', 'LessonPlanVersion']
+from src.models.slide_decks import SlideDeck, SlideDeckVersion
+from src.models.teaching_rooms import TeachingRoom, RoomParticipant, RoomAnswer
+from src.models.teaching_schedule import TeachingSlot, ScheduleRequest, TeachingHoliday

@@ -129,4 +129,5 @@ class CampaignEvent(Base):
     description = Column(Text, nullable=False)
     source_url = Column(Text, nullable=False)
     geometry = Column(JSONB, nullable=False)
+    preview_image = Column(JSONB, nullable=True)
     status = Column(String(20), nullable=False, default='PENDING')

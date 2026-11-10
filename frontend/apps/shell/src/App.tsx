@@ -8,28 +8,41 @@ import RegistrationPage from './pages/RegistrationPage';
 import {authApi,tokenStorage} from './services/apiClient';
 import './pages/ProfileHost.css';
 import {selectedWorkspace} from './components/RoleContextSwitcher';
+import {requestNavigation} from './navigationGuard';
+import RoomJoinPage from '../../mfe-teacher/src/RoomJoinPage';
+import useNavigationHistory from './useNavigationHistory';
+import {resolveWorkspaceTab} from './routing';
 type View='home'|'login'|'register'|'workspace';
 function route(){const q=new URLSearchParams(location.search),cat=q.get('catView');const view=q.get('view');const legacyTeacher=location.pathname.startsWith('/teacher');return {view:(cat||legacyTeacher?'workspace':['login','register','workspace'].includes(view||'')?view:'home') as View,tab:q.get('tab')||(cat==='result'?'cat-result':cat==='exam'?'cat':legacyTeacher?(location.pathname.split('/')[2]||'dashboard'):'dashboard')};}
 export default function App(){
  const[currentUser,setUser]=useState<AuthUser|null>(()=>tokenStorage.getUser()),[screen,setScreen]=useState(route),[notice,setNotice]=useState<{text:string;isError:boolean}|null>(null),[target,setTarget]=useState<UserRole|null>(null);
- useEffect(()=>{const expired=()=>{setUser(null);setNotice({text:'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',isError:false});navigate('login');};addEventListener('ah-session-expired',expired);return()=>removeEventListener('ah-session-expired',expired);},[]);
+ const pushHistory=useNavigationHistory(()=>{setScreen(route());setUser(tokenStorage.getUser());});
+ useEffect(()=>{const expired=()=>{setUser(null);setNotice({text:'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',isError:false});navigate('login',true);};addEventListener('ah-session-expired',expired);return()=>removeEventListener('ah-session-expired',expired);},[]);
  const[workspace,setWorkspace]=useState(selectedWorkspace);
- useEffect(()=>{const changed=()=>{setWorkspace(selectedWorkspace());navigate('dashboard');};addEventListener('ah-workspace-changed',changed);return()=>removeEventListener('ah-workspace-changed',changed);},[]);
- useEffect(()=>{const pop=()=>{setScreen(route());setUser(tokenStorage.getUser());};addEventListener('popstate',pop);return()=>removeEventListener('popstate',pop);},[]);
- function navigate(tab:string){
+ const scope=workspace||selectedWorkspace();
+ const activeTab=currentUser?resolveWorkspaceTab(currentUser.role,screen.tab,scope):screen.tab;
+ useEffect(()=>{
+  if(screen.view!=='workspace'||activeTab===screen.tab)return;
+  const url=new URL(location.href);url.pathname='/';url.searchParams.set('view','workspace');url.searchParams.set('tab',activeTab);
+  url.searchParams.delete('catView');url.searchParams.delete('catSession');
+  pushHistory(url,true);setScreen({...screen,tab:activeTab});
+ },[screen.view,screen.tab,activeTab]);
+ useEffect(()=>{const changed=()=>{setWorkspace(selectedWorkspace());navigate('dashboard',true);};addEventListener('ah-workspace-changed',changed);return()=>removeEventListener('ah-workspace-changed',changed);},[]);
+ function navigate(tab:string,force=false){
+  if(!force&&tab!=='logout'&&!requestNavigation())return;
   if(tab==='logout'){tokenStorage.clearSession();setUser(null);setNotice(null);tab='home';}
   const view:View=tab==='home'?'home':tab==='login'?'login':tab==='register'?'register':'workspace';
   const url=new URL(location.href);url.pathname='/';
   if(view==='home'){url.search='';}else{url.searchParams.set('view',view);if(view==='workspace')url.searchParams.set('tab',tab);else url.searchParams.delete('tab');}
   if(!['cat','cat-result','result'].includes(tab)){url.searchParams.delete('catView');url.searchParams.delete('catSession');}
-  history.pushState(null,'',url);if(view==='home')setUser(tokenStorage.getUser());setScreen({view,tab:view==='workspace'?tab:'dashboard'});scrollTo(0,0);
+  pushHistory(url);if(view==='home')setUser(tokenStorage.getUser());setScreen({view,tab:view==='workspace'?tab:'dashboard'});scrollTo(0,0);
  }
  function openPortal(role:UserRole){const user=tokenStorage.getUser();setTarget(role);if(!user){setNotice({text:'Đăng nhập để mở không gian của bạn.',isError:false});navigate('login');return;}if(user.role!==role){setNotice({text:'Tài khoản hiện tại chưa được cấp quyền cho không gian này. Hãy đăng nhập đúng tài khoản hoặc gửi yêu cầu cấp quyền giáo viên trong Hồ sơ.',isError:true});navigate('login');return;}setUser(user);setWorkspace(selectedWorkspace());setNotice(null);navigate('dashboard');}
  function homeSection(id:string){navigate('home');setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'}),0);}
+ if(new URLSearchParams(location.search).has('join'))return <RoomJoinPage/>;
  if(screen.view==='register')return <RegistrationPage onHome={()=>navigate('home')} onLogin={()=>navigate('login')} onOpenPortal={openPortal} onNavigateHome={homeSection}/>;
  if(screen.view==='login'||(screen.view==='workspace'&&!currentUser))return <LoginPage onHome={()=>navigate('home')} onRegister={()=>navigate('register')} onOpenPortal={openPortal} onNavigateHome={homeSection} initialNotice={notice} targetRole={target}/>;
  if(screen.view==='workspace'&&currentUser&&(currentUser as any).profile_completed===false)return <AccountOnboarding onComplete={()=>setUser(tokenStorage.getUser())}/>;
  if(screen.view==='home')return <HomePage currentUser={currentUser} onOpenPortal={openPortal} onOpenLogin={()=>navigate('login')} onLogout={()=>{void authApi.logout().catch(()=>{}).then(()=>navigate('logout'));}} onNavigate={navigate}/>;
- const scope=workspace||selectedWorkspace();
- return <div className="student-profile-host"><RemoteView key={scope} workspace={scope} role={scope==='PARENT'?'PARENT':currentUser!.role} activeTab={screen.tab} onNavigate={navigate} currentUser={currentUser} onLogout={()=>{void authApi.logout().then(()=>navigate('logout'));}}/></div>;
+ return <div className="student-profile-host"><RemoteView key={scope} workspace={scope} role={scope==='PARENT'?'PARENT':currentUser!.role} activeTab={activeTab} onNavigate={navigate} currentUser={currentUser} onLogout={()=>{void authApi.logout().then(()=>navigate('logout'));}}/></div>;
 }
