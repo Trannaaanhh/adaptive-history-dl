@@ -11,8 +11,8 @@ const portals: Record<UserRole, { path: string; defaultTab: string; tabs: string
   PARENT: {path: 'parent', defaultTab: 'dashboard', tabs: ['dashboard', 'profile'], aliases: {}},
   STUDENT: {
     path: 'student', defaultTab: 'map',
-    tabs: ['map', 'lessons', 'cat', 'cat-result', 'assignments', 'review', 'scanner', 'chat', 'notebook', 'profile'],
-    aliases: { result: 'cat-result', progress: 'assignments', tasks: 'assignments', homework: 'assignments', 'cat-progress': 'assignments', 'review-3min': 'review', scan: 'scanner', tutor: 'chat', companion: 'chat', notes: 'notebook' },
+    tabs: ['dashboard', 'my-classes', 'class-join', 'library', 'explore', 'battle', 'campaign', 'map', 'lessons', 'cat', 'cat-result', 'assignments', 'review', 'review-3min', 'scanner', 'chat', 'notebook', 'profile'],
+    aliases: { result: 'cat-result', progress: 'assignments', tasks: 'assignments', homework: 'assignments', 'cat-progress': 'assignments', scan: 'scanner', tutor: 'chat', companion: 'chat', notes: 'notebook' },
   },
   TEACHER: {
     path: 'teacher', defaultTab: 'today',

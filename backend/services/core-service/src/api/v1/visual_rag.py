@@ -1,10 +1,11 @@
 """Real image retrieval; PostgreSQL publication is checked on every query."""
-import hashlib,io,json,math,time,uuid,base64
+import hashlib,io,json,math,time,uuid,base64,logging
 import httpx
-from fastapi import APIRouter,Depends,HTTPException,File,UploadFile,Query,Form
+from fastapi import APIRouter,Depends,HTTPException,File,UploadFile,Query,Form,Request
 from fastapi.responses import FileResponse,Response
 from pydantic import BaseModel,Field,ConfigDict
 from sqlalchemy import text
+from redis.exceptions import RedisError
 from src.core.database import get_db
 from src.core.security import require_role,get_current_user
 from src.core.config import settings
@@ -12,6 +13,16 @@ from src.services.visual_assets import storage,asset_path,validate_image,review_
 from src.models.workflows import ContentReview
 router=APIRouter(prefix='/rag',tags=['Visual retrieval'])
 student=require_role('STUDENT');editor=require_role(['TEACHER','ADMIN']);admin=require_role('ADMIN')
+
+logger=logging.getLogger(__name__)
+
+def analysis_redis(request=None):
+    # Share the pool warmed by Core's lifespan; do not close it per image.
+    shared=getattr(request.app.state,'readiness_redis',None) if request is not None else None
+    if shared is not None:return shared,False
+    from redis.asyncio import Redis
+    return Redis.from_url(settings.REDIS_URL,socket_connect_timeout=5,socket_timeout=3),True
+
 
 async def model_info():
     if not settings.STUDIO_INTERNAL_TOKEN:raise HTTPException(503,'Chưa cấu hình token nội bộ scanner')
@@ -165,7 +176,7 @@ async def refresh_native(db,native,user):
     if native['status']=='UNCERTAIN' and not current:native['status']='NO_MATCH'
     return native
 
-async def _assist(image,allow_external,user,db):
+async def _assist(image,allow_external,user,db,request=None):
     if not allow_external:raise HTTPException(422,'Cần đồng ý gửi ảnh truy vấn và ảnh đối chiếu tới Google trước khi dùng Gemini')
     raw=await image.read(2097153);im=validate_image(raw,quality=True);await image.seek(0)
     native=await query(image,user,db)
@@ -174,8 +185,7 @@ async def _assist(image,allow_external,user,db):
     try:info=await model_info()
     except HTTPException:return {**await refresh_native(db,native,user),'assistant':{'status':'UNAVAILABLE','message':'Gemini chưa sẵn sàng; giữ kết quả truy xuất'}}
     if not info.get('gemini',{}).get('ready'):return {**await refresh_native(db,native,user),'assistant':{'status':'DISABLED','message':info.get('gemini',{}).get('reason','Gemini ảnh chưa bật')}}
-    from redis.asyncio import Redis
-    redis=Redis.from_url(settings.REDIS_URL,socket_connect_timeout=2,socket_timeout=2)
+    redis,owns_redis=analysis_redis(request)
     key='visual-assist:'+str(user.id);token=uuid.uuid4().hex;locked=False
     try:
         locked=bool(await redis.set(key,token,nx=True,ex=40))
@@ -203,6 +213,9 @@ async def _assist(image,allow_external,user,db):
         suggestion=await view(db,row)
         agrees=native.get('result') and str(native['result']['id'])==selected
         return {**native,'assistant':{'status':'SUPPORTED' if agrees else 'SUGGESTED','message':'Gemini chọn đoạn nguồn phù hợp; không thay kết luận model hoặc xác nhận của giáo viên','selected_asset_id':selected,'suggested_asset':None if agrees else suggestion,'source_quotes':quotes,'explanation':'\n'.join(quotes),'source_url':row['source_url'],'model_version':str(result.get('model_version',''))[:200],'cached':bool(result.get('cached')),'output_kind':'EXTRACTIVE_APPROVED_SOURCE'}}
+    except RedisError as exc:
+        logger.warning('Visual comparison unavailable: dependency=redis error_type=%s',type(exc).__name__)
+        return {**await refresh_native(db,native,user),'assistant':{'status':'UNAVAILABLE','message':'Chưa kết nối được dịch vụ điều phối phân tích ảnh. Vui lòng thử lại sau.'}}
     except (httpx.HTTPError,HTTPException,ValueError,KeyError,TypeError,OSError):
         return {**await refresh_native(db,native,user),'assistant':{'status':'UNAVAILABLE','message':'Đối chiếu Gemini bị lỗi hoặc nguồn đã thay đổi; không sinh thông tin thay thế'}}
     except Exception:
@@ -211,14 +224,15 @@ async def _assist(image,allow_external,user,db):
         if locked:
             try:await redis.eval("if redis.call('get',KEYS[1])==ARGV[1] then return redis.call('expire',KEYS[1],5) else return 0 end",1,key,token)
             except Exception:pass
-        try:await redis.aclose()
-        except Exception:pass
+        if owns_redis:
+            try:await redis.aclose()
+            except Exception:pass
 
 
 @router.post('/visual-assist')
-async def assist(image:UploadFile=File(...),allow_external:bool=Form(False),user=Depends(student),db=Depends(get_db)):
+async def assist(image:UploadFile=File(...),allow_external:bool=Form(False),user=Depends(student),db=Depends(get_db),request:Request=None):
     started=time.perf_counter()
-    result=await _assist(image,allow_external,user,db)
+    result=await _assist(image,allow_external,user,db,request)
     result['assistant']['elapsed_ms']=round((time.perf_counter()-started)*1000,2)
     return result
 
@@ -234,7 +248,7 @@ class UnverifiedAnalysis(BaseModel):
 
 
 @router.post('/visual-explain')
-async def explain_unknown(image:UploadFile=File(...),allow_external:bool=Form(False),user=Depends(student),db=Depends(get_db)):
+async def explain_unknown(image:UploadFile=File(...),allow_external:bool=Form(False),user=Depends(student),db=Depends(get_db),request:Request=None):
     """Explicit user action only. Never persist the frame, explanation or mastery."""
     if not allow_external:raise HTTPException(422,'Cần đồng ý gửi ảnh tới dịch vụ AI để phân tích')
     started=time.perf_counter();raw=await image.read(2097153);im=validate_image(raw,quality=True);await image.seek(0)
@@ -249,8 +263,7 @@ async def explain_unknown(image:UploadFile=File(...),allow_external:bool=Form(Fa
     if not settings.STUDIO_INTERNAL_TOKEN:raise HTTPException(503,'Chưa cấu hình dịch vụ AI nội bộ')
     info=await model_info()
     if not info.get('gemini',{}).get('ready'):raise HTTPException(503,'Phân tích AI chưa sẵn sàng. Bạn vẫn có thể tra cứu kho khi mô hình đã được cài.')
-    from redis.asyncio import Redis
-    redis=Redis.from_url(settings.REDIS_URL,socket_connect_timeout=2,socket_timeout=2)
+    redis,owns_redis=analysis_redis(request)
     key='visual-assist:'+str(user.id);token=uuid.uuid4().hex;locked=False
     try:
         locked=bool(await redis.set(key,token,nx=True,ex=40))
@@ -261,7 +274,11 @@ async def explain_unknown(image:UploadFile=File(...),allow_external:bool=Form(Fa
                 headers={'X-Studio-Token':settings.STUDIO_INTERNAL_TOKEN},
                 json={'image_b64':base64.b64encode(buffer.getvalue()).decode()})
         if response.status_code==429:raise HTTPException(429,'AI đang giới hạn tần suất hoặc hết hạn mức. Hãy thử lại sau.')
-        if response.status_code!=200:raise HTTPException(503,'Chưa phân tích được ảnh. Hãy thử lại sau; không có thông tin thay thế.')
+        if response.status_code!=200:
+            logger.warning('Visual analysis upstream failed: status=%s',response.status_code)
+            if response.status_code in (401,403):raise HTTPException(503,'Kết nối dịch vụ AI chưa được xác thực. Vui lòng báo quản trị viên.')
+            if response.status_code==502:raise HTTPException(502,'AI chưa trả được phân tích hợp lệ. Bạn có thể đổi ảnh hoặc thử lại.')
+            raise HTTPException(503,'Chưa phân tích được ảnh. Hãy thử lại sau; không có thông tin thay thế.')
         if len(response.content)>100000:raise ValueError('Analysis response too large')
         payload=response.json()
         if (payload.get('output_kind')!='UNVERIFIED_VISUAL_ANALYSIS' or payload.get('status')!='UNVERIFIED'
@@ -281,11 +298,15 @@ async def explain_unknown(image:UploadFile=File(...),allow_external:bool=Form(Fa
             'model_version':str(payload.get('model_version',''))[:200],
             'elapsed_ms':round((time.perf_counter()-started)*1000,2)}}
     except HTTPException:raise
+    except RedisError as exc:
+        logger.warning('Visual analysis unavailable: dependency=redis error_type=%s',type(exc).__name__)
+        raise HTTPException(503,'Chưa kết nối được dịch vụ điều phối phân tích ảnh. Vui lòng thử lại sau.',headers={'Retry-After':'5'}) from None
     except (httpx.HTTPError,ValueError,KeyError,TypeError):raise HTTPException(502,'AI chưa trả được phân tích hợp lệ. Hãy thử lại sau.') from None
     except Exception:raise HTTPException(503,'Dịch vụ phân tích ảnh tạm thời chưa sẵn sàng.') from None
     finally:
         if locked:
             try:await redis.eval("if redis.call('get',KEYS[1])==ARGV[1] then return redis.call('expire',KEYS[1],5) else return 0 end",1,key,token)
             except Exception:pass
-        try:await redis.aclose()
-        except Exception:pass
+        if owns_redis:
+            try:await redis.aclose()
+            except Exception:pass

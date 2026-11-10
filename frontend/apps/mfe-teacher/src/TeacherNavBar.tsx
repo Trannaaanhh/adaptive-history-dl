@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import {roleMenus} from '../../shell/src/components/HistoryChrome';
 import NotificationBell from '../../shell/src/components/NotificationBell';
 import navDetail from './assets/nav-detail.svg';
 import './css/TeacherNavBar.css';
 
-export type TeacherMainTab = 'today' | 'lesson-plans' | 'materials' | 'classes' | 'results';
+export type TeacherMainTab = 'today' | 'lesson-plans' | 'materials' | 'classes' | 'results' | 'assignments' | 'shared-drafts' | 'assistant-chat' | 'advanced';
 
 export type TeacherNavTab =
   | TeacherMainTab
@@ -27,13 +28,7 @@ interface TeacherNavBarProps {
   onNavigate?: (tab: string) => void;
 }
 
-const teacherNavItems: Array<[string, TeacherMainTab]> = [
-  ['Hôm nay', 'today'],
-  ['Bài giảng', 'lesson-plans'],
-  ['Học liệu', 'materials'],
-  ['Lớp học', 'classes'],
-  ['Kết quả', 'results'],
-];
+const teacherNavItems = roleMenus.TEACHER as Array<[string, TeacherMainTab]>;
 
 export function normalizeTeacherTab(tab: string): TeacherMainTab {
   const map: Record<string, TeacherMainTab> = {
@@ -63,17 +58,19 @@ export function normalizeTeacherTab(tab: string): TeacherMainTab {
     'knowledge-graph': 'materials',
     'su-kien': 'materials',
     'cay-su-kien': 'materials',
-    'shared-drafts': 'materials',
+    'shared-drafts': 'shared-drafts',
     'campaign-editor': 'materials',
-    advanced: 'materials',
+    advanced: 'advanced',
     'hoc-lieu': 'materials',
 
     classes: 'classes',
     classrooms: 'classes',
-    assignments: 'classes',
-    assign: 'classes',
+    assignments: 'assignments',
+    assign: 'assignments',
     'lop-hoc': 'classes',
 
+    'assistant-chat': 'assistant-chat',
+    'voice-assistant': 'assistant-chat',
     results: 'results',
     reports: 'results',
     report: 'results',

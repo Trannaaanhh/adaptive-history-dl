@@ -50,8 +50,8 @@ export type NavigationBadges = Partial<Record<NotificationWorkspace, Record<stri
 /** Fold existing API badge keys into the merged workspace navigation groups. */
 export function navigationBadgeForTab(badges: NavigationBadges, scope: NotificationWorkspace, tab: string): NavigationBadge | undefined {
   const groups: Partial<Record<NotificationWorkspace, Record<string, string[]>>> = {
-    STUDENT: {'my-classes': ['assignments'], explore: ['library']},
-    SUBJECT_TEACHER: {materials: ['ai-assistant', 'shared-drafts'], classes: ['classes', 'assignments']},
+    STUDENT: {'my-classes': ['assignments']},
+    SUBJECT_TEACHER: {materials: ['ai-assistant']},
   };
   const keys = [...new Set(groups[scope]?.[tab] ?? [tab])];
   const items = keys.map(key => badges[scope]?.[key]).filter((item): item is NavigationBadge => !!item);
