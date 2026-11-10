@@ -26,7 +26,20 @@
 [data-workspace=TEACHER] .history-account-toolbar {font-size:16px;flex-wrap:wrap;}
 [data-workspace=TEACHER] .history-account-toolbar :is(button,select) {min-height:44px;font-size:16px;}
 [data-workspace=TEACHER] .history-account-toolbar :is(label,span) {min-width:0;}
-.student-account-menu {position:relative;z-index:20;}
-.student-account-menu summary {display:list-item;min-height:42px;padding:9px 14px;border:1px solid #c3423f;border-radius:24px;color:#9b302d;background:#fffaf1;cursor:pointer;}
-.student-account-menu[open] > div {position:absolute;right:0;top:calc(100% + 6px);width:min(340px,calc(100vw - 32px));padding:14px;border:1px solid #d9c6ab;border-radius:12px;background:#fffaf1;box-shadow:0 12px 28px #4a302c33;}
-.student-account-menu[open] > div > button {display:block;width:100%;text-align:left;}
+
+/* Match the teacher account controls without recoloring notification content. */
+:is([data-workspace=STUDENT],[data-workspace=ADMIN]) .history-account-toolbar :is(.workspace-switcher > button,.notification-bell__trigger),
+:is([data-workspace=STUDENT],[data-workspace=ADMIN]) .history-account-toolbar > div > button {
+  min-height:44px;
+  padding:10px 18px;
+  border:1px solid var(--history-red,#c3423f);
+  border-radius:24px;
+  background:var(--history-red,#c3423f);
+  color:#fff;
+  font:600 16px/1.4 Roboto,Arial,sans-serif;
+}
+:is([data-workspace=STUDENT],[data-workspace=ADMIN]) .history-account-toolbar :is(.workspace-switcher > button,.notification-bell__trigger):hover,
+:is([data-workspace=STUDENT],[data-workspace=ADMIN]) .history-account-toolbar > div > button:hover {
+  background:#cb4b48;
+  border-color:#cb4b48;
+}
