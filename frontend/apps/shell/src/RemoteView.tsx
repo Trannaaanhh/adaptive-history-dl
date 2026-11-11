@@ -12,7 +12,9 @@ class RemoteBoundary extends Component<React.PropsWithChildren<Pick<RemoteAppPro
 }
 export function RemoteView(props:RemoteAppProps){
  if(props.activeTab==='notifications')return <NotificationHistoryPage role={props.workspace==='SUBJECT_TEACHER'?'TEACHER':props.workspace||props.role} onNavigate={props.onNavigate}/>;
- const View=(props.role==='STUDENT'||props.role==='PARENT')?Portal:props.role==='TEACHER'?Teacher:Admin;
+ // Feature pages can live in another MFE; the account/workspace identity is
+ // preserved. The receiving MFE and API still check effective capabilities.
+ const View=['parent-link-reviews','results'].includes(props.activeTab||'')?Teacher:(props.role==='STUDENT'||props.role==='PARENT')?Portal:props.role==='TEACHER'?Teacher:Admin;
  return <RemoteBoundary key={props.role} role={props.role} onNavigate={props.onNavigate}><Suspense fallback={<WorkflowFrame role={props.role} title="Đang tải phân hệ" onNavigate={props.onNavigate}><p role="status">Đang tải phân hệ…</p></WorkflowFrame>}><View {...props}/></Suspense></RemoteBoundary>;
 }
 export function ServiceStatus({label,url}:{label:string,url:string}){

@@ -1,18 +1,18 @@
 import {useState} from 'react';
 import type {RemoteAppProps} from '@adaptive-history/shared-types';
 import {WorkflowFrame,useData,Load} from '../../shell/src/components/WorkflowUI';
-import {useSchoolClasses} from '../../shell/src/components/SchoolContext';
 import './SchoolReports.css';
+import {selectedWorkspace} from '../../shell/src/components/RoleContextSwitcher';
 
 type Student={id:string;name:string;topic_scores:Record<string,number|null>};
 type Support={id:string;name:string;diagnosis:string;recommendation:string;gap_topics?:string[];review_topics?:string[]};
-type Overview={class_id:string|null;topics:{id:string;title:string}[];heatmap:Student[];support_students:Support[]};
+type Overview={class_id:string|null;classes:{id:string;name:string}[];topics:{id:string;title:string}[];heatmap:Student[];support_students:Support[]};
 const studentName=(name:string)=>name.replace(/\s*\(Học sinh\)\s*$/u,'');
 const level=(score:number|null|undefined)=>score==null?'unmeasured':score<60?'low':score<80?'review':'strong';
 
 export default function SchoolReportsPage({onNavigate}:Pick<RemoteAppProps,'onNavigate'>) {
-  const school=useSchoolClasses(),[supportOnly,setSupportOnly]=useState(false);
-  const overview=useData<Overview>('/api/v1/teacher/overview'+(school.activeClassId?'?class_id='+school.activeClassId:''));
+  const [classId,setClassId]=useState(''),[supportOnly,setSupportOnly]=useState(false);
+  const overview=useData<Overview>('/api/v1/teacher/overview'+(classId?'?class_id='+classId:''));
   const data=overview.data;
   const rows=data?.heatmap.filter(student=>!supportOnly||data.support_students.some(s=>s.id===student.id))||[];
   const topicsInRange=(id:string,min:number,max:number)=>{
@@ -33,6 +33,7 @@ export default function SchoolReportsPage({onNavigate}:Pick<RemoteAppProps,'onNa
   }
   return <WorkflowFrame role="TEACHER" title="Báo cáo học tập của lớp" onNavigate={onNavigate}>
     <Load {...overview}/>
+    {data&&<label>Lớp được phép xem báo cáo<select value={classId||data.class_id||''} onChange={e=>setClassId(e.target.value)}>{!data.classes.length&&<option value="">Chưa có lớp trong phạm vi</option>}{data.classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
     <section className="class-report"><h3>Mức độ nắm bài theo chủ đề</h3>
       <div className="report-legend" aria-label="Mức đánh giá">
         <span><i className="is-strong"/>Vững ≥ 80%</span><span><i className="is-review"/>Củng cố 60–79%</span>
@@ -61,7 +62,7 @@ export default function SchoolReportsPage({onNavigate}:Pick<RemoteAppProps,'onNa
           </tr>)}</tbody>
         </table>
       </div>:!overview.loading&&<p>Chưa có học sinh cần hỗ trợ.</p>}
-      <button disabled={!support.length} onClick={()=>onNavigate?.('assignments')}>Giao bài ôn tập</button>
+      {selectedWorkspace()==='SUBJECT_TEACHER'&&<button disabled={!support.length} onClick={()=>onNavigate?.('assignments')}>Giao bài ôn tập</button>}
     </section>
   </WorkflowFrame>;
 }

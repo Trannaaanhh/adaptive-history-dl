@@ -77,9 +77,14 @@ async def family_link_requested(db,row):
     from src.models.school import StaffAssignment
     from src.services.feature_access import config,feature_enabled
     policy=await config(db)
+    from src.services.workspace_grants import delegated_review_recipients
+    delegated=await delegated_review_recipients(db,row.classroom_id)
     for scope in ('HOMEROOM_TEACHER','SUBJECT_TEACHER'):
         if not feature_enabled(policy['rules'],scope,'parent_link_review'):continue
         recipients=(await db.scalars(select(StaffAssignment.user_id).join(Classroom,Classroom.id==StaffAssignment.classroom_id).where(StaffAssignment.classroom_id==row.classroom_id,StaffAssignment.role_scope==scope,StaffAssignment.is_active.is_(True),StaffAssignment.academic_year==Classroom.school_year))).all()
+        delegated.setdefault(scope,set()).update(recipients)
+    for scope,recipients in delegated.items():
+        if not feature_enabled(policy['rules'],scope,'parent_link_review'):continue
         await notify(db,recipients,event_key=f'parent-link-request:{row.id}:{scope}:{uuid4()}',kind='REVIEW_REQUESTED',title='Liên kết phụ huynh đang chờ xác minh',body='Đối chiếu thông tin gia đình trước khi cấp quyền xem dữ liệu.',entity_type='parent_link',entity_id=row.id,workspace=scope)
 
 

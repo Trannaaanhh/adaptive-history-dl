@@ -37,7 +37,7 @@ def feature_for(path,method):
  if p.startswith('/school/parent-link-reviews') or (p.startswith('/homeroom/parent-links/') and p.endswith('/review')) or p.startswith('/admin/parent-links'):return 'parent_link_review'
  for prefix,key in [('/teacher/lesson-plans','lesson_plans'),('/teacher/lesson-plan-ai','lesson_plans'),
   ('/teacher/slide-decks','slides'),('/teacher/live-rooms','live_classes'),('/teacher/timetable','timetable'),
-  ('/admin/timetable','timetable'),('/assistant','assistant'),('/rag/visual-query','scanner'),
+  ('/admin/timetable','timetable'),('/department/timetable','timetable'),('/assistant','assistant'),('/rag/visual-query','scanner'),
   ('/rag/visual-assist','scanner'),('/rag/visual-explain','scanner')]:
   if p==prefix or p.startswith(prefix+'/'):return key
  if p.startswith('/catalog'):return 'curriculum' if method!='GET' else None
@@ -61,9 +61,12 @@ async def config(db,lock=False):
  return row
 
 def feature_enabled(rules,role,feature):
- if role not in FEATURES[feature][1]:return False
+ if role not in ROLES or feature not in FEATURES:return False
  value=rules.get(role,{}).get(feature)
  if value is not None:return value
+ # Newly supported policy cells are off. This function is only a switch;
+ # endpoint role guards and per-account object scopes remain mandatory.
+ if role not in FEATURES[feature][1]:return False
  if feature in INHERITS:return rules.get(role,{}).get(INHERITS[feature],True)
  if feature=='parent_link_review':
   # Preserve the existing homeroom switch; subject teachers must opt in.

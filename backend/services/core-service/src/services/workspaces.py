@@ -55,11 +55,17 @@ async def parent_review_scope(db,user,active=None):
     policy=await config(db)
     if not feature_enabled(policy['rules'],scope,'parent_link_review'):
         raise HTTPException(403,'Không gian hiện tại chưa được cấp quyền duyệt liên kết phụ huynh')
+    # A newly enabled workspace needs an explicit per-account scope. A switch
+    # cannot manufacture staff duties, membership, or a family link.
+    if scope not in ('SUBJECT_TEACHER','HOMEROOM_TEACHER','ADMIN'):
+        from src.services.workspace_grants import delegated_scopes
+        if not await delegated_scopes(db,user,scope,'parent_link_review'):
+            raise HTTPException(403,'Chưa được cấp phạm vi duyệt liên kết phụ huynh trong workspace này')
     return scope
 
 async def parent_review_room(db,user,scope,classroom_id):
-    if scope=='ADMIN':
-        room=await db.get(Classroom,classroom_id)
-        if room is None:raise HTTPException(404,'Không tìm thấy lớp học')
-        return room
-    return await scoped_room(db,user,scope,classroom_id)
+    from src.services.workspace_grants import parent_review_classes
+    room=await db.scalar(select(Classroom).where(Classroom.id==classroom_id,
+        Classroom.id.in_(await parent_review_classes(db,user,scope))))
+    if room is None:raise HTTPException(404,'Lớp không thuộc phạm vi duyệt liên kết phụ huynh')
+    return room

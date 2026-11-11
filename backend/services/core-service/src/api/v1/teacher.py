@@ -2,14 +2,14 @@ from src.services.school import teaching_class_ids,owned_class
 from typing import List, Optional
 from uuid import UUID
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Header
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 
 from src.core.database import get_db
-from src.core.security import require_role
+from src.core.security import require_role, get_current_user
 from src.models.entities import (
     User, Classroom, ClassroomStudent, StudentTopicMastery, 
     HistoricalTopic, LearningAssignment, AssignmentTarget
@@ -27,12 +27,15 @@ class AssignmentInput(BaseModel):
 @router.get("/overview")
 async def get_teacher_overview(
     class_id: Optional[UUID] = None,
-    current_teacher: User = Depends(require_role(["TEACHER", "ADMIN"])),
-    db: AsyncSession = Depends(get_db)
+    current_teacher: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+    active: Optional[str] = Header(None,alias='X-Active-Role')
 ):
     """Owned classroom heatmap; null means no assessment, never zero."""
+    from src.services.workspace_grants import report_classes
+    allowed_classes = await report_classes(db,current_teacher,active)
     classrooms = (await db.execute(select(Classroom).where(
-        Classroom.id.in_(teaching_class_ids(current_teacher.id))
+        Classroom.id.in_(allowed_classes)
     ).order_by(Classroom.name, Classroom.id))).scalars().all()
     if class_id is not None and class_id not in {room.id for room in classrooms}:
         raise HTTPException(404, 'Không tìm thấy lớp học của bạn')

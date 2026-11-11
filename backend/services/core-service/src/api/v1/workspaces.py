@@ -34,8 +34,20 @@ class Input(BaseModel):
 @router.get('/auth/my-roles')
 async def my_roles(user=Depends(get_current_user),db=Depends(get_db)):
     from src.services.feature_access import config,FEATURES,feature_enabled
+    from src.services.workspace_grants import grants_for,valid_scopes,DELEGATED_FEATURES
     policy=await config(db);roles=await roles_for(db,user)
-    return {'available_roles':[{**r,'features':{key:feature_enabled(policy['rules'],r['code'],key) for key in FEATURES}} for r in roles],'experimental_model':True}
+    grants=await grants_for(db,user.id)
+    # Validate academic year in one query, not once per matrix cell.
+    class_ids={UUID(s['classroom_id']) for g in grants for s in g['scopes'] if s.get('kind')=='CLASS'}
+    years=dict((await db.execute(select(Classroom.id,Classroom.school_year).where(Classroom.id.in_(class_ids)))).all()) if class_ids else {}
+    result=[]
+    for role in roles:
+        scopes={g['feature']:[s for s in valid_scopes(g['scopes'],g['feature']) if s['kind']!='CLASS' or years.get(UUID(s['classroom_id']))==s['academic_year']]
+                for g in grants if g['workspace']==role['code'] and g['feature'] in DELEGATED_FEATURES}
+        flags={key:feature_enabled(policy['rules'],role['code'],key) for key in FEATURES}
+        result.append({**role,'feature_policy':flags,'scopes':scopes,
+            'features':{key:bool(flags[key] and (role['code'] in FEATURES[key][1] or scopes.get(key))) for key in FEATURES}})
+    return {'available_roles':result,'policy_version':policy['version'],'experimental_model':True}
 
 class Switch(Input):
     role:str
@@ -204,7 +216,8 @@ async def parent_link_reviews(classroom_id:UUID|None=None,status:Literal['ALL','
     scope=await parent_review_scope(db,user,active)
     if classroom_id:await parent_review_room(db,user,scope,classroom_id)
     rooms_stmt=select(Classroom).order_by(Classroom.name,Classroom.id)
-    if scope!='ADMIN':rooms_stmt=rooms_stmt.where(Classroom.id.in_(scoped_classes(user.id,scope)))
+    from src.services.workspace_grants import parent_review_classes
+    rooms_stmt=rooms_stmt.where(Classroom.id.in_(await parent_review_classes(db,user,scope)))
     rooms=(await db.scalars(rooms_stmt)).all()
     guardian=aliased(User);student=aliased(User)
     filters=[ParentLink.classroom_id.in_([r.id for r in rooms]),ParentLink.student_id.in_(select(ClassroomStudent.student_id).where(ClassroomStudent.classroom_id==ParentLink.classroom_id,ClassroomStudent.is_active.is_(True)).correlate(ParentLink))]
