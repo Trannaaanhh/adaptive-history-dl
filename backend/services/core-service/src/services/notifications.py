@@ -122,13 +122,27 @@ async def resolve_target(db, user, notification):
         await child_link(db, user, link.student_id)
         tab, feature = 'dashboard', 'family'
         params = {'studentId': str(link.student_id)}
+    elif kind == 'family_notice':
+        from src.models.school import SchoolNotice,ParentLink
+        from src.services.family_mail import notice_targets
+        notice=await db.get(SchoolNotice,id)
+        if scope!='PARENT' or not notice:raise HTTPException(404,'Không có quyền xem thông báo gia đình')
+        links=(await db.scalars(select(ParentLink).join(ClassroomStudent,
+            (ClassroomStudent.classroom_id==ParentLink.classroom_id)&(ClassroomStudent.student_id==ParentLink.student_id))
+            .where(ParentLink.parent_id==user.id,ParentLink.classroom_id==notice.classroom_id,
+                   ParentLink.status=='APPROVED',ClassroomStudent.is_active.is_(True)))).all()
+        link=next((l for l in links if notice_targets(notice,l.student_id)),None)
+        if link is None:raise HTTPException(404,'Liên kết gia đình không còn hợp lệ')
+        tab,feature='parent-notices','family'
+        params={'studentId':str(link.student_id)}
     elif kind == 'school_notice':
         from src.models.school import SchoolNotice
         notice = await db.get(SchoolNotice, id)
         member = await db.scalar(select(ClassroomStudent.id).where(
             ClassroomStudent.student_id == user.id, ClassroomStudent.classroom_id == notice.classroom_id,
             ClassroomStudent.is_active.is_(True))) if notice else None
-        if scope != 'STUDENT' or not member or (notice.student_id and notice.student_id != user.id):
+        from src.services.family_mail import notice_targets
+        if scope != 'STUDENT' or not member or not notice_targets(notice,user.id):
             raise HTTPException(404, 'Không có quyền xem thông báo lớp')
         tab, feature = 'notifications', 'student'
         params = {'notificationId': str(notification.id)}
@@ -208,14 +222,22 @@ async def resolve_target(db, user, notification):
             tab, feature = ('ai-assistant', 'documents') if kind == 'document' else ('questions', 'questions')
         else: raise HTTPException(404, 'Bạn không có quyền xem học liệu này')
         params = {f'{kind}Id': str(id)}
-    elif kind in ('peer_review','parent_link'):
-        from src.models.school import PeerReview,ParentLink
+    elif kind=='parent_link':
+        from src.models.school import ParentLink
+        from src.services.workspaces import parent_review_scope,parent_review_room
+        await parent_review_scope(db,user,scope)
+        obj=await db.get(ParentLink,id)
+        if not obj:raise HTTPException(404,'Không tìm thấy nhiệm vụ')
+        await parent_review_room(db,user,scope,obj.classroom_id)
+        tab,feature='parent-link-reviews','parent_link_review'
+        params={'requestId':str(id),'classroomId':str(obj.classroom_id)}
+    elif kind=='peer_review':
+        from src.models.school import PeerReview
         from src.services.workspaces import scoped_room
-        expected='HEAD_OF_DEPARTMENT' if kind=='peer_review' else 'HOMEROOM_TEACHER'
-        obj=await db.get(PeerReview if kind=='peer_review' else ParentLink,id)
-        if not obj or scope!=expected:raise HTTPException(404,'Không tìm thấy nhiệm vụ')
-        await scoped_room(db,user,expected,obj.classroom_id)
-        tab,feature='dashboard','peer_review' if kind=='peer_review' else 'homeroom'
+        obj=await db.get(PeerReview,id)
+        if not obj or scope!='HEAD_OF_DEPARTMENT':raise HTTPException(404,'Không tìm thấy nhiệm vụ')
+        await scoped_room(db,user,scope,obj.classroom_id)
+        tab,feature='dashboard','peer_review'
         params={'requestId':str(id),'classroomId':str(obj.classroom_id)}
     elif kind=='shared_draft':
         from src.models.workflows import QuizDraft

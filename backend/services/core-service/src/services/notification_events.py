@@ -36,12 +36,16 @@ async def classroom_notice(db, notice):
     await db.flush()
     query = select(ClassroomStudent.student_id).where(ClassroomStudent.classroom_id == notice.classroom_id,
                                                       ClassroomStudent.is_active.is_(True))
-    if notice.student_id: query = query.where(ClassroomStudent.student_id == notice.student_id)
+    if notice.target_student_ids is not None: query = query.where(ClassroomStudent.student_id.in_(notice.target_student_ids))
+    elif notice.student_id: query = query.where(ClassroomStudent.student_id == notice.student_id)
     students = (await db.scalars(query)).all()
     await notify(db, students, event_key=f'notice:{notice.id}', kind='CLASS_NOTICE', title=notice.title,
         body=notice.body, entity_type='school_notice', entity_id=notice.id, workspace='STUDENT')
-    await family_event(db, notice.classroom_id, students, event_key=f'notice:{notice.id}',
-        title=notice.title, body=notice.body)
+    from src.services.family_mail import queue_notice_mail,recipient_links
+    links=await recipient_links(db,notice.classroom_id,students)
+    await notify(db,[link.parent_id for link,_ in links],event_key=f'family-notice:{notice.id}',kind='CLASS_NOTICE',
+        title=notice.title,body=notice.body,entity_type='family_notice',entity_id=notice.id,workspace='PARENT')
+    return await queue_notice_mail(db,notice,students,links)
 
 
 async def document_published(db, document, review_id):
@@ -71,8 +75,21 @@ async def peer_decided(db,row):
 async def family_link_requested(db,row):
     await db.flush()
     from src.models.school import StaffAssignment
-    recipients=(await db.scalars(select(StaffAssignment.user_id).join(Classroom,Classroom.id==StaffAssignment.classroom_id).where(StaffAssignment.classroom_id==row.classroom_id,StaffAssignment.role_scope=='HOMEROOM_TEACHER',StaffAssignment.is_active.is_(True),StaffAssignment.academic_year==Classroom.school_year))).all()
-    await notify(db,recipients,event_key=f'parent-link-request:{row.id}:{uuid4()}',kind='REVIEW_REQUESTED',title='Liên kết phụ huynh đang chờ xác minh',body='Đối chiếu thông tin gia đình trước khi cấp quyền xem dữ liệu.',entity_type='parent_link',entity_id=row.id,workspace='HOMEROOM_TEACHER')
+    from src.services.feature_access import config,feature_enabled
+    policy=await config(db)
+    for scope in ('HOMEROOM_TEACHER','SUBJECT_TEACHER'):
+        if not feature_enabled(policy['rules'],scope,'parent_link_review'):continue
+        recipients=(await db.scalars(select(StaffAssignment.user_id).join(Classroom,Classroom.id==StaffAssignment.classroom_id).where(StaffAssignment.classroom_id==row.classroom_id,StaffAssignment.role_scope==scope,StaffAssignment.is_active.is_(True),StaffAssignment.academic_year==Classroom.school_year))).all()
+        await notify(db,recipients,event_key=f'parent-link-request:{row.id}:{scope}:{uuid4()}',kind='REVIEW_REQUESTED',title='Liên kết phụ huynh đang chờ xác minh',body='Đối chiếu thông tin gia đình trước khi cấp quyền xem dữ liệu.',entity_type='parent_link',entity_id=row.id,workspace=scope)
+
 
 async def family_link_decided(db,row):
     await notify(db,[row.parent_id],event_key=f'parent-link-result:{row.id}:{row.status}:{uuid4()}',kind='FAMILY_UPDATE',title='Liên kết gia đình đã được cập nhật',body=row.review_note or row.status,entity_type='family_request',entity_id=row.id,workspace='PARENT')
+
+    from src.services.family_mail import queue_mail
+    parent = await db.get(User,row.parent_id)
+    if parent and parent.is_active and parent.is_verified and parent.status != 'LOCKED':
+        await queue_mail(db,event_key=f'parent-link-result:{row.id}:{row.status}:{uuid4()}',
+            user=parent,entity_type='family_request',entity_id=row.id,expected_status=row.status,
+            title='Liên kết gia đình đã được cập nhật',body={'APPROVED':'Yêu cầu liên kết đã được duyệt.',
+                'REJECTED':'Yêu cầu liên kết chưa được chấp thuận.', 'REVOKED':'Quyền liên kết đã được thu hồi.'}.get(row.status,row.status))

@@ -23,6 +23,9 @@ async def eligible(db,user,workspace):
     if workspace not in ('SUBJECT_TEACHER','STUDENT') or (workspace=='STUDENT')!=(user.role=='STUDENT'):raise HTTPException(403,'Trợ lý chỉ dùng trong không gian học sinh hoặc giáo viên bộ môn')
     from src.services.workspaces import validate_workspace
     await validate_workspace(db,user,workspace)
+    from src.services.feature_access import config,feature_enabled
+    if not feature_enabled((await config(db))['rules'],workspace,'assistant'):
+        raise HTTPException(403,'Trợ lý đã bị tắt trong không gian hiện tại')
     if user.role=='STUDENT':
         from src.services.feature_access import enforce
         await enforce(db,user,SimpleNamespace(url=SimpleNamespace(path='/api/v1/student/notes'),method='GET',headers={'X-Active-Role':workspace}))

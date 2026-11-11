@@ -10,7 +10,9 @@ def deliver_pending():
     from src.services.notifications import DELIVER_SQL
     with session_factory().begin() as db:
         result = db.execute(text(DELIVER_SQL), {'event_key': None})
-        return {'delivered': result.rowcount}
+        delivered = result.rowcount
+    from src.services.family_mail import deliver_family_mail
+    return {'delivered': delivered, 'email': deliver_family_mail(session_factory())}
 
 
 def remind_due_assignments(factory=None):

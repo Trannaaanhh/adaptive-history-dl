@@ -46,3 +46,20 @@ async def scoped_room(db,user,scope,classroom_id,lock=False):
     room=await db.scalar(statement)
     if room is None:raise HTTPException(404,'Lớp không thuộc nhiệm vụ hiện tại của bạn')
     return room
+
+
+async def parent_review_scope(db,user,active=None):
+    from src.services.feature_access import config,feature_enabled
+    scope=active or ('SUBJECT_TEACHER' if user.role=='TEACHER' else user.role)
+    await validate_workspace(db,user,scope)
+    policy=await config(db)
+    if not feature_enabled(policy['rules'],scope,'parent_link_review'):
+        raise HTTPException(403,'Không gian hiện tại chưa được cấp quyền duyệt liên kết phụ huynh')
+    return scope
+
+async def parent_review_room(db,user,scope,classroom_id):
+    if scope=='ADMIN':
+        room=await db.get(Classroom,classroom_id)
+        if room is None:raise HTTPException(404,'Không tìm thấy lớp học')
+        return room
+    return await scoped_room(db,user,scope,classroom_id)

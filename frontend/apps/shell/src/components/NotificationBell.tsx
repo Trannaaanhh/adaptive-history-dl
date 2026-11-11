@@ -3,7 +3,7 @@ import type {KeyboardEvent} from 'react';
 import {Bell} from 'lucide-react';
 import {tokenStorage,notificationKindLabels,notificationTaskPresentation} from '@adaptive-history/shared-types';
 import type {AuthUser, NotificationItem, NotificationPage} from '@adaptive-history/shared-types';
-import {notificationsApi, navigateNotification,notificationCountStore} from '@adaptive-history/shared-api';
+import {notificationsApi, navigateNotification,notificationCountStore,activeNotificationWorkspace} from '@adaptive-history/shared-api';
 import './Notifications.css';
 import NotificationStatus from './NotificationStatus';
 
@@ -53,6 +53,8 @@ export default function NotificationBell({onNavigate}: {onNavigate?: (tab: strin
   const userId = user?.id;
   const id = useId(), root = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  const workspace=activeNotificationWorkspace(userId);
+  const identity=userId+':'+workspace, dataIdentity=useRef(identity);
   const counter=notificationCountStore(userId);
   const {count,unseen,pendingTasks,error:countError,revision:countRevision}=useSyncExternalStore(counter.subscribe,counter.getSnapshot,counter.getSnapshot);
   const [data, setData] = useState<NotificationPage | null>(null), [page, setPage] = useState(1);
@@ -64,18 +66,18 @@ export default function NotificationBell({onNavigate}: {onNavigate?: (tab: strin
 
   useEffect(() => {
     const controller=new AbortController();lifetime.current=controller;generation.current++;
-    setData(null);setOpen(false);setPage(1);setError('');setBusy(false);operation.current=false;
+    dataIdentity.current=identity;cachedPages.current.clear();setData(null);setOpen(false);setPage(1);setError('');setBusy(false);operation.current=false;
     return()=>controller.abort();
-  },[userId]);
+  },[userId,workspace]);
 
   useEffect(() => {
     if (!open || !userId) return;
-    const controller = new AbortController(); const cacheKey=userId+':'+page; setData(cachedPages.current.get(cacheKey)||null); setLoading(true); setError('');
-    notificationsApi.list(page, controller.signal,'all',true).then(result => {if (!controller.signal.aborted) {cachedPages.current.set(cacheKey,result); setData(result); counter.setCount(result.unread_count);}})
+    const controller = new AbortController(); const cacheKey=userId+':'+workspace+':'+page; setData(cachedPages.current.get(cacheKey)||null); setLoading(true); setError('');
+    notificationsApi.list(page, controller.signal,'all',true).then(result => {if (!controller.signal.aborted) {dataIdentity.current=identity;cachedPages.current.set(cacheKey,result); setData(result); counter.setCount(result.unread_count);}})
       .catch(e => {if (!controller.signal.aborted) setError('Chưa cập nhật được thông báo. ' + (e instanceof Error ? e.message : 'Hãy thử lại.'));})
       .finally(() => {if (!controller.signal.aborted) setLoading(false);});
     return () => controller.abort();
-  }, [open, page, version, userId, countRevision]);
+  }, [open, page, version, userId, workspace, countRevision]);
 
   useEffect(() => {
     if (!open) return;
@@ -116,6 +118,6 @@ export default function NotificationBell({onNavigate}: {onNavigate?: (tab: strin
     <button ref={trigger} type="button" className="notification-bell__trigger" aria-label={`Thông báo${countError ? ', chưa cập nhật được' : `, ${unseen} chưa đọc, ${pendingTasks} nhiệm vụ chưa hoàn thành`}`} aria-expanded={open} aria-controls={id} aria-haspopup="dialog" onClick={() => {setPage(1); setOpen(value => !value);}}>
       <Bell size={22} aria-hidden="true"/>{count > 0 && <span className={`notification-badge${!unseen&&pendingTasks?' is-pending-only':''}`} aria-hidden="true">{count > 99 ? '99+' : count}</span>}
     </button>
-    {open && <NotificationDropdown id={id} data={data} loading={loading} busy={busy} error={error} onRetry={refresh} onPage={setPage} onRead={item => void act('read', item)} onOpen={item => void act('open', item)} onReadAll={() => void act('all')} onClose={close} onViewAll={()=>{close();if(onNavigate)onNavigate('notifications');else{const url=new URL(location.href);url.searchParams.set('view','workspace');url.searchParams.set('tab','notifications');location.assign(url.toString());}}}/>}
+    {open && <NotificationDropdown id={id} data={dataIdentity.current===identity?data:null} loading={loading} busy={busy} error={error} onRetry={refresh} onPage={setPage} onRead={item => void act('read', item)} onOpen={item => void act('open', item)} onReadAll={() => void act('all')} onClose={close} onViewAll={()=>{close();if(onNavigate)onNavigate('notifications');else{const url=new URL(location.href);url.searchParams.set('view','workspace');url.searchParams.set('tab','notifications');location.assign(url.toString());}}}/>}
   </div>;
 }

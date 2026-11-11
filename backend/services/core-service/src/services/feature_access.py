@@ -4,12 +4,19 @@ from sqlalchemy import text
 from src.services.workspaces import LABELS, validate_workspace
 ROLES=list(LABELS)
 FEATURES={
+ 'lesson_plans':('Giáo án và kế hoạch bài dạy',['SUBJECT_TEACHER','ADMIN']),
+ 'slides':('Soạn và xuất trình chiếu',['SUBJECT_TEACHER','ADMIN']),
+ 'live_classes':('Phòng học trực tuyến',['SUBJECT_TEACHER','ADMIN']),
+ 'timetable':('Thời khóa biểu',['SUBJECT_TEACHER','HEAD_OF_DEPARTMENT','ADMIN']),
+ 'assistant':('Trợ lý hội thoại',['STUDENT','SUBJECT_TEACHER']),
+ 'scanner':('Quét ảnh tư liệu',['STUDENT']),
  'documents':('Biên soạn tài liệu và bản thảo',['SUBJECT_TEACHER','ADMIN']),
  'questions':('Ngân hàng câu hỏi',['SUBJECT_TEACHER','ADMIN']),
  'curriculum':('Thêm và sửa danh mục chủ đề',['SUBJECT_TEACHER','ADMIN']),
  'assignments':('Giao bài và xem bài được giao',['SUBJECT_TEACHER','STUDENT','ADMIN']),
  'reports':('Báo cáo lớp bộ môn',['SUBJECT_TEACHER','ADMIN']),
  'homeroom':('Quản lý lớp chủ nhiệm, liên kết gia đình',['HOMEROOM_TEACHER']),
+ 'parent_link_review':('Duyệt liên kết phụ huynh',['SUBJECT_TEACHER','HOMEROOM_TEACHER','ADMIN']),
  'notices':('Gửi thông báo gia đình',['HOMEROOM_TEACHER']),
  'family':('Liên kết và xem tiến độ con',['PARENT']),
  'peer_review':('Thẩm định đề và báo cáo tổ',['HEAD_OF_DEPARTMENT']),
@@ -21,16 +28,25 @@ FEATURES={
  'publication':('Duyệt, thu hồi học liệu',['ADMIN']),
  'operations':('Nhật ký và vận hành',['ADMIN']),
 }
+INHERITS={'lesson_plans':'documents','slides':'documents','live_classes':'assignments',
+ 'timetable':'assignments','assistant':'student','scanner':'student'}
+
 def feature_for(path,method):
  p=path.removeprefix('/api/v1')
  if p.startswith('/admin/role-permissions') or p.startswith('/auth/'):return None
+ if p.startswith('/school/parent-link-reviews') or (p.startswith('/homeroom/parent-links/') and p.endswith('/review')) or p.startswith('/admin/parent-links'):return 'parent_link_review'
+ for prefix,key in [('/teacher/lesson-plans','lesson_plans'),('/teacher/lesson-plan-ai','lesson_plans'),
+  ('/teacher/slide-decks','slides'),('/teacher/live-rooms','live_classes'),('/teacher/timetable','timetable'),
+  ('/admin/timetable','timetable'),('/assistant','assistant'),('/rag/visual-query','scanner'),
+  ('/rag/visual-assist','scanner'),('/rag/visual-explain','scanner')]:
+  if p==prefix or p.startswith(prefix+'/'):return key
  if p.startswith('/catalog'):return 'curriculum' if method!='GET' else None
  if p.startswith('/topics'):return 'curriculum' if method not in ('GET','HEAD') else None
  for prefix,key in [
  ('/assistant','student'),('/rag/admin','publication'),('/rag/manage','documents'),('/rag/assets','student'),('/rag/visual-assist','student'),('/rag/visual-explain','student'),('/rag/visual-query','student'),('/library','student'),('/teacher/library/submissions','reports'),('/teacher/library','documents'),
  ('/teacher/documents','documents'),('/teacher/lesson-plans','documents'),('/teacher/lesson-plan-ai','documents'),('/teacher/slide-decks','documents'),('/teacher/live-rooms','assignments'),('/teacher/timetable','assignments'),('/admin/timetable','operations'),('/questions','questions'),
  ('/teacher/shared-drafts','shared_drafts'),('/department','peer_review'),
- ('/homeroom/broadcast-notice','notices'),('/homeroom','homeroom'),('/parent','family'),
+ ('/homeroom/broadcast-notice','notices'),('/homeroom/notices','notices'),('/homeroom','homeroom'),('/parent','family'),
  ('/teacher/quiz-assignments','assignments'),('/student/quiz-assignments','assignments'),
  ('/teacher/remedial-assignments','assignments'),('/teacher/exam-matrix','assignments'),('/teacher/assignments','assignments'),('/student/assignments','assignments'),('/learning/library','student'),('/teacher/overview','reports'),('/teacher','reports'),('/cat','cat'),
  ('/student','student'),('/recommendation','student'),
@@ -44,6 +60,16 @@ async def config(db,lock=False):
  row=(await db.execute(text('SELECT version, rules FROM role_feature_policy WHERE id=1'+(' FOR UPDATE' if lock else '')))).mappings().one()
  return row
 
+def feature_enabled(rules,role,feature):
+ if role not in FEATURES[feature][1]:return False
+ value=rules.get(role,{}).get(feature)
+ if value is not None:return value
+ if feature in INHERITS:return rules.get(role,{}).get(INHERITS[feature],True)
+ if feature=='parent_link_review':
+  # Preserve the existing homeroom switch; subject teachers must opt in.
+  return rules.get(role,{}).get('homeroom',True) if role=='HOMEROOM_TEACHER' else role=='ADMIN'
+ return True
+
 async def enforce(db,user,request):
  feature=feature_for(request.url.path,request.method)
  if not feature:return
@@ -52,5 +78,5 @@ async def enforce(db,user,request):
  # Legacy guards still enforce eligibility and ownership, including read-only public APIs.
  if role not in FEATURES[feature][1]:return
  policy=await config(db)
- if policy['rules'].get(role,{}).get(feature,True) is False:
+ if not feature_enabled(policy['rules'],role,feature):
   raise HTTPException(403,'Vai trò hiện tại đã bị tắt chức năng: '+FEATURES[feature][0])

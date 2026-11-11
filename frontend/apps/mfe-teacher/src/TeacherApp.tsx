@@ -1,4 +1,4 @@
-import {WorkflowFrame} from '../../shell/src/components/WorkflowUI';
+import {WorkflowFrame,useData,Load} from '../../shell/src/components/WorkflowUI';
 import React,{lazy,Suspense} from 'react';
 import type { RemoteAppProps } from '@adaptive-history/shared-types';
 
@@ -7,6 +7,7 @@ import { HistoryRouteContext } from '../../shell/src/components/HistoryChrome';
 
 import './css/TeacherControls.css';
 
+const ParentLinkReviews=lazy(()=>import('./ParentLinkReviews'));
 const AssistantPage=lazy(()=>import('../../mfe-portal/src/AssistantPage'));
 const ProfilePage=lazy(()=>import('../../mfe-portal/src/LiveProfilePage'));
 const TimetablePage=lazy(()=>import('./TimetablePage'));
@@ -31,9 +32,19 @@ function TeacherRoutes({
   onLogout,
   workspace,
 }: Partial<RemoteAppProps>) {
+  const policy=useData<{available_roles:{code:string;features:Record<string,boolean>}[]}>('/api/v1/auth/my-roles');
+  React.useEffect(()=>{const refresh=()=>policy.refresh();addEventListener('ah-permissions-changed',refresh);addEventListener('focus',refresh);return()=>{removeEventListener('ah-permissions-changed',refresh);removeEventListener('focus',refresh);};},[]);
+  const scope=workspace||'SUBJECT_TEACHER';
+  const rights=policy.data?.available_roles.find(r=>r.code===scope)?.features;
+  const feature=activeTab==='parent-link-reviews'?'parent_link_review':activeTab==='homeroom-notices'?'notices':activeTab==='profile'?null:
+    activeTab==='timetable'?'timetable':scope==='HOMEROOM_TEACHER'?'homeroom':scope==='HEAD_OF_DEPARTMENT'?'peer_review':
+    ({'lesson-plans':'lesson_plans','slide-studio':'slides','live-rooms':'live_classes',materials:'documents',bank:'questions',dag:'curriculum',
+      'campaign-editor':'documents',assignments:'assignments',results:'reports','shared-drafts':'shared_drafts','assistant-chat':'assistant','voice-assistant':'assistant'} as Record<string,string>)[activeTab];
+  if(feature&&(!rights||rights[feature]===false))return <WorkflowFrame role={scope==='HOMEROOM_TEACHER'||scope==='HEAD_OF_DEPARTMENT'?scope:'TEACHER'} title="Quyền truy cập chức năng" onNavigate={onNavigate}><Load {...policy}/>{!policy.loading&&!policy.error&&<p role="alert">Chức năng này chưa được cấp cho không gian đang chọn. Liên hệ quản trị viên để kiểm tra quyền và phân công.</p>}</WorkflowFrame>;
+  if(activeTab==='parent-link-reviews')return <ParentLinkReviews workspace={workspace} onNavigate={onNavigate}/>;
   // Không gian chuyên biệt (Chủ nhiệm / Tổ trưởng)
   if (workspace === 'HOMEROOM_TEACHER' || workspace === 'HEAD_OF_DEPARTMENT') {
-    return <StaffWorkspaces workspace={workspace} activeTab={activeTab} onNavigate={onNavigate} />;
+    return <StaffWorkspaces workspace={workspace} activeTab={activeTab} onNavigate={onNavigate} features={rights} />;
   }
 
   // Hồ sơ & Trợ lý cá nhân

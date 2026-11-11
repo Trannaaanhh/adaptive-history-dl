@@ -70,7 +70,11 @@ class SchoolNotice(Base):
     student_id=Column(UUID(as_uuid=True),ForeignKey('users.id'))
     title=Column(String(200),nullable=False)
     body=Column(Text,nullable=False)
+    target_student_ids=Column(JSONB)  # NULL preserves legacy single/all-class notices.
+    request_id=Column(UUID(as_uuid=True))
+    email_requested=Column(Boolean,nullable=False,default=False,server_default='false')
     created_at=Column(DateTime(timezone=True),server_default=func.now(),nullable=False)
+    __table_args__=(UniqueConstraint('author_id','request_id',name='uq_school_notice_request'),)
 
 class PeerReview(Base):
     __tablename__='question_peer_reviews'

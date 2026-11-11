@@ -16,7 +16,7 @@ const portals: Record<UserRole, { path: string; defaultTab: string; tabs: string
   },
   TEACHER: {
     path: 'teacher', defaultTab: 'today',
-    tabs: ['today', 'lesson-plans', 'materials', 'bank', 'shared-drafts', 'dag', 'campaign-editor', 'advanced', 'classes', 'classrooms', 'assignments', 'results', 'profile', 'assistant-chat', 'voice-assistant', 'timetable', 'live-rooms', 'slide-studio'],
+    tabs: ['parent-link-reviews', 'today', 'lesson-plans', 'materials', 'bank', 'shared-drafts', 'dag', 'campaign-editor', 'advanced', 'classes', 'classrooms', 'assignments', 'results', 'profile', 'assistant-chat', 'voice-assistant', 'timetable', 'live-rooms', 'slide-studio'],
     aliases: {
       dashboard: 'today', home: 'today', 'hom-nay': 'today',
       plans: 'lesson-plans', 'bai-giang': 'lesson-plans', 'giao-an': 'lesson-plans',

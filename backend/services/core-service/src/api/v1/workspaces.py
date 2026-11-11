@@ -6,7 +6,7 @@ import hashlib
 import json
 import secrets
 import re
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Header, Query
 from pydantic import BaseModel, Field, ConfigDict
 from sqlalchemy import select, func, or_, text
 from src.core.database import get_db
@@ -33,7 +33,9 @@ class Input(BaseModel):
 
 @router.get('/auth/my-roles')
 async def my_roles(user=Depends(get_current_user),db=Depends(get_db)):
-    return {'available_roles':await roles_for(db,user),'experimental_model':True}
+    from src.services.feature_access import config,FEATURES,feature_enabled
+    policy=await config(db);roles=await roles_for(db,user)
+    return {'available_roles':[{**r,'features':{key:feature_enabled(policy['rules'],r['code'],key) for key in FEATURES}} for r in roles],'experimental_model':True}
 
 class Switch(Input):
     role:str
@@ -168,7 +170,7 @@ async def request_link(payload:LinkInput,user=Depends(parent),db=Depends(get_db)
     from src.services.notification_events import family_link_requested
     await family_link_requested(db,row)
     audit(db,user,'SCHOOL_REQUEST_FAMILY_LINK',pin.student_id);await db.commit()
-    return {'status':'PENDING','message':'Đã gửi yêu cầu. GVCN cần xác minh trước khi bạn xem báo cáo.'}
+    return {'status':'PENDING','message':'Đã gửi yêu cầu. Giáo viên được cấp quyền cần xác minh trước khi bạn xem báo cáo.'}
 
 @router.get('/parent/children')
 async def children(user=Depends(parent),db=Depends(get_db)):
@@ -178,19 +180,49 @@ async def children(user=Depends(parent),db=Depends(get_db)):
 class Decision(Input):
     decision:Literal['APPROVED','REJECTED','REVOKED']
     note:str=Field(min_length=5,max_length=2000)
-@router.post('/homeroom/parent-links/{link_id}/review')
-async def review_link(link_id:UUID,payload:Decision,user=Depends(homeroom),db=Depends(get_db)):
+async def decide_parent_link(db,user,link_id,payload,scope):
+    from src.services.workspaces import parent_review_room
     row=await db.scalar(select(ParentLink).where(ParentLink.id==link_id).with_for_update())
     if not row:raise HTTPException(404,'Không tìm thấy yêu cầu')
-    if user.role!='ADMIN':await scoped_room(db,user,'HOMEROOM_TEACHER',row.classroom_id)
+    await parent_review_room(db,user,scope,row.classroom_id)
     await member(db,row.student_id,row.classroom_id)
-    if row.parent_id==user.id:raise HTTPException(403,'Không tự duyệt liên kết của mình; liên hệ quản trị phân công người xác minh khác')
     if payload.decision=='REVOKED' and row.status!='APPROVED':raise HTTPException(409,'Chỉ thu hồi liên kết đã duyệt')
     if payload.decision!='REVOKED' and row.status!='PENDING':raise HTTPException(409,'Yêu cầu đã được xử lý')
     row.status=payload.decision;row.review_note=payload.note;row.reviewed_by=user.id
     from src.services.notification_events import family_link_decided
     await family_link_decided(db,row)
-    audit(db,user,'SCHOOL_FAMILY_LINK_'+payload.decision,row.id);await db.commit();return {'status':row.status}
+    # Explicitly trace self-review, as authorized for a teacher who is also a parent.
+    action='SCHOOL_FAMILY_LINK_'+payload.decision+('_SELF_REVIEW' if row.parent_id==user.id else '')
+    audit(db,user,action,row.id);await db.commit();return {'status':row.status}
+
+@router.get('/school/parent-link-reviews')
+async def parent_link_reviews(classroom_id:UUID|None=None,status:Literal['ALL','PENDING','APPROVED','REJECTED','REVOKED']='PENDING',
+        q:str=Query(default='',max_length=200),page:int=Query(default=1,ge=1,le=100000),page_size:int=Query(default=20,ge=1,le=100),
+        user=Depends(get_current_user),db=Depends(get_db),active:str|None=Header(None,alias='X-Active-Role')):
+    from sqlalchemy.orm import aliased
+    from src.services.workspaces import parent_review_scope,parent_review_room
+    scope=await parent_review_scope(db,user,active)
+    if classroom_id:await parent_review_room(db,user,scope,classroom_id)
+    rooms_stmt=select(Classroom).order_by(Classroom.name,Classroom.id)
+    if scope!='ADMIN':rooms_stmt=rooms_stmt.where(Classroom.id.in_(scoped_classes(user.id,scope)))
+    rooms=(await db.scalars(rooms_stmt)).all()
+    guardian=aliased(User);student=aliased(User)
+    filters=[ParentLink.classroom_id.in_([r.id for r in rooms]),ParentLink.student_id.in_(select(ClassroomStudent.student_id).where(ClassroomStudent.classroom_id==ParentLink.classroom_id,ClassroomStudent.is_active.is_(True)).correlate(ParentLink))]
+    if classroom_id:filters.append(ParentLink.classroom_id==classroom_id)
+    if status!='ALL':filters.append(ParentLink.status==status)
+    if q.strip():filters.append(or_(guardian.full_name.ilike('%'+q.strip()+'%'),student.full_name.ilike('%'+q.strip()+'%')))
+    query=select(ParentLink,guardian.full_name.label('parent_name'),student.full_name.label('student_name'),Classroom.name.label('classroom_name')).join(guardian,guardian.id==ParentLink.parent_id).join(student,student.id==ParentLink.student_id).join(Classroom,Classroom.id==ParentLink.classroom_id).where(*filters)
+    total=await db.scalar(select(func.count()).select_from(query.subquery()))
+    rows=(await db.execute(query.order_by(ParentLink.created_at.desc(),ParentLink.id).limit(page_size).offset((page-1)*page_size))).all()
+    return {'workspace':scope,'classes':[{'id':r.id,'name':r.name} for r in rooms],'total':total,'page':page,'page_size':page_size,
+        'items':[{'id':l.id,'student_id':l.student_id,'classroom_id':l.classroom_id,'parent_name':pn,'student_name':sn,'classroom_name':cn,'relationship':l.relationship,'status':l.status,'review_note':l.review_note,'created_at':l.created_at,'self_review':l.parent_id==user.id} for l,pn,sn,cn in rows]}
+
+@router.post('/school/parent-link-reviews/{link_id}/review')
+@router.post('/homeroom/parent-links/{link_id}/review')
+async def review_link(link_id:UUID,payload:Decision,user=Depends(get_current_user),db=Depends(get_db),active:str|None=Header(None,alias='X-Active-Role')):
+    from src.services.workspaces import parent_review_scope
+    scope=await parent_review_scope(db,user,active)
+    return await decide_parent_link(db,user,link_id,payload,scope)
 
 @router.get('/admin/parent-links')
 async def admin_links(user=Depends(admin),db=Depends(get_db)):
@@ -201,7 +233,7 @@ async def admin_links(user=Depends(admin),db=Depends(get_db)):
 
 @router.post('/admin/parent-links/{link_id}/review')
 async def admin_review_link(link_id:UUID,payload:Decision,user=Depends(admin),db=Depends(get_db)):
-    return await review_link(link_id,payload,user,db)
+    return await review_link(link_id,payload,user,db,'ADMIN')
 
 async def child_link(db,user,student_id):
     row=await db.scalar(select(ParentLink).where(ParentLink.parent_id==user.id,ParentLink.student_id==student_id,ParentLink.status=='APPROVED'))
@@ -272,30 +304,85 @@ async def child_report(student_id:UUID,user=Depends(parent),db=Depends(get_db)):
     link=await child_link(db,user,student_id)
     return await learning_report(db,student_id,link.classroom_id)
 
-class NoticeInput(Input):
+class NoticeSelection(Input):
     classroom_id:UUID
-    student_id:UUID|None=None
+    student_id:UUID|None=None  # Legacy clients may still send one/all.
+    student_ids:list[UUID]|None=Field(default=None,min_length=1,max_length=500)
+
+class NoticeInput(NoticeSelection):
     title:str=Field(min_length=3,max_length=200)
     body:str=Field(min_length=5,max_length=5000)
+    email_requested:bool=False
+    request_id:UUID|None=None
+
+async def selected_notice_students(db,user,payload):
+    await scoped_room(db,user,'HOMEROOM_TEACHER',payload.classroom_id)
+    if payload.student_ids is not None and payload.student_id is not None:
+        raise HTTPException(422,'Chỉ dùng một cách chọn người nhận')
+    students=(await db.scalars(select(ClassroomStudent.student_id).where(
+        ClassroomStudent.classroom_id==payload.classroom_id,ClassroomStudent.is_active.is_(True)))).all()
+    selected=set(payload.student_ids) if payload.student_ids is not None else ({payload.student_id} if payload.student_id else set(students))
+    if not selected:raise HTTPException(422,'Chọn ít nhất một học sinh đang thuộc lớp')
+    if not selected.issubset(set(students)):raise HTTPException(422,'Có học sinh không còn thuộc lớp đang chọn')
+    return sorted(selected,key=str)
+
+@router.get('/homeroom/notices/recipients')
+async def notice_recipients(user=Depends(homeroom),db=Depends(get_db)):
+    rooms=(await db.scalars(select(Classroom).where(Classroom.id.in_(scoped_classes(user.id,'HOMEROOM_TEACHER'))).order_by(Classroom.code))).all()
+    members=(await db.execute(select(ClassroomStudent.classroom_id,User.id,User.full_name).join(User,User.id==ClassroomStudent.student_id)
+        .where(ClassroomStudent.classroom_id.in_([room.id for room in rooms]),ClassroomStudent.is_active.is_(True))
+        .order_by(User.full_name,User.id))).all()
+    return [{'id':str(room.id),'name':room.name,'school_year':room.school_year,'students':[
+        {'id':str(id),'full_name':name} for classroom_id,id,name in members if classroom_id==room.id]} for room in rooms]
+
+@router.post('/homeroom/notices/preview')
+async def preview_notice(payload:NoticeSelection,user=Depends(homeroom),db=Depends(get_db)):
+    students=await selected_notice_students(db,user,payload)
+    from src.services.family_mail import recipient_links,distinct_emails,email_ready
+    links=await recipient_links(db,payload.classroom_id,students)
+    return {'students':len(students),'parents':len({link.parent_id for link,_ in links}),
+        'email_recipients':len(distinct_emails(links)), 'email_ready':email_ready(),
+        'without_email':len({u.id for _,u in links if not u.email})}
+
 @router.post('/homeroom/broadcast-notice')
 async def notice(payload:NoticeInput,user=Depends(homeroom),db=Depends(get_db)):
-    await scoped_room(db,user,'HOMEROOM_TEACHER',payload.classroom_id)
-    if payload.student_id:await member(db,payload.student_id,payload.classroom_id)
-    row=SchoolNotice(author_id=user.id,**payload.model_dump());db.add(row)
+    students=await selected_notice_students(db,user,payload)
+    if payload.request_id:
+        # Serialize concurrent retry requests before creating inbox/email intents.
+        await db.execute(text('SELECT pg_advisory_xact_lock(hashtextextended(:key,0))'),{'key':f'notice:{user.id}:{payload.request_id}'})
+        old=await db.scalar(select(SchoolNotice).where(SchoolNotice.author_id==user.id,SchoolNotice.request_id==payload.request_id))
+        if old:
+            same=(old.classroom_id==payload.classroom_id and old.title==payload.title and old.body==payload.body
+                and old.email_requested==payload.email_requested and set(old.target_student_ids or [])=={str(id) for id in students})
+            if not same:raise HTTPException(409,'Mã gửi đã được dùng cho nội dung khác. Hãy tạo thông báo mới.')
+            return {'id':str(old.id),'status':'SAVED','channel':'IN_APP','already_saved':True,'email_requested':old.email_requested}
+    row=SchoolNotice(author_id=user.id,classroom_id=payload.classroom_id,title=payload.title,body=payload.body,
+        target_student_ids=[str(id) for id in students],request_id=payload.request_id,email_requested=payload.email_requested)
+    db.add(row)
     from src.services.notification_events import classroom_notice
-    await classroom_notice(db,row)
+    recipients=await classroom_notice(db,row)
     audit(db,user,'SCHOOL_NOTICE',payload.classroom_id);await db.commit()
-    return {'status':'SENT','channel':'IN_APP'}
+    return {'id':str(row.id),'status':'SAVED','channel':'IN_APP','email_requested':payload.email_requested,**recipients}
 
 @router.get('/homeroom/notices')
 async def hr_notices(classroom_id:UUID,user=Depends(homeroom),db=Depends(get_db)):
     await scoped_room(db,user,'HOMEROOM_TEACHER',classroom_id)
-    return (await db.execute(select(SchoolNotice).where(SchoolNotice.classroom_id==classroom_id).order_by(SchoolNotice.created_at.desc()).limit(100))).scalars().all()
+    notices=(await db.scalars(select(SchoolNotice).where(SchoolNotice.classroom_id==classroom_id).order_by(SchoolNotice.created_at.desc()).limit(100))).all()
+    from src.models.notification import FamilyEmailDelivery
+    counts=(await db.execute(select(FamilyEmailDelivery.entity_id,FamilyEmailDelivery.status,func.count())
+        .where(FamilyEmailDelivery.entity_type=='school_notice',FamilyEmailDelivery.entity_id.in_([n.id for n in notices]))
+        .group_by(FamilyEmailDelivery.entity_id,FamilyEmailDelivery.status))).all()
+    return [{'id':n.id,'title':n.title,'body':n.body,'created_at':n.created_at,'email_requested':n.email_requested,
+        'target_student_ids':n.target_student_ids,'email_status':{status:count for id,status,count in counts if id==n.id}} for n in notices]
 
 @router.get('/parent/child/{student_id}/notices')
 async def child_notices(student_id:UUID,user=Depends(parent),db=Depends(get_db)):
     link=await child_link(db,user,student_id)
-    return (await db.execute(select(SchoolNotice).where(SchoolNotice.classroom_id==link.classroom_id,or_(SchoolNotice.student_id.is_(None),SchoolNotice.student_id==student_id)).order_by(SchoolNotice.created_at.desc()).limit(100))).scalars().all()
+    rows=(await db.scalars(select(SchoolNotice).where(SchoolNotice.classroom_id==link.classroom_id,
+        or_(SchoolNotice.target_student_ids.contains([str(student_id)]),
+            (SchoolNotice.target_student_ids.is_(None) & or_(SchoolNotice.student_id.is_(None),SchoolNotice.student_id==student_id))))
+        .order_by(SchoolNotice.created_at.desc()).limit(100))).all()
+    return [{'id':n.id,'title':n.title,'body':n.body,'created_at':n.created_at} for n in rows]
 
 def fingerprint(draft):
     return hashlib.sha256(json.dumps({'questions':draft.questions,'document_ids':draft.document_ids},sort_keys=True,ensure_ascii=False).encode()).hexdigest()
