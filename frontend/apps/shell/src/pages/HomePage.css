@@ -9,19 +9,22 @@
   --history-muted: #6b6258;
   --history-border: rgba(116, 111, 102, .5);
   position: relative;
+  isolation: isolate;
   min-height: 100vh;
   overflow: hidden;
-  background-color: #f7f0e4;
-  background-image: var(--paper-image);
-  background-size: cover;
+  background: #f7f0e4 var(--paper-image) center top / 1920px auto repeat;
   color: var(--history-ink);
   font-family: Roboto, Arial, sans-serif;
 }
 .history-home *, .history-home *::before, .history-home *::after { box-sizing: border-box; }
 .history-home button { color: inherit; }
-.history-home__ornament { position: absolute; z-index: 0; width: 540px; height: 540px; background-image: var(--pattern-image); background-size: contain; background-repeat: no-repeat; opacity: .08; pointer-events: none; }
-.history-home__ornament--left { top: 420px; left: -365px; }
-.history-home__ornament--right { top: 1110px; right: -365px; }
+/* Shared with the event-tree page: repeat both drums for the full page height.
+   Negative stacking stays inside this isolated surface, behind all controls. */
+.history-home::before, .history-home::after { content: ''; position: absolute; z-index: -1; top: 15vw; bottom: 0; width: min(56vw, 1066px); pointer-events: none; background: var(--pattern-image) center top / 100% auto repeat-y; opacity: .7; }
+.history-home::before { left: -20vw; }
+.history-home::after { right: -20vw; top: 29vw; }
+/* Legacy decorative nodes must not add another pair over the shared drums. */
+.history-home__ornament { display: none; }
 .history-masthead { height: 268px; position: relative; overflow: hidden; background: var(--history-red); color: var(--history-cream); }
 .history-masthead::after { content: ''; position: absolute; inset: 0; background-image: var(--paper-image); background-size: cover; opacity: .1; mix-blend-mode: soft-light; }
 .history-masthead__inner { position: relative; z-index: 2; max-width: 1170px; height: 100%; margin: 0 auto; padding: 61px 0 0; }

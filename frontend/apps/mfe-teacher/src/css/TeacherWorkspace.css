@@ -4,11 +4,8 @@ body:has(.teacher-workspace) { margin: 0; }
 .teacher-workspace {
   --studio-red: #c3423f; --studio-cream: #ffe5b2; --studio-ink: #302a23; --studio-muted: #7c7468; --studio-border: #bdb8a7;
   position: relative; isolation: isolate; min-height: 100vh; overflow: hidden; font: clamp(13px, 1vw, 19px)/1.5 Roboto, Arial, sans-serif; color: var(--studio-ink);
-  background: #f7f0e4 var(--studio-paper) center top / 1920px auto repeat;
 }
 .teacher-workspace *, .teacher-workspace *::before, .teacher-workspace *::after { box-sizing: border-box; }
-.teacher-workspace::before, .teacher-workspace::after { content: ''; position: absolute; z-index: -1; top: 15vw; bottom: 0; width: min(56vw, 1066px); pointer-events: none; background: var(--studio-pattern) center top / 100% auto repeat-y; opacity: .7; }
-.teacher-workspace::before { left: -20vw; }.teacher-workspace::after { right: -20vw; top: 29vw; }
 .teacher-workspace button, .teacher-workspace input, .teacher-workspace select, .teacher-workspace textarea { font: inherit; }
 .teacher-workspace button { cursor: pointer; }.teacher-workspace button:disabled { cursor: not-allowed; opacity: .55; }
 .teacher-workspace button:focus-visible, .teacher-workspace a:focus-visible { outline: 3px solid #b57631; outline-offset: 3px; }

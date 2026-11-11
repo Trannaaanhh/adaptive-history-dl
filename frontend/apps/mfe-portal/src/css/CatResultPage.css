@@ -25,7 +25,6 @@ body:has(.result-page) .page-body {
   min-height: 100vh;
   overflow: hidden;
   color: var(--result-ink);
-  background: #f7f0e4 var(--result-paper) center top/cover;
   font-family: Roboto, Arial, sans-serif;
 }
 
