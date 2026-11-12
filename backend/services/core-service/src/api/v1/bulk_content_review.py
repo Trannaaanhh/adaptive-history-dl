@@ -18,9 +18,13 @@ async def listing(kind:Literal['documents','questions'],q:str=Query(default='',m
     if kind=='documents':
         for d in docs:items.append({'id':d.id,'title':d.title,'status':d.status,'source_url':d.source_url,'usage_rights':d.usage_rights,'text':d.text,'review_note':d.review_note,'reason':document_reason(d)})
     else:
-        prov={p.question_id:p.document_id for p in (await db.execute(select(QuestionProvenance))).scalars()}
+        provenance=(await db.execute(select(QuestionProvenance))).scalars().all()
+        prov={p.question_id:p.document_id for p in provenance}
+        levels={p.question_id:p.cognitive_level for p in provenance}
         questions=(await db.execute(select(Question).options(selectinload(Question.options)).order_by(Question.created_at.desc(),Question.id))).scalars().all()
         for x in questions:items.append({'id':x.id,'title':x.content,'status':x.review_status,'explanation':x.explanation,'source_reference':x.source_reference,'options':[{'id':o.id,'option_key':o.option_key,'content':o.content,'is_correct':o.is_correct} for o in sorted(x.options,key=lambda o:o.order_index)],'reason':question_reason(x,parents.get(prov.get(x.id)),bool(prov.get(x.id)))})
+    if kind=='questions':
+        for item in items:item['cognitive_level']=levels.get(item['id'])
     states=sorted({i['status'] for i in items});items=[i for i in items if q.casefold() in i['title'].casefold() and (status=='ALL' or i['status']==status)]
     if entity_id is not None:items=[i for i in items if i['id']==entity_id]
     for i in items:i['can_review']=i['reason'] is None

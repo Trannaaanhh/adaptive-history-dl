@@ -5,7 +5,7 @@ from sqlalchemy import select,func
 from src.core.database import get_db
 from src.api.v1.lesson_plans import teacher
 from src.models.slide_decks import SlideDeck,SlideDeckVersion
-from src.schemas.slide_decks import DeckCreate,DeckSave,DeckView,DeckRestore,DeckContent,Slide
+from src.schemas.slide_decks import DeckCreate,DeckSave,DeckView,DeckRestore,DeckContent,Slide,DeckGenerate
 from src.services.slide_decks import DeckService
 from src.services.lesson_plans import LessonPlanService
 from src.services.school import teaching_class_ids,owned_class
@@ -25,6 +25,16 @@ async def listing(classroom_id:UUID|None=None,limit:int=Query(20,ge=1,le=100),of
 
 @router.post('',response_model=DeckView,status_code=201)
 async def create(payload:DeckCreate,s=Depends(service)):return await s.create(payload)
+
+@router.get('/templates')
+async def templates(s=Depends(service)):
+    from src.services.slide_decks import TEMPLATES
+    return [{'id':key,**value} for key,value in TEMPLATES.items()]
+
+@router.post('/generate-proposal',response_model=DeckContent)
+async def generate_proposal(payload:DeckGenerate,s=Depends(service)):
+    from src.services.slide_decks import generate
+    return await generate(s.db,s.user,payload)
 
 @router.post('/from-plan/{plan_id}',response_model=DeckView,status_code=201)
 async def from_plan(plan_id:UUID,s=Depends(service)):
@@ -82,6 +92,11 @@ async def suggest(id:UUID,payload:DeckContent,s=Depends(service)):
     from pydantic import ValidationError
     try:value=DeckContent.model_validate(value.model_dump())
     except ValidationError as exc:raise HTTPException(502,'Đề xuất AI vượt giới hạn bộ slide; nội dung cũ vẫn được giữ') from exc
+    # Provider cannot replace visual settings or inject an external Canva link.
+    value.template_id=payload.template_id
+    value.canva_edit_url=payload.canva_edit_url
+    value.canva_present_url=payload.canva_present_url
+    value.sources=payload.sources
     return value
 
 @router.get('/{id}/export')

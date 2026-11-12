@@ -1,9 +1,11 @@
 import {apiFetch} from '@adaptive-history/shared-types';
 
 export const SLIDE_DECKS_PATH='/api/v1/teacher/slide-decks';
-export type SlideSource={title:string;url?:string|null};
+export type SlideSource={title:string;url?:string|null;document_id?:string|null;lesson_plan_id?:string|null};
 export type StudioSlide={id:string;kind:string;title:string;body:string;left?:string;right?:string;notes?:string;image_data?:string;image_url?:string|null;svg?:string;video_url?:string|null;events?:{date:string;label:string}[];options?:string[];correct_index?:number|null;sources:SlideSource[]};
-export type DeckContent={slides:StudioSlide[];sources:SlideSource[]};
+export type TemplateId='heritage'|'sources'|'chronology';
+export type SlideTemplate={id:TemplateId;name:string;description:string;background:string;ink:string;accent:string;font:string;layout:string};
+export type DeckContent={slides:StudioSlide[];sources:SlideSource[];template_id?:TemplateId;canva_edit_url?:string|null;canva_present_url?:string|null};
 export type SlideDeck={id:string;classroom_id:string;lesson_plan_id:string|null;title:string;revision:number;content:DeckContent};
 export type DeckSummary=Pick<SlideDeck,'id'|'classroom_id'|'title'|'revision'>;
 export type DeckList={items:DeckSummary[];total:number};

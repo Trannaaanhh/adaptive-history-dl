@@ -1,7 +1,7 @@
 import {PasswordRecovery} from './PasswordRecovery';
 import {HistoryMasthead} from '../components/HistoryChrome';
 import { useState, type CSSProperties, type FormEvent } from 'react';
-import { ArrowRight, ChevronRight, ShieldAlert, CheckCircle, UserCheck } from 'lucide-react';
+import { ArrowRight, ShieldAlert, CheckCircle } from 'lucide-react';
 import type { UserRole } from '@adaptive-history/shared-types';
 import { SectionPanel } from '../components/SectionPanel';
 import { authApi, tokenStorage } from '../services/apiClient';
@@ -10,11 +10,7 @@ import './LoginPage.css';
 
 import paper from '../assets/figma-home/paper.png';
 import pattern from '../assets/figma-home/pattern.png';
-import historyMotif from '../assets/figma-home/history-motif.png';
-import drum from '../assets/figma-home/drum.png';
-import monument from '../assets/figma-home/monument.png';
 import footerPattern from '../assets/figma-home/footer-pattern.png';
-import navDetail from '../assets/figma-home/nav-detail.svg';
 
 type LoginPageProps = {
   onHome: () => void;
@@ -25,14 +21,8 @@ type LoginPageProps = {
   targetRole?: UserRole | null;
 };
 
-const navItems = [
-  ['Trang chủ', 'home'], ['Chương trình', 'curriculum'], ['Bài nổi bật', 'featured'],
-  ['Tư liệu', 'artifacts'], ['Cổng học tập', 'portals'], ['Đăng nhập', 'login'],
-] as const;
-
-export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigateHome, initialNotice, targetRole }: LoginPageProps) {
+export default function LoginPage({ onHome, onRegister, onOpenPortal, initialNotice, targetRole }: LoginPageProps) {
   const [recovery,setRecovery]=useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [loginNotice, setLoginNotice] = useState<{ text: string; isError: boolean } | null>(() => {
     if (initialNotice) return initialNotice;
     if (targetRole === 'TEACHER') {
@@ -47,14 +37,6 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
 
   const [usernameInput,setUsernameInput]=useState('');
   const [passwordInput,setPasswordInput]=useState('');
-
-  const navigate = (target: string) => {
-    setMenuOpen(false);
-    if (target === 'home') { onHome(); return; }
-    if (target === 'login') { document.getElementById('login-form')?.scrollIntoView({ behavior: 'smooth' }); return; }
-    if (target === 'portals') { document.getElementById('quick-access')?.scrollIntoView({ behavior: 'smooth' }); return; }
-    onNavigateHome(target);
-  };
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -92,19 +74,7 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
 
       <HistoryMasthead/>
 
-      <nav className={`history-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Điều hướng chính">
-        <button className="history-nav__toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label={menuOpen ? 'Đóng điều hướng' : 'Mở điều hướng'}>
-          <span>Điều hướng</span>
-        </button>
-        <div className="history-nav__items">
-          {navItems.map(([label, target]) => (
-            <button key={target} className={`history-nav__item ${target === 'login' ? 'is-active' : ''}`} aria-current={target === 'login' ? 'page' : undefined} onClick={() => navigate(target)}>
-              {target === 'login' && <img src={navDetail} alt="" />}
-              {label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <nav className="login-standalone-nav" aria-label="Navigation đăng nhập"><span>Hành trình Lịch sử Việt Nam</span><button type="button" className="history-button" onClick={onHome}>Về trang chủ</button></nav>
 
       <main className="history-content login-page__content">
         <p className="history-breadcrumb">Trang chủ / Đăng nhập</p>
@@ -163,6 +133,7 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
 
                   {loginNotice && (
                     <div
+                      role={loginNotice.isError?'alert':'status'}
                       style={{
                         padding: '10px 14px',
                         borderRadius: 8,
@@ -183,7 +154,7 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, onNavigate
 
                 </form>
                 {recovery&&<PasswordRecovery onClose={()=>setRecovery(false)}/>}
-                <nav className="login-quick-links" aria-label="Liên kết hỗ trợ"><button type="button" onClick={()=>onNavigateHome('curriculum')}>Chương trình Lịch sử <ChevronRight size={14}/></button><button type="button" onClick={()=>onNavigateHome('guide')}>Hướng dẫn sử dụng <ChevronRight size={14}/></button></nav>
+
               </div>
             </SectionPanel>
           </div>

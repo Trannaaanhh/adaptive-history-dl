@@ -10,7 +10,7 @@ from src.core.database import get_db
 from src.core.security import require_role
 from src.models.entities import User, Classroom, ClassroomStudent, Question, QuestionOption, LearningAssignment, AssignmentTarget, StudentTopicMastery, UserInteraction
 from src.models.workflows import AssignmentQuiz, AssignmentAnswer, QuestionProvenance
-from src.services.document_studio import Book, Level, export_docx
+from src.services.document_studio import Book, Level, export_docx, LEVEL_LABELS
 
 router=APIRouter(tags=['Quiz assignments and analytics'])
 teacher=require_role(['TEACHER','ADMIN']);student=require_role(['STUDENT'])
@@ -119,7 +119,7 @@ async def matrix_export(payload:MatrixInput,user:User=Depends(teacher),db:AsyncS
     for level,count in payload.matrix.items():
         rows=(await db.execute(select(Question.id).join(QuestionProvenance).where(QuestionProvenance.grade==payload.grade,QuestionProvenance.textbook==payload.textbook,
             QuestionProvenance.cognitive_level==level,available_question(user.id)).order_by(func.random()).limit(count))).scalars().all()
-        if len(rows)!=count:raise HTTPException(422,f'Ngân hàng thiếu câu ở mức {level}: cần {count}, có {len(rows)}')
+        if len(rows)!=count:raise HTTPException(422,f'Ngân hàng thiếu câu ở nhóm {LEVEL_LABELS[level]}: cần {count}, có {len(rows)}')
         ids.extend(rows)
     questions=await snapshot_questions(db,ids,user.id)
     return Response(await asyncio.to_thread(export_docx,questions,payload.title),media_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document',headers={'Content-Disposition':'attachment; filename="de-ma-tran.docx"'})

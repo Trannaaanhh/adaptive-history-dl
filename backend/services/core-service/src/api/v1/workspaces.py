@@ -345,8 +345,16 @@ async def notice_recipients(user=Depends(homeroom),db=Depends(get_db)):
     members=(await db.execute(select(ClassroomStudent.classroom_id,User.id,User.full_name).join(User,User.id==ClassroomStudent.student_id)
         .where(ClassroomStudent.classroom_id.in_([room.id for room in rooms]),ClassroomStudent.is_active.is_(True))
         .order_by(User.full_name,User.id))).all()
+    from src.services.family_mail import recipient_links
+    links=await recipient_links(db,[room.id for room in rooms],[id for _,id,_ in members]) if members else []
+    parents={}
+    for link,parent_user in links:
+        parents.setdefault((link.classroom_id,link.student_id),[]).append({
+            'id':str(parent_user.id),'full_name':parent_user.full_name,'relationship':link.relationship,
+            'email':parent_user.email,'phone_number':parent_user.phone_number})
     return [{'id':str(room.id),'name':room.name,'school_year':room.school_year,'students':[
-        {'id':str(id),'full_name':name} for classroom_id,id,name in members if classroom_id==room.id]} for room in rooms]
+        {'id':str(id),'full_name':name,'parents':parents.get((classroom_id,id),[])}
+        for classroom_id,id,name in members if classroom_id==room.id]} for room in rooms]
 
 @router.post('/homeroom/notices/preview')
 async def preview_notice(payload:NoticeSelection,user=Depends(homeroom),db=Depends(get_db)):

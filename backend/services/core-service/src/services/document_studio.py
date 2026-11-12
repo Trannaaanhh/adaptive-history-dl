@@ -14,6 +14,7 @@ from pydantic import StringConstraints
 Book = Annotated[str, StringConstraints(strip_whitespace=True,min_length=1,max_length=120)]
 Level = Literal['RECALL', 'UNDERSTAND', 'APPLY', 'ADVANCED']
 DIFFICULTY = {'RECALL':'EASY','UNDERSTAND':'MEDIUM','APPLY':'HARD','ADVANCED':'HARD'}
+LEVEL_LABELS={'RECALL':'Tái hiện sự kiện','UNDERSTAND':'Giải thích bối cảnh','APPLY':'Phân tích & So sánh','ADVANCED':'Rút ra bài học & Liên hệ'}
 
 def extract_document(filename, raw):
     suffix = Path(filename).suffix.lower()
@@ -102,12 +103,20 @@ def export_docx(questions, title='Đề kiểm tra', include_answers=True):
     doc.styles['Normal'].font.name='Times New Roman'
     doc.styles['Normal'].font.size=Pt(12)
     doc.add_heading(title,0)
-    doc.add_paragraph('Ma trận do giáo viên cấu hình; cần đối chiếu yêu cầu kiểm tra của nhà trường.')
+    doc.add_heading('Ma trận đề kiểm tra Lịch sử',1)
+    doc.add_paragraph('Các nhóm là quy ước trình bày của hệ thống; cần đối chiếu yêu cầu kiểm tra của nhà trường, không phải bốn mức chính thức của GDPT 2018.')
     counts=Counter(q['cognitive_level'] for q in questions)
-    table=doc.add_table(rows=1,cols=2)
-    table.rows[0].cells[0].text='Mức độ';table.rows[0].cells[1].text='Số câu'
-    for level,count in counts.items():
-        cells=table.add_row().cells;cells[0].text=level;cells[1].text=str(count)
+    table=doc.add_table(rows=1,cols=4)
+    for cell,value in zip(table.rows[0].cells,['Nhóm đánh giá','Số câu','Điểm (thang 10)','Tỷ lệ']):cell.text=value
+    total=len(questions)
+    for level,label in LEVEL_LABELS.items():
+        count=counts[level]
+        cells=table.add_row().cells
+        for cell,value in zip(cells,[label,str(count),f'{10*count/total:.2f}' if total else '0',f'{100*count/total:.1f}%' if total else '0%']):cell.text=value
+    unknown=sum(count for level,count in counts.items() if level not in LEVEL_LABELS)
+    if unknown:
+        for cell,value in zip(table.add_row().cells,['Chưa phân loại',str(unknown),f'{10*unknown/total:.2f}',f'{100*unknown/total:.1f}%']):cell.text=value
+    doc.add_paragraph(f'Tổng: {total} câu · {10 if total else 0} điểm. Các câu có trọng số bằng nhau trong bản đề này.')
     for i,q in enumerate(questions,1):
         doc.add_paragraph(f'Câu {i}. {q["content"]}')
         for key,option in zip('ABCD',q['options']):doc.add_paragraph(f'{key}. {option}')

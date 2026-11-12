@@ -13,7 +13,7 @@ const RoomJoinPage=lazy(()=>import('../../mfe-teacher/src/RoomJoinPage'));
 import useNavigationHistory from './useNavigationHistory';
 import {resolveWorkspaceTab} from './routing';
 type View='home'|'login'|'register'|'workspace';
-function route(){const q=new URLSearchParams(location.search),cat=q.get('catView');const view=q.get('view');const legacyTeacher=location.pathname.startsWith('/teacher');return {view:(cat||legacyTeacher?'workspace':['login','register','workspace'].includes(view||'')?view:'home') as View,tab:q.get('tab')||(cat==='result'?'cat-result':cat==='exam'?'cat':legacyTeacher?(location.pathname.split('/')[2]||'dashboard'):'dashboard')};}
+function route(){const q=new URLSearchParams(location.search),cat=q.get('catView');const pathPage=location.pathname.replace(/\/+$/,'');const view=pathPage==='/login'?'login':pathPage==='/register'?'register':q.get('view');const legacyTeacher=location.pathname.startsWith('/teacher');return {view:(cat||legacyTeacher?'workspace':['login','register','workspace'].includes(view||'')?view:'home') as View,tab:q.get('tab')||(cat==='result'?'cat-result':cat==='exam'?'cat':legacyTeacher?(location.pathname.split('/')[2]||'dashboard'):'dashboard')};}
 export default function App(){
  const[currentUser,setUser]=useState<AuthUser|null>(()=>tokenStorage.getUser()),[screen,setScreen]=useState(route),[notice,setNotice]=useState<{text:string;isError:boolean}|null>(null),[target,setTarget]=useState<UserRole|null>(null);
  const pushHistory=useNavigationHistory(()=>{setScreen(route());setUser(tokenStorage.getUser());});

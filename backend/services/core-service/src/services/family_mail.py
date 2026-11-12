@@ -22,10 +22,11 @@ def notice_targets(notice, student_id):
 
 
 async def recipient_links(db, classroom_id, students):
+    classroom_ids = classroom_id if isinstance(classroom_id, list) else [classroom_id]
     return (await db.execute(select(ParentLink, User).join(User, User.id == ParentLink.parent_id)
         .join(ClassroomStudent, (ClassroomStudent.classroom_id == ParentLink.classroom_id) &
               (ClassroomStudent.student_id == ParentLink.student_id))
-        .where(ParentLink.classroom_id == classroom_id, ParentLink.student_id.in_(students),
+        .where(ParentLink.classroom_id.in_(classroom_ids), ParentLink.student_id.in_(students),
                ParentLink.status == 'APPROVED', ClassroomStudent.is_active.is_(True),
                User.is_active.is_(True), User.is_verified.is_(True), User.status != 'LOCKED'))).all()
 

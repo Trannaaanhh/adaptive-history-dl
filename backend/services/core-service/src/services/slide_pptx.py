@@ -44,30 +44,40 @@ def render(title,content):
         from pptx.util import Inches,Pt
         from pptx.dml.color import RGBColor
         from PIL import Image
-        import cairosvg
     except (ImportError,OSError) as exc:
         raise HTTPException(503,'Chưa sẵn sàng bộ xuất PowerPoint; kiểm tra python-pptx/CairoSVG và thư viện Cairo trên server') from exc
     if not content.slides: raise HTTPException(422,'Thêm slide trước khi xuất')
     if sum(bool(s.video_url) for s in content.slides)>10: raise HTTPException(422,'Mỗi lần xuất tối đa10 video')
     pages=export_pages(content)
+    from src.services.slide_decks import TEMPLATES
+    theme=TEMPLATES[content.template_id]
     prs=Presentation();prs.slide_width=Inches(13.333);prs.slide_height=Inches(7.5)
-    def text(slide,value,x,y,w,h,size=22,bold=False,color='302B24',url=None):
+    def text(slide,value,x,y,w,h,size=22,bold=False,color=None,url=None):
         box=slide.shapes.add_textbox(Inches(x),Inches(y),Inches(w),Inches(h));frame=box.text_frame;frame.word_wrap=True
         frame.text=value
         for p in frame.paragraphs:
             for r in p.runs:
-                r.font.size=Pt(size);r.font.bold=bold;r.font.color.rgb=RGBColor.from_string(color)
+                r.font.name=theme['font'];r.font.size=Pt(size);r.font.bold=bold;r.font.color.rgb=RGBColor.from_string(color or theme['ink'])
                 if url:r.hyperlink.address=url
         return box
+    def svg_png(value):
+        try:
+            import cairosvg
+            return cairosvg.svg2png(bytestring=value.encode('utf-8'),output_width=1200,output_height=650)
+        except (ImportError,OSError) as exc:
+            raise HTTPException(503,'Xuất SVG cần CairoSVG/Cairo; có thể dùng ảnh PNG/JPEG thay thế') from exc
     try:
         for i,s in enumerate(pages):
-            slide=prs.slides.add_slide(prs.slide_layouts[6]);slide.background.fill.solid();slide.background.fill.fore_color.rgb=RGBColor.from_string('FFF9ED')
-            text(slide,s.title,.5,.25,12.3,.8,30 if len(s.title)<70 else 22 if len(s.title)<120 else 16,True,'C3423F')
+            slide=prs.slides.add_slide(prs.slide_layouts[6]);slide.background.fill.solid();slide.background.fill.fore_color.rgb=RGBColor.from_string(theme['background'])
+            from pptx.enum.shapes import MSO_SHAPE
+            band=slide.shapes.add_shape(MSO_SHAPE.RECTANGLE,Inches(.2 if content.template_id=='sources' else .5),Inches(.25 if content.template_id=='sources' else 1.08),Inches(.08 if content.template_id=='sources' else 12.3),Inches(6.9 if content.template_id=='sources' else .04))
+            band.fill.solid();band.fill.fore_color.rgb=RGBColor.from_string(theme['accent']);band.line.fill.background()
+            text(slide,s.title,.5,.25,12.3,.8,30 if len(s.title)<70 else 22 if len(s.title)<120 else 16,True,theme['accent'])
             size=20
             media=None
-            if s.kind=='map' and s.svg:media=cairosvg.svg2png(bytestring=s.svg.encode('utf-8'),output_width=1200,output_height=650)
+            if s.kind=='map' and s.svg:media=svg_png(s.svg)
             elif s.image_data:media=base64.b64decode(s.image_data.split(',',1)[1],validate=True)
-            elif s.svg:media=cairosvg.svg2png(bytestring=s.svg.encode('utf-8'),output_width=1200,output_height=650)
+            elif s.svg:media=svg_png(s.svg)
             elif s.video_url:
                 import httpx
                 r=httpx.get('https://i.ytimg.com/vi/'+youtube_id(str(s.video_url))+'/hqdefault.jpg',timeout=4,follow_redirects=False)

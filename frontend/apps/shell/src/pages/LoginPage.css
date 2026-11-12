@@ -1,4 +1,9 @@
 .login-page__content { padding-top: 32px; padding-bottom: 0; }
+.login-standalone-nav {position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1100px;margin:0 auto;padding:20px 28px;color:var(--history-red);font-weight:700;}
+.login-page .login-page__content {max-width:680px;margin-inline:auto;padding-inline:24px;}
+.login-page .login-page__layout,.login-page .login-panel__grid {grid-template-columns:minmax(0,1fr);}
+.login-page .login-page__layout {gap:0;}
+@media(max-width:560px){.login-standalone-nav{padding:14px 16px;font-size:13px;}.login-standalone-nav .history-button{font-size:13px;padding:8px 12px;min-height:42px;}.login-page .login-page__content{padding-inline:16px;}}
 .login-page__intro { margin-bottom: 18px; }
 .login-page__intro h2 { margin-bottom: 4px; font-size: 32px; }
 .login-page__intro p { font-size: 17px; }

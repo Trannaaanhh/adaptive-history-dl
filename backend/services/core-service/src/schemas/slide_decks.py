@@ -10,6 +10,8 @@ from src.schemas.lesson_plans import Input, Title, Revision
 class SlideSource(Input):
     title: str = Field(max_length=300)
     url: HttpUrl | None = None
+    document_id: UUID | None = None
+    lesson_plan_id: UUID | None = None
 
 class TimelineItem(Input):
     label: str = Field(min_length=1,max_length=500)
@@ -72,16 +74,36 @@ def youtube_id(url):
     return value if re.fullmatch(r'[A-Za-z0-9_-]{11}',value) else None
 
 class DeckContent(Input):
+    template_id: Literal['heritage','sources','chronology'] = 'heritage'
+    canva_edit_url: HttpUrl | None = None
+    canva_present_url: HttpUrl | None = None
     slides: list[Slide] = Field(default_factory=list,max_length=60)
     sources: list[SlideSource] = Field(default_factory=list,max_length=30)
     @model_validator(mode='after')
     def unique(self):
+        from urllib.parse import urlparse
+        for url in (self.canva_edit_url,self.canva_present_url):
+            if url:
+                parsed=urlparse(str(url))
+                if parsed.scheme!='https' or parsed.hostname not in ('canva.com','www.canva.com') or parsed.username or parsed.password:
+                    raise ValueError('Liên kết Canva phải dùng HTTPS trên canva.com hoặc www.canva.com')
         if len({s.id for s in self.slides})!=len(self.slides): raise ValueError('ID slide bị trùng')
         if len(self.model_dump_json())>12000000: raise ValueError('Bộ slide tối đa12MB')
         return self
 
+class DeckGenerate(Input):
+    classroom_id: UUID
+    title: Title
+    template_id: Literal['heritage','sources','chronology']='heritage'
+    document_ids: list[UUID] = Field(default_factory=list,max_length=5)
+    lesson_plan_id: UUID | None = None
+    source_text: str = Field(default='',max_length=60000)
+    guidance: str = Field(default='',max_length=2000)
+    slide_count: int = Field(default=8,ge=3,le=30,strict=True)
+
 class DeckCreate(Input):
     classroom_id: UUID
+    lesson_plan_id: UUID | None = None
     title: Title
     content: DeckContent = Field(default_factory=DeckContent)
 

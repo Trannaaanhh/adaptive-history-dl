@@ -2,10 +2,12 @@ import {useEffect,useRef,useState,type PointerEvent} from 'react';
 import {createPortal} from 'react-dom';
 import type {RemoteAppProps} from '@adaptive-history/shared-types';
 import {WorkflowFrame,useData,Load} from '../../shell/src/components/WorkflowUI';
+import {bookLabel} from '../../shell/src/components/SchoolContext';
 import './LearningJourney.css';
 
 type PreviewImage={url:string;source_url:string;credit:string};
 type Event={id:string;title:string;date:string;description:string;source_url:string;preview_image?:PreviewImage|null};
+type Curriculum={grade:number;textbook:string;chapter:string;lesson:string};
 type Popup={id:string;x:number;y:number;pinned:boolean};
 
 function EventImage({event}:{event:Event}){
@@ -15,8 +17,21 @@ function EventImage({event}:{event:Event}){
 }
 
 export default function LiveCampaignPage({onNavigate}:Pick<RemoteAppProps,'onNavigate'>){
- const events=useData<Event[]>('/api/v1/learning/campaign-events');
- const milestones=events.data||[];
+ const options=useData<Curriculum[]>('/api/v1/learning/campaign-curriculum');
+ const [selection,setSelection]=useState({grade:'',textbook:'',chapter:'',lesson:''});
+ const ready=Object.values(selection).every(Boolean);
+ const events=useData<Event[]>(ready?'/api/v1/learning/campaign-events?'+new URLSearchParams(selection):null);
+ function choose(field:keyof typeof selection,value:string){
+  const order=['grade','textbook','chapter','lesson'] as const;
+  setSelection(current=>Object.fromEntries(order.map((key,i)=>[key,key===field?value:i>order.indexOf(field)?'':current[key]])) as typeof selection);
+  setIndex(0);currentIndex.current=0;setHoverId(null);setPopup(null);
+  viewport.current?.scrollTo({left:0});
+ }
+ function choices(field:keyof typeof selection){
+  const order=['grade','textbook','chapter','lesson'] as const;
+  return [...new Set((options.data||[]).filter(row=>order.slice(0,order.indexOf(field)).every(key=>String(row[key])===selection[key])).map(row=>String(row[field])))];
+ }
+ const milestones=ready?events.data||[]:[];
  const [index,setIndex]=useState(0);
  const [hoverId,setHoverId]=useState<string|null>(null);
  const [popup,setPopup]=useState<Popup|null>(null);
@@ -101,8 +116,13 @@ export default function LiveCampaignPage({onNavigate}:Pick<RemoteAppProps,'onNav
 
  return <WorkflowFrame role="STUDENT" title="Timeline lịch sử" onNavigate={onNavigate}>
   <p>Rê chuột lên chấm để xem ảnh đại diện; bấm ảnh để đọc tư liệu. Kéo hoặc vuốt trục thời gian, hoặc dùng nút Trước/Tiếp để chuyển mốc.</p>
+  <Load {...options}/><div className="workflow-row" aria-label="Chọn phạm vi timeline">
+   {([['grade','Khối lớp'],['textbook','Bộ sách'],['chapter','Chương'],['lesson','Bài học']] as const).map(([field,label],i)=><label key={field}>{label}<select aria-label={label} value={selection[field]} disabled={options.loading||(i>0&&!selection[(['grade','textbook','chapter'] as const)[i-1]])} onChange={e=>choose(field,e.target.value)}><option value="">Chọn {label.toLocaleLowerCase('vi')}</option>{choices(field).map(value=><option key={value} value={value}>{field==='textbook'?bookLabel(value):value}</option>)}</select></label>)}
+  </div>
+  {!ready&&<p>Chọn khối, bộ sách, chương và bài học để xem timeline tương ứng. Danh sách chỉ gồm bài đã có mốc sự kiện được xuất bản.</p>}
+  {!options.loading&&!options.error&&options.data?.length===0&&<p>Chưa có timeline được phân loại theo bộ sách/chương/bài. Giáo viên cần biên soạn và gửi quản trị viên duyệt trước.</p>}
   <Load {...events}/>
-  {!events.loading&&milestones.length===0&&<p>Chưa có mốc lịch sử được duyệt. Hãy quay lại Khám phá để mở học liệu hiện có.</p>}
+  {ready&&!events.loading&&!events.error&&milestones.length===0&&<p>Bài đang chọn chưa có mốc lịch sử được xuất bản.</p>}
   {milestones.length>0&&<div className="student-era-timeline">
    <nav className="student-era-timeline__years" ref={years} aria-label="Các mốc thời gian">
     {milestones.map((event,position)=><button key={event.id} type="button" aria-current={position===index?'step':undefined} onClick={()=>go(position)}>

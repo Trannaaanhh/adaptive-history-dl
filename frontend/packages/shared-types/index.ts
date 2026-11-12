@@ -1,6 +1,14 @@
 export type UserRole = 'STUDENT' | 'TEACHER' | 'ADMIN' | 'PARENT';
 export * from './school';
 export * from './notifications';
+export const HISTORY_LEVELS = [
+ ['RECALL','Tái hiện sự kiện','Nhận diện, trình bày sự kiện, nhân vật và mốc thời gian.'],
+ ['UNDERSTAND','Giải thích bối cảnh','Lý giải bối cảnh, nguyên nhân và ý nghĩa từ tư liệu.'],
+ ['APPLY','Phân tích & So sánh','Phân tích quan hệ và so sánh sự kiện dựa trên dẫn chứng.'],
+ ['ADVANCED','Rút ra bài học & Liên hệ','Đánh giá, rút ra bài học và liên hệ có lập luận.'],
+] as const;
+export const historyLevelLabel=(code?:string|null)=>HISTORY_LEVELS.find(([key])=>key===code)?.[1]||'Chưa phân loại';
+export const HISTORY_LEVEL_NOTE='Bốn nhóm là quy ước trình bày của hệ thống, không phải tên bốn mức chính thức của GDPT 2018. Cần rà soát nội dung từng câu; đổi nhãn không tự phân loại lại câu hỏi cũ.';
 
 export interface RemoteAppProps {
   workspace?: 'STUDENT'|'SUBJECT_TEACHER'|'HOMEROOM_TEACHER'|'HEAD_OF_DEPARTMENT'|'PARENT'|'ADMIN';

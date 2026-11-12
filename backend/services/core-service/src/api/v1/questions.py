@@ -76,10 +76,10 @@ async def list_questions(
     res = await db.execute(stmt)
     questions = res.scalars().all()
     from src.models.workflows import QuestionProvenance,TeachingDocument
-    metadata=(await db.execute(select(QuestionProvenance.question_id,TeachingDocument.title,QuestionProvenance.grade,QuestionProvenance.textbook)
+    metadata=(await db.execute(select(QuestionProvenance.question_id,TeachingDocument.title,QuestionProvenance.grade,QuestionProvenance.textbook,QuestionProvenance.cognitive_level)
         .outerjoin(TeachingDocument,TeachingDocument.id==QuestionProvenance.document_id)
         .where(QuestionProvenance.question_id.in_([q.id for q in questions])))).all()
-    source_by_id={qid:{'source_title':title,'grade':grade,'textbook':book} for qid,title,grade,book in metadata}
+    source_by_id={qid:{'source_title':title,'grade':grade,'textbook':book,'cognitive_level':level} for qid,title,grade,book,level in metadata}
 
     return [
         {
@@ -87,6 +87,7 @@ async def list_questions(
             "source_title": source_by_id.get(q.id,{}).get('source_title'),
             "grade": source_by_id.get(q.id,{}).get('grade'),
             "textbook": source_by_id.get(q.id,{}).get('textbook'),
+            "cognitive_level": source_by_id.get(q.id,{}).get('cognitive_level'),
             "code": f"Q-{str(q.id)[:6].upper()}",
             "topic_id": str(q.topic_id),
             "topic_title": q.topic.title if q.topic else "",

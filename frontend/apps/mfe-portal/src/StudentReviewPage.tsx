@@ -12,7 +12,7 @@ export default function StudentReviewPage({onNavigate}:Pick<RemoteAppProps,'onNa
   <div className="student-review-nav" role="tablist" aria-label="Cách ôn tập">
    <button role="tab" aria-selected={view==='cards'} onClick={()=>setView('cards')}>Thẻ nhớ</button>
    <button role="tab" aria-selected={view==='questions'} onClick={()=>setView('questions')}>Kiểm tra kiến thức</button>
-   <button role="tab" aria-selected={view==='mistakes'} onClick={()=>setView('mistakes')}>Nội dung từng nhầm</button>
+   <button role="tab" aria-selected={view==='mistakes'} onClick={()=>setView('mistakes')}>Câu cần ôn lại</button>
    <button role="tab" aria-selected={view==='progress'} onClick={()=>setView('progress')}>Tiến độ và gợi ý</button>
   </div>
   {view==='cards'&&<NotebookWorkspace initialTab="cards" cardsOnly/>}
@@ -25,5 +25,5 @@ export default function StudentReviewPage({onNavigate}:Pick<RemoteAppProps,'onNa
 function Mistakes(){
  const notes=useData<{id:string;title:string;content:string}[]>('/api/v1/student/notes');
  const rows=notes.data?.filter(note=>note.title.startsWith('[Ôn lại] '))??[];
- return <div className="student-review-mistakes"><Load {...notes}/>{!notes.loading&&!notes.error&&rows.length===0&&<p>Chưa có câu hỏi ôn tập nhanh nào trả lời sai.</p>}{rows.map(note=><article key={note.id}><h3>{note.title.replace('[Ôn lại] ','')}</h3><p>{note.content}</p></article>)}</div>;
+ return <div className="student-review-mistakes"><p>Các ghi chú ôn lại được tạo sau khi em trả lời sai trong phần ôn tập nhanh. Đây không phải danh sách mọi câu sai trong bài tập hoặc CAT.</p><Load {...notes}/>{!notes.loading&&!notes.error&&rows.length===0&&<p>Chưa có câu hỏi ôn tập nhanh nào trả lời sai.</p>}{rows.map(note=><article key={note.id}><h3>{note.title.replace('[Ôn lại] ','')}</h3><p>{note.content}</p></article>)}</div>;
 }
