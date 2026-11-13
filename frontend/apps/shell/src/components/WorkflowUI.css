@@ -14,8 +14,8 @@
 .workflow-content input[type=file] {padding:10px;background:#fffaf0;}
 .workflow-content input::file-selector-button {border:0;background:#f0e5d2;color:#6e3429;padding:7px 12px;margin-right:12px;border-radius:4px;cursor:pointer;}
 .workflow-content textarea {min-height:120px;resize:vertical;}
-.workflow-content button {min-height:42px;padding:9px 18px;margin:4px 8px 4px 0;border:1px solid #c3423f;border-radius:24px;background:#c3423f;color:#ffe5b2;font:600 14px/1.4 Roboto,Arial,sans-serif;cursor:pointer;}
-.workflow-content button:hover {background:#a9312f;color:#fff2d7;}
+.workflow-content button {min-height:42px;padding:9px 18px;margin:4px 8px 4px 0;border:1px solid #c3423f;border-radius:24px;background:#c3423f;color:#fff;font:600 14px/1.4 Roboto,Arial,sans-serif;cursor:pointer;}
+.workflow-content button:hover {background:#a9312f;color:#fff;}
 .workflow-content button:active {transform:translateY(1px);}
 .workflow-content button:disabled {opacity:.55;cursor:not-allowed;}
 .workflow-content :is(button,input,select,textarea):focus-visible {outline:3px solid #c99b52;outline-offset:3px;}

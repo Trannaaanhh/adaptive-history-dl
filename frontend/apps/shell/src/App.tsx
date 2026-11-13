@@ -27,7 +27,7 @@ export default function App(){
   url.searchParams.delete('catView');url.searchParams.delete('catSession');
   pushHistory(url,true);setScreen({...screen,tab:activeTab});
  },[screen.view,screen.tab,activeTab]);
- useEffect(()=>{const changed=()=>{setWorkspace(selectedWorkspace());navigate('dashboard',true);};addEventListener('ah-workspace-changed',changed);return()=>removeEventListener('ah-workspace-changed',changed);},[]);
+ useEffect(()=>{const changed=()=>{setWorkspace(selectedWorkspace());const url=new URL(location.href);for(const key of ['classroomId','assignmentId','studentId','document','topicId','catSession','catView'])url.searchParams.delete(key);history.replaceState(history.state,'',url);navigate('dashboard',true);};addEventListener('ah-workspace-changed',changed);return()=>removeEventListener('ah-workspace-changed',changed);},[]);
  function navigate(tab:string,force=false){
   if(!force&&tab!=='logout'&&!requestNavigation())return;
   if(tab==='logout'){tokenStorage.clearSession();setUser(null);setNotice(null);tab='home';}

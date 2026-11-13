@@ -3,7 +3,7 @@ from src.services.publication import available_question
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from sqlalchemy import exists, or_, select, text
+from sqlalchemy import column, delete, exists, inspect, or_, select, table
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -58,8 +58,8 @@ async def _period_or_404(db: AsyncSession, period_id: UUID) -> HistoricalPeriod:
     return row
 
 
-async def _topic_or_404(db: AsyncSession, topic_id: UUID) -> HistoricalTopic:
-    row = await db.get(HistoricalTopic, topic_id)
+async def _topic_or_404(db: AsyncSession, topic_id: UUID, *, lock: bool = False) -> HistoricalTopic:
+    row = await db.scalar(select(HistoricalTopic).where(HistoricalTopic.id == topic_id).with_for_update()) if lock else await db.get(HistoricalTopic, topic_id)
     if row is None:
         raise HTTPException(status_code=404, detail="Không tìm thấy chủ đề")
     return row
@@ -78,37 +78,26 @@ async def _check_topic_exists(db: AsyncSession, topic_id: UUID) -> None:
 
 
 async def _topic_references(db: AsyncSession, topic_id: UUID) -> list[str]:
-    ref = await db.execute(
-        select(exists().where(or_(
-            TopicRelation.source_topic_id == topic_id,
-            TopicRelation.target_topic_id == topic_id,
-        )))
-    )
-    if ref.scalar():
-        return ["topic_relations"]
-
-    # These tables are intentionally not mapped as ORM models in this module.
-    references = (
-        ("topic_multimedia", "topic_id"),
-        ("questions", "topic_id"),
-        ("cat_sessions", "target_topic_id"),
-        ("student_topic_mastery", "topic_id"),
-        ("remedial_packages", "topic_id"),
-    )
-    found = []
-    for table, column in references:
-        try:
-            result = await db.execute(
-                text(f"SELECT EXISTS (SELECT 1 FROM {table} WHERE {column} = :topic_id)"),
-                {"topic_id": topic_id},
-            )
-            if result.scalar():
-                found.append(table)
-        except Exception:
-            # A missing optional table is not treated as a reference; the FK remains the final guard.
-            logger.warning("Reference check failed for %s", table, exc_info=True)
-            await db.rollback()
-    return found
+    # Inspect real FKs, including tables with CASCADE/SET NULL, before deleting.
+    # This also covers newer workflow tables without ignoring database errors.
+    connection = await db.connection()
+    foreign_keys = await connection.run_sync(lambda conn: inspect(conn).get_multi_foreign_keys())
+    targets = {
+        (schema, name, constrained)
+        for (schema, name), keys in foreign_keys.items()
+        if name != TopicRelation.__tablename__
+        for key in keys
+        if key['referred_table'] == HistoricalTopic.__tablename__
+        and key.get('referred_schema') in (None, HistoricalTopic.__table__.schema, connection.dialect.default_schema_name)
+        for constrained, referred in zip(key['constrained_columns'], key['referred_columns'])
+        if referred == 'id'
+    }
+    found = set()
+    for schema, name, field in sorted(targets, key=lambda value: tuple(part or '' for part in value)):
+        reference = table(name, column(field, HistoricalTopic.id.type), schema=schema)
+        if await db.scalar(select(exists().where(reference.c[field] == topic_id))):
+            found.add(name)
+    return sorted(found)
 
 
 async def _ensure_acyclic(
@@ -221,7 +210,7 @@ async def delete_period(
     row = await _period_or_404(db, period_id)
     has_topics = await db.scalar(select(exists().where(HistoricalTopic.period_id == period_id)))
     if has_topics:
-        raise HTTPException(status_code=409, detail="Không thể xóa thời kỳ: historical_topics còn chủ đề")
+        raise HTTPException(status_code=409, detail="Chưa thể xóa thời kỳ vì vẫn còn bài học. Hãy chuyển hoặc xử lý các bài học trước.")
     await db.delete(row)
     await _commit(db, "Không thể xóa thời kỳ do historical_topics đang tham chiếu")
     await invalidate_graph_cache(cache)
@@ -365,10 +354,21 @@ async def delete_topic(
     _user: User = Depends(teacher_only),
     cache=Depends(get_graph_cache),
 ):
-    row = await _topic_or_404(db, topic_id)
+    row = await _topic_or_404(db, topic_id, lock=True)
     references = await _topic_references(db, topic_id)
     if references:
-        raise HTTPException(status_code=409, detail="Không thể xóa chủ đề: còn tham chiếu ở " + ", ".join(references))
+        labels = {
+            'questions': 'câu hỏi', 'teaching_documents': 'tài liệu nguồn',
+            'cat_sessions': 'phiên kiểm tra', 'student_topic_mastery': 'mức độ nắm bài',
+            'student_notebook_notes': 'ghi chú học sinh', 'remedial_packages': 'gói ôn tập',
+            'campaign_events': 'mốc Timeline', 'historical_artifacts': 'tư liệu hiện vật',
+            'topic_multimedia': 'học liệu đa phương tiện',
+        }
+        raise HTTPException(status_code=409, detail="Chưa thể xóa chủ đề vì đang được dùng trong: " + ", ".join(labels.get(name, name) for name in references) + ". Dữ liệu liên quan được giữ nguyên.")
+    await db.execute(delete(TopicRelation).where(or_(
+        TopicRelation.source_topic_id == topic_id,
+        TopicRelation.target_topic_id == topic_id,
+    )))
     await db.delete(row)
     await _commit(db)
     await invalidate_graph_cache(cache)

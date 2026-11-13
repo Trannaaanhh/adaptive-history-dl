@@ -16,7 +16,7 @@ export default function StudentReviewPage({onNavigate}:Pick<RemoteAppProps,'onNa
    <button role="tab" aria-selected={view==='progress'} onClick={()=>setView('progress')}>Tiến độ và gợi ý</button>
   </div>
   {view==='cards'&&<NotebookWorkspace initialTab="cards" cardsOnly/>}
-  {view==='questions'&&<><LiveReviewPage embedded onNavigate={onNavigate}/><button onClick={()=>onNavigate?.('cat')}>Bắt đầu kiểm tra thích ứng</button></>}
+  {view==='questions'&&<><LiveReviewPage embedded onNavigate={onNavigate}/><button onClick={()=>onNavigate?.('cat')}>Kiểm tra để gợi ý ôn tập</button></>}
   {view==='mistakes'&&<Mistakes/>}
   {view==='progress'&&<><p>Xem chủ đề cần ôn, kết quả kiểm tra và gợi ý học tiếp.</p><button onClick={()=>onNavigate?.('map')}>Mở bản đồ tiến độ</button></>}
  </WorkflowFrame>;

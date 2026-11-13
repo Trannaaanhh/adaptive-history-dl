@@ -11,7 +11,7 @@ type Notice={id:string;title:string;body:string;created_at:string;email_requeste
 const labels:Record<string,string>={PENDING:'Chờ gửi',SENDING:'Đang gửi',ACCEPTED:'Nhà cung cấp đã tiếp nhận',FAILED:'Gửi thất bại',SKIPPED:'Không gửi',UNKNOWN:'Chưa xác định kết quả — cần kiểm tra'};
 export default function HomeroomNotices({onNavigate}:Partial<RemoteAppProps>){
  const rooms=useData<Room[]>('/api/v1/homeroom/notices/recipients');
- const [roomId,setRoomId]=useState(''),[selected,setSelected]=useState<string[]>([]),[q,setQ]=useState('');
+ const [roomId,setRoomId]=useState(()=>new URLSearchParams(location.search).get('classroomId')||''),[selected,setSelected]=useState<string[]>([]),[q,setQ]=useState('');
  const [title,setTitle]=useState(''),[body,setBody]=useState(''),[email,setEmail]=useState(false);
  const [preview,setPreview]=useState<Preview|null>(null),[requestId,setRequestId]=useState(()=>crypto.randomUUID());
  const action=useAction(),room=rooms.data?.find(r=>r.id===roomId)||rooms.data?.[0];
@@ -31,7 +31,7 @@ export default function HomeroomNotices({onNavigate}:Partial<RemoteAppProps>){
   setPreview(null);setTitle('');setBody('');setSelected([]);notices.refresh();dispatchEvent(new Event('ah-notifications-changed'));
  });}
  return <WorkflowFrame role="HOMEROOM_TEACHER" title="Thông báo cho phụ huynh" onNavigate={onNavigate}>
- <p>Mỗi dòng chọn một học sinh; thông báo gửi cho tất cả phụ huynh đã được xác minh liên kết với học sinh đó. Thông báo luôn có trên web; email là tùy chọn.</p><Load {...rooms}/><Feedback {...action}/>
+ <p>Quy trình: chọn người nhận → soạn nội dung → xem lại → xác nhận gửi → kiểm tra kết quả bên dưới.</p><p>Mỗi dòng chọn một học sinh; thông báo gửi cho tất cả phụ huynh đã được xác minh liên kết với học sinh đó. Thông báo luôn có trên web; email là tùy chọn.</p><Load {...rooms}/><Feedback {...action}/>
  {room?<><label>Lớp chủ nhiệm<select disabled={action.busy} value={room.id} onChange={e=>setRoomId(e.target.value)}>{rooms.data?.map(r=><option key={r.id} value={r.id}>{r.name} · {r.school_year}</option>)}</select></label>
  <form onSubmit={prepare}><fieldset disabled={action.busy||!!preview}><legend>1. Chọn người nhận</legend><label>Tìm học sinh hoặc phụ huynh<input value={q} onChange={e=>setQ(e.target.value)}/></label>
  <div className="workflow-row"><button type="button" onClick={()=>toggleVisible(true)}>Chọn kết quả có phụ huynh ({selectable.length})</button><button type="button" onClick={()=>setSelected([])}>Bỏ chọn</button><strong>Đã chọn {selected.length}/{room.students.length} học sinh</strong></div>

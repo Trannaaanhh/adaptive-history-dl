@@ -66,7 +66,7 @@ export default function CatResultPage({ onNavigate }: ResultProps) {
         <section className="result-panel">
           <h3 className="result-panel__title">Tổng quan phiên kiểm tra</h3>
           <div className="result-panel__body">
-            <div className="result-stats"><div className="result-stat"><span>Số câu đã làm</span><b>{session.total_questions_answered}</b></div><div className="result-stat"><span>Số câu đúng</span><b>{result.correct_count}/{session.total_questions_answered}</b></div><div className="result-stat"><span>Thời gian trả lời</span><b>{result.total_response_time_seconds} giây</b></div></div><p>Mở Tiến độ để xem mức độ nắm bài theo chủ đề sau khi cập nhật xong. Kết quả này là đánh giá thử nghiệm.</p><details><summary>Chi tiết cách đánh giá</summary>
+            <div className="result-stats"><div className="result-stat"><span>Số câu đã làm</span><b>{session.total_questions_answered}</b></div><div className="result-stat"><span>Số câu đúng</span><b>{result.correct_count}/{session.total_questions_answered}</b></div><div className="result-stat"><span>Thời gian trả lời</span><b>{result.total_response_time_seconds} giây</b></div></div><p>Mở Kết quả học tập để xem mức độ nắm bài theo chủ đề sau khi cập nhật xong. Kết quả này là đánh giá thử nghiệm.</p><details><summary>Chi tiết cách đánh giá</summary>
             <div className="result-stats">
               <div className="result-stat"><span>Năng lực ước lượng θ</span><b data-testid="cat-theta">{session.current_theta?.toFixed(3) ?? '—'}</b></div>
               <div className="result-stat"><span>Độ bất định posterior SD</span><b data-testid="cat-posterior-sd">{session.posterior_sd?.toFixed(3) ?? '—'}</b></div>
@@ -80,7 +80,7 @@ export default function CatResultPage({ onNavigate }: ResultProps) {
               {result.items.some(item => item.irt_parameters.status === 'ASSUMED') && ' Phiên có sử dụng tham số câu hỏi giả định; cần dữ liệu thực tế để hiệu chỉnh.'}</p>
             </details><div className="result-actions">
               <button className="result-button result-button--solid" onClick={() => go('cat')}>Quay lại bài kiểm tra</button>
-              <button className="result-button" onClick={() => go('map')}>Bản đồ tri thức</button>
+              <button className="result-button" onClick={() => go('map')}>Xem kết quả và gợi ý ôn tập</button>
             </div>
           </div>
         </section>

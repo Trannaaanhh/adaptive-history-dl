@@ -185,7 +185,8 @@ export default function TeacherApp(props: Partial<RemoteAppProps>) {
     'ket-qua': 'results',
   };
 
-  const tab = aliases[props.activeTab || ''] || props.activeTab || 'today';
+  const staff=props.workspace==='HOMEROOM_TEACHER'||props.workspace==='HEAD_OF_DEPARTMENT';
+  const tab=staff?(props.activeTab||'dashboard'):(aliases[props.activeTab||'']||props.activeTab||'today');
 
   return (
     <HistoryRouteContext.Provider value={tab}>

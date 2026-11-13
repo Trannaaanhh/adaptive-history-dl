@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import {apiFetch,tokenStorage,API_BASE_URL,type UserRole} from '@adaptive-history/shared-types';
 export type SchoolClass={id:string;name:string;grade:number;textbook:string|null;school_year:string;teacher_id:string;teacher_name:string;code:string;students:number};
-const key=()=>`ah_active_class:${tokenStorage.getUser()?.id||'anonymous'}`;
+const key=()=>{const user=tokenStorage.getUser();return `ah_active_class:${user?.id||'anonymous'}:${localStorage.getItem('ah_workspace:'+user?.id)||user?.role||''}`;};
 // Share in-flight reads across Shell/MFE bundles; never cache completed permission data.
 type ClassRequest={promise:Promise<SchoolClass[]>;controller:AbortController;subscribers:number};
 const requestsKey=Symbol.for('adaptive-history.school-class-requests');
@@ -27,11 +27,11 @@ export function useSchoolClasses(enabled=true){
  useEffect(()=>{
   if(!enabled){setLoading(false);return;}
   let live=true;const request=sharedClasses(scope);setLoading(true);setError('');
-  request.promise.then(rows=>{if(!live||requestScope()!==scope)return;setSnapshot({scope,rows});const selected=rows.find(r=>r.id===localStorage.getItem(key()))||rows[0];selectClass(selected?.id||'',rows);}).catch(e=>{if(live&&requestScope()===scope){setError(e.message);if([401,403,404].includes(e.status))setSnapshot({scope,rows:[]});}}).finally(()=>{if(live&&requestScope()===scope)setLoading(false);});
+  request.promise.then(rows=>{if(!live||requestScope()!==scope)return;setSnapshot({scope,rows});const selected=rows.find(r=>r.id===new URLSearchParams(location.search).get('classroomId'))||rows.find(r=>r.id===localStorage.getItem(key()))||rows.find(r=>r.id===localStorage.getItem('ah_active_class:'+tokenStorage.getUser()?.id))||rows[0];selectClass(selected?.id||'',rows);}).catch(e=>{if(live&&requestScope()===scope){setError(e.message);if([401,403,404].includes(e.status))setSnapshot({scope,rows:[]});}}).finally(()=>{if(live&&requestScope()===scope)setLoading(false);});
   return()=>{live=false;request.release();};
  },[enabled,version,scope]);
  useEffect(()=>{const changed=()=>setId(localStorage.getItem(key())||'');addEventListener('ah-class-changed',changed);return()=>removeEventListener('ah-class-changed',changed);},[scope]);
- function selectClass(id:string,rows=classes){if(requestScope()!==scope)return;localStorage.setItem(key(),id);setId(id);const room=rows.find(r=>r.id===id);if(room?.textbook)localStorage.setItem('ah_learning_scope:'+tokenStorage.getUser()?.id,JSON.stringify({grade:room.grade,textbook:room.textbook}));dispatchEvent(new Event('ah-class-changed'));}
+ function selectClass(id:string,rows=classes){if(requestScope()!==scope)return;const url=new URL(location.href);if(url.searchParams.has('classroomId')&&url.searchParams.get('classroomId')!==id)url.searchParams.delete('assignmentId');if(id)url.searchParams.set('classroomId',id);else url.searchParams.delete('classroomId');history.replaceState(history.state,'',url);localStorage.setItem(key(),id);setId(id);const room=rows.find(r=>r.id===id);if(room?.textbook)localStorage.setItem('ah_learning_scope:'+tokenStorage.getUser()?.id,JSON.stringify({grade:room.grade,textbook:room.textbook}));dispatchEvent(new Event('ah-class-changed'));}
  const selectedId=snapshot.scope===scope?activeClassId:localStorage.getItem(key())||'';
  return {classes,activeClassId:selectedId,activeClass:classes.find(c=>c.id===selectedId),selectClass,error,loading,refresh:()=>setVersion(v=>v+1)};
 }

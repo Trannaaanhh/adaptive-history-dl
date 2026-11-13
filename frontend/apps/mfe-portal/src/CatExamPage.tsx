@@ -142,7 +142,7 @@ export default function CatExamPage({ onNavigate }: CatProps) {
         <section className="cat-scope" aria-label="Phạm vi CAT"><Scope grade={scope.grade||12} book={scope.textbook||''} onGrade={grade=>setScope({...scope,grade})} onBook={textbook=>setScope({...scope,textbook:textbook as NonNullable<typeof scope.textbook>})}/><button disabled={loading||submitting||confirming||!scope.textbook?.trim()} onClick={()=>void load(true)}>Bắt đầu phiên theo phạm vi đã chọn</button>{session&&<p>Phiên hiện tại: lớp {session.config.grade||'chưa ghi nhận'} · {session.config.textbook||'chưa ghi nhận bộ sách'}</p>}</section>
         <p className="cat-breadcrumb">Trang chủ / Cổng học sinh / Kiểm tra kiến thức</p>
         <div className="cat-heading">
-          <h2>Kiểm tra kiến thức</h2>
+          <h2>Kiểm tra để gợi ý ôn tập</h2><p>Kiểm tra thích ứng (CAT) giúp chọn nội dung cần ôn; kết quả này khác tiến độ đọc và điểm bài được giao.</p>
           <p>Mỗi câu hỏi được lựa chọn phù hợp với năng lực hiện tại của bạn.</p>
         </div>
         {error && <div className="cat-feedback is-wrong" role="alert">

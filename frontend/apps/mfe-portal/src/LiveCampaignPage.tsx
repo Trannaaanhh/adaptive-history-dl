@@ -19,6 +19,8 @@ function EventImage({event}:{event:Event}){
 export default function LiveCampaignPage({onNavigate}:Pick<RemoteAppProps,'onNavigate'>){
  const options=useData<Curriculum[]>('/api/v1/learning/campaign-curriculum');
  const [selection,setSelection]=useState({grade:'',textbook:'',chapter:'',lesson:''});
+ const hasCurriculum=Boolean(options.data?.length);
+ const emptyCurriculum=!options.loading&&!options.error&&options.data?.length===0;
  const ready=Object.values(selection).every(Boolean);
  const events=useData<Event[]>(ready?'/api/v1/learning/campaign-events?'+new URLSearchParams(selection):null);
  function choose(field:keyof typeof selection,value:string){
@@ -117,10 +119,10 @@ export default function LiveCampaignPage({onNavigate}:Pick<RemoteAppProps,'onNav
  return <WorkflowFrame role="STUDENT" title="Timeline lịch sử" onNavigate={onNavigate}>
   <p>Rê chuột lên chấm để xem ảnh đại diện; bấm ảnh để đọc tư liệu. Kéo hoặc vuốt trục thời gian, hoặc dùng nút Trước/Tiếp để chuyển mốc.</p>
   <Load {...options}/><div className="workflow-row" aria-label="Chọn phạm vi timeline">
-   {([['grade','Khối lớp'],['textbook','Bộ sách'],['chapter','Chương'],['lesson','Bài học']] as const).map(([field,label],i)=><label key={field}>{label}<select aria-label={label} value={selection[field]} disabled={options.loading||(i>0&&!selection[(['grade','textbook','chapter'] as const)[i-1]])} onChange={e=>choose(field,e.target.value)}><option value="">Chọn {label.toLocaleLowerCase('vi')}</option>{choices(field).map(value=><option key={value} value={value}>{field==='textbook'?bookLabel(value):value}</option>)}</select></label>)}
+   {([['grade','Khối lớp'],['textbook','Bộ sách'],['chapter','Chương'],['lesson','Bài học']] as const).map(([field,label],i)=><label key={field}>{label}<select aria-label={label} value={selection[field]} disabled={options.loading||Boolean(options.error)||!hasCurriculum||(i>0&&!selection[(['grade','textbook','chapter'] as const)[i-1]])} aria-describedby={emptyCurriculum?'timeline-empty-curriculum':undefined} onChange={e=>choose(field,e.target.value)}><option value="">{i===0&&emptyCurriculum?'Chưa có timeline để chọn':'Chọn '+label.toLocaleLowerCase('vi')}</option>{choices(field).map(value=><option key={value} value={value}>{field==='textbook'?bookLabel(value):value}</option>)}</select></label>)}
   </div>
-  {!ready&&<p>Chọn khối, bộ sách, chương và bài học để xem timeline tương ứng. Danh sách chỉ gồm bài đã có mốc sự kiện được xuất bản.</p>}
-  {!options.loading&&!options.error&&options.data?.length===0&&<p>Chưa có timeline được phân loại theo bộ sách/chương/bài. Giáo viên cần biên soạn và gửi quản trị viên duyệt trước.</p>}
+  {hasCurriculum&&!ready&&<p>Chọn khối, bộ sách, chương và bài học để xem timeline tương ứng. Danh sách chỉ gồm bài đã có mốc sự kiện được xuất bản.</p>}
+  {emptyCurriculum&&<p id="timeline-empty-curriculum" role="status">Chưa có timeline đã xuất bản và được phân loại. Giáo viên cần vào Chuẩn bị bài → Timeline lịch sử, biên soạn mốc và chọn khối, bộ sách, chương, bài học; sau đó gửi quản trị viên duyệt. Khi được xuất bản, các lựa chọn sẽ xuất hiện tại đây.</p>}
   <Load {...events}/>
   {ready&&!events.loading&&!events.error&&milestones.length===0&&<p>Bài đang chọn chưa có mốc lịch sử được xuất bản.</p>}
   {milestones.length>0&&<div className="student-era-timeline">

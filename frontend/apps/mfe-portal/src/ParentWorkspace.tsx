@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import {apiFetch, type RemoteAppProps} from '@adaptive-history/shared-types';
-import {WorkflowFrame, useData, Load, useAction, Feedback} from '../../shell/src/components/WorkflowUI';
+import {WorkflowFrame, useData, Load, useAction, Feedback, TaskOverview, GettingStarted, WorkspaceAction} from '../../shell/src/components/WorkflowUI';
 import {statusLabel} from '../../shell/src/components/SchoolContext';
 import {fields, percent, type Report} from './FamilyLearningReport';
 import './ParentWorkspace.css';
@@ -33,8 +33,8 @@ export default function ParentWorkspace({activeTab = 'dashboard', onNavigate}: P
 
   useEffect(() => {
     const changed = () => setSelectedId(new URLSearchParams(location.search).get('studentId') || '');
-    addEventListener('ah-notification-navigation', changed);
-    return () => removeEventListener('ah-notification-navigation', changed);
+    addEventListener('ah-notification-navigation',changed);addEventListener('popstate',changed);
+    return()=>{removeEventListener('ah-notification-navigation',changed);removeEventListener('popstate',changed);};
   }, []);
 
   const links = children.data || [];
@@ -43,7 +43,7 @@ export default function ParentWorkspace({activeTab = 'dashboard', onNavigate}: P
   const child = approved.find(link => link.student_id === selectedId) || approved[0];
   const reportTab = tab === 'parent-progress' || tab === 'parent-assignments' || tab === 'parent-tests';
   const report = useData<Report>(reportTab && child ? `/api/v1/parent/child/${child.student_id}/mastery-report` : null);
-  const notices = useData<Notice[]>(tab === 'parent-notices' && child ? `/api/v1/parent/child/${child.student_id}/notices` : null);
+  const notices = useData<Notice[]>((tab === 'parent-notices' || tab === 'dashboard') && child ? `/api/v1/parent/child/${child.student_id}/notices` : null);
   const teachers = useData<TeacherDirectory>(tab === 'parent-teachers' && child ? `/api/v1/parent/child/${child.student_id}/teachers` : null);
   const title = tab === 'dashboard' ? 'Đồng hành cùng con' : sections.find(section => section.tab === tab)?.title || 'Đồng hành cùng con';
 
@@ -57,7 +57,7 @@ export default function ParentWorkspace({activeTab = 'dashboard', onNavigate}: P
     setOpenNoticeId('');
     const url = new URL(location.href);
     url.searchParams.set('studentId', id);
-    history.replaceState(null, '', url);
+    history.replaceState(history.state, '', url);
   }
 
   return <WorkflowFrame role="PARENT" title={title} onNavigate={onNavigate}>
@@ -66,24 +66,11 @@ export default function ParentWorkspace({activeTab = 'dashboard', onNavigate}: P
       <Load {...children} />
 
       {tab === 'dashboard' && <>
-        <div className="parent-workspace__intro">
-          <p className="parent-workspace__eyebrow">KHÔNG GIAN PHỤ HUYNH</p>
-          <h3>Chọn việc bạn muốn làm</h3>
-          <p>Mỗi mục chỉ hiển thị thông tin liên quan. Báo cáo học tập được mở sau khi liên kết với học sinh đã được xác minh.</p>
-          <div className="parent-workspace__summary">
-            <span><strong>{approved.length}</strong> con đã liên kết</span>
-            <span><strong>{pending.length}</strong> yêu cầu đang chờ</span>
-          </div>
-        </div>
-        <div className="parent-workspace__cards">
-          {sections.map(section => <button className="parent-workspace__card" type="button" key={section.tab} onClick={() => go(section.tab)}>
-            <span className="parent-workspace__card-number">{section.number}</span>
-            <strong>{section.title}</strong>
-            <span>{section.description}</span>
-            <span className="parent-workspace__card-action">Mở mục này <span aria-hidden="true">→</span></span>
-          </button>)}
-        </div>
-        {!approved.length && !children.loading && <p className="parent-workspace__notice">Để xem tiến độ, bài tập và thông báo, hãy mở <button type="button" onClick={() => go('parent-links')}>Liên kết con</button> và nhập mã giáo viên chủ nhiệm cung cấp.</p>}
+        {child&&<label>Con đang xem<select value={child.student_id} onChange={e=>chooseChild(e.target.value)}>{approved.map(link=><option key={link.id} value={link.student_id}>{link.full_name} · {link.classroom_name}</option>)}</select></label>}
+        <TaskOverview priority={<>{!children.loading&&!children.error&&(child?<><h3>Thông báo của {child.full_name}</h3><Load {...notices}/>{notices.data&&!notices.error&&<p>{notices.data[0]?.title||'Chưa có thông báo cho con đang xem.'}</p>}<WorkspaceAction tab="parent-notices" onNavigate={onNavigate}>Đọc thông báo lớp</WorkspaceAction></>:pending.length?<><h3>Liên kết đang chờ xác minh</h3><p>Nhà trường/người có quyền cần kiểm tra thông tin gia đình trước khi cho xem dữ liệu của con.</p><WorkspaceAction tab="parent-links" onNavigate={onNavigate}>Theo dõi yêu cầu liên kết</WorkspaceAction></>:<><h3>{links.some(l=>l.status==='REVOKED')?'Liên kết đã bị thu hồi':'Liên kết với con để bắt đầu'}</h3><p>{links.some(l=>l.status==='REVOKED')?'Bạn chưa được xem dữ liệu học tập qua liên kết đã thu hồi. Liên hệ giáo viên để xác minh lại.':'Nhập mã do giáo viên cung cấp rồi chờ xác minh; không gửi công khai mã liên kết.'}</p><WorkspaceAction tab="parent-links" onNavigate={onNavigate}>Xem và gửi yêu cầu liên kết</WorkspaceAction></>)}</>}
+        ongoing={<><h3>Việc học cần đồng hành</h3><p>Điểm bài tập, tiến độ hoạt động đọc và mức độ nắm bài là ba chỉ số khác nhau. Chỉ xem dữ liệu của con đã được xác minh.</p>{child&&<WorkspaceAction tab="parent-assignments" onNavigate={onNavigate}>Xem bài tập của con</WorkspaceAction>}</>}
+        other={child?<><WorkspaceAction tab="parent-progress" onNavigate={onNavigate}>Xem kết quả học tập</WorkspaceAction><WorkspaceAction tab="parent-teachers" onNavigate={onNavigate}>Liên hệ giáo viên của con</WorkspaceAction></>:undefined}/>
+        <GettingStarted onNavigate={onNavigate} steps={[{label:'Gửi yêu cầu liên kết con',done:children.loading||children.error?null:links.length>0,tab:'parent-links'},{label:'Chờ nhà trường xác minh',done:children.loading||children.error?null:approved.length>0,tab:'parent-links'},{label:'Xem thông báo và việc học',done:null,tab:'parent-notices'}]}/>
       </>}
 
       {tab === 'parent-links' && <>
@@ -111,7 +98,7 @@ export default function ParentWorkspace({activeTab = 'dashboard', onNavigate}: P
           <div className="parent-workspace__panel-heading"><h3>Trạng thái liên kết</h3><button type="button" onClick={children.refresh} disabled={children.loading}>Kiểm tra lại</button></div>
           <div className="parent-workspace__table-wrap" role="region" aria-label="Trạng thái liên kết con" tabIndex={0}><table><thead><tr><th scope="col">Học sinh</th><th scope="col">Lớp</th><th scope="col">Trạng thái</th><th scope="col">Ghi chú xác minh</th></tr></thead><tbody>
             {links.map(link => <tr key={link.id}><th scope="row">{link.full_name}</th><td>{link.classroom_name}</td><td><span className="parent-workspace__badge">{statusLabel(link.status)}</span></td><td>{link.review_note || (link.status === 'PENDING' ? 'Đang chờ giáo viên xác minh' : '—')}</td></tr>)}
-            {!links.length && <tr><td colSpan={4}>Bạn chưa gửi yêu cầu liên kết nào.</td></tr>}
+            {!children.loading&&!children.error&&!links.length && <tr><td colSpan={4}>Bạn chưa gửi yêu cầu liên kết nào.</td></tr>}
           </tbody></table></div>
         </section>
       </>}
@@ -141,11 +128,11 @@ export default function ParentWorkspace({activeTab = 'dashboard', onNavigate}: P
             <Load {...notices} />
             <div className="parent-workspace__table-wrap" role="region" aria-label="Thông báo của lớp" tabIndex={0}><table><thead><tr><th scope="col">Tiêu đề</th><th scope="col">Thời gian</th><th scope="col">Thao tác</th></tr></thead><tbody>
               {notices.data?.map(notice => <tr key={notice.id}><th scope="row">{notice.title}</th><td>{new Date(notice.created_at).toLocaleString('vi-VN')}</td><td><button type="button" aria-expanded={openNoticeId === notice.id} onClick={() => setOpenNoticeId(openNoticeId === notice.id ? '' : notice.id)}>{openNoticeId === notice.id ? 'Thu gọn' : 'Đọc thông báo'}</button></td></tr>)}
-              {!notices.loading && !notices.data?.length && <tr><td colSpan={3}>Chưa có thông báo cho học sinh này.</td></tr>}
+              {!notices.loading && !notices.error && !notices.data?.length && <tr><td colSpan={3}>Chưa có thông báo cho học sinh này.</td></tr>}
             </tbody></table></div>
             {notices.data?.filter(notice => notice.id === openNoticeId).map(notice => <article key={notice.id} className="parent-workspace__notice-detail"><h4>{notice.title}</h4><p>{notice.body}</p><small>{new Date(notice.created_at).toLocaleString('vi-VN')}</small></article>)}
           </section>}
-        </> : !children.loading && <div className="parent-workspace__empty"><h3>Chưa có học sinh được xác minh</h3><p>Bạn cần gửi mã mời liên kết và chờ giáo viên chủ nhiệm duyệt trước khi xem thông tin học tập.</p><button className="parent-workspace__primary" type="button" onClick={() => go('parent-links')}>Mở mục Liên kết con</button></div>}
+        </> : !children.loading&&!children.error && <div className="parent-workspace__empty"><h3>Chưa có học sinh được xác minh</h3><p>Bạn cần gửi mã mời liên kết và chờ giáo viên chủ nhiệm duyệt trước khi xem thông tin học tập.</p><button className="parent-workspace__primary" type="button" onClick={() => go('parent-links')}>Mở mục Liên kết con</button></div>}
       </>}
     </div>
   </WorkflowFrame>;

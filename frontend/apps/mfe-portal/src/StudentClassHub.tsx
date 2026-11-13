@@ -17,7 +17,7 @@ export default function StudentClassHub({onNavigate}:Pick<RemoteAppProps,'onNavi
    <button role="tab" aria-selected={tab==='room'} onClick={()=>setTab('room')}>Phòng tương tác</button>
   </div>
   {tab==='assignments'&&<TimedAssignments/>}
-  {tab==='schedule'&&<p>Chưa có thời khóa biểu được công bố cho lớp này.</p>}
-  {tab==='room'&&<p>Chưa có phòng tương tác đang mở cho lớp này.</p>}
+  {tab==='schedule'&&<p>Trang này chưa có dữ liệu thời khóa biểu để xác nhận lịch học. Hãy liên hệ giáo viên của lớp.</p>}
+  {tab==='room'&&<p>Trang này chưa có dữ liệu phòng đang mở. Sử dụng mã hoặc liên kết phòng do giáo viên cung cấp.</p>}
  </WorkflowFrame>;
 }

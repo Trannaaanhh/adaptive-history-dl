@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import type {RemoteAppProps} from '@adaptive-history/shared-types';
-import {WorkflowFrame,useData,Load} from '../../shell/src/components/WorkflowUI';
+import {WorkflowFrame,useData,Load,WorkspaceAction} from '../../shell/src/components/WorkflowUI';
 import './SchoolReports.css';
 import {selectedWorkspace} from '../../shell/src/components/RoleContextSwitcher';
 
@@ -11,7 +11,7 @@ const studentName=(name:string)=>name.replace(/\s*\(Học sinh\)\s*$/u,'');
 const level=(score:number|null|undefined)=>score==null?'unmeasured':score<60?'low':score<80?'review':'strong';
 
 export default function SchoolReportsPage({onNavigate}:Pick<RemoteAppProps,'onNavigate'>) {
-  const [classId,setClassId]=useState(''),[supportOnly,setSupportOnly]=useState(false);
+  const [classId,setClassId]=useState(()=>new URLSearchParams(location.search).get('classroomId')||''),[supportOnly,setSupportOnly]=useState(false);
   const overview=useData<Overview>('/api/v1/teacher/overview'+(classId?'?class_id='+classId:''));
   const data=overview.data;
   const rows=data?.heatmap.filter(student=>!supportOnly||data.support_students.some(s=>s.id===student.id))||[];
@@ -34,6 +34,21 @@ export default function SchoolReportsPage({onNavigate}:Pick<RemoteAppProps,'onNa
   return <WorkflowFrame role="TEACHER" title="Báo cáo học tập của lớp" onNavigate={onNavigate}>
     <Load {...overview}/>
     {data&&<label>Lớp được phép xem báo cáo<select value={classId||data.class_id||''} onChange={e=>setClassId(e.target.value)}>{!data.classes.length&&<option value="">Chưa có lớp trong phạm vi</option>}{data.classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
+    <p>Ưu tiên học sinh cần hỗ trợ bên dưới. Mức độ nắm bài từ mô hình khác với điểm bài tập và tiến độ đọc; chưa đánh giá không phải điểm 0.</p>
+    <section className="report-support"><h3>Nhận xét và gợi ý</h3>
+      {!!support.length?<div className="workflow-scroll report-support-table" role="region" aria-label="Nhận xét học sinh" tabIndex={0}>
+        <table><thead><tr><th scope="col">Học sinh</th><th scope="col">Cần hỗ trợ<br/><small>&lt; 60%</small></th><th scope="col">Cần củng cố<br/><small>60–79%</small></th><th scope="col">Gợi ý ôn tập</th></tr></thead>
+          <tbody>{support.map(student=><tr key={student.id}>
+            <th scope="row">{studentName(student.name)}</th>
+            <td><span className="report-count is-low">{student.gaps.length}</span></td>
+            <td><span className="report-count is-review">{student.reviews.length}</span></td>
+            <td><ul>{[...student.gaps,...student.reviews].slice(0,3).map((topic,index)=><li key={index}>{topic}</li>)}</ul></td>
+          </tr>)}</tbody>
+        </table>
+      </div>:!overview.loading&&!overview.error&&<p>Chưa có học sinh cần hỗ trợ.</p>}
+      {selectedWorkspace()==='SUBJECT_TEACHER'&&<WorkspaceAction tab="assignments" disabled={!support.length} onNavigate={onNavigate}>Giao bài ôn tập</WorkspaceAction>}
+    </section>
+    <details><summary>Xem heatmap mức độ nắm bài theo chủ đề</summary>
     <section className="class-report"><h3>Mức độ nắm bài theo chủ đề</h3>
       <div className="report-legend" aria-label="Mức đánh giá">
         <span><i className="is-strong"/>Vững ≥ 80%</span><span><i className="is-review"/>Củng cố 60–79%</span>
@@ -49,20 +64,9 @@ export default function SchoolReportsPage({onNavigate}:Pick<RemoteAppProps,'onNa
           })}</tr>)}</tbody>
         </table>
       </div>
-      {!overview.loading&&!rows.length&&<p>Chưa có kết quả đánh giá.</p>}
+      {!overview.loading&&!overview.error&&!rows.length&&<p>Chưa có kết quả đánh giá.</p>}
     </section>
-    <section className="report-support"><h3>Nhận xét và gợi ý</h3>
-      {!!support.length?<div className="workflow-scroll report-support-table" role="region" aria-label="Nhận xét học sinh" tabIndex={0}>
-        <table><thead><tr><th scope="col">Học sinh</th><th scope="col">Cần hỗ trợ<br/><small>&lt; 60%</small></th><th scope="col">Cần củng cố<br/><small>60–79%</small></th><th scope="col">Gợi ý ôn tập</th></tr></thead>
-          <tbody>{support.map(student=><tr key={student.id}>
-            <th scope="row">{studentName(student.name)}</th>
-            <td><span className="report-count is-low">{student.gaps.length}</span></td>
-            <td><span className="report-count is-review">{student.reviews.length}</span></td>
-            <td><ul>{[...student.gaps,...student.reviews].slice(0,3).map((topic,index)=><li key={index}>{topic}</li>)}</ul></td>
-          </tr>)}</tbody>
-        </table>
-      </div>:!overview.loading&&<p>Chưa có học sinh cần hỗ trợ.</p>}
-      {selectedWorkspace()==='SUBJECT_TEACHER'&&<button disabled={!support.length} onClick={()=>onNavigate?.('assignments')}>Giao bài ôn tập</button>}
-    </section>
+    </details>
+
   </WorkflowFrame>;
 }

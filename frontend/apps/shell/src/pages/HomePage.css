@@ -17,7 +17,7 @@
   font-family: Roboto, Arial, sans-serif;
 }
 .history-home *, .history-home *::before, .history-home *::after { box-sizing: border-box; }
-.history-home button { color: inherit; }
+:where(.history-home) button { color: inherit; }
 /* Shared with the event-tree page: repeat both drums for the full page height.
    Negative stacking stays inside this isolated surface, behind all controls. */
 .history-home::before, .history-home::after { content: ''; position: absolute; z-index: -1; top: 15vw; bottom: 0; width: min(56vw, 1066px); pointer-events: none; background: var(--pattern-image) center top / 100% auto repeat-y; opacity: .7; }
@@ -263,3 +263,16 @@
 
 .history-feature .history-caption {font-size:14px;line-height:1.5;}
 .history-guide,.history-source-list {margin:0;}
+
+/* Keep the shared masthead artwork clear of the title on home and workspace pages. */
+@media(min-width:821px) {
+ .history-home .history-masthead__inner {max-width:none;margin-left:clamp(180px,18vw,350px);margin-right:clamp(240px,30vw,580px);padding:48px 0 24px;}
+ .history-home .history-masthead__eyebrow {font-size:clamp(17px,1.45vw,25px);line-height:1.35;margin-bottom:12px;}
+ .history-home .history-masthead h1 {font-size:clamp(28px,2.6vw,42px);line-height:1.22;text-wrap:balance;}
+ .history-home .history-masthead__tagline {font-size:clamp(15px,1.3vw,20px);line-height:1.4;margin-top:12px;}
+ .history-home .history-masthead__drum {width:560px;height:560px;right:-130px;top:-146px;}
+}
+
+@media(max-width:820px) {
+ .history-home .history-masthead__statue {left:-40px;}
+}
