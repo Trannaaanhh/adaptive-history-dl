@@ -5,7 +5,7 @@
 
 :root {
   --font-sans: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: 'Plus Jakarta Sans', 'Roboto', system-ui, sans-serif;
+  --font-display: var(--font-family,Roboto,Arial,sans-serif);
 
   /* Historical Palette from Figma */
   --hist-red: #C3423F;
@@ -987,13 +987,15 @@ textarea {
 }
 
 .hist-modal__close {
-  width: 40px;
+  width: auto;
+  min-width: 64px;
+  padding: 6px 12px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: 20px;
   border: 2px solid var(--hist-border);
   background: #FFFFFF;
   color: var(--hist-ink);
-  font-size: 20px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;

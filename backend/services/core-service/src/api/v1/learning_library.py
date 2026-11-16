@@ -1,9 +1,10 @@
 from datetime import datetime, timezone, timedelta
 from uuid import UUID
 from typing import Literal
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, BackgroundTasks
 from pydantic import BaseModel, Field
 from sqlalchemy import select,func,text as sql_text
+from sqlalchemy.orm import defer
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.database import get_db
 from src.core.security import require_role
@@ -22,7 +23,7 @@ async def catalog(db:AsyncSession=Depends(get_db)):
     """Public metadata only; source text and private drafts remain authenticated."""
     periods=(await db.execute(select(HistoricalPeriod).order_by(HistoricalPeriod.order_index))).scalars().all()
     topics=(await db.execute(select(HistoricalTopic).order_by(HistoricalTopic.code))).scalars().all()
-    docs=(await db.execute(select(TeachingDocument).where(TeachingDocument.status=='PUBLISHED',
+    docs=(await db.execute(select(TeachingDocument).options(defer(TeachingDocument.file_bytes)).where(TeachingDocument.status=='PUBLISHED',
         TeachingDocument.source_url.is_not(None),TeachingDocument.usage_rights.is_not(None))
         .order_by(TeachingDocument.created_at.desc()))).scalars().all()
     count=await db.scalar(select(func.count()).select_from(Question).where(available_question()))
@@ -34,19 +35,93 @@ async def catalog(db:AsyncSession=Depends(get_db)):
 
 @router.get('/learning/library')
 async def library(grade:int=Query(ge=6,le=12),textbook:Book=Query(),topic_id:UUID|None=None,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
-    query=select(TeachingDocument).where(TeachingDocument.status=='PUBLISHED',TeachingDocument.source_url.is_not(None),TeachingDocument.usage_rights.is_not(None),TeachingDocument.grade==grade,TeachingDocument.textbook==textbook)
+    query=select(TeachingDocument).options(defer(TeachingDocument.file_bytes)).where(TeachingDocument.status=='PUBLISHED',TeachingDocument.source_url.is_not(None),TeachingDocument.usage_rights.is_not(None),TeachingDocument.grade==grade,TeachingDocument.textbook==textbook)
     if topic_id:query=query.where(TeachingDocument.topic_id==topic_id)
     docs=(await db.execute(query.order_by(TeachingDocument.title))).scalars().all()
     return [document_view(d) for d in docs]
 
-async def published(db,document_id):
-    doc=await db.get(TeachingDocument,document_id)
+async def published(db,document_id,summary=False,lock=False):
+    statement=select(TeachingDocument).where(TeachingDocument.id==document_id).options(defer(TeachingDocument.file_bytes))
+    if summary:statement=statement.options(defer(TeachingDocument.text),defer(TeachingDocument.chunks),defer(TeachingDocument.storage_metadata))
+    if lock:statement=statement.with_for_update(read=True)
+    doc=await db.scalar(statement)
     if not doc or doc.status!='PUBLISHED' or not doc.source_url or not doc.usage_rights:raise HTTPException(404,'Tài liệu chưa được duyệt nguồn và xuất bản')
     return doc
 
 @router.get('/learning/library/{document_id}')
 async def read(document_id:UUID,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
     return document_view(await published(db,document_id),True)
+
+async def source_preview(db,document_id,page,background_tasks=None):
+    import asyncio
+    from src.services.document_cover import cover,cached,store,document_lock
+    row=(await db.execute(select(TeachingDocument.sha256,TeachingDocument.filename,TeachingDocument.storage_metadata).where(
+        TeachingDocument.id==document_id,TeachingDocument.status=='PUBLISHED',
+        TeachingDocument.source_url.is_not(None),TeachingDocument.usage_rights.is_not(None)))).first()
+    if not row:raise HTTPException(404,'Tài liệu chưa được duyệt nguồn và xuất bản')
+    checksum,filename,storage=row
+    await db.close()  # Never retain a DB connection while waiting for another renderer.
+    if page and not filename.lower().endswith('.pdf'):raise HTTPException(422,'Tài liệu không phải PDF')
+    if page<0 or page>300:raise HTTPException(404,'Trang không tồn tại')
+    def queue_copy(image):
+        from src.services.cloudinary_storage import configured
+        if background_tasks is not None and configured() and str(page) not in (storage or {}).get('pages',{}):
+            import base64
+            background_tasks.add_task(enqueue_page_copy,str(document_id),checksum,page,base64.b64encode(image).decode('ascii'))
+        return image
+    part=f'page-{page}.jpg'
+    image=await asyncio.to_thread(cached,checksum,part)
+    if image is not None:return queue_copy(image)
+    async with document_lock(checksum):
+        image=await asyncio.to_thread(cached,checksum,part)
+        if image is not None:return queue_copy(image)
+        from src.services import cloudinary_storage
+        from src.services.document_storage import download as download_original
+        reference=(storage or {}).get('pages',{}).get(str(page))
+        if reference:
+            try:
+                image=await asyncio.to_thread(cloudinary_storage.download,reference)
+                await asyncio.to_thread(store,checksum,part,image)
+                return image
+            except cloudinary_storage.StorageError:
+                pass  # Rebuild from protected original if a derived asset is unavailable.
+        raw=await asyncio.to_thread(cached,checksum,'source')
+        if raw is None and (storage or {}).get('original'):
+            try:raw=await asyncio.to_thread(download_original,storage['original'],checksum)
+            except cloudinary_storage.StorageError:raise HTTPException(503,'Chưa tải được bản gốc từ Cloudinary. Hãy thử lại.') from None
+            await asyncio.to_thread(store,checksum,'source',raw)
+        if raw is None:
+            raw=await db.scalar(select(TeachingDocument.file_bytes).where(
+                TeachingDocument.id==document_id,TeachingDocument.sha256==checksum,
+                TeachingDocument.status=='PUBLISHED',TeachingDocument.source_url.is_not(None),
+                TeachingDocument.usage_rights.is_not(None)))
+            await db.close()
+            if raw is None:raise HTTPException(404,'Tài liệu đã thay đổi hoặc bị thu hồi')
+            raw=bytes(raw)
+            await asyncio.to_thread(store,checksum,'source',raw)
+        # CPU work and disk I/O run without a checked-out DB connection.
+        image=await asyncio.to_thread(cover,checksum,filename,raw,page)
+        if image is None:raise HTTPException(404,'Chưa có ảnh cho trang tài liệu này')
+        return queue_copy(image)
+
+
+
+async def enqueue_page_copy(document_id,checksum,page,encoded):
+    import asyncio
+    from src.workers.celery_app import celery_app
+    try:await asyncio.to_thread(celery_app.send_task,'tasks.persist_document_page',args=[document_id,checksum,page,encoded],retry=False)
+    except Exception:pass  # Local cache still serves readers; next regeneration retries persistence.
+
+@router.get('/learning/library/{document_id}/pages/{page}/image')
+async def source_page_image(document_id:UUID,page:int,background_tasks:BackgroundTasks,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
+    if page<1:raise HTTPException(404,'Trang không tồn tại')
+    image=await source_preview(db,document_id,page,background_tasks)
+    return Response(image,media_type='image/jpeg',headers={'Cache-Control':'private, no-store'})
+
+@router.get('/learning/library/{document_id}/cover')
+async def original_cover(document_id:UUID,background_tasks:BackgroundTasks,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
+    image=await source_preview(db,document_id,0,background_tasks)
+    return Response(image,media_type='image/jpeg',headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'})
 
 @router.get('/learning/library/{document_id}/file')
 async def original_file(document_id:UUID,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
@@ -56,7 +131,10 @@ async def original_file(document_id:UUID,user:User=Depends(student),db:AsyncSess
     filename=Path(doc.filename.replace('\\','/')).name
     extension=Path(filename).suffix.lower()
     media={'.pdf':'application/pdf','.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','.txt':'text/plain; charset=utf-8'}.get(extension,'application/octet-stream')
-    return Response(bytes(doc.file_bytes),media_type=media,headers={'Content-Disposition':"inline; filename*=UTF-8''"+quote(filename,safe=''),'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'})
+    from src.services.document_storage import source_bytes
+    raw=await source_bytes(db,doc)
+    await db.close()
+    return Response(bytes(raw),media_type=media,headers={'Content-Disposition':"inline; filename*=UTF-8''"+quote(filename,safe=''),'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'})
 
 class HighlightInput(BaseModel):
     document_id:UUID

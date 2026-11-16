@@ -10,3 +10,14 @@
 .workflow .knowledge-map-canvas .react-flow__controls-button{display:grid;place-items:center;width:32px;height:32px;padding:0;margin:0;border-radius:4px;color:#302b24;background:#fffdf8;fill:currentColor}
 .workflow .knowledge-map-canvas .react-flow__controls-button:hover{background:#f4e4c9}
 .workflow .knowledge-map-canvas .react-flow__controls-button svg{display:block;width:14px;height:14px;max-width:14px;max-height:14px}
+
+.student-results {max-width:1200px;}
+.student-results .workflow-scroll {margin:16px 0;}
+.workflow-content .student-results tbody th {background:transparent;color:#302b24;}
+.student-results td {vertical-align:top;}
+.student-results td button {margin:0;}
+.student-results>details {margin:20px 0;padding:16px;border:1px solid #d5c8b2;border-radius:8px;}
+.student-results summary {cursor:pointer;font-weight:600;min-height:32px;}
+.student-results details p {margin-top:12px;}
+.student-results .results-topic {padding:16px 0;border-top:1px solid #d5c8b2;}
+@media(max-width:600px){.student-results .workflow-scroll table{min-width:580px;}.student-results>details{padding:12px;}}

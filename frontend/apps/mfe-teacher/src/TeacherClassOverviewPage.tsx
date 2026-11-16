@@ -166,7 +166,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                     style={{ marginLeft: 'auto', background: '#b84037', color: '#fff', fontWeight: 700 }}
                     onClick={() => onNavigate?.('dag')}
                   >
-                    Biên soạn cây sự kiện →
+                    Biên soạn cây sự kiện
                   </button>
                 </div>
 
@@ -414,7 +414,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                     onClick={() => showToast('Đang ở màn hình Tổng quan & báo cáo')}
                   >
                     <span>Tổng quan & báo cáo</span>
-                    <span>→</span>
+
                   </button>
                   <button
                     type="button"
@@ -422,7 +422,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                     onClick={() => onNavigate?.('dag')}
                   >
                     <span>Cây sự kiện</span>
-                    <span>→</span>
+
                   </button>
                   <button
                     type="button"
@@ -430,7 +430,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                     onClick={() => onNavigate?.('bank')}
                   >
                     <span>Ngân hàng câu hỏi</span>
-                    <span>→</span>
+
                   </button>
                   <button
                     type="button"
@@ -438,7 +438,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                     onClick={() => onNavigate?.('assistant')}
                   >
                     <span>Trợ lý sư phạm</span>
-                    <span>→</span>
+
                   </button>
                   <button
                     type="button"
@@ -446,7 +446,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                     onClick={() => onNavigate?.('assignments')}
                   >
                     <span>Lớp học & giao bài</span>
-                    <span>→</span>
+
                   </button>
                   <button
                     type="button"
@@ -454,7 +454,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                     onClick={() => onNavigate?.('library')}
                   >
                     <span>Thư viện tư liệu</span>
-                    <span>→</span>
+
                   </button>
                 </div>
               </div>

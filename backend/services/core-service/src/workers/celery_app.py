@@ -10,7 +10,7 @@ celery_app = Celery(
     "adaptive_history_tasks",
     broker=REDIS_BROKER,
     backend=REDIS_BACKEND,
-    include=['src.workers.interaction_tasks','src.workers.assistant_tasks','src.workers.notification_tasks'],
+    include=['src.workers.interaction_tasks','src.workers.assistant_tasks','src.workers.notification_tasks','src.workers.document_tasks'],
 )
 
 celery_app.conf.update(

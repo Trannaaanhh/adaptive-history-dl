@@ -132,7 +132,7 @@ export const CurriculumHierarchySection: React.FC<CurriculumHierarchySectionProp
             disabled={!isTeacher}
             onClick={onCreateTopicClick}
           >
-            + Chủ đề
+            Chủ đề
           </button>
 
           <button
@@ -141,7 +141,7 @@ export const CurriculumHierarchySection: React.FC<CurriculumHierarchySectionProp
             disabled={!isTeacher || !selectedTopicId}
             onClick={onCreateChapterClick}
           >
-            + Chương
+            Chương
           </button>
 
           <button
@@ -150,7 +150,7 @@ export const CurriculumHierarchySection: React.FC<CurriculumHierarchySectionProp
             disabled={!isTeacher || !selectedChapterId}
             onClick={onCreateLessonClick}
           >
-            + Bài học
+            Bài học
           </button>
 
           {selectedTopic && (

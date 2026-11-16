@@ -423,7 +423,7 @@ export default function QuestionBankPage({ onNavigate }: QuestionBankProps) {
                     className="bank-button bank-button--solid"
                     onClick={handleCreateNew}
                   >
-                    + Soạn câu hỏi
+                    Soạn câu hỏi
                   </button>
                   <button
                     className="bank-button bank-button--outline"
@@ -816,9 +816,7 @@ export default function QuestionBankPage({ onNavigate }: QuestionBankProps) {
                     onClick={() => go(tabKey)}
                   >
                     <span>{label}</span>
-                    <span className="bank-quick-arrow" aria-hidden="true">
-                      →
-                    </span>
+
                   </button>
                 ))}
               </div>

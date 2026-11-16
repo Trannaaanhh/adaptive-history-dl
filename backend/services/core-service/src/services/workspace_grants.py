@@ -15,7 +15,7 @@ CLASS_FEATURES = frozenset({'parent_link_review', 'homeroom', 'notices', 'report
                             'lesson_plans', 'slides', 'live_classes', 'timetable', 'assignments'})
 # Enable delegation only after the feature's object-level reads and writes are
 # integrated. Policy configuration remains available for every matrix cell.
-DELEGATED_FEATURES = frozenset({'parent_link_review', 'reports'})
+DELEGATED_FEATURES = frozenset({'parent_link_review', 'reports', 'notices'})
 
 
 def scope_types(feature):
@@ -154,3 +154,31 @@ async def delegated_review_recipients(db, classroom_id):
             continue
         recipients.setdefault(row['workspace'], set()).add(user.id)
     return recipients
+
+
+async def notice_classes(db, user, workspace):
+    """Notice-specific delegation; never changes shared role or class guards."""
+    from sqlalchemy import union
+    from src.models.user import Classroom
+    from src.services.workspaces import validate_workspace, scoped_classes
+    from src.services.feature_access import config, feature_enabled
+    await validate_workspace(db, user, workspace)
+    if not feature_enabled((await config(db))['rules'], workspace, 'notices'):
+        raise HTTPException(403, 'Workspace hiện tại chưa bật thông báo gia đình')
+    scopes = await delegated_scopes(db, user, workspace, 'notices')
+    if workspace != 'HOMEROOM_TEACHER' and not scopes:
+        raise HTTPException(403, 'Chưa được cấp phạm vi gửi thông báo gia đình trong workspace này')
+    native = scoped_classes(user.id, 'HOMEROOM_TEACHER') if workspace == 'HOMEROOM_TEACHER' else select(Classroom.id).where(False)
+    if any(scope['kind'] == 'SYSTEM' for scope in scopes):
+        return select(Classroom.id)
+    ids = [UUID(scope['classroom_id']) for scope in scopes if scope['kind'] == 'CLASS']
+    return union(native, select(Classroom.id).where(Classroom.id.in_(ids)))
+
+
+async def notice_room(db, user, workspace, classroom_id):
+    from src.models.user import Classroom
+    room = await db.scalar(select(Classroom).where(Classroom.id == classroom_id,
+        Classroom.id.in_(await notice_classes(db, user, workspace))))
+    if room is None:
+        raise HTTPException(404, 'Lớp không thuộc phạm vi thông báo gia đình được cấp')
+    return room

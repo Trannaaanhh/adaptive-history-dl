@@ -1,14 +1,14 @@
 import {useId,useRef,useState,type RefObject,type KeyboardEvent} from 'react';
-import {Check,ChevronDown} from 'lucide-react';
+import {Check} from 'lucide-react';
 import './CatalogCombobox.css';
 
 export type CatalogOption={value:string;label:string;description?:string};
 const normalize=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('vi').replace(/đ/g,'d').trim();
 
-export default function CatalogCombobox({label,value,selectedValue,options,onInput,onSelect,inputRef,required=false,maxLength=200,placeholder}: {
+export default function CatalogCombobox({label,value,selectedValue,options,onInput,onSelect,inputRef,required=false,maxLength=200,placeholder,toggleLabel="▾",emptyLabel="Không có mục phù hợp"}: {
   label:string;value:string;selectedValue?:string;options:CatalogOption[];
   onInput:(value:string)=>void;onSelect:(option:CatalogOption)=>void;
-  inputRef?:RefObject<HTMLInputElement>;required?:boolean;maxLength?:number;placeholder:string;
+  inputRef?:RefObject<HTMLInputElement>;required?:boolean;maxLength?:number;placeholder:string;toggleLabel?:string;emptyLabel?:string;
 }) {
   const id=useId(),localRef=useRef<HTMLInputElement>(null),control=inputRef??localRef;
   const[open,setOpen]=useState(false),[filtering,setFiltering]=useState(false),[active,setActive]=useState(-1);
@@ -33,7 +33,7 @@ export default function CatalogCombobox({label,value,selectedValue,options,onInp
         onKeyDown={keyDown}/>
       <button type="button" className="catalog-combobox__toggle" tabIndex={-1} aria-label={`Mở danh mục ${label.toLocaleLowerCase('vi')}`}
         onMouseDown={event=>event.preventDefault()} onClick={()=>{const next=!open;setOpen(next);setFiltering(false);setActive(-1);if(next)control.current?.focus();}}>
-        <ChevronDown size={18} aria-hidden="true"/>
+        {toggleLabel}
       </button>
     </div>
     {open&&<ul id={`${id}-options`} role="listbox" aria-label={`Danh mục ${label.toLocaleLowerCase('vi')}`} className="catalog-combobox__options">
@@ -43,7 +43,7 @@ export default function CatalogCombobox({label,value,selectedValue,options,onInp
         <span><span>{option.label}</span>{option.description&&<small>{option.description}</small>}</span>
         {option.value===selectedValue&&<Check size={16} aria-hidden="true"/>}
       </li>)}
-      {!matches.length&&<li role="option" aria-disabled="true" className="catalog-combobox__empty">Không có mục phù hợp</li>}
+      {!matches.length&&<li role="option" aria-disabled="true" className="catalog-combobox__empty">{emptyLabel}</li>}
     </ul>}
   </div>;
 }

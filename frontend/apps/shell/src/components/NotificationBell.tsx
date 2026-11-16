@@ -1,6 +1,7 @@
 import {useEffect, useId, useRef, useState, useSyncExternalStore} from 'react';
-import type {KeyboardEvent} from 'react';
+import type {KeyboardEvent,CSSProperties} from 'react';
 import {Bell} from 'lucide-react';
+
 import {tokenStorage,notificationKindLabels,notificationTaskPresentation} from '@adaptive-history/shared-types';
 import type {AuthUser, NotificationItem, NotificationPage} from '@adaptive-history/shared-types';
 import {notificationsApi, navigateNotification,notificationCountStore,activeNotificationWorkspace} from '@adaptive-history/shared-api';
@@ -9,6 +10,7 @@ import NotificationStatus from './NotificationStatus';
 
 interface DropdownProps {
   id: string;
+  panelStyle?: CSSProperties;
   data: NotificationPage | null;
   loading: boolean;
   busy: boolean;
@@ -24,27 +26,28 @@ interface DropdownProps {
 
 export function NotificationDropdown(props: DropdownProps) {
   const {id, data, loading, busy, error} = props;
-  return <section id={id} className="notification-dropdown" role="dialog" aria-label="Thông báo" aria-busy={loading || busy}>
-    <div className="notification-dropdown__heading"><h2>Thông báo</h2><button type="button" onClick={props.onClose} aria-label="Đóng thông báo">×</button></div>
-    <button type="button" disabled={busy || !(data?.unseen_count??data?.unread_count)} onClick={props.onReadAll}>Đánh dấu tất cả đã đọc</button>
-    <p className="notification-reading-help">Đã đọc không có nghĩa là đã hoàn thành nhiệm vụ.</p>
+  return <section id={id} className="notification-dropdown" style={props.panelStyle} role="dialog" aria-label="Thông báo" aria-busy={loading || busy}>
+    <div className="notification-dropdown__heading"><h2>Thông báo</h2><button type="button" onClick={props.onClose} aria-label="Đóng thông báo">Đóng</button></div>
+    {!!(data?.unseen_count??data?.unread_count)&&<button className="notification-read-all" type="button" disabled={busy} onClick={props.onReadAll}>Đánh dấu tất cả đã đọc</button>}
+
     {loading && <p role="status">{data ? 'Đang cập nhật…' : 'Đang tải thông báo…'}</p>}
     {error && <p role="alert">{error} <button type="button" disabled={busy} onClick={props.onRetry}>Thử lại</button></p>}
-    {!loading && !error && data?.items.length === 0 && <p>Không còn thông báo hoặc nhiệm vụ cần xử lý.</p>}
-    <button type="button" onClick={props.onViewAll}>Xem toàn bộ thông báo</button>
+    {!loading && !error && data?.items.length === 0 && <div className="notification-empty"><strong>Bạn đã xem hết việc mới</strong><p>Thông báo mới của vai trò này sẽ xuất hiện ở đây.</p></div>}
+
     <ul>{data?.items.map(item => <li key={item.id} data-notification-id={item.id} className={`${item.read_at?'is-read':'is-unread'}${item.task_pending?' has-pending-task':''}`}>
-      <button type="button" className="notification-item__open" disabled={busy || loading} onClick={() => props.onOpen(item)}>
+      <button type="button" className="notification-item__open" disabled={busy} onClick={() => props.onOpen(item)}>
         <strong>{!item.read_at && <span className="notification-dot" aria-label="Chưa đọc"/>}{item.title}</strong>
         <small>{notificationKindLabels[item.kind]||item.kind}</small><NotificationStatus item={item}/><span>{item.body}</span><time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString('vi-VN')}</time>
-        {item.is_task&&<span className="notification-task-action">{notificationTaskPresentation(item).action} →</span>}
+        {item.is_task&&<span className="notification-task-action">{notificationTaskPresentation(item).action} </span>}
       </button>
-      {!item.read_at && <button type="button" className="notification-item__read" disabled={busy || loading} onClick={() => props.onRead(item)}>Đánh dấu đã đọc</button>}
+      {!item.read_at && <button type="button" className="notification-item__read" disabled={busy} onClick={() => props.onRead(item)}>Đánh dấu đã đọc</button>}
     </li>)}</ul>
     {data && data.total > data.page_size && <div className="notification-pagination" aria-label="Phân trang thông báo">
       <button type="button" disabled={busy || loading || data.page === 1} onClick={() => props.onPage(data.page - 1)}>Trước</button>
       <span>Trang {data.page}/{Math.ceil(data.total / data.page_size)}</span>
       <button type="button" disabled={busy || loading || data.page * data.page_size >= data.total} onClick={() => props.onPage(data.page + 1)}>Sau</button>
     </div>}
+    <footer className="notification-dropdown__footer"><p>Đã đọc không đồng nghĩa hoàn thành nhiệm vụ.</p><button type="button" onClick={props.onViewAll}>Xem tất cả thông báo</button></footer>
   </section>;
 }
 
@@ -53,6 +56,13 @@ export default function NotificationBell({onNavigate}: {onNavigate?: (tab: strin
   const userId = user?.id;
   const id = useId(), root = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  const [panelStyle,setPanelStyle]=useState<CSSProperties>({});
+  useEffect(()=>{
+    if(!open)return;
+    const position=()=>{const rect=trigger.current?.getBoundingClientRect();if(!rect)return;const height=window.innerHeight,width=window.innerWidth;const top=width<=480?12:Math.max(12,Math.min(rect.bottom+10,height-260));setPanelStyle({top,right:Math.max(12,width-rect.right),maxHeight:Math.min(600,height-top-12),...(width<=480?{right:12,left:12,width:'auto'}:{})});};
+    position();window.addEventListener('resize',position);window.addEventListener('scroll',position,true);
+    return()=>{window.removeEventListener('resize',position);window.removeEventListener('scroll',position,true);};
+  },[open]);
   const workspace=activeNotificationWorkspace(userId);
   const identity=userId+':'+workspace, dataIdentity=useRef(identity);
   const counter=notificationCountStore(userId);
@@ -73,7 +83,7 @@ export default function NotificationBell({onNavigate}: {onNavigate?: (tab: strin
   useEffect(() => {
     if (!open || !userId) return;
     const controller = new AbortController(); const cacheKey=userId+':'+workspace+':'+page; setData(cachedPages.current.get(cacheKey)||null); setLoading(true); setError('');
-    notificationsApi.list(page, controller.signal,'all',true).then(result => {if (!controller.signal.aborted) {dataIdentity.current=identity;cachedPages.current.set(cacheKey,result); setData(result); counter.setCount(result.unread_count);}})
+    notificationsApi.list(page, controller.signal,'all',true).then(result => {if (!controller.signal.aborted) {dataIdentity.current=identity;cachedPages.current.set(cacheKey,result); setData(result); if(page>Math.max(1,Math.ceil(result.total/result.page_size)))setPage(Math.max(1,Math.ceil(result.total/result.page_size))); counter.setCount(result.unread_count);}})
       .catch(e => {if (!controller.signal.aborted) setError('Chưa cập nhật được thông báo. ' + (e instanceof Error ? e.message : 'Hãy thử lại.'));})
       .finally(() => {if (!controller.signal.aborted) setLoading(false);});
     return () => controller.abort();
@@ -116,8 +126,8 @@ export default function NotificationBell({onNavigate}: {onNavigate?: (tab: strin
   if (!userId) return null;
   return <div className="notification-bell" ref={root} onKeyDown={keyboard}>
     <button ref={trigger} type="button" className="notification-bell__trigger" aria-label={`Thông báo${countError ? ', chưa cập nhật được' : `, ${unseen} chưa đọc, ${pendingTasks} nhiệm vụ chưa hoàn thành`}`} aria-expanded={open} aria-controls={id} aria-haspopup="dialog" onClick={() => {setPage(1); setOpen(value => !value);}}>
-      <Bell size={22} aria-hidden="true"/>{count > 0 && <span className={`notification-badge${!unseen&&pendingTasks?' is-pending-only':''}`} aria-hidden="true">{count > 99 ? '99+' : count}</span>}
+      <Bell size={22} aria-hidden="true"/>{countError&&<span className="notification-sync-error" aria-hidden="true">!</span>}{count > 0 && <span className={`notification-badge${!unseen&&pendingTasks?' is-pending-only':''}`} aria-hidden="true">{count > 99 ? '99+' : count}</span>}
     </button>
-    {open && <NotificationDropdown id={id} data={dataIdentity.current===identity?data:null} loading={loading} busy={busy} error={error} onRetry={refresh} onPage={setPage} onRead={item => void act('read', item)} onOpen={item => void act('open', item)} onReadAll={() => void act('all')} onClose={close} onViewAll={()=>{close();if(onNavigate)onNavigate('notifications');else{const url=new URL(location.href);url.searchParams.set('view','workspace');url.searchParams.set('tab','notifications');location.assign(url.toString());}}}/>}
+    {open && <NotificationDropdown id={id} panelStyle={panelStyle} data={dataIdentity.current===identity?data:null} loading={loading} busy={busy} error={error} onRetry={refresh} onPage={setPage} onRead={item => void act('read', item)} onOpen={item => void act('open', item)} onReadAll={() => void act('all')} onClose={close} onViewAll={()=>{close();if(onNavigate)onNavigate('notifications');else{const url=new URL(location.href);url.searchParams.set('view','workspace');url.searchParams.set('tab','notifications');location.assign(url.toString());}}}/>}
   </div>;
 }

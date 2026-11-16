@@ -48,7 +48,7 @@
   padding: 12px 20px;
   background: transparent;
   color: #17130f;
-  font-family: 'Plus Jakarta Sans', Roboto, sans-serif;
+  font-family: var(--font-family,Roboto,Arial,sans-serif);
   font-size: 22px;
   font-weight: 600;
   white-space: nowrap;

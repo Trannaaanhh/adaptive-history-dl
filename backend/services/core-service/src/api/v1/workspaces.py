@@ -328,8 +328,10 @@ class NoticeInput(NoticeSelection):
     email_requested:bool=False
     request_id:UUID|None=None
 
-async def selected_notice_students(db,user,payload):
-    await scoped_room(db,user,'HOMEROOM_TEACHER',payload.classroom_id)
+async def selected_notice_students(db,user,payload,active=None):
+    from src.services.workspace_grants import notice_room
+    scope=active or ('SUBJECT_TEACHER' if user.role=='TEACHER' else user.role)
+    await notice_room(db,user,scope,payload.classroom_id)
     if payload.student_ids is not None and payload.student_id is not None:
         raise HTTPException(422,'Chỉ dùng một cách chọn người nhận')
     students=(await db.scalars(select(ClassroomStudent.student_id).where(
@@ -340,8 +342,10 @@ async def selected_notice_students(db,user,payload):
     return sorted(selected,key=str)
 
 @router.get('/homeroom/notices/recipients')
-async def notice_recipients(user=Depends(homeroom),db=Depends(get_db)):
-    rooms=(await db.scalars(select(Classroom).where(Classroom.id.in_(scoped_classes(user.id,'HOMEROOM_TEACHER'))).order_by(Classroom.code))).all()
+async def notice_recipients(user=Depends(get_current_user),db=Depends(get_db),active:str|None=Header(None,alias='X-Active-Role')):
+    from src.services.workspace_grants import notice_classes
+    scope=active or ('SUBJECT_TEACHER' if user.role=='TEACHER' else user.role)
+    rooms=(await db.scalars(select(Classroom).where(Classroom.id.in_(await notice_classes(db,user,scope))).order_by(Classroom.code))).all()
     members=(await db.execute(select(ClassroomStudent.classroom_id,User.id,User.full_name).join(User,User.id==ClassroomStudent.student_id)
         .where(ClassroomStudent.classroom_id.in_([room.id for room in rooms]),ClassroomStudent.is_active.is_(True))
         .order_by(User.full_name,User.id))).all()
@@ -357,8 +361,8 @@ async def notice_recipients(user=Depends(homeroom),db=Depends(get_db)):
         for classroom_id,id,name in members if classroom_id==room.id]} for room in rooms]
 
 @router.post('/homeroom/notices/preview')
-async def preview_notice(payload:NoticeSelection,user=Depends(homeroom),db=Depends(get_db)):
-    students=await selected_notice_students(db,user,payload)
+async def preview_notice(payload:NoticeSelection,user=Depends(get_current_user),db=Depends(get_db),active:str|None=Header(None,alias='X-Active-Role')):
+    students=await selected_notice_students(db,user,payload,active)
     from src.services.family_mail import recipient_links,distinct_emails,email_ready
     links=await recipient_links(db,payload.classroom_id,students)
     return {'students':len(students),'parents':len({link.parent_id for link,_ in links}),
@@ -366,8 +370,8 @@ async def preview_notice(payload:NoticeSelection,user=Depends(homeroom),db=Depen
         'without_email':len({u.id for _,u in links if not u.email})}
 
 @router.post('/homeroom/broadcast-notice')
-async def notice(payload:NoticeInput,user=Depends(homeroom),db=Depends(get_db)):
-    students=await selected_notice_students(db,user,payload)
+async def notice(payload:NoticeInput,user=Depends(get_current_user),db=Depends(get_db),active:str|None=Header(None,alias='X-Active-Role')):
+    students=await selected_notice_students(db,user,payload,active)
     if payload.request_id:
         # Serialize concurrent retry requests before creating inbox/email intents.
         await db.execute(text('SELECT pg_advisory_xact_lock(hashtextextended(:key,0))'),{'key':f'notice:{user.id}:{payload.request_id}'})
@@ -386,8 +390,10 @@ async def notice(payload:NoticeInput,user=Depends(homeroom),db=Depends(get_db)):
     return {'id':str(row.id),'status':'SAVED','channel':'IN_APP','email_requested':payload.email_requested,**recipients}
 
 @router.get('/homeroom/notices')
-async def hr_notices(classroom_id:UUID,user=Depends(homeroom),db=Depends(get_db)):
-    await scoped_room(db,user,'HOMEROOM_TEACHER',classroom_id)
+async def hr_notices(classroom_id:UUID,user=Depends(get_current_user),db=Depends(get_db),active:str|None=Header(None,alias='X-Active-Role')):
+    from src.services.workspace_grants import notice_room
+    scope=active or ('SUBJECT_TEACHER' if user.role=='TEACHER' else user.role)
+    await notice_room(db,user,scope,classroom_id)
     notices=(await db.scalars(select(SchoolNotice).where(SchoolNotice.classroom_id==classroom_id).order_by(SchoolNotice.created_at.desc()).limit(100))).all()
     from src.models.notification import FamilyEmailDelivery
     counts=(await db.execute(select(FamilyEmailDelivery.entity_id,FamilyEmailDelivery.status,func.count())

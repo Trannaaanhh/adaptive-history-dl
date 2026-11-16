@@ -118,11 +118,11 @@ export default function LiveCampaignPage({onNavigate}:Pick<RemoteAppProps,'onNav
 
  return <WorkflowFrame role="STUDENT" title="Timeline lịch sử" onNavigate={onNavigate}>
   <p>Rê chuột lên chấm để xem ảnh đại diện; bấm ảnh để đọc tư liệu. Kéo hoặc vuốt trục thời gian, hoặc dùng nút Trước/Tiếp để chuyển mốc.</p>
-  <Load {...options}/><div className="workflow-row" aria-label="Chọn phạm vi timeline">
+  <Load {...options}/>{emptyCurriculum&&<p id="timeline-empty-curriculum" role="status">Chưa có timeline để xem. Các bài học sẽ xuất hiện ở đây sau khi giáo viên biên soạn và được duyệt. Em có thể quay lại Tự học để chọn tài liệu khác.</p>}<div className="workflow-row" aria-label="Chọn phạm vi timeline">
    {([['grade','Khối lớp'],['textbook','Bộ sách'],['chapter','Chương'],['lesson','Bài học']] as const).map(([field,label],i)=><label key={field}>{label}<select aria-label={label} value={selection[field]} disabled={options.loading||Boolean(options.error)||!hasCurriculum||(i>0&&!selection[(['grade','textbook','chapter'] as const)[i-1]])} aria-describedby={emptyCurriculum?'timeline-empty-curriculum':undefined} onChange={e=>choose(field,e.target.value)}><option value="">{i===0&&emptyCurriculum?'Chưa có timeline để chọn':'Chọn '+label.toLocaleLowerCase('vi')}</option>{choices(field).map(value=><option key={value} value={value}>{field==='textbook'?bookLabel(value):value}</option>)}</select></label>)}
   </div>
   {hasCurriculum&&!ready&&<p>Chọn khối, bộ sách, chương và bài học để xem timeline tương ứng. Danh sách chỉ gồm bài đã có mốc sự kiện được xuất bản.</p>}
-  {emptyCurriculum&&<p id="timeline-empty-curriculum" role="status">Chưa có timeline đã xuất bản và được phân loại. Giáo viên cần vào Chuẩn bị bài → Timeline lịch sử, biên soạn mốc và chọn khối, bộ sách, chương, bài học; sau đó gửi quản trị viên duyệt. Khi được xuất bản, các lựa chọn sẽ xuất hiện tại đây.</p>}
+
   <Load {...events}/>
   {ready&&!events.loading&&!events.error&&milestones.length===0&&<p>Bài đang chọn chưa có mốc lịch sử được xuất bản.</p>}
   {milestones.length>0&&<div className="student-era-timeline">
@@ -149,28 +149,28 @@ export default function LiveCampaignPage({onNavigate}:Pick<RemoteAppProps,'onNav
        {hoverId===event.id&&<button type="button" className="student-era-timeline__photo" aria-label={`Xem tư liệu về ${event.title}`}
         onPointerEnter={cancelHoverClose} onPointerLeave={hideHoverSoon}
         onClick={pointer=>{const bounds=pointer.currentTarget.getBoundingClientRect();open(event.id,pointer.clientX||bounds.right,pointer.clientY||bounds.top,true);}}>
-        <EventImage event={event}/><span className="student-era-timeline__photo-caption"><strong>{event.title}</strong><small>Ảnh: {event.preview_image?.credit||'Nguồn tư liệu'} · Xem tư liệu ↗</small></span>
+        <EventImage event={event}/><span className="student-era-timeline__photo-caption"><strong>{event.title}</strong><small>Ảnh: {event.preview_image?.credit||'Nguồn tư liệu'} · Xem tư liệu </small></span>
        </button>}
       </div>)}
      </div>
     </div>
     <div className="student-era-timeline__controls">
-     <button type="button" onClick={()=>go(index-1)} disabled={index===0} aria-label="Mốc trước">← Trước</button>
+     <button type="button" onClick={()=>go(index-1)} disabled={index===0} aria-label="Mốc trước"> Trước</button>
      <span>{milestones[index]?.date}</span>
-     <button type="button" onClick={()=>go(index+1)} disabled={index===milestones.length-1} aria-label="Mốc tiếp theo">Tiếp →</button>
+     <button type="button" onClick={()=>go(index+1)} disabled={index===milestones.length-1} aria-label="Mốc tiếp theo">Tiếp </button>
     </div>
    </section>
   </div>}
   {detail&&<section key={detail.id} className="student-era-timeline__detail" aria-live="polite">
-   <div className="student-era-timeline__detail-copy"><span className="student-era-timeline__detail-kicker">MỐC ĐANG XEM</span><time>{detail.date}</time><h2>{detail.title}</h2><p>{detail.description}</p><div className="student-era-timeline__detail-links">{detail.source_url&&<a href={detail.source_url} target="_blank" rel="noreferrer">Đọc tư liệu gốc ↗</a>}{detail.preview_image?.source_url&&<a href={detail.preview_image.source_url} target="_blank" rel="noreferrer">Nguồn hình ảnh ↗</a>}</div></div>
+   <div className="student-era-timeline__detail-copy"><span className="student-era-timeline__detail-kicker">MỐC ĐANG XEM</span><time>{detail.date}</time><h2>{detail.title}</h2><p>{detail.description}</p><div className="student-era-timeline__detail-links">{detail.source_url&&<a href={detail.source_url} target="_blank" rel="noreferrer">Đọc tư liệu gốc </a>}{detail.preview_image?.source_url&&<a href={detail.preview_image.source_url} target="_blank" rel="noreferrer">Nguồn hình ảnh </a>}</div></div>
    <div className="student-era-timeline__detail-media"><EventImage event={detail}/><small>{detail.preview_image?.credit||'Tư liệu lịch sử đã được duyệt'}</small></div>
   </section>}
   {detail&&popup&&createPortal(<div key={detail.id} ref={popupRef} className="student-timeline__popup" role="dialog" aria-label={`Tư liệu về ${detail.title}`} tabIndex={-1}
    style={{left:popup.x,top:popup.y}} onPointerEnter={cancelClose} onPointerLeave={()=>{if(!popup.pinned)closeSoon();}}>
-   <button className="student-timeline__popup-close" type="button" aria-label="Đóng thông tin chi tiết" onClick={()=>setPopup(null)}>×</button>
+   <button className="student-timeline__popup-close" type="button" aria-label="Đóng thông tin chi tiết" onClick={()=>setPopup(null)}>Đóng</button>
    <time>{detail.date}</time><h3>{detail.title}</h3><p>{detail.description}</p>
-   {detail.preview_image?.source_url&&<a href={detail.preview_image.source_url} target="_blank" rel="noreferrer">Nguồn ảnh ↗</a>}
-   {detail.source_url&&<a href={detail.source_url} target="_blank" rel="noreferrer">Mở tài liệu nguồn ↗</a>}
+   {detail.preview_image?.source_url&&<a href={detail.preview_image.source_url} target="_blank" rel="noreferrer">Nguồn ảnh </a>}
+   {detail.source_url&&<a href={detail.source_url} target="_blank" rel="noreferrer">Mở tài liệu nguồn </a>}
   </div>,document.body)}
  </WorkflowFrame>;
 }

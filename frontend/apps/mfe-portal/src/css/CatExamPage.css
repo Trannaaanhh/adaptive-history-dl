@@ -59,3 +59,19 @@ body:has(.cat-page) .page-body { padding:0; }
 .cat-confirm-overlay { position: fixed; inset: 0; z-index: 1000; background: #0009; display: grid; place-items: center; padding: 16px; }
 .cat-confirm-dialog { width: min(100%, 500px); box-sizing: border-box; padding: 24px; border-radius: 12px; background: #fffaf1; color: #36281f; box-shadow: 0 12px 48px #0005; }
 .cat-confirm-dialog .cat-actions { flex-wrap: wrap; }
+
+/* Scope controls use the shared accessible form styles within the CAT layout. */
+.cat-page .cat-scope {margin:20px 0 24px;padding:20px;border:1px solid #cbbca3;border-radius:10px;}
+.cat-page .cat-scope h3 {margin:0 0 12px;font-size:18px;color:#a83230;}
+.cat-page .cat-scope .workflow-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
+.cat-page .cat-scope .workflow-row>* {min-width:0;}
+.cat-page .cat-scope label {margin:0 0 12px;}
+.cat-page .cat-scope .catalog-combobox__control input {height:44px;}
+.cat-page .cat-scope .catalog-combobox__toggle {width:38px;min-width:38px;min-height:0;margin:0;padding:0;border:0;border-radius:0 5px 5px 0;box-shadow:none;}
+.cat-page .cat-scope>button {margin-top:8px;}
+.cat-page .cat-scope>p {margin-top:12px;}
+.cat-how-it-works {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-left:24px;margin:20px 0;}
+.cat-how-it-works li {padding:0 8px;line-height:1.5;}
+.cat-how-it-works strong,.cat-how-it-works span {display:block;}
+.cat-how-it-works span {font-size:14px;color:#514738;margin-top:4px;}
+@media(max-width:650px){.cat-page .cat-scope .workflow-row,.cat-how-it-works{grid-template-columns:1fr;}.cat-page .cat-scope{padding:16px;}.cat-how-it-works{gap:12px;}}

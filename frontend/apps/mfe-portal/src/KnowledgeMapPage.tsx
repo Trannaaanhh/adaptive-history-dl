@@ -249,7 +249,7 @@ export default function KnowledgeMapPage({ onNavigate }: MapProps) {
                     disabled={!selected.id || loading}
                     onClick={() => handleOpenLesson(selected.id)}
                   >
-                    📖 Đọc bài học chi tiết
+                     Đọc bài học chi tiết
                   </button>
                   <button
                     className="history-button history-button--outline"
@@ -257,7 +257,7 @@ export default function KnowledgeMapPage({ onNavigate }: MapProps) {
                     disabled={!selected.id || loading}
                     onClick={() => handleOpenCat(selected.id)}
                   >
-                    🎯 Kiểm tra CAT
+                     Kiểm tra CAT
                   </button>
                 </div>
               </div>

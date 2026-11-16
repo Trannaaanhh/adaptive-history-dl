@@ -275,7 +275,7 @@ export default function HistoryChatPage({ onNavigate }: ChatProps) {
                     className="chat-button chat-button--outline"
                     onClick={() => setSavedToNotebook(true)}
                   >
-                    {savedToNotebook ? '✓ Đã lưu sổ tay' : 'Lưu vào sổ tay'}
+                    {savedToNotebook ? " Đã lưu sổ tay" : 'Lưu vào sổ tay'}
                   </button>
                   <button
                     className="chat-button chat-button--outline"
@@ -299,7 +299,7 @@ export default function HistoryChatPage({ onNavigate }: ChatProps) {
                     className="chat-audio-btn"
                     onClick={() => setIsPlayingAudio((v) => !v)}
                   >
-                    <span aria-hidden="true">{isPlayingAudio ? '⏸' : '▶'}</span>
+
                     <span>Nghe câu trả lời • 00:24 / 01:12</span>
                   </button>
                   <span className="chat-audio-speed">Tốc độ 1x • Âm lượng</span>
@@ -330,7 +330,7 @@ export default function HistoryChatPage({ onNavigate }: ChatProps) {
                       className="chat-button chat-button--outline"
                       onClick={() => setIsRecording((v) => !v)}
                     >
-                      <span>🎙️</span> {isRecording ? 'Đang nghe...' : 'Nói với gia sư'}
+                       {isRecording ? 'Đang nghe...' : 'Nói với gia sư'}
                     </button>
                     <button
                       className="chat-button chat-button--outline"
@@ -446,9 +446,7 @@ export default function HistoryChatPage({ onNavigate }: ChatProps) {
                 {quickLinks.map(([label, tabKey]) => (
                   <button key={label} className="chat-quick-btn" onClick={() => go(tabKey)}>
                     <span>{label}</span>
-                    <span className="chat-quick-arrow" aria-hidden="true">
-                      →
-                    </span>
+
                   </button>
                 ))}
               </div>

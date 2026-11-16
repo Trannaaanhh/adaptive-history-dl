@@ -1,20 +1,21 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { RemoteAppProps } from '@adaptive-history/shared-types';
-import { WorkflowFrame, useData, Load } from '../../shell/src/components/WorkflowUI';
+import { WorkflowFrame, useData } from '../../shell/src/components/WorkflowUI';
 import { useSchoolClasses } from '../../shell/src/components/SchoolContext';
 import {
   lessonPlansApi,
   type LessonPlanActivity,
   type LessonPlanContent,
-  type LessonPlanResponse,
   type LessonPlanSummary,
   type LessonPlanVersionSummary,
 } from './api/lessonPlansApi';
 import './css/TeacherLessonPlans.css';
+import {useDocumentPage,DocumentPageControls} from './DocumentPageControls';
 import {requestNavigation} from '../../shell/src/navigationGuard';
 import useUnsavedLessonPlan from './useUnsavedLessonPlan';
 import LessonPlanAiPanel from './components/LessonPlanAiPanel';
 import SlideStudioPage from './SlideStudioPage';
+import NavigationDropdown from '../../shell/src/components/NavigationDropdown';
 
 interface LessonItem {
   id: string;
@@ -23,20 +24,12 @@ interface LessonItem {
   order_index?: number;
 }
 
-interface DocItem {
-  id: string;
-  title: string;
-  grade: number;
-  textbook: string;
-  status: string;
-}
 
 type MainViewTab = 'list' | 'editor' | 'slides' | 'presentation';
 
 export default function TeacherLessonPlansPage({ onNavigate }: Pick<RemoteAppProps, 'onNavigate'>) {
   const school = useSchoolClasses();
   const lessonsData = useData<LessonItem[]>('/api/v1/lessons');
-  const docsData = useData<DocItem[]>('/api/v1/teacher/documents');
 
   // Điều hướng nội bộ
   const [activeTab, setActiveTab] = useState<MainViewTab>('list');
@@ -73,6 +66,7 @@ export default function TeacherLessonPlansPage({ onNavigate }: Pick<RemoteAppPro
   const [planLessonId, setPlanLessonId] = useState('');
   const [planDuration, setPlanDuration] = useState<number>(45);
   const [selectedDocIds, setSelectedDocIds] = useState<string[]>([]);
+  const docsData=useDocumentPage(activeTab==='editor'&&wizardStep===1,selectedDocIds);
   const [objectives, setObjectives] = useState<string[]>(['']);
   const [preparation, setPreparation] = useState('');
   const [conclusion, setConclusion] = useState('');
@@ -403,43 +397,18 @@ export default function TeacherLessonPlansPage({ onNavigate }: Pick<RemoteAppPro
   return (
     <WorkflowFrame role="TEACHER" title="Bài giảng & Kế hoạch dạy học" onNavigate={onNavigate}>
       <div className="lesson-plans-container">
-        {/* Thanh chuyển tab phân hệ Bài giảng */}
-        <nav className="plans-nav-tabs" aria-label="Phân hệ bài giảng">
-          <button
-            type="button"
-            className={`plans-nav-tab ${activeTab === 'list' ? 'is-active' : ''}`}
-            onClick={() => switchTab('list')}
-          >
-            📋 Danh sách giáo án
-          </button>
-          <button
-            type="button"
-            className={`plans-nav-tab ${activeTab === 'editor' ? 'is-active' : ''}`}
-            onClick={() => {
-              if (!editingPlanId && activeTab !== 'editor') {
-                initNewPlan();
-              } else {
-                switchTab('editor');
-              }
-            }}
-          >
-            ✏️ {editingPlanId ? 'Chỉnh sửa giáo án' : 'Soạn giáo án mới'}
-          </button>
-          <button
-            type="button"
-            className={`plans-nav-tab ${activeTab === 'slides' ? 'is-active' : ''}`}
-            onClick={() => switchTab('slides')}
-          >
-            📽️ Soạn slide
-          </button>
-          <button
-            type="button"
-            className={`plans-nav-tab ${activeTab === 'presentation' ? 'is-active' : ''}`}
-            onClick={() => switchTab('presentation')}
-          >
-            📊 Trình chiếu & Xuất PowerPoint
-          </button>
-        </nav>
+        <NavigationDropdown label="Giáo án và trình chiếu" activeKey={activeTab} items={[
+          {key:'list',label:'Danh sách giáo án'},
+          {key:'editor',label:editingPlanId?'Chỉnh sửa giáo án':'Soạn giáo án mới'},
+          {key:'slides',label:'Soạn slide'},
+          {key:'presentation',label:'Trình chiếu & Xuất PowerPoint'},
+        ]} onSelect={key=>{
+          if(key==='editor'&&!editingPlanId&&activeTab!=='editor'){
+            if(activeTab!=='list'&&!requestNavigation())return;
+            initNewPlan();
+          }else switchTab(key as MainViewTab);
+        }}/>
+
 
         {(activeTab==='slides'||activeTab==='presentation')&&<SlideStudioPage
           embedded mode={activeTab==='presentation'?'present':'edit'} lessonPlanId={studioPlanId}
@@ -480,7 +449,7 @@ export default function TeacherLessonPlansPage({ onNavigate }: Pick<RemoteAppPro
                 className="today-btn-primary"
                 onClick={initNewPlan}
               >
-                + Soạn giáo án mới
+                Soạn giáo án mới
               </button>
             </div>
 
@@ -595,7 +564,7 @@ export default function TeacherLessonPlansPage({ onNavigate }: Pick<RemoteAppPro
                   disabled={saveStatus === 'saving'}
                   onClick={handleSaveDraft}
                 >
-                  💾 Lưu bản nháp
+                   Lưu bản nháp
                 </button>
               </div>
             </div>
@@ -712,7 +681,7 @@ export default function TeacherLessonPlansPage({ onNavigate }: Pick<RemoteAppPro
                     className="today-btn-primary"
                     onClick={() => setWizardStep(1)}
                   >
-                    Tiếp tục: Chọn nguồn tham khảo →
+                    Tiếp tục: Chọn nguồn tham khảo
                   </button>
                 </div>
               </div>
@@ -726,7 +695,7 @@ export default function TeacherLessonPlansPage({ onNavigate }: Pick<RemoteAppPro
                   Chọn tài liệu để tham khảo khi soạn.
                 </p>
 
-                <Load {...docsData} />
+                <DocumentPageControls source={docsData}/><p>Đã chọn {selectedDocIds.length} tài liệu. {docsData.selected.map(d=>d.title).join(", ")}</p>
 
                 {docsData.data && docsData.data.length > 0 ? (
                   <div className="plans-table-wrap">
@@ -772,7 +741,7 @@ export default function TeacherLessonPlansPage({ onNavigate }: Pick<RemoteAppPro
                     </table>
                   </div>
                 ) : (
-                  <p>Chưa có tài liệu. Bạn vẫn có thể soạn giáo án.</p>
+                  <p>{docsData.loading?'Đang tải tài liệu…':docsData.error?'Chưa cập nhật được danh sách tài liệu.':'Không có tài liệu phù hợp. Bạn vẫn có thể soạn giáo án.'}</p>
                 )}
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '10px' }}>
@@ -781,14 +750,14 @@ export default function TeacherLessonPlansPage({ onNavigate }: Pick<RemoteAppPro
                     className="today-btn-secondary"
                     onClick={() => setWizardStep(0)}
                   >
-                    ← Quay lại bước 1
+                     Quay lại bước 1
                   </button>
                   <button
                     type="button"
                     className="today-btn-primary"
                     onClick={() => setWizardStep(2)}
                   >
-                    Tiếp tục: Kế hoạch & Mục tiêu →
+                    Tiếp tục: Kế hoạch & Mục tiêu
                   </button>
                 </div>
               </div>
@@ -845,7 +814,7 @@ export default function TeacherLessonPlansPage({ onNavigate }: Pick<RemoteAppPro
                           markDirty();
                         }}
                       >
-                        + Thêm mục tiêu
+                        Thêm mục tiêu
                       </button>
                     )}
                   </div>
@@ -887,14 +856,14 @@ export default function TeacherLessonPlansPage({ onNavigate }: Pick<RemoteAppPro
                     className="today-btn-secondary"
                     onClick={() => setWizardStep(1)}
                   >
-                    ← Quay lại bước 2
+                     Quay lại bước 2
                   </button>
                   <button
                     type="button"
                     className="today-btn-primary"
                     onClick={() => setWizardStep(3)}
                   >
-                    Tiếp tục: Hoạt động dạy học →
+                    Tiếp tục: Hoạt động dạy học
                   </button>
                 </div>
               </div>
@@ -1038,7 +1007,7 @@ export default function TeacherLessonPlansPage({ onNavigate }: Pick<RemoteAppPro
                       markDirty();
                     }}
                   >
-                    + Thêm hoạt động học tập mới
+                    Thêm hoạt động học tập mới
                   </button>
                 </div>
 
@@ -1048,7 +1017,7 @@ export default function TeacherLessonPlansPage({ onNavigate }: Pick<RemoteAppPro
                     className="today-btn-secondary"
                     onClick={() => setWizardStep(2)}
                   >
-                    ← Quay lại bước 3
+                     Quay lại bước 3
                   </button>
                   <button
                     type="button"
@@ -1056,7 +1025,7 @@ export default function TeacherLessonPlansPage({ onNavigate }: Pick<RemoteAppPro
                     onClick={() => setWizardStep(4)}
                     disabled={isDurationOver}
                   >
-                    Tiếp tục: Xem trước & Lưu →
+                    Tiếp tục: Xem trước & Lưu
                   </button>
                 </div>
               </div>
@@ -1136,7 +1105,7 @@ export default function TeacherLessonPlansPage({ onNavigate }: Pick<RemoteAppPro
                     className="today-btn-secondary"
                     onClick={() => setWizardStep(3)}
                   >
-                    ← Quay lại bước 4
+                     Quay lại bước 4
                   </button>
                   <button
                     type="button"
@@ -1144,7 +1113,7 @@ export default function TeacherLessonPlansPage({ onNavigate }: Pick<RemoteAppPro
                     disabled={saveStatus === 'saving' || isDurationOver}
                     onClick={handleSaveDraft}
                   >
-                    💾 Lưu bản nháp vào hệ thống
+                     Lưu bản nháp vào hệ thống
                   </button>
                 </div>
               </div>

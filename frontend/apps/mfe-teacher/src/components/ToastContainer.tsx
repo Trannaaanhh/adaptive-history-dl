@@ -32,7 +32,7 @@ export const ToastContainer: React.FC<ToastContainerProps> = ({
             onClick={() => onDismiss(t.id)}
             aria-label="Đóng thông báo"
           >
-            ×
+            Đóng
           </button>
         </div>
       ))}

@@ -215,7 +215,7 @@ export const TeacherSidebar: React.FC<TeacherSidebarProps> = ({
                 onClick={() => setIsAuthModalOpen(false)}
                 aria-label="Đóng hộp thoại"
               >
-                ×
+                Đóng
               </button>
             </div>
 

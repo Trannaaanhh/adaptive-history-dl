@@ -108,7 +108,7 @@ export const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
             disabled={isDeleting}
             aria-label="Đóng hộp thoại"
           >
-            ×
+            Đóng
           </button>
         </div>
 

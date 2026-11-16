@@ -11,3 +11,24 @@
 .document-studio .visual-pagination {display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:14px;}
 .document-studio .studio-tools>details:focus-within {border-color:#b79351;}
 @media(max-width:700px){.document-studio .studio-toolbar{justify-content:flex-start;margin:4px 0 14px;}.document-studio>.school-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}.document-studio>.school-steps button{font-size:12px;padding:9px 6px;}.document-studio .studio-tools>details{padding-inline:12px;}}
+
+/* Keep source details secondary to question composition. */
+.document-studio .studio-selected {margin:12px 0;font-size:14px;}
+.document-studio :is(.studio-selected,.studio-preview,.studio-source-edit,.studio-matrix-help)>summary {cursor:pointer;overflow-wrap:anywhere;}
+.document-studio .studio-preview {margin:16px 0;padding:16px;border:1px solid #d5c8b2;border-radius:8px;}
+.document-studio .studio-preview>summary {font-weight:600;}
+.document-studio .studio-source-edit {border-top:1px solid #d5c8b2;padding-top:12px;margin-top:12px;}
+.document-studio .studio-source-edit>summary {color:#91312d;}
+.document-studio .studio-matrix {margin:24px 0;padding-top:20px;border-top:1px solid #d5c8b2;}
+.document-studio .studio-matrix-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.document-studio .studio-matrix-heading>span {font-weight:700;color:#91312d;}
+.document-studio .studio-matrix-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;}
+.document-studio .studio-matrix-grid>label {display:grid;grid-template-rows:1fr auto auto;gap:10px;margin:8px 0;padding:14px;border:1px solid #d5c8b2;border-radius:8px;}
+.document-studio .studio-matrix-grid input {font-size:20px;font-weight:700;text-align:center;}
+.document-studio .studio-matrix-grid small {color:#514738;font-weight:400;text-align:center;}
+.document-studio .studio-matrix-help {margin-top:10px;font-size:14px;}
+.document-studio .studio-matrix-help dl>div {margin:10px 0;}
+.document-studio .studio-matrix-help dt {font-weight:600;}
+.document-studio .studio-matrix-help dd {margin:4px 0;}
+@media(max-width:900px){.document-studio .studio-matrix-grid {grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:420px){.document-studio .studio-matrix-grid {grid-template-columns:1fr;}}

@@ -58,7 +58,7 @@ export const LessonDetailModal: React.FC<LessonDetailModalProps> = ({
             onClick={onClose}
             aria-label="Đóng chi tiết bài học"
           >
-            ×
+            Đóng
           </button>
         </div>
 

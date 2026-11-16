@@ -1,7 +1,7 @@
 import {PasswordRecovery} from './PasswordRecovery';
 import {HistoryMasthead} from '../components/HistoryChrome';
 import { useState, type CSSProperties, type FormEvent } from 'react';
-import { ArrowRight, ShieldAlert, CheckCircle } from 'lucide-react';
+import {ShieldAlert,CheckCircle} from 'lucide-react';
 import type { UserRole } from '@adaptive-history/shared-types';
 import { SectionPanel } from '../components/SectionPanel';
 import { authApi, tokenStorage } from '../services/apiClient';
@@ -127,7 +127,7 @@ export default function LoginPage({ onHome, onRegister, onOpenPortal, initialNot
                   <p className="login-form__signup">
                     Chưa có tài khoản?{' '}
                     <button type="button" onClick={onRegister}>
-                      Đăng ký <ArrowRight size={13} />
+                      Đăng ký
                     </button>
                   </p>
 

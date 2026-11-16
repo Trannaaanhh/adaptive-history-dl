@@ -426,3 +426,9 @@ backend/scripts/tests/*
 
 # Local tunnel executable; never a deployment source file.
 /cloudflared.exe
+
+# Release regression tests for durable OCR and protected document delivery.
+!backend/tests/test_document_delivery.py
+!backend/scripts/tests/test_document_ocr.py
+!scripts/document-reader.test.mjs
+!backend/tests/test_document_storage.py

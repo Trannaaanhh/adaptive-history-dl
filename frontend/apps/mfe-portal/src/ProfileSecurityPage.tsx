@@ -84,7 +84,7 @@ export default function ProfileSecurityPage({ onNavigate }: ProfileSecurityProps
                 <div className="session-table-wrap"><table className="session-table"><thead><tr><th>Thiết bị</th><th>Lần hoạt động</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
                   <tr><td><strong>Chrome • Windows</strong><small>Hà Nội, Việt Nam</small></td><td>Phiên hiện tại</td><td><span className="session-current">Đang hoạt động</span></td><td>Đang sử dụng</td></tr>
                 </tbody></table></div>
-                <div className="profile-session-actions"><button className="profile-button profile-button--outline" onClick={() => setSessionMessage('Các phiên khác sẽ được đăng xuất khi dịch vụ bảo mật được kết nối.')}><span aria-hidden="true">↗</span> Đăng xuất các phiên khác</button><button className="profile-button profile-button--outline" onClick={() => setSessionMessage('Đã yêu cầu đăng xuất toàn bộ phiên trên giao diện mẫu.')}><span aria-hidden="true">↗</span> Đăng xuất tất cả</button></div>
+                <div className="profile-session-actions"><button className="profile-button profile-button--outline" onClick={() => setSessionMessage('Các phiên khác sẽ được đăng xuất khi dịch vụ bảo mật được kết nối.')}> Đăng xuất các phiên khác</button><button className="profile-button profile-button--outline" onClick={() => setSessionMessage('Đã yêu cầu đăng xuất toàn bộ phiên trên giao diện mẫu.')}> Đăng xuất tất cả</button></div>
                 {sessionMessage && <p className="profile-status" role="status">{sessionMessage}</p>}
                 <p className="profile-security-note">Không nhận ra một thiết bị? Hãy đăng xuất phiên đó và đổi mật khẩu ngay.</p>
               </div>

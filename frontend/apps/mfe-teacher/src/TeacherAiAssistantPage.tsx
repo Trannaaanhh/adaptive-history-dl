@@ -255,7 +255,7 @@ export default function TeacherAiAssistantPage({ onNavigate }: AssistantProps) {
                       showToast(isListeningVoice ? 'Đã dừng thu âm.' : 'Đang lắng nghe yêu cầu bằng giọng nói...');
                     }}
                   >
-                    <span>🎙️</span> {isListeningVoice ? 'Đang nghe...' : 'Nhập bằng giọng nói'}
+                     {isListeningVoice ? 'Đang nghe...' : 'Nhập bằng giọng nói'}
                   </button>
                   <button
                     className="tutor-assist-btn tutor-assist-btn--outline"
@@ -264,7 +264,7 @@ export default function TeacherAiAssistantPage({ onNavigate }: AssistantProps) {
                       showToast(isPlayingAudio ? 'Đã dừng đọc.' : 'Đang phát âm thanh yêu cầu...');
                     }}
                   >
-                    <span>{isPlayingAudio ? '⏸' : '▶'}</span> Nghe yêu cầu
+                     Nghe yêu cầu
                   </button>
                 </div>
 
@@ -444,9 +444,7 @@ export default function TeacherAiAssistantPage({ onNavigate }: AssistantProps) {
                     onClick={() => go(tabKey)}
                   >
                     <span>{label}</span>
-                    <span className="tutor-assist-quick-arrow" aria-hidden="true">
-                      →
-                    </span>
+
                   </button>
                 ))}
               </div>

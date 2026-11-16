@@ -161,3 +161,26 @@ body:has(.teacher-workspace) { margin: 0; }
   .event-panel > h3 { margin-left: 12px; left: auto; }.event-canvas-guide { max-width: calc(100% - 30px); font-size: 11px; }
   .event-table { min-width: 540px; }.event-button { padding: 9px 13px; }
 }
+
+/* Task-oriented topic editor; no changes to the shared paper background. */
+.event-studio [hidden]{display:none!important}
+.event-studio .teacher-sheet{padding-top:24px}
+.event-studio .event-columns{grid-template-columns:minmax(0,1fr) 250px;margin-top:24px}
+.event-studio .event-main,.event-studio .event-sidebar{gap:24px}
+.event-studio .event-panel{border-radius:10px;margin-top:0;border:1px solid var(--studio-border)}
+.event-studio .event-panel>h3{display:block;margin:0;padding:16px 20px;background:transparent;color:var(--studio-red);font-size:18px;border-radius:0;border-bottom:1px solid #ddcfb8}
+.event-studio .event-panel-body{padding:18px 20px;gap:16px}
+.event-view-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.event-studio .event-view-tabs button[aria-pressed=true],.event-studio .event-view-tabs button[aria-pressed=true]:hover:not(:disabled){background:#c3423f;color:#fff}
+.event-count{display:inline-grid;place-items:center;min-width:24px;min-height:24px;padding:0 6px;background:#f2dfbd;color:#7c362c;border-radius:6px;font-size:12px;font-variant-numeric:tabular-nums;line-height:1}
+.event-view-tabs button,.event-studio .event-chip{gap:9px;align-items:center;display:inline-flex}
+.event-studio .event-chip{padding:8px 12px;border:1px solid #d6c5ab;border-radius:8px}
+.event-studio .event-chip.is-selected{border-color:#b53b33;color:#8b302b}
+.event-studio .event-button--solid{color:#fff}
+.event-studio .event-topic-table{max-height:440px}
+.event-studio .event-table td>button{min-height:40px;margin:2px 6px 2px 0;white-space:normal}
+.event-studio .event-table td:first-child>button{text-align:left}
+.event-studio .event-sidebar details>summary{cursor:pointer;padding:12px 0;font-weight:600;color:#82392f}
+.event-studio .event-note{font-size:13px}
+@media(max-width:1000px){.event-studio .event-columns{grid-template-columns:1fr}.event-studio .event-sidebar{margin-top:0}.event-studio .event-table{min-width:540px}}
+@media(max-width:600px){.event-studio .event-panel-body{padding:14px}.event-studio .event-panel>h3{padding:14px;font-size:17px}.event-studio .event-actions{gap:6px}.event-studio .event-actions button{padding:9px 12px}}

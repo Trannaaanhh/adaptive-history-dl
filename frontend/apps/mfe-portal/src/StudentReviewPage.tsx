@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import NavigationDropdown from '../../shell/src/components/NavigationDropdown';
 import type {RemoteAppProps} from '@adaptive-history/shared-types';
 import {WorkflowFrame,Load,useData} from '../../shell/src/components/WorkflowUI';
 import NotebookWorkspace from './NotebookWorkspace';
@@ -9,12 +10,7 @@ type View='cards'|'questions'|'mistakes'|'progress';
 export default function StudentReviewPage({onNavigate}:Pick<RemoteAppProps,'onNavigate'>){
  const [view,setView]=useState<View>('cards');
  return <WorkflowFrame role="STUDENT" title="Ôn tập" onNavigate={onNavigate}>
-  <div className="student-review-nav" role="tablist" aria-label="Cách ôn tập">
-   <button role="tab" aria-selected={view==='cards'} onClick={()=>setView('cards')}>Thẻ nhớ</button>
-   <button role="tab" aria-selected={view==='questions'} onClick={()=>setView('questions')}>Kiểm tra kiến thức</button>
-   <button role="tab" aria-selected={view==='mistakes'} onClick={()=>setView('mistakes')}>Câu cần ôn lại</button>
-   <button role="tab" aria-selected={view==='progress'} onClick={()=>setView('progress')}>Tiến độ và gợi ý</button>
-  </div>
+  <NavigationDropdown label="Cách ôn tập" activeKey={view} items={[{key:'cards',label:'Thẻ nhớ'},{key:'questions',label:'Kiểm tra kiến thức'},{key:'mistakes',label:'Câu cần ôn lại'},{key:'progress',label:'Tiến độ và gợi ý'}]} onSelect={key=>setView(key as View)}/>
   {view==='cards'&&<NotebookWorkspace initialTab="cards" cardsOnly/>}
   {view==='questions'&&<><LiveReviewPage embedded onNavigate={onNavigate}/><button onClick={()=>onNavigate?.('cat')}>Kiểm tra để gợi ý ôn tập</button></>}
   {view==='mistakes'&&<Mistakes/>}

@@ -314,7 +314,7 @@ export default function ReviewThreeMinPage({ onNavigate }: ReviewProps) {
                   className="review-button review-button--audio"
                   onClick={() => setIsPlayingAudio((v) => !v)}
                 >
-                  <span aria-hidden="true">{isPlayingAudio ? '⏸' : '▶'}</span>
+
                   <span>{isPlayingAudio ? 'Đang phát...' : 'Nghe tóm tắt'}</span>
                 </button>
               </div>
@@ -327,9 +327,7 @@ export default function ReviewThreeMinPage({ onNavigate }: ReviewProps) {
                 {quickLinks.map(([label, tabKey]) => (
                   <button key={label} className="review-quick-btn" onClick={() => go(tabKey)}>
                     <span>{label}</span>
-                    <span className="review-quick-arrow" aria-hidden="true">
-                      →
-                    </span>
+
                   </button>
                 ))}
               </div>

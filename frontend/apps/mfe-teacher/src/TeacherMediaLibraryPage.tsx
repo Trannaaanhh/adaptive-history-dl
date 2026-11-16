@@ -385,7 +385,7 @@ export default function TeacherMediaLibraryPage({ onNavigate }: MediaLibraryProp
                       showToast(isPlayingAudio ? 'Đã tạm dừng âm thanh' : 'Đang phát âm thanh thuyết minh');
                     }}
                   >
-                    <span>{isPlayingAudio ? '⏸ Tạm dừng' : '▶ Phát audio'}</span>
+                    <span>{isPlayingAudio ? " Tạm dừng" : " Phát audio"}</span>
                   </button>
                   <span className="media-lib-audio-time">
                     • {isPlayingAudio ? '01:05 / 03:12' : selectedItem.audioDuration}
@@ -468,22 +468,22 @@ export default function TeacherMediaLibraryPage({ onNavigate }: MediaLibraryProp
               <div className="media-lib-panel__body">
                 <div className="media-lib-quicklinks">
                   <button className="media-lib-quick-btn" onClick={() => go('heatmap')}>
-                    <span>Tổng quan &amp; báo cáo</span> <span>→</span>
+                    <span>Tổng quan &amp; báo cáo</span>
                   </button>
                   <button className="media-lib-quick-btn" onClick={() => go('dag')}>
-                    <span>Cây sự kiện</span> <span>→</span>
+                    <span>Cây sự kiện</span>
                   </button>
                   <button className="media-lib-quick-btn" onClick={() => go('bank')}>
-                    <span>Ngân hàng câu hỏi</span> <span>→</span>
+                    <span>Ngân hàng câu hỏi</span>
                   </button>
                   <button className="media-lib-quick-btn" onClick={() => go('assistant')}>
-                    <span>Trợ lý sư phạm</span> <span>→</span>
+                    <span>Trợ lý sư phạm</span>
                   </button>
                   <button className="media-lib-quick-btn" onClick={() => go('classes')}>
-                    <span>Lớp học &amp; giao bài</span> <span>→</span>
+                    <span>Lớp học &amp; giao bài</span>
                   </button>
                   <button className="media-lib-quick-btn is-active" onClick={() => go('library')}>
-                    <span>Thư viện tư liệu</span> <span>→</span>
+                    <span>Thư viện tư liệu</span>
                   </button>
                 </div>
               </div>

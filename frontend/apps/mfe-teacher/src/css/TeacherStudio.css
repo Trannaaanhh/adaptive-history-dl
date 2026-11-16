@@ -29,3 +29,80 @@
 .studio-plan-picker .studio-table :is(th,td){overflow-wrap:normal}
 .studio-plan-picker .studio-table :is(th,td):not(:first-child){white-space:nowrap}
 .studio-plan-picker{padding:12px;border:1px solid #cbbfae;border-radius:10px;background:#fff9ed}.studio-plan-context,.studio-empty{padding:12px;background:#fff9ed;border:1px solid #d8cdbb;border-radius:8px}.lesson-plans-container>.teacher-studio{padding:0;max-width:100%;width:100%;box-sizing:border-box}.studio-table td{overflow-wrap:anywhere}.studio-table td .studio-actions{min-width:150px}
+/* Timetable uses the shared paper/red theme and retains document template fonts. */
+.timetable-page{padding:0;max-width:none;font-family:var(--font-family,Roboto,Arial,sans-serif)}
+.timetable-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:end}
+.timetable-toolbar .studio-actions{margin:0;align-items:end}
+.timetable-toolbar label{min-width:130px}
+.timetable-view{display:flex;gap:6px}
+.timetable-page .timetable-view button{background:#fff9ed;color:#514638;border:1px solid #c9bcaa}
+.timetable-page .timetable-view button[aria-pressed=true]{background:#c3423f;color:white}
+.timetable-week-heading{font-size:18px;margin:24px 0 12px}
+.timetable-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid #d8cdbb;border-radius:12px;overflow:hidden;background:#fffaf1}
+.timetable-week>section{min-height:200px;border-right:1px solid #d8cdbb;padding:8px;min-width:0}
+.timetable-week>section:last-child{border:0}
+.timetable-week h3{font-size:14px;margin:4px 0 14px;color:#514638}
+.timetable-week h3 small{display:block;font-size:12px;font-weight:400;margin-top:4px}
+.timetable-week .is-today{background:#fff0d8}
+.timetable-week .is-today h3{color:#a72e29}
+.timetable-page button.timetable-slot{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:12px 8px;margin-bottom:8px;border-radius:6px;border:1px solid #dbbfa0;border-left:3px solid #c3423f;background:#fff7e9;color:#302b24;line-height:1.45;font:inherit;font-size:13px;box-shadow:none}
+.timetable-page button.timetable-slot:hover{background:#ffe9ca}
+.timetable-page button.timetable-slot:focus-visible{outline:2px solid #9c302d;outline-offset:2px}
+.timetable-slot>span{font-size:12px}
+.timetable-empty{font-size:12px;color:#756756}
+.timetable-agenda{display:none}
+.timetable-agenda.is-selected{display:block}
+.timetable-week.is-hidden{display:none}
+.timetable-detail,.timetable-request{padding:16px;border:1px solid #d8cdbb;border-radius:10px;background:#fff9ed;margin-block:16px}
+.timetable-detail h3{flex:1;margin:0}
+.timetable-request>summary{cursor:pointer;font-weight:700;color:#a72e29}
+.timetable-count{display:inline-flex;justify-content:center;align-items:center;min-width:26px;min-height:26px;padding:2px 6px;margin-left:8px;background:#f3e4ca;color:#6a392d;border-radius:20px;font-size:14px;vertical-align:middle}
+@media(max-width:1000px){.timetable-toolbar{grid-template-columns:1fr}.timetable-week{grid-template-columns:repeat(7,minmax(95px,1fr));overflow:auto}.timetable-page{min-width:0}}
+@media(max-width:700px){.timetable-week,.timetable-week.is-hidden,.timetable-view{display:none}.timetable-agenda{display:block}.timetable-agenda h3{font-size:15px}.timetable-agenda .timetable-slot{padding:12px}.timetable-toolbar .studio-actions{gap:8px}.timetable-request{padding:12px}}
+/* The weekly cells are not the large fieldset panels used elsewhere in WorkflowUI. */
+.workflow-content .timetable-week>section{margin:0;padding:8px;border:0;border-right:1px solid #d8cdbb;border-radius:0;min-width:0}
+.workflow-content .timetable-week>section:last-child{border-right:0}
+.workflow-content .timetable-week>section>h3:first-child{display:block;margin:4px 0 14px;padding:0;background:none;color:#514638;border-radius:0;font-size:14px;font-weight:700;text-transform:none;letter-spacing:normal}
+.workflow-content .timetable-week>section.is-today>h3:first-child{color:#a72e29}
+.workflow-content .timetable-agenda>section{margin:12px 0;padding:0;border:0;border-radius:0}
+.workflow-content .timetable-agenda>section>h3:first-child{display:block;margin:12px 0;padding:0;background:none;color:#514638;font-size:16px;text-transform:none;letter-spacing:normal}
+.workflow-content .timetable-detail{padding:16px;margin:16px 0;border-radius:10px}
+.timetable-page .studio-actions>h2{font-size:20px}
+.learning-path-editor>fieldset{margin:18px 0;padding:18px;border-radius:8px;border:1px solid #d5c7b4}.learning-path-editor>fieldset>fieldset{margin:16px 0;padding:16px;background:#fff9ed;border:1px solid #d5c7b4;border-radius:6px}.learning-path-editor legend{font-weight:700;color:#a8342e}.learning-path-editor pre{padding:12px;background:#fffaf1;color:#302b24}
+/* Topic editor: navigation on the left, one editing task on the right. */
+.learning-path-editor{min-width:0!important;padding:20px!important;border-radius:12px!important}
+.learning-path-editor .path-intro{max-width:70ch;color:#655848}
+.learning-path-editor .path-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.workflow-content .learning-path-editor .path-tabs button{background:#fff9ed;color:#6c4337;border-color:#d7c4aa;margin:0}
+.workflow-content .learning-path-editor .path-tabs button[aria-pressed=true]{background:#bd4039;color:#fff;border-color:#bd4039}
+.path-workbench{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;margin:20px 0}
+.path-outline{border:1px solid #d9cbb6;border-radius:10px;padding:14px;background:#fff9ee;align-self:start;max-height:680px;overflow:auto;min-width:0}
+.path-outline h3{font-size:16px;margin:0 0 12px}
+.workflow-content .path-outline button{display:block;width:100%;margin:6px 0;text-align:left;background:#fff9ee;color:#4f3b30;border-color:transparent;white-space:normal}
+.workflow-content .path-outline button[aria-current=true]{border-color:#bd4039;background:#f9e9d5;color:#852f29}
+.path-outline button small{display:block;font-size:12px;font-weight:400;margin-top:4px;color:#766453}
+.workflow-content .path-outline button.path-lesson-link{padding-left:24px;font-weight:500}
+.workflow-content .path-outline>button:last-child{background:#bd4039;color:#fff;text-align:center;margin-top:16px}
+.path-detail{min-width:0}.path-detail>fieldset{margin:0!important;padding:18px!important;border:1px solid #d9cbb6!important;border-radius:10px!important}
+.path-detail fieldset>fieldset{margin:12px 0;padding:16px;border:0;border-top:1px solid #ddcfba;border-radius:0}
+.path-detail fieldset>div[hidden]{display:none!important}
+.path-detail details{margin:16px 0;padding:12px 0;border-block:1px solid #e4d7c4}
+.path-detail details summary,.path-settings summary,.library-extra>summary{font-weight:600;cursor:pointer;color:#794338}
+.path-settings{margin:12px 0}.path-missing{padding:12px;border-left:3px solid #b86b27;background:#fff2d8;margin:12px 0}.path-missing button{display:block}
+.path-empty{padding:28px;border:1px dashed #cdb99c;border-radius:10px;min-height:170px}.path-hint{padding:12px;background:#f6ead4}
+.library-extra{margin:16px 0;padding:12px 0;border-top:1px solid #dbcdb7}
+.library-save-bar{position:sticky;bottom:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:#fff8e9;border:1px solid #d7c4aa;border-radius:8px;margin-top:20px}
+.library-save-bar span{font-size:13px;color:#6d5947}.library-save-bar button{margin:0!important}
+.studio-design-entry{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px;border:1px solid #d5c4aa;border-radius:10px;background:#fff8e9;margin-bottom:20px}.studio-design-entry p{margin:6px 0 0;font-size:14px}
+@media(max-width:850px){.path-workbench{grid-template-columns:1fr}.path-outline{max-height:270px}.learning-path-editor{padding:12px!important}.path-tabs button{flex:1;padding:8px!important}.library-save-bar{flex-wrap:wrap}.library-save-bar button{flex:1}.studio-design-entry{align-items:stretch;flex-direction:column}.path-detail>fieldset{padding:12px!important}}
+.path-detail .path-lesson-fields{margin-top:12px;min-width:0}@media(max-width:850px){.path-outline{max-height:340px}}
+/* Override the shared teacher button treatment only inside this editor. */
+.teacher-ui .history-home .workflow-content .learning-path-editor .path-outline button{display:block;width:100%;justify-content:flex-start;text-align:left;white-space:normal;background:#fff9ee;color:#4f3b30;border:1px solid transparent;border-radius:8px;padding:10px 12px;margin:6px 0;box-shadow:none;transform:none}
+.teacher-ui .history-home .workflow-content .learning-path-editor .path-outline button[aria-current=true]{background:#f9e9d5;color:#852f29;border-color:#bd4039}
+.teacher-ui .history-home .workflow-content .learning-path-editor .path-outline button:hover:not(:disabled){background:#f3e4cd;color:#6c342b;transform:none}
+.teacher-ui .history-home .workflow-content .learning-path-editor .path-outline button strong,.teacher-ui .history-home .workflow-content .learning-path-editor .path-outline button small{display:block}
+.teacher-ui .history-home .workflow-content .learning-path-editor .path-outline>button:last-child{background:#bd4039;color:#fff;text-align:center;border-color:#bd4039}
+.teacher-ui .history-home .workflow-content .learning-path-editor .path-tabs button{display:inline-flex;margin:0;background:#fff9ed;color:#6c4337;border:1px solid #d7c4aa;box-shadow:none;transform:none}
+.teacher-ui .history-home .workflow-content .learning-path-editor .path-tabs button[aria-pressed=true]{background:#bd4039;color:#fff;border-color:#bd4039}
+.teacher-ui .history-home .workflow-content .learning-path-editor .path-tabs button:hover:not(:disabled){background:#f3e4cd;color:#6c342b;transform:none}
+.teacher-ui .history-home .workflow-content .learning-path-editor .path-tabs button[aria-pressed=true]:hover:not(:disabled){background:#a8342e;color:#fff}

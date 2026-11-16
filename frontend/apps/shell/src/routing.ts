@@ -16,10 +16,10 @@ const portals: Record<UserRole, { path: string; defaultTab: string; tabs: string
   },
   TEACHER: {
     path: 'teacher', defaultTab: 'today',
-    tabs: ['parent-link-reviews', 'today', 'lesson-plans', 'materials', 'bank', 'shared-drafts', 'dag', 'campaign-editor', 'advanced', 'classes', 'classrooms', 'assignments', 'results', 'profile', 'assistant-chat', 'voice-assistant', 'timetable', 'live-rooms', 'slide-studio'],
+    tabs: ['parent-link-reviews', 'homeroom-notices', 'today', 'materials', 'bank', 'shared-drafts', 'dag', 'campaign-editor', 'advanced', 'classes', 'classrooms', 'assignments', 'results', 'profile', 'assistant-chat', 'voice-assistant', 'live-rooms'],
     aliases: {
-      dashboard: 'today', home: 'today', 'hom-nay': 'today',
-      plans: 'lesson-plans', 'bai-giang': 'lesson-plans', 'giao-an': 'lesson-plans',
+      dashboard: 'today', home: 'today', 'hom-nay': 'today', timetable: 'today',
+      'lesson-plans': 'materials', 'slide-studio': 'materials', plans: 'materials', 'bai-giang': 'materials', 'giao-an': 'materials',
       'ai-assistant': 'materials', media: 'materials', library: 'materials', 'tu-lieu': 'materials', 'hoc-lieu': 'materials', questions: 'bank', 'question-bank': 'bank', 'cau-hoi': 'bank', editor: 'dag', curriculum: 'dag', 'knowledge-graph': 'dag', 'cay-su-kien': 'dag', drag: 'dag',
       assign: 'assignments', assignment: 'assignments', 'lop-hoc': 'classes',
       results: 'results', reports: 'results', report: 'results', overview: 'results', heatmap: 'results', 'bao-cao': 'results', 'tong-quan': 'results', 'ket-qua': 'results'

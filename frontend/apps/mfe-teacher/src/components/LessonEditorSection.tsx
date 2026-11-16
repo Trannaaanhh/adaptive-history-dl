@@ -228,7 +228,7 @@ export const LessonEditorSection: React.FC<LessonEditorSectionProps> = ({
               onClick={onResetToCreate}
               disabled={isSubmitting}
             >
-              + Chuyển sang tạo bài học mới
+              Chuyển sang tạo bài học mới
             </button>
           )}
         </div>

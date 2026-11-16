@@ -19,6 +19,7 @@ class TeachingDocument(Base):
     filename = Column(String(255), nullable=False)
     sha256 = Column(String(64), nullable=False)
     file_bytes = Column(LargeBinary, nullable=False)
+    storage_metadata = Column(JSONB, nullable=False, default=dict, server_default='{}')
     text = Column(Text, nullable=False)
     chunks = Column(JSONB, nullable=False)
     status = Column(String(20), nullable=False, default='PRIVATE')

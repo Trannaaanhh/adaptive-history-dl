@@ -380,7 +380,7 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
                     className="guardrails-audio-btn"
                     onClick={() => setIsPlayingAudio(!isPlayingAudio)}
                   >
-                    {isPlayingAudio ? '⏸ Đang phát' : '▷ Nghe phản hồi'} • 00:24 / 01:12
+                    {isPlayingAudio ? " Đang phát" : " Nghe phản hồi"} • 00:24 / 01:12
                   </button>
                   <span>Tốc độ 1x • Âm lượng</span>
                 </div>
@@ -550,7 +550,7 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
                     onClick={() => showToast('Đang cuộn tới Bộ lọc an toàn')}
                   >
                     <span>Bộ lọc an toàn</span>
-                    <span>→</span>
+
                   </button>
                   <button
                     type="button"
@@ -558,7 +558,7 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
                     onClick={() => showToast('Đang cuộn tới Quy tắc an toàn')}
                   >
                     <span>Quy tắc an toàn</span>
-                    <span>→</span>
+
                   </button>
                   <button
                     type="button"
@@ -566,7 +566,7 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
                     onClick={() => showToast('Đang cuộn tới Kiểm thử câu hỏi')}
                   >
                     <span>Kiểm thử câu hỏi</span>
-                    <span>→</span>
+
                   </button>
                   <button
                     type="button"
@@ -574,7 +574,7 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
                     onClick={() => showToast('Đang cuộn tới Nhật ký vi phạm')}
                   >
                     <span>Nhật ký vi phạm</span>
-                    <span>→</span>
+
                   </button>
                   <button
                     type="button"
@@ -582,7 +582,7 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
                     onClick={() => onNavigate?.('library')}
                   >
                     <span>Source library</span>
-                    <span>→</span>
+
                   </button>
                   <button
                     type="button"
@@ -590,7 +590,7 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
                     onClick={handleApprove}
                   >
                     <span>Xác nhận tác động</span>
-                    <span>→</span>
+
                   </button>
                 </div>
               </div>

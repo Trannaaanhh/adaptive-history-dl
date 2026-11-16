@@ -8,11 +8,12 @@ from src.core.security import require_role
 from src.models.workflows import TeachingDocument
 from src.models.entities import StudentNotebookNote,User,Classroom,ClassroomStudent
 from src.api.v1.learning_library import published
-from src.services.library_workspace import rows,configuration,manifest,progress,version,learner_activities
+from src.services.library_workspace import validate_classification,rows,configuration,manifest,progress,version,learner_activities
 from src.services.school import owned_class,teaching_class_ids
 from src.api.v1.document_studio import reserve_generation
 from src.core.config import settings
 import httpx
+from src.services.library_path import LearningPath,validate_path
 
 router=APIRouter(tags=['Learning workspace'])
 student=require_role('STUDENT');teacher=require_role(['TEACHER','ADMIN'])
@@ -24,6 +25,7 @@ class JourneySections(Input):
     outcome:str=Field(default='',max_length=4000)
     timeline_relevant:bool=True
 class Metadata(Input):
+    learning_path:LearningPath=Field(default_factory=LearningPath)
     stage:str=Field(default='',max_length=120)
     kind:str=Field(default='',max_length=60)
     levels:list[str]=Field(default_factory=list,max_length=4)
@@ -39,8 +41,12 @@ class RelatedSource(Input):
     relation:str=Field(min_length=1,max_length=1000,pattern=r'[\s\S]*\S[\s\S]*')
 class Activity(Input):
     id:str=Field(min_length=1,max_length=60,pattern=r'^[a-zA-Z0-9_-]+$')
-    kind:str=Field(pattern='^(essay|flashcard|timeline|cat)$')
+    kind:str=Field(pattern='^(essay|flashcard|timeline|cat|video|quiz)$')
     title:str=Field(min_length=1,max_length=200)
+    youtube_id:str=Field(default="",max_length=11)
+    channel:str=Field(default="",max_length=200)
+    duration_seconds:int=Field(default=0,ge=0,le=21600)
+    question_ids:list[str]=Field(default_factory=list,max_length=40)
     required:bool=False
     page:int=Field(ge=1)
     quote:str=Field(default='',max_length=5000)
@@ -64,21 +70,24 @@ async def owned_doc(db,user,document_id):
 @router.get('/teacher/library/{document_id}/design')
 async def design(document_id:uuid.UUID,user=Depends(teacher),db=Depends(get_db)):
     doc=await owned_doc(db,user,document_id);cfg=await configuration(db,doc)
-    return {**cfg,'pages':await manifest(db,doc),'status':doc.status}
+    return {**cfg,'pages':await manifest(db,doc),'status':doc.status,'page_kind':'SOURCE_PDF' if doc.filename.lower().endswith('.pdf') else 'READER'}
 
 @router.put('/teacher/library/{document_id}/design')
 async def save_design(document_id:uuid.UUID,payload:Edit,user=Depends(teacher),db=Depends(get_db)):
     doc=await db.scalar(select(TeachingDocument).where(TeachingDocument.id==document_id).with_for_update())
     if not doc or (user.role!='ADMIN' and doc.owner_id!=user.id):raise HTTPException(404,'Không tìm thấy tài liệu')
-    if doc.status not in ('PRIVATE','REJECTED'):raise HTTPException(409,'Nguồn đang duyệt hoặc đã xuất bản. Thu hồi nguồn trước khi sửa nội dung hoạt động.')
+    if doc.status not in ('PRIVATE','REJECTED','PUBLISHED'):raise HTTPException(409,'Tài liệu đang chờ duyệt hoặc xử lý; hãy chờ hoàn tất trước khi sửa thiết kế.')
     cfg=await configuration(db,doc)
+    classification=validate_classification(payload.metadata.stage,payload.metadata.kind,cfg['metadata'])
+    payload.metadata.stage=classification['stage'];payload.metadata.kind=classification['kind']
     if cfg['version']!=payload.revision:raise HTTPException(409,'Thiết kế đã thay đổi; tải lại trước khi lưu')
     if payload.metadata.featured!=cfg['metadata'].get('featured',False) and user.role!='ADMIN':raise HTTPException(403,'Chỉ quản trị viên chọn học liệu tiêu biểu')
     pages=await manifest(db,doc)
     # Manifest may commit its cache; reacquire the publication lock before writing.
     await db.refresh(doc,with_for_update=True)
+    if user.role!='ADMIN' and doc.owner_id!=user.id:raise HTTPException(404,'Không tìm thấy tài liệu')
     cfg=await configuration(db,doc)
-    if doc.status not in ('PRIVATE','REJECTED') or cfg['version']!=payload.revision:raise HTTPException(409,'Nguồn hoặc phiên bản đã thay đổi')
+    if doc.status not in ('PRIVATE','REJECTED','PUBLISHED') or cfg['version']!=payload.revision:raise HTTPException(409,'Nguồn hoặc phiên bản đã thay đổi')
     acts=[a.model_dump(mode='json') for a in payload.activities]
     if len({a['id'] for a in acts})!=len(acts):raise HTTPException(422,'ID hoạt động bị trùng')
     if sum(a['kind']=='cat' for a in acts)>1:raise HTTPException(422,'Mỗi tài liệu chỉ có một hoạt động CAT')
@@ -97,29 +106,16 @@ async def save_design(document_id:uuid.UUID,payload:Edit,user=Depends(teacher),d
             events=a['events']
             if len(events)<2 or any(not isinstance(e.get('id'),str) or not isinstance(e.get('label'),str) or not e['label'].strip() for e in events) or len({e['id'] for e in events})!=len(events):raise HTTPException(422,'Niên biểu cần các sự kiện có ID riêng và nội dung')
             a['correct_order']=[e['id'] for e in events]
+    await validate_path(db,doc,payload.metadata.model_dump(mode='json'),acts,page_count=len(pages))
     await db.execute(text('INSERT INTO library_metadata(document_id,version,metadata,activities) VALUES(:id,:v,CAST(:meta AS jsonb),CAST(:acts AS jsonb)) ON CONFLICT(document_id) DO UPDATE SET version=:v,metadata=EXCLUDED.metadata,activities=EXCLUDED.activities'),{'id':doc.id,'v':cfg['version']+1,'meta':json.dumps(payload.metadata.model_dump(mode='json')),'acts':json.dumps(acts)})
     await db.commit();return {'revision':cfg['version']+1}
 
 @router.get('/library/resources')
 async def resources(grade:int=12,textbook:str='',q:str='',stage:str='',kind:str='',level:str='',state:str='',sort:str='title',page:int=1,user=Depends(student),db=Depends(get_db)):
     if grade not in range(6,13) or page<1 or len(q)>200 or len(textbook)>120:raise HTTPException(422,'Bộ lọc không hợp lệ')
-    query=select(TeachingDocument).where(TeachingDocument.status=='PUBLISHED',TeachingDocument.source_url.is_not(None),TeachingDocument.usage_rights.is_not(None),TeachingDocument.grade==grade)
-    if textbook:query=query.where(TeachingDocument.textbook==textbook)
-    docs=(await db.execute(query.order_by(TeachingDocument.created_at.desc(),TeachingDocument.id))).scalars().all()
-    items=[];facets={'stages':set(),'kinds':set(),'levels':set()}
-    for doc in docs:
-        cfg=await configuration(db,doc);meta=cfg['metadata']
-        for key,field in [('stages','stage'),('kinds','kind')]:
-            if meta.get(field):facets[key].add(meta[field])
-        facets['levels'].update(meta.get('levels',[]))
-        if q.casefold() not in doc.title.casefold() or (stage and meta.get('stage')!=stage) or (kind and meta.get('kind')!=kind) or (level and level not in meta.get('levels',[])):continue
-        pages=await manifest(db,doc);p=await progress(db,user,doc,cfg,pages)
-        if state and p['state']!=state:continue
-        items.append({'id':str(doc.id),'title':doc.title,'filename':doc.filename,'grade':doc.grade,'textbook':doc.textbook,'metadata':meta,'progress':p,'created_at':doc.created_at})
-    if sort=='title':items.sort(key=lambda d:(d['title'].casefold(),d['id']))
-    elif sort=='continue':items.sort(key=lambda d:(d['progress']['state']!='IN_PROGRESS',d['title']))
-    elif sort!='newest':raise HTTPException(422,'Thứ tự sắp xếp không hợp lệ')
-    return {'items':items[(page-1)*12:page*12],'total':len(items),'page':page,'page_size':12,'facets':{k:sorted(v) for k,v in facets.items()},'featured':[i for i in items if i['metadata'].get('featured')][:4]}
+    if sort not in ('title','continue','newest'):raise HTTPException(422,'Thứ tự sắp xếp không hợp lệ')
+    from src.services.library_workspace import resource_page
+    return await resource_page(db,user,grade=grade,textbook=textbook,q=q,stage=stage,kind=kind,level=level,state=state,sort=sort,page=page)
 
 @router.get('/library/{document_id}/workspace')
 async def workspace(document_id:uuid.UUID,user=Depends(student),db=Depends(get_db)):

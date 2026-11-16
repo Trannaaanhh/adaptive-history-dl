@@ -26,9 +26,10 @@ def register_reads(prefix,dep):
         if end<start or (end-start).days>62:raise HTTPException(422,'Chọn tối đa 62 ngày')
         return await s.slots(start,end)
     @router.get(prefix+'/requests')
-    async def requests(limit:int=Query(20,ge=1,le=100),offset:int=Query(0,ge=0),s=Depends(dep)):
+    async def requests(limit:int=Query(20,ge=1,le=100),offset:int=Query(0,ge=0),status:str=Query('',pattern='^(PENDING|APPROVED|REJECTED|WITHDRAWN)?$'),s=Depends(dep)):
         cond=[ScheduleRequest.classroom_id.in_(s.class_scope())]
         if s.scope=='SUBJECT_TEACHER':cond.append(ScheduleRequest.requester_id==s.user.id)
+        if status:cond.append(ScheduleRequest.status==status)
         rows=(await s.db.scalars(select(ScheduleRequest).where(*cond).order_by(ScheduleRequest.created_at.desc()).limit(limit).offset(offset))).all()
         total=await s.db.scalar(select(func.count()).select_from(ScheduleRequest).where(*cond))
         return {'items':[await s.request_view(r) for r in rows],'total':total}

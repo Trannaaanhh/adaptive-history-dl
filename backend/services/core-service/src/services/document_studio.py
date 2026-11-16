@@ -16,32 +16,73 @@ Level = Literal['RECALL', 'UNDERSTAND', 'APPLY', 'ADVANCED']
 DIFFICULTY = {'RECALL':'EASY','UNDERSTAND':'MEDIUM','APPLY':'HARD','ADVANCED':'HARD'}
 LEVEL_LABELS={'RECALL':'Tái hiện sự kiện','UNDERSTAND':'Giải thích bối cảnh','APPLY':'Phân tích & So sánh','ADVANCED':'Rút ra bài học & Liên hệ'}
 
-def extract_document(filename, raw):
+def extract_document(filename, raw, *, ocr=False, progress=None, ocr_report=None):
     suffix = Path(filename).suffix.lower()
+    if suffix not in ('.txt', '.docx', '.pdf'):
+        raise HTTPException(422, 'Chỉ hỗ trợ PDF, Word (.docx) và TXT. Tệp .doc cần lưu lại thành .docx.')
+    if not raw:
+        raise HTTPException(422, 'Tệp đang trống. Hãy kiểm tra và chọn lại tệp.')
     try:
         if suffix == '.txt':
-            text = raw.decode('utf-8-sig')
+            text = raw.decode('utf-16' if raw.startswith((b'\xff\xfe', b'\xfe\xff')) else 'utf-8-sig')
         elif suffix == '.docx':
-            from docx import Document
+            from lxml import etree
             with zipfile.ZipFile(BytesIO(raw)) as archive:
                 if sum(i.file_size for i in archive.infolist()) > 40_000_000:
-                    raise ValueError('Tệp giải nén quá lớn')
-            doc = Document(BytesIO(raw))
-            text = '\n\n'.join([p.text for p in doc.paragraphs] +
-                              [' | '.join(c.text for c in row.cells) for table in doc.tables for row in table.rows])
-        elif suffix == '.pdf':
+                    raise HTTPException(413, 'Nội dung Word sau giải nén vượt 40 MB. Hãy chia nhỏ tài liệu.')
+                # Walk the document XML in reading order, including content
+                # controls, hyperlinks and text boxes missed by doc.paragraphs.
+                root = etree.fromstring(archive.read('word/document.xml'),
+                                        parser=etree.XMLParser(resolve_entities=False, no_network=True))
+                ns = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+                parts = []
+                def walk(node):
+                    if node.tag == ns + 'del':
+                        return
+                    if node.tag == ns + 't':
+                        parts.append(node.text or '')
+                    elif node.tag == ns + 'tab':
+                        parts.append('\t')
+                    elif node.tag in (ns + 'br', ns + 'cr'):
+                        parts.append('\n')
+                    for child in node:
+                        walk(child)
+                    if node.tag == ns + 'p':
+                        parts.append('\n')
+                walk(root)
+                text = ''.join(parts)
+                if not text.strip() and not any(node.tag in (ns + 'drawing', ns + 'pict', ns + 'object', ns + 'altChunk') for node in root.iter()):
+                    raise HTTPException(422, 'Tệp Word không có nội dung trong phần thân tài liệu. Hãy mở tệp để kiểm tra, lưu bản có nội dung rồi tải lại.')
+        else:
             from pypdf import PdfReader
             reader = PdfReader(BytesIO(raw))
-            if reader.is_encrypted or len(reader.pages) > 300:
-                raise ValueError('PDF mã hóa hoặc quá 300 trang')
-            text = '\n\n'.join(page.extract_text() or '' for page in reader.pages)
-        else:
-            raise ValueError('Chỉ hỗ trợ PDF, DOCX, TXT')
+            if reader.is_encrypted and not reader.decrypt(''):
+                raise HTTPException(422, 'PDF được khóa mật khẩu. Hãy tải bản PDF đã bỏ mật khẩu.')
+            if len(reader.pages) > 300:
+                raise HTTPException(413, 'PDF vượt 300 trang. Hãy chia tài liệu thành các phần nhỏ hơn.')
+            pages = [page.extract_text() or '' for page in reader.pages]
+            missing = [i for i, value in enumerate(pages) if len(value.strip()) < 30]
+            if missing and not ocr:
+                raise HTTPException(409, 'OCR_REQUIRED')
+            if missing:
+                from src.services.document_ocr import recognize_pdf
+                pages = recognize_pdf(raw, pages, missing, progress)
+            if ocr_report is not None:
+                ocr_report.update(pages=len(pages), empty_pages=[i+1 for i, value in enumerate(pages) if not value.strip()])
+            text = '\n\n'.join(pages)
+    except HTTPException:
+        raise
     except Exception as exc:
-        raise HTTPException(422, 'Không đọc được tài liệu. Dùng PDF có lớp văn bản, DOCX hoặc TXT UTF-8.') from exc
+        raise HTTPException(422, 'Không đọc được cấu trúc tệp. Hãy mở bằng Word hoặc trình đọc PDF, lưu một bản mới đúng định dạng rồi tải lại.') from exc
     text = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]', '', text).replace('\r\n', '\n').strip()
-    if len(text) < 30:
-        raise HTTPException(422, 'Tài liệu chưa có đủ văn bản; PDF ảnh cần OCR trước khi nạp.')
+    if not text:
+        if ocr:
+            raise HTTPException(422, 'Đã nhận dạng nhưng chưa tìm thấy chữ đọc được. Hãy kiểm tra độ rõ của ảnh hoặc thử bản scan khác.')
+        detail = ('PDF chưa trích xuất được chữ. Nếu các trang là ảnh scan, cần nhận dạng chữ (OCR) trước khi nhập.'
+                  if suffix == '.pdf' else
+                  'Word chưa có văn bản đọc được trong nội dung chính. Nếu chỉ chứa ảnh chụp, cần nhận dạng chữ (OCR) trước khi nhập.'
+                  if suffix == '.docx' else 'Tệp TXT không có nội dung văn bản.')
+        raise HTTPException(422, detail)
     if len(text) > 500_000:
         raise HTTPException(413, 'Văn bản vượt 500.000 ký tự; hãy chia tài liệu.')
     chunks=[]

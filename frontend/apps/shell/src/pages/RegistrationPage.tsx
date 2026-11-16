@@ -1,6 +1,6 @@
 import {HistoryMasthead} from '../components/HistoryChrome';
 import { useState, useRef, useEffect, type CSSProperties, type FormEvent } from 'react';
-import { ChevronRight, Mail, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
+import {Mail,AlertCircle} from 'lucide-react';
 import type { UserRole } from '@adaptive-history/shared-types';
 import { SectionPanel } from '../components/SectionPanel';
 import { authApi, tokenStorage } from '../services/apiClient';
@@ -257,11 +257,11 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
           <aside className="history-sidebar registration-page__sidebar">
             <SectionPanel title="Truy cập nhanh" className="quick-access">
               <div className="quick-access__links">
-                <button onClick={() => onNavigateHome('curriculum')}>Chương trình Lịch sử <ChevronRight size={15} /></button>
-                <button onClick={() => onOpenPortal('STUDENT')}>Cổng học sinh <ChevronRight size={15} /></button>
-                <button onClick={() => onOpenPortal('TEACHER')}>Cổng giáo viên <ChevronRight size={15} /></button>
-                <button onClick={() => onOpenPortal('ADMIN')}>Cổng quản trị <ChevronRight size={15} /></button>
-                <button onClick={() => onNavigateHome('guide')}>Hướng dẫn sử dụng <ChevronRight size={15} /></button>
+                <button onClick={() => onNavigateHome('curriculum')}>Chương trình Lịch sử </button>
+                <button onClick={() => onOpenPortal('STUDENT')}>Cổng học sinh </button>
+                <button onClick={() => onOpenPortal('TEACHER')}>Cổng giáo viên </button>
+                <button onClick={() => onOpenPortal('ADMIN')}>Cổng quản trị </button>
+                <button onClick={() => onNavigateHome('guide')}>Hướng dẫn sử dụng </button>
               </div>
             </SectionPanel>
           </aside>

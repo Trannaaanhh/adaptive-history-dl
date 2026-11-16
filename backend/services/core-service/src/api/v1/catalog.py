@@ -6,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from src.core.database import get_db
 from src.core.security import get_current_user,require_role
 from src.models.knowledge import HistoricalTopic,HistoricalPeriod
+from src.services.library_workspace import DOCUMENT_STAGES,DOCUMENT_KINDS
 from src.services.content_graph import get_graph_cache,invalidate_graph_cache
 router=APIRouter(prefix='/catalog',tags=['Curriculum catalog'])
 class NameInput(BaseModel):
@@ -18,7 +19,7 @@ async def catalog(user=Depends(get_current_user),db=Depends(get_db)):
  books=(await db.execute(text("SELECT value,label FROM textbook_catalog UNION SELECT textbook,textbook FROM teaching_documents WHERE textbook NOT IN (SELECT value FROM textbook_catalog) UNION SELECT textbook,textbook FROM classrooms WHERE textbook IS NOT NULL AND textbook NOT IN (SELECT value FROM textbook_catalog) ORDER BY label"))).mappings().all()
  topics=(await db.execute(select(HistoricalTopic).order_by(HistoricalTopic.title))).scalars().all()
  periods=(await db.execute(select(HistoricalPeriod).order_by(HistoricalPeriod.order_index))).scalars().all()
- return {'books':books,'topics':[{'id':str(t.id),'title':t.title,'period_id':str(t.period_id)} for t in topics],'periods':[{'id':str(p.id),'name':p.name} for p in periods]}
+ return {'document_classification':{'stages':DOCUMENT_STAGES,'kinds':DOCUMENT_KINDS},'books':books,'topics':[{'id':str(t.id),'title':t.title,'period_id':str(t.period_id)} for t in topics],'periods':[{'id':str(p.id),'name':p.name} for p in periods]}
 @router.post('/books')
 async def book(payload:NameInput,user=Depends(require_role(['TEACHER','ADMIN'])),db=Depends(get_db)):
  name=' '.join(payload.name.split())

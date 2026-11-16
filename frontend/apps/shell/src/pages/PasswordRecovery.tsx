@@ -1,6 +1,6 @@
 import {useState, type FormEvent} from 'react';
 import {createPortal} from 'react-dom';
-import {ArrowLeft, CheckCircle2, KeyRound, Mail, ShieldCheck, X} from 'lucide-react';
+import {CheckCircle2,KeyRound,Mail,ShieldCheck} from 'lucide-react';
 import {apiFetch} from '../services/apiClient';
 import useModalDialog from '../useModalDialog';
 import './PasswordRecovery.css';
@@ -58,7 +58,7 @@ export function PasswordRecovery({onClose}: {onClose: () => void}) {
       >
         <div className="password-recovery__topline" />
         <button className="password-recovery__close" type="button" onClick={onClose} disabled={busy} aria-label="Đóng hộp đặt lại mật khẩu">
-          <X size={20} aria-hidden="true" />
+          Đóng
         </button>
 
         <div className="password-recovery__icon" aria-hidden="true">
@@ -123,7 +123,7 @@ export function PasswordRecovery({onClose}: {onClose: () => void}) {
               {busy ? 'Đang xử lý…' : step === 'identify' ? 'Gửi mã xác thực' : 'Cập nhật mật khẩu'}
             </button>
             <button className="password-recovery__back" type="button" disabled={busy} onClick={step === 'identify' ? onClose : () => { setStep('identify'); setError(''); }}>
-              <ArrowLeft size={17} aria-hidden="true" /> {step === 'identify' ? 'Quay lại đăng nhập' : 'Đổi thông tin / gửi lại mã'}
+               {step === 'identify' ? 'Quay lại đăng nhập' : 'Đổi thông tin / gửi lại mã'}
             </button>
           </form>
         )}

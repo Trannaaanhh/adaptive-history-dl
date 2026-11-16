@@ -184,7 +184,7 @@ export const RelationManagementSection: React.FC<RelationManagementSectionProps>
               className="hist-btn hist-btn--primary"
               disabled={!canSubmit}
             >
-              {isSubmitting ? 'Đang kiểm tra DAG & tạo...' : '+ Thiết lập quan hệ'}
+              {isSubmitting ? 'Đang kiểm tra DAG & tạo...' : "Thiết lập quan hệ"}
             </button>
           </div>
         </form>

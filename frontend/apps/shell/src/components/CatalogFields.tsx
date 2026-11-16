@@ -1,9 +1,9 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,useId} from 'react';
 import {apiFetch} from '@adaptive-history/shared-types';
 import {useData} from './WorkflowUI';
 import CatalogCombobox from './CatalogCombobox';
 
-type Catalog={books:{value:string;label:string}[];topics:{id:string;title:string;period_id:string}[];periods:{id:string;name:string}[]};
+type Catalog={document_classification?:{stages:string[];kinds:string[]};books:{value:string;label:string}[];topics:{id:string;title:string;period_id:string}[];periods:{id:string;name:string}[]};
 
 export function BookField({name='textbook',value,defaultValue='',onChange,required=true}:{name?:string;value?:string;defaultValue?:string;onChange?:(s:string)=>void;required?:boolean}) {
   const catalog=useData<Catalog>('/api/v1/catalog');
@@ -45,7 +45,7 @@ export function TopicField() {
       onInput={typeTitle} onSelect={option=>{setChosen(option.value);setTitle(option.label);setAdding(false);setError('');}}
       required placeholder="Nhập hoặc chọn chủ đề"/></label>
     <input type="hidden" name="topic_id" value={chosen}/>
-    {!!title.trim()&&!chosen&&<div className="catalog-topic-actions"><button type="button" aria-expanded={adding} onClick={()=>setAdding(!adding)}>+ Thêm chủ đề</button></div>}
+    {!!title.trim()&&!chosen&&<div className="catalog-topic-actions"><button type="button" aria-expanded={adding} onClick={()=>setAdding(!adding)}>Thêm chủ đề</button></div>}
     {adding&&<div className="catalog-topic-create">
       <label>Thời kỳ<select value={period} onChange={event=>setPeriod(event.target.value)} required>
         <option value="">Chọn thời kỳ</option>{catalog.data?.periods.map(period=><option key={period.id} value={period.id}>{period.name}</option>)}
@@ -54,4 +54,22 @@ export function TopicField() {
     </div>}
     {(error||catalog.error)&&<p role="alert">{error||'Không tải được chủ đề.'}{catalog.error&&<button type="button" onClick={catalog.refresh}>Thử lại</button>}</p>}
   </div>;
+}
+
+
+/** Reuse the server catalog for both initial upload and legacy document editing. */
+export function DocumentClassificationFields({stage='',kind='',onChange}:{stage?:string;kind?:string;onChange?:(field:'stage'|'kind',value:string)=>void}){
+ const catalog=useData<Catalog>('/api/v1/catalog'),hintId=useId();
+ return <>
+  {([['stage','Giai đoạn lịch sử','stages',stage],['kind','Loại tài liệu','kinds',kind]] as const).map(([field,label,list,current])=>{
+   const choices=catalog.data?.document_classification?.[list]||[];
+   return <label key={field}>{label}<select name={field} aria-label={label} aria-describedby={field==='stage'?hintId:undefined} value={onChange?current:undefined} defaultValue={onChange?undefined:''} onChange={e=>onChange?.(field,e.target.value)}>
+    <option value="">Chưa phân loại</option>
+    {!!current&&!choices.includes(current)&&<option value={current}>{current} (giá trị cũ)</option>}
+    {choices.map(value=><option key={value} value={value}>{value}</option>)}
+   </select>{field==='stage'&&<small id={hintId}>Chọn Nhiều giai đoạn nếu tài liệu bao quát nhiều thời kỳ.</small>}</label>;
+  })}
+  {catalog.loading&&<small>Đang tải danh mục phân loại…</small>}
+  {catalog.error&&<small role="alert">Chưa tải được danh mục phân loại. <button type="button" onClick={catalog.refresh}>Thử lại</button></small>}
+ </>;
 }

@@ -149,7 +149,7 @@ export const ChapterModal: React.FC<ChapterModalProps> = ({
             disabled={isSubmitting}
             aria-label="Đóng hộp thoại"
           >
-            ×
+            Đóng
           </button>
         </div>
 

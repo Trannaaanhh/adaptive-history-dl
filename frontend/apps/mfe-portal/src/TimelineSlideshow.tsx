@@ -29,7 +29,7 @@ export default function TimelineSlideshow({ slides }: { slides: TimelineSlide[] 
       </div>
       <div className="lesson-slideshow__controls">
         <button type="button" className="lesson-button" disabled={index === 0}
-          aria-controls={slideId} onClick={() => setActiveIndex(index - 1)}>← Trước</button>
+          aria-controls={slideId} onClick={() => setActiveIndex(index - 1)}> Trước</button>
         <div className="lesson-slideshow__steps" aria-label="Chọn mốc diễn biến">
           {slides.map((item, step) => (
             <button key={step} type="button" aria-label={`Mốc ${step + 1}: ${item.title}`}
@@ -38,7 +38,7 @@ export default function TimelineSlideshow({ slides }: { slides: TimelineSlide[] 
           ))}
         </div>
         <button type="button" className="lesson-button lesson-button--primary" disabled={index === slides.length - 1}
-          aria-controls={slideId} onClick={() => setActiveIndex(index + 1)}>Tiếp →</button>
+          aria-controls={slideId} onClick={() => setActiveIndex(index + 1)}>Tiếp </button>
       </div>
     </section>
   );

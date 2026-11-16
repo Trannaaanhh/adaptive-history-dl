@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ReactFlow, {
   Background,
-  Controls,
   MarkerType,
   applyEdgeChanges,
   applyNodeChanges,
@@ -176,7 +175,7 @@ export const KnowledgeGraphCanvas: React.FC<KnowledgeGraphCanvasProps> = ({
               onClick={handleZoomIn}
               title="Phóng to"
             >
-              +
+              Phóng to
             </button>
             <button
               type="button"
@@ -184,7 +183,7 @@ export const KnowledgeGraphCanvas: React.FC<KnowledgeGraphCanvasProps> = ({
               onClick={handleZoomOut}
               title="Thu nhỏ"
             >
-              −
+              Thu nhỏ
             </button>
             <button
               type="button"
@@ -261,7 +260,7 @@ export const KnowledgeGraphCanvas: React.FC<KnowledgeGraphCanvasProps> = ({
             proOptions={{ hideAttribution: true }}
           >
             <Background color="#C6BDAA" gap={24} size={1.2} />
-            <Controls showInteractive={false} position="bottom-right" />
+
           </ReactFlow>
 
           <div className="hist-canvas-guide">

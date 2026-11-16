@@ -1,12 +1,23 @@
 import { useEffect,useMemo,useRef,useState } from 'react';
 import {
-  ReactFlow, Background, Controls, Handle, Position, MarkerType, useNodesState,
+  ReactFlow, Background, Controls, ControlButton, useReactFlow, useViewport, Handle, Position, MarkerType, useNodesState,
   type Node, type NodeProps,type ReactFlowInstance,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { normalizeMapEdges, type MapEdgeInput, type MapTopic } from './knowledgeGraph';
 
 type TopicFlowNode = Node<{ topic: MapTopic; active: boolean }, 'topic'>;
+
+function TextGraphControls(){
+  const {zoomIn,zoomOut,fitView,viewportInitialized}=useReactFlow();
+  const {zoom}=useViewport();
+  const style={width:'auto',minWidth:96,height:'auto',minHeight:36};
+  return <Controls showInteractive={false} showZoom={false} showFitView={false}>
+    <ControlButton aria-label="Phóng to" title="Phóng to" disabled={!viewportInitialized||zoom>=2.5} style={style} onClick={()=>void zoomIn()}>Phóng to</ControlButton>
+    <ControlButton aria-label="Thu nhỏ" title="Thu nhỏ" disabled={!viewportInitialized||zoom<=.2} style={style} onClick={()=>void zoomOut()}>Thu nhỏ</ControlButton>
+    <ControlButton aria-label="Vừa khung bản đồ" title="Vừa khung bản đồ" disabled={!viewportInitialized} style={style} onClick={()=>void fitView()}>Vừa khung</ControlButton>
+  </Controls>;
+}
 
 function TopicCard({ data }: NodeProps<TopicFlowNode>) {
   const { topic, active } = data;
@@ -85,7 +96,7 @@ export default function StudentKnowledgeCanvas({ topics, relations, selectedId, 
         }}
       >
         <Background color="#c6bdaa" gap={24} />
-        <Controls showInteractive={false} />
+        <TextGraphControls/>
       </ReactFlow>
     </div>
   );

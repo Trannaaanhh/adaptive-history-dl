@@ -1,5 +1,5 @@
 import {HistoryMasthead,HistoryNavigation,HistoryFooter,historySurface} from '../../shell/src/components/HistoryChrome';
-﻿import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { api, tokenStorage, type AuthUser, type CATSessionState, type RemoteAppProps } from '@adaptive-history/shared-types';
 import PortalNavBar from './PortalNavBar';
 import {Scope} from '../../shell/src/components/WorkflowUI';
@@ -139,16 +139,18 @@ export default function CatExamPage({ onNavigate }: CatProps) {
       <HistoryMasthead/>
       <HistoryNavigation role="STUDENT" activeTab="cat" onNavigate={go}/>
       <main className="cat-content">
-        <section className="cat-scope" aria-label="Phạm vi CAT"><Scope grade={scope.grade||12} book={scope.textbook||''} onGrade={grade=>setScope({...scope,grade})} onBook={textbook=>setScope({...scope,textbook:textbook as NonNullable<typeof scope.textbook>})}/><button disabled={loading||submitting||confirming||!scope.textbook?.trim()} onClick={()=>void load(true)}>Bắt đầu phiên theo phạm vi đã chọn</button>{session&&<p>Phiên hiện tại: lớp {session.config.grade||'chưa ghi nhận'} · {session.config.textbook||'chưa ghi nhận bộ sách'}</p>}</section>
-        <p className="cat-breadcrumb">Trang chủ / Cổng học sinh / Kiểm tra kiến thức</p>
+
+        <p className="cat-breadcrumb">Học sinh / Ôn tập / Kiểm tra để gợi ý ôn tập</p>
         <div className="cat-heading">
-          <h2>Kiểm tra để gợi ý ôn tập</h2><p>Kiểm tra thích ứng (CAT) giúp chọn nội dung cần ôn; kết quả này khác tiến độ đọc và điểm bài được giao.</p>
-          <p>Mỗi câu hỏi được lựa chọn phù hợp với năng lực hiện tại của bạn.</p>
+          <h2>Kiểm tra để gợi ý ôn tập</h2><p>Làm một bài kiểm tra ngắn để biết nội dung em nên củng cố. Đây không phải bài giáo viên giao và không thay thế điểm của bài được giao.</p>
+          <ol className="cat-how-it-works"><li><strong>Chọn phạm vi</strong><span>Chọn khối lớp và bộ sách em đang học.</span></li><li><strong>Trả lời từng câu</strong><span>Hệ thống dùng câu trả lời trước để chọn câu tiếp theo.</span></li><li><strong>Xem hướng ôn tập</strong><span>Khi kết thúc, xem kết quả ước lượng và gợi ý học tiếp.</span></li></ol>
         </div>
+        <section className="cat-scope workflow-content" aria-label="Phạm vi CAT"><h3>Chọn nội dung kiểm tra</h3><Scope grade={scope.grade||12} book={scope.textbook||''} onGrade={grade=>setScope({...scope,grade})} onBook={textbook=>setScope({...scope,textbook:textbook as NonNullable<typeof scope.textbook>})}/><button disabled={loading||submitting||confirming||!scope.textbook?.trim()} onClick={()=>void load(true)}>Bắt đầu kiểm tra</button>{session&&<p>Bài đang mở: khối {session.config.grade||'chưa ghi nhận'} · {session.config.textbook||'chưa ghi nhận bộ sách'}</p>}</section>
         {error && <div className="cat-feedback is-wrong" role="alert">
           <p>{error}</p>
           {!session && <button className="cat-button" disabled={loading} onClick={() => void load()}>Thử lại</button>}
-          {!session && user && <button className="cat-button" disabled={loading} onClick={() => void load(true)}>Bắt đầu phiên mới</button>}
+          {!session&&<p>Hãy kiểm tra lại khối và bộ sách ở phía trên. Nếu phạm vi đúng nhưng chưa đủ câu hỏi, em có thể tự học trước và nhờ giáo viên bổ sung câu hỏi đã duyệt.</p>}
+          {!session&&<button className="cat-button" onClick={()=>go('library')}>Chọn tài liệu tự học</button>}
           {session && <button className="cat-button" disabled={submitting} onClick={() => void load()}>Tải lại trạng thái</button>}
         </div>}
         <div className="cat-layout">
@@ -195,7 +197,7 @@ export default function CatExamPage({ onNavigate }: CatProps) {
                       }}>Nộp bài / Kết thúc bài</button>
                     </div>
                     <p className="cat-selection-note">Đáp án và giải thích được hiển thị sau khi kết thúc bài kiểm tra.</p>
-                  </> : <p>Chưa có câu hỏi. Chọn phạm vi khác hoặc thử lại khi ngân hàng có câu hỏi đã duyệt.</p>}
+                  </> : <p>Chưa có câu hỏi để bắt đầu. Kiểm tra phạm vi ở phía trên hoặc chọn tài liệu tự học trong lúc chờ câu hỏi được bổ sung.</p>}
                 {notice && <p className="cat-feedback" role="status">{notice}</p>}
               </div>
             </section>

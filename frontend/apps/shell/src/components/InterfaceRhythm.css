@@ -13,7 +13,7 @@
   --history-body-leading:1.6;
   --history-heading-leading:1.3;
   --history-font-body:Roboto,Arial,sans-serif;
-  --history-font-ui:'Plus Jakarta Sans',Roboto,Arial,sans-serif;
+  --history-font-ui:var(--font-family,Roboto,Arial,sans-serif);
   line-height:var(--history-body-leading);
 }
 .history-home :where(h2,h3,h4,p,ul,ol) {margin-block:0;}

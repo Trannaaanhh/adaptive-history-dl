@@ -1,7 +1,7 @@
 """Shared eligibility, locking and audit for individual and bulk publication."""
 from urllib.parse import urlparse
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import select,text
 from sqlalchemy.orm import selectinload
 from src.models.workflows import TeachingDocument,QuestionProvenance,ContentReview
 from src.models.question import Question
@@ -28,6 +28,15 @@ async def decide_document(db,id,user,decision,note):
     if doc.status==decision:return doc,True
     if doc.status not in ('PENDING','PUBLISHED'):raise HTTPException(409,'Giáo viên chưa gửi duyệt')
     if decision=='PUBLISHED' and document_reason(doc):raise HTTPException(422,document_reason(doc))
+    if decision=='PUBLISHED':
+        from src.services.library_workspace import configuration
+        from src.services.library_path import validate_path
+        cfg=await configuration(db,doc)
+        page_count=None
+        if any(g.get('lessons') for g in cfg['metadata'].get('learning_path',{}).get('groups',[])):
+            page_count=await db.scalar(text('SELECT jsonb_array_length(pages) FROM library_manifests WHERE document_id=:id AND source_sha=:sha'),{'id':doc.id,'sha':doc.sha256})
+            if page_count is None:raise HTTPException(422,'Mở thiết kế để kiểm tra trang tài liệu trước khi xuất bản')
+        await validate_path(db,doc,cfg['metadata'],cfg['activities'],refresh=False,page_count=page_count)
     doc.status=decision;doc.review_note=note
     linked=(await db.execute(select(Question).options(selectinload(Question.options)).join(QuestionProvenance,QuestionProvenance.question_id==Question.id).where(QuestionProvenance.document_id==id).order_by(Question.id).with_for_update())).scalars().all()
     for q in linked:

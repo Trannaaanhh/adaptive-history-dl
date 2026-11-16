@@ -6,7 +6,6 @@ import {
   MarkerType,
   useNodesState,
   Background,
-  Controls,
   type ReactFlowInstance,
   type Connection,
   type Edge,
@@ -19,7 +18,7 @@ function EventNode({ data }: any) {
     <div className={`event-node${data?.active ? ' is-selected' : ''}`}>
       <Handle type="target" position={Position.Left} id="in" />
       <strong>{data?.title}</strong>
-      <span>{data?.date || 'Chưa rõ niên đại'} · Bài học</span>
+      <span>{data?.date || 'Chưa rõ niên đại'} · Chủ đề</span>
       <Handle type="source" position={Position.Right} id="out" />
     </div>
   );
@@ -137,20 +136,20 @@ export default function EventGraphCanvas({
         {children}
         <button
           type="button"
-          className="event-button event-button--round"
+          className="event-button"
           aria-label="Thu nhỏ"
           onClick={() => flow.current?.zoomOut()}
         >
-          −
+          Thu nhỏ
         </button>
         <output aria-label="Mức thu phóng">{Math.round(zoom * 100)}%</output>
         <button
           type="button"
-          className="event-button event-button--round"
+          className="event-button"
           aria-label="Phóng to"
           onClick={() => flow.current?.zoomIn()}
         >
-          +
+          Phóng to
         </button>
         <button
           type="button"
@@ -181,7 +180,7 @@ export default function EventGraphCanvas({
           deleteKeyCode={null}
         >
           <Background color="#d9d0bf" gap={20} />
-          <Controls showInteractive={false} />
+
         </ReactFlow>
         {!selectedNodes.length && (
           <p className="event-canvas-empty">Chưa có bài học trong thời kỳ này.</p>

@@ -1,5 +1,5 @@
 import {createContext,useContext,useState,useEffect,useSyncExternalStore,type CSSProperties} from 'react';
-import {Menu,X} from 'lucide-react';
+
 import {apiFetch,tokenStorage,navigationBadgePresentation,navigationBadgeForTab} from '@adaptive-history/shared-types';
 import paper from '../assets/figma-home/paper.png';
 import pattern from '../assets/figma-home/pattern.png';
@@ -13,6 +13,7 @@ import '../pages/HomePage.css';
 import './HistoryChrome.css';
 import RoleContextSwitcher,{type WorkspaceRole} from './RoleContextSwitcher';
 import NotificationBell from './NotificationBell';
+import NavigationDropdown from './NavigationDropdown';
 import {notificationCountStore} from '@adaptive-history/shared-api';
 import type {NotificationWorkspace} from '@adaptive-history/shared-types';
 import {requestNavigation} from '../navigationGuard';
@@ -64,12 +65,17 @@ export function HistoryNavigation({role,onNavigate,activeTab,onFeatures}:{role:k
  const entry=navigationItem(role,raw);
  const activeGroup=groups.find(g=>g.items.some(i=>i===entry||i.tab===entry?.tab));
  useEffect(()=>{const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){setOpen(false);document.querySelectorAll<HTMLDetailsElement>('.history-workspace-nav details[open],.workspace-account-menu[open],.workspace-role-tools[open]').forEach(el=>el.open=false);}};addEventListener('keydown',escape);return()=>removeEventListener('keydown',escape);},[]);
- const subItems=activeGroup?.label==='Thêm'?[]:activeGroup?.items||[];
+ function showHelp(){const panel=document.querySelector<HTMLDetailsElement>('details.workspace-help');if(panel){panel.open=true;panel.scrollIntoView({behavior:'smooth'});}else setHelp(true);setOpen(false);}
+ useEffect(()=>{setOpen(false);},[role,raw]);
  return <><nav className={`history-nav history-workspace-nav ${open?'is-open':''}`} aria-label="Điều hướng công việc">
- <button className="history-nav__toggle" onClick={()=>setOpen(!open)} aria-expanded={open}>{open?<X/>:<Menu/>}<span>Menu</span></button>
- <div className="history-nav__items">{groups.map(g=>g.label==='Thêm'?<details className="workspace-more" key={g.label}><summary className={activeGroup===g?'is-active':''}>{activeGroup===g&&<img src={navDetail} alt=""/>}Thêm</summary><div className="workspace-more__items">{g.items.map(i=><button key={i.tab} data-tab={i.tab} onClick={e=>{e.currentTarget.closest('details')?.removeAttribute('open');go(i.tab);}}><strong>{i.label}</strong><small>{i.description}</small>{badge(i.tab)}</button>)}<button onClick={()=>{const panel=document.querySelector<HTMLDetailsElement>('.workspace-help');if(panel){panel.open=true;panel.scrollIntoView({behavior:'smooth'});}else setHelp(true);document.querySelector<HTMLDetailsElement>('.workspace-more')?.removeAttribute('open');setOpen(false);}}>Trợ giúp sử dụng</button></div></details>:<button key={g.label} data-tab={g.items[0].tab} aria-current={activeGroup===g?'page':undefined} className={`history-nav__item ${activeGroup===g?'is-active':''}`} onClick={()=>go(g.items[0].tab)}>{activeGroup===g&&<img src={navDetail} alt=""/>}{g.label}{badge(g.items[0].tab)}</button>)}</div></nav>
+ <button className="history-nav__toggle" onClick={()=>setOpen(!open)} aria-expanded={open}><span>Menu</span></button>
+ <div className="history-nav__items">{groups.map(g=>{
+  const more=g.label==='Thêm',items=[...g.items.map(i=>({key:i.tab,label:i.label,description:i.description,badge:badge(i.tab)})),...(more?[{key:'workspace-help',label:'Trợ giúp sử dụng',description:'Hướng dẫn theo vai trò đang sử dụng.',badge:null}]:[])];
+  if(items.length>1||more)return <NavigationDropdown key={g.label} label={g.label} variant="workspace" active={activeGroup===g} activeKey={entry?.tab} items={items} triggerContent={<>{activeGroup===g&&<img src={navDetail} alt=""/>}{g.label}</>} onSelect={key=>key==='workspace-help'?showHelp():go(key)}/>;
+  return <button key={g.label} data-tab={g.items[0].tab} aria-current={activeGroup===g?'page':undefined} className={`history-nav__item ${activeGroup===g?'is-active':''}`} onClick={()=>go(g.items[0].tab)}>{activeGroup===g&&<img src={navDetail} alt=""/>}{g.label}{badge(g.items[0].tab)}</button>;
+ })}</div></nav>
  <div className="history-account-toolbar"><RoleContextSwitcher onRoles={setWorkspaceRoles}/><span><strong>{cleanDisplayName(user?.full_name,role)}</strong></span><div><NotificationBell onNavigate={onNavigate}/><details className="workspace-account-menu"><summary>Tài khoản</summary><div><button onClick={()=>go('home')}>Trang chủ</button><button onClick={()=>go('profile')}>Hồ sơ và bảo mật</button>{user&&<button onClick={()=>void logout()}>Đăng xuất</button>}</div></details></div></div>
- {subItems.length>1&&<nav className="workspace-subnav" aria-label={activeGroup?.label}>{subItems.map(i=><button key={i.tab} data-tab={i.tab} aria-current={entry?.tab===i.tab?'page':undefined} onClick={()=>go(i.tab)}>{i.label}{badge(i.tab)}</button>)}</nav>}
+
  {help&&<section className="workspace-help"><h3>Trợ giúp sử dụng</h3><p>Chọn vai trò và lớp đang xem trước khi thao tác. Kiểm tra để gợi ý ôn tập (CAT) khác bài giáo viên giao; dữ liệu chưa đánh giá không phải điểm 0.</p><button onClick={()=>setHelp(false)}>Đóng trợ giúp</button></section>}
  {error&&<p className="history-session-error" role="alert">{error}</p>}</>;
 }

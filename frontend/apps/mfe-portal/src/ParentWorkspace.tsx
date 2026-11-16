@@ -132,7 +132,7 @@ export default function ParentWorkspace({activeTab = 'dashboard', onNavigate}: P
             </tbody></table></div>
             {notices.data?.filter(notice => notice.id === openNoticeId).map(notice => <article key={notice.id} className="parent-workspace__notice-detail"><h4>{notice.title}</h4><p>{notice.body}</p><small>{new Date(notice.created_at).toLocaleString('vi-VN')}</small></article>)}
           </section>}
-        </> : !children.loading&&!children.error && <div className="parent-workspace__empty"><h3>Chưa có học sinh được xác minh</h3><p>Bạn cần gửi mã mời liên kết và chờ giáo viên chủ nhiệm duyệt trước khi xem thông tin học tập.</p><button className="parent-workspace__primary" type="button" onClick={() => go('parent-links')}>Mở mục Liên kết con</button></div>}
+        </> : !children.loading&&!children.error && <div className="parent-workspace__empty"><h3>Chưa có học sinh được xác minh</h3><p>Bạn cần gửi mã mời liên kết và chờ giáo viên chủ nhiệm duyệt trước khi xem thông tin học tập.</p><button className="parent-workspace__primary" type="button" onClick={() => go('parent-links')}>Liên kết với con</button></div>}
       </>}
     </div>
   </WorkflowFrame>;
@@ -152,7 +152,7 @@ function TeacherCard({title, teacher, classroom}: {title: string; teacher: Teach
 function ProgressView({report}: {report: Report}) {
   return <>
     <p className="parent-workspace__model-note">Mức độ nắm bài là ước lượng từ mô hình thử nghiệm cho môn Lịch sử. Chủ đề chưa có điểm nghĩa là chưa được đánh giá.</p>
-    <section className="parent-workspace__panel"><h3>Chủ đề cần đồng hành</h3>
+    <section className="parent-workspace__panel"><h3>Nội dung con cần ôn thêm</h3>
       {report.gaps.length ? <div className="parent-workspace__table-wrap" role="region" aria-label="Chủ đề cần hỗ trợ" tabIndex={0}><table><thead><tr><th scope="col">Chủ đề</th><th scope="col">Mức độ nắm bài</th><th scope="col">Gợi ý</th></tr></thead><tbody>{report.gaps.map(topic => <tr key={topic.id}><th scope="row">{topic.title}</th><td>{percent(topic.score)}</td><td>Nhắc con xem lại bài học và trao đổi với giáo viên.</td></tr>)}</tbody></table></div> : <p>Chưa ghi nhận chủ đề có điểm dưới 60%. Khi chưa có điểm, hệ thống chưa đủ cơ sở kết luận.</p>}
     </section>
     <section className="parent-workspace__panel"><h3>Mức độ nắm bài theo chủ đề</h3>

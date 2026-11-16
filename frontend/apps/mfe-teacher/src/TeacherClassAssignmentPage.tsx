@@ -530,22 +530,22 @@ export default function TeacherClassAssignmentPage({ onNavigate }: ClassAssignme
               <div className="class-assign-panel__body">
                 <div className="class-assign-quicklinks">
                   <button className="class-assign-quick-btn" onClick={() => go('heatmap')}>
-                    <span>Tổng quan &amp; báo cáo</span> <span>→</span>
+                    <span>Tổng quan &amp; báo cáo</span>
                   </button>
                   <button className="class-assign-quick-btn" onClick={() => go('dag')}>
-                    <span>Cây sự kiện</span> <span>→</span>
+                    <span>Cây sự kiện</span>
                   </button>
                   <button className="class-assign-quick-btn" onClick={() => go('bank')}>
-                    <span>Ngân hàng câu hỏi</span> <span>→</span>
+                    <span>Ngân hàng câu hỏi</span>
                   </button>
                   <button className="class-assign-quick-btn" onClick={() => go('assistant')}>
-                    <span>Trợ lý sư phạm</span> <span>→</span>
+                    <span>Trợ lý sư phạm</span>
                   </button>
                   <button className="class-assign-quick-btn is-active" onClick={() => go('classes')}>
-                    <span>Lớp học &amp; giao bài</span> <span>→</span>
+                    <span>Lớp học &amp; giao bài</span>
                   </button>
                   <button className="class-assign-quick-btn" onClick={() => go('library')}>
-                    <span>Thư viện tư liệu</span> <span>→</span>
+                    <span>Thư viện tư liệu</span>
                   </button>
                 </div>
               </div>

@@ -268,7 +268,7 @@ export default function ArtifactScannerPage({ onNavigate }: ScannerProps) {
                     className="scanner-button scanner-button--solid scanner-button--play"
                     onClick={() => setIsPlayingAudio((v) => !v)}
                   >
-                    <span aria-hidden="true">{isPlayingAudio ? '⏸' : '▶'}</span>
+
                     <span>{isPlayingAudio ? 'Tạm dừng' : 'Phát audio'}</span>
                   </button>
 
@@ -309,7 +309,7 @@ export default function ArtifactScannerPage({ onNavigate }: ScannerProps) {
                     className="scanner-button scanner-button--outline"
                     onClick={handleSaveToNotebook}
                   >
-                    {savedToNotebook ? '✓ Đã lưu sổ tay' : 'Lưu vào sổ tay'}
+                    {savedToNotebook ? " Đã lưu sổ tay" : 'Lưu vào sổ tay'}
                   </button>
                   <button
                     className="scanner-button scanner-button--outline"
@@ -375,9 +375,7 @@ export default function ArtifactScannerPage({ onNavigate }: ScannerProps) {
                 {quickLinks.map(([label, tabKey]) => (
                   <button key={label} className="scanner-quick-btn" onClick={() => go(tabKey)}>
                     <span>{label}</span>
-                    <span className="scanner-quick-arrow" aria-hidden="true">
-                      →
-                    </span>
+
                   </button>
                 ))}
               </div>

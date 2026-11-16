@@ -30,7 +30,7 @@ const initialAssignments: Assignment[] = [
     deadline: '14/10/2026 • 21:00',
     status: 'Chưa làm • Mới giao',
     statusType: 'new',
-    actionLabel: 'Làm bài →',
+    actionLabel: 'Làm bài',
     actionRoute: 'review',
   },
   {
@@ -39,7 +39,7 @@ const initialAssignments: Assignment[] = [
     deadline: '11/10/2026 • 21:00',
     status: 'Đã nộp • 4/6 câu đúng',
     statusType: 'submitted',
-    actionLabel: 'Xem kết quả →',
+    actionLabel: 'Xem kết quả',
     actionRoute: 'cat-result',
   },
   {
@@ -48,7 +48,7 @@ const initialAssignments: Assignment[] = [
     deadline: '10/10/2026 • 21:00',
     status: 'Quá hạn • Chưa nộp',
     statusType: 'overdue',
-    actionLabel: 'Làm bài bổ sung →',
+    actionLabel: 'Làm bài bổ sung',
     actionRoute: 'lessons',
   },
   {
@@ -57,7 +57,7 @@ const initialAssignments: Assignment[] = [
     deadline: '08/10/2026 • 21:00',
     status: 'Đã nộp • Mastery 81%',
     statusType: 'submitted',
-    actionLabel: 'Xem kết quả →',
+    actionLabel: 'Xem kết quả',
     actionRoute: 'cat-result',
   },
 ];
@@ -518,9 +518,7 @@ export default function AssignmentsProgressPage({ onNavigate }: AssignmentsProps
                     onClick={() => go(tabKey)}
                   >
                     <span>{label}</span>
-                    <span className="assign-quick-arrow" aria-hidden="true">
-                      →
-                    </span>
+
                   </button>
                 ))}
               </div>

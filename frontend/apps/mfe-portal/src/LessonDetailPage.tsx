@@ -232,7 +232,7 @@ export default function LessonDetailPage({ onNavigate }: LessonProps) {
                     cursor: 'pointer'
                   }}
                 >
-                  ← Quay lại Bản đồ tri thức DAG
+                   Quay lại Bản đồ tri thức DAG
                 </button>
               </div>
             </section>

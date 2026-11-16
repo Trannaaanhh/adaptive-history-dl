@@ -176,3 +176,6 @@ app.include_router(teaching_rooms_router, prefix=settings.API_V1_STR)
 from src.api.v1.teaching_schedule import router as teaching_schedule_router
 app.include_router(teaching_schedule_router, prefix=settings.API_V1_STR)
 
+
+from src.api.v1.library_path import router as library_path_router
+app.include_router(library_path_router,prefix=settings.API_V1_STR)

@@ -383,7 +383,7 @@ export function AdminAuditLogsPage({ onNavigate }: AuditLogsProps) {
                     onClick={() => onNavigate?.('system')}
                   >
                     <span>Giám sát hệ thống</span>
-                    <span>→</span>
+
                   </button>
                   <button
                     type="button"
@@ -391,7 +391,7 @@ export function AdminAuditLogsPage({ onNavigate }: AuditLogsProps) {
                     onClick={() => onNavigate?.('profile')}
                   >
                     <span>Cấu hình an toàn</span>
-                    <span>→</span>
+
                   </button>
                   <button
                     type="button"
@@ -399,7 +399,7 @@ export function AdminAuditLogsPage({ onNavigate }: AuditLogsProps) {
                     onClick={() => onNavigate?.('notebook')}
                   >
                     <span>Nhật ký học tập</span>
-                    <span>→</span>
+
                   </button>
                   <button
                     type="button"
@@ -407,7 +407,7 @@ export function AdminAuditLogsPage({ onNavigate }: AuditLogsProps) {
                     onClick={() => onNavigate?.('teacher-ai')}
                   >
                     <span>Trợ lý sư phạm</span>
-                    <span>→</span>
+
                   </button>
                   <button
                     type="button"
@@ -415,7 +415,7 @@ export function AdminAuditLogsPage({ onNavigate }: AuditLogsProps) {
                     onClick={() => onNavigate?.('classes')}
                   >
                     <span>Lớp học & giao bài</span>
-                    <span>→</span>
+
                   </button>
                   <button
                     type="button"
@@ -423,7 +423,7 @@ export function AdminAuditLogsPage({ onNavigate }: AuditLogsProps) {
                     onClick={() => onNavigate?.('library')}
                   >
                     <span>Thư viện tư liệu</span>
-                    <span>→</span>
+
                   </button>
                 </div>
               </div>

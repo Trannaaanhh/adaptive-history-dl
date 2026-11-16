@@ -145,7 +145,7 @@ export const TopicModal: React.FC<TopicModalProps> = ({
             disabled={isSubmitting}
             aria-label="Đóng hộp thoại"
           >
-            ×
+            Đóng
           </button>
         </div>
 

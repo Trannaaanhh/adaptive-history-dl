@@ -692,19 +692,19 @@ export default function AdminRbacPage({ onNavigate, currentUser }: AdminRbacProp
               <div className="admin-rbac-panel__body">
                 <div className="admin-rbac-quicklinks">
                   <button className="admin-rbac-quick-btn" onClick={() => showToast('Mở Giám sát phiên đăng nhập')}>
-                    <span>Giám sát phiên đăng nhập</span> <span>→</span>
+                    <span>Giám sát phiên đăng nhập</span>
                   </button>
                   <button className="admin-rbac-quick-btn" onClick={() => showToast('Mở Nhật ký thay đổi quyền')}>
-                    <span>Nhật ký thay đổi quyền</span> <span>→</span>
+                    <span>Nhật ký thay đổi quyền</span>
                   </button>
                   <button className="admin-rbac-quick-btn" onClick={() => showToast('Mở Guardrails bảo mật')}>
-                    <span>Guardrails bảo mật</span> <span>→</span>
+                    <span>Guardrails bảo mật</span>
                   </button>
                   <button className="admin-rbac-quick-btn" onClick={() => showToast('Mở Cài đặt AI')}>
-                    <span>Cài đặt AI</span> <span>→</span>
+                    <span>Cài đặt AI</span>
                   </button>
                   <button className="admin-rbac-quick-btn" onClick={() => showToast('Mở Cài đặt hệ thống')}>
-                    <span>Cài đặt hệ thống</span> <span>→</span>
+                    <span>Cài đặt hệ thống</span>
                   </button>
                 </div>
               </div>

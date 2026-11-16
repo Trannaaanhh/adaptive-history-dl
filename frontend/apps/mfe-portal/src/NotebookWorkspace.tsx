@@ -57,7 +57,7 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false}:{
         <button type="button" role="tab" aria-selected={tab === 'timeline'} className={tab === 'timeline' ? 'is-active' : ''} onClick={() => {setTab('timeline');setSelectedId(null);}}>Timeline cá nhân <span>{allNotes.filter(note=>note.title.startsWith('[Mốc] ')).length}</span></button>
         <button type="button" role="tab" aria-selected={tab === 'cards'} className={tab === 'cards' ? 'is-active' : ''} onClick={() => setTab('cards')}>Thẻ ôn <span>{cardList.length}</span></button>
       </div>
-      <button type="button" className="student-notebook__new" onClick={formOpen ? closeForm : openNewNote}>{formOpen ? 'Đóng biểu mẫu' : '+ Tạo ghi chú'}</button></>}
+      <button type="button" className="student-notebook__new" onClick={formOpen ? closeForm : openNewNote}>{formOpen ? 'Đóng biểu mẫu' : "Tạo ghi chú"}</button></>}
     </div>
 
     <Feedback {...action}/>

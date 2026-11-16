@@ -336,7 +336,7 @@ export default function StudyNotebookPage({ onNavigate }: NotebookProps) {
                       el?.scrollIntoView({ behavior: 'smooth' });
                     }}
                   >
-                    + Ghi chú mới
+                    Ghi chú mới
                   </button>
                   <button
                     className="notebook-button notebook-button--outline"
@@ -665,9 +665,7 @@ export default function StudyNotebookPage({ onNavigate }: NotebookProps) {
                     onClick={() => go(tabKey)}
                   >
                     <span>{label}</span>
-                    <span className="notebook-quick-arrow" aria-hidden="true">
-                      →
-                    </span>
+
                   </button>
                 ))}
               </div>

@@ -445,19 +445,19 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
               <div className="sys-mon-panel__body">
                 <div className="sys-mon-quicklinks">
                   <button className="sys-mon-quick-btn" onClick={() => showToast('Mở Nhật ký vận hành')}>
-                    <span>Nhật ký vận hành</span> <span>→</span>
+                    <span>Nhật ký vận hành</span>
                   </button>
                   <button className="sys-mon-quick-btn" onClick={() => go('users')}>
-                    <span>Tài khoản</span> <span>→</span>
+                    <span>Tài khoản</span>
                   </button>
                   <button className="sys-mon-quick-btn" onClick={() => showToast('Mở Guardrails')}>
-                    <span>Guardrails</span> <span>→</span>
+                    <span>Guardrails</span>
                   </button>
                   <button className="sys-mon-quick-btn" onClick={() => showToast('Mở Cổng AI')}>
-                    <span>Cổng AI</span> <span>→</span>
+                    <span>Cổng AI</span>
                   </button>
                   <button className="sys-mon-quick-btn" onClick={() => showToast('Mở Backup lịch sử')}>
-                    <span>Backup lịch sử</span> <span>→</span>
+                    <span>Backup lịch sử</span>
                   </button>
                 </div>
               </div>

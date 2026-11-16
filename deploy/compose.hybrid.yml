@@ -25,7 +25,9 @@ services:
       target: worker
     image: adaptive-history-hybrid-worker
     restart: unless-stopped
-    env_file: ./.env.hybrid.local
+    env_file:
+      - ./.env.hybrid.local
+      - ./.env.cloudinary.local
     environment:
       AI_ENGINE_URL: http://ai-engine:8001
       ENVIRONMENT: production
@@ -42,7 +44,9 @@ services:
       target: worker
     image: adaptive-history-hybrid-worker
     restart: unless-stopped
-    env_file: ./.env.hybrid.local
+    env_file:
+      - ./.env.hybrid.local
+      - ./.env.cloudinary.local
     environment:
       AI_ENGINE_URL: http://ai-engine:8001
       ENVIRONMENT: production
