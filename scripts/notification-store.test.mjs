@@ -8,7 +8,7 @@ const compiled=await build({entryPoints:['frontend/packages/shared-api/notificat
 const result=(revision='v1')=>({revision,unread_count:1,unseen_count:1,pending_task_count:1,badges:{STUDENT:{assignments:{tasks:1,unread:0,total:1}}}});
 async function harness(handler=async()=>result()){
  let now=0,id=0,calls=0;const timers=new Map(),events=new EventTarget(),document=new EventTarget();document.hidden=false;
- const g={Date:class extends Date{static now(){return now;}},console,AbortController,Event,authUser:{id:'a'},document,addEventListener:events.addEventListener.bind(events),removeEventListener:events.removeEventListener.bind(events),setTimeout:(f,ms)=>{timers.set(++id,{at:now+ms,f});return id;},clearTimeout:i=>timers.delete(i),fetchCount:signal=>{calls++;return handler(signal);}};
+ const g={Date:class extends Date{static now(){return now;}},console,AbortController,Event,authUser:{id:'a'},document,localStorage:{getItem:()=>g.workspace||null},addEventListener:events.addEventListener.bind(events),removeEventListener:events.removeEventListener.bind(events),setTimeout:(f,ms)=>{timers.set(++id,{at:now+ms,f});return id;},clearTimeout:i=>timers.delete(i),fetchCount:signal=>{calls++;return handler(signal);}};
  vm.runInNewContext(compiled.outputFiles[0].text,g);const store=g.N.notificationCountStore('a');
  const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
  const tick=async ms=>{const end=now+ms;await flush();for(;;){const next=[...timers].filter(([,v])=>v.at<=end).sort((a,b)=>a[1].at-b[1].at)[0];if(!next)break;now=next[1].at;timers.delete(next[0]);next[1].f();await flush();}now=end;await flush();};
@@ -22,3 +22,11 @@ test('response from prior account never updates snapshot',async()=>{let resolve;
 test('changed server revision reloads even when unread count stays equal',async()=>{let value='v1';const h=await harness(async()=>result(value));h.store.subscribe(()=>{});await h.flush();const old=h.store.getSnapshot().revision;value='v2';await h.tick(4000);assert.equal(h.store.getSnapshot().revision,old+1);});
 
 test('successful request latency does not add drift to the 4s cadence',async()=>{const pending=[];const h=await harness(()=>new Promise(resolve=>pending.push(resolve)));h.store.subscribe(()=>{});await h.tick(1500);pending.shift()(result());await h.flush();await h.tick(2499);assert.equal(h.calls(),1);await h.tick(1);assert.equal(h.calls(),2);});
+
+test('workspace switch isolates cache and ignores prior workspace response',async()=>{
+ const pending=[];const h=await harness(()=>new Promise(resolve=>pending.push(resolve)));
+ h.store.subscribe(()=>{});h.g.workspace='PARENT';const other=h.g.N.notificationCountStore('a');other.subscribe(()=>{});
+ pending[0](result('old'));await h.flush();assert.equal(h.store.getSnapshot().revision,0);
+ pending[1](result('parent'));await h.flush();assert.equal(other.getSnapshot().revision,1);
+ assert.notEqual(h.store,other);
+});
