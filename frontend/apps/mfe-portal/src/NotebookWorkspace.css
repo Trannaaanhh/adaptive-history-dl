@@ -34,10 +34,48 @@
 .student-notebook__card {display:flex;flex-direction:column;gap:8px;min-width:0;padding:16px;border:1px solid #dfd2bb;border-radius:10px;background:#fffaf1;}
 .student-notebook__card strong {overflow-wrap:anywhere;color:#9b302d;}
 .student-notebook__card .student-notebook__actions {margin-top:auto;}
-.workflow-content .student-notebook__answer {margin:0;padding:10px 12px;border-left:3px solid #c3423f;background:#f4ead9;white-space:pre-wrap;}
 .student-notebook__pagination {display:flex;justify-content:center;align-items:center;gap:8px;margin:12px 0;}
 .student-notebook__pagination span {white-space:nowrap;font-size:13px;color:#766c61;}
 .workflow-content .student-notebook__pagination button {min-height:34px;margin:0;padding:5px 12px;font-size:12px;}
 .workflow-content .student-notebook__empty {padding:20px;border:1px dashed #d5c7ae;border-radius:8px;color:#685c50;}
 @media(max-width:760px){.student-notebook__layout {grid-template-columns:1fr;}.student-notebook__cards {grid-template-columns:1fr;}.student-notebook__detail {min-height:0;}}
 @media(max-width:480px){.student-notebook__toolbar {flex-wrap:wrap;}.student-notebook__tabs {width:100%;}.workflow-content .student-notebook__new {margin:0 0 12px;}.student-notebook__detail {padding:14px;}}
+
+:is(.workflow-content,.library-reader) .student-notebook button.student-notebook__flip {
+  display:block;width:100%;padding:0;margin:0;border:0;background:transparent;color:#382920;
+  box-shadow:none;border-radius:10px;perspective:900px;text-align:center;
+}
+.student-notebook__flip:focus-visible {outline:3px solid #8d352e;outline-offset:3px;}
+.student-notebook__faces {display:grid;transform-style:preserve-3d;transition:transform .4s ease;}
+.student-notebook__flip[aria-pressed=true] .student-notebook__faces {transform:rotateY(180deg);}
+.student-notebook__face {
+  grid-area:1/1;display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:155px;
+  padding:18px 14px;border:1px solid #ded0b7;border-radius:10px;background:#fff7e6;
+  backface-visibility:hidden;overflow-wrap:anywhere;white-space:pre-wrap;
+}
+.student-notebook__face small {color:#75423b;font-size:12px;}
+.student-notebook__face--back {transform:rotateY(180deg);background:#f4e5cf;}
+.library-reader .reader-drawer .student-notebook__cards {grid-template-columns:1fr;}
+@media(prefers-reduced-motion:reduce){.student-notebook__faces {transition:none;}}
+
+.reader-notebook-switch {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;}
+.reader-notebook-quick {padding:12px;border:1px solid #dfd2bb;border-radius:10px;background:#fffaf1;}
+.library-reader .reader-notebook-quick h3 {margin:0 0 8px;}
+.student-notebook__filter {align-items:end;margin:0 0 12px;}
+.student-notebook__filter label {flex:1 1 130px;min-width:0;}
+.student-notebook__filter label select {width:100%;}
+:is(.library-reader,.workflow-content) button.student-notebook__primary {background:#b93a35;color:#fff;border-color:#b93a35;}
+:is(.library-reader,.workflow-content) button.student-notebook__primary:hover:not(:disabled) {background:#962e2b;color:#fff;}
+.student-notebook__notice {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin-bottom:10px;background:#fff0d7;border-radius:8px;color:#634521;}
+.library-reader .reader-drawer .student-notebook__toolbar {align-items:flex-start;flex-wrap:wrap;gap:6px;margin-bottom:10px;padding-bottom:8px;}
+.library-reader .reader-drawer .student-notebook__toolbar:empty {display:none;}
+.library-reader .reader-drawer .student-notebook__layout {grid-template-columns:minmax(0,1fr);gap:8px;}
+.library-reader .reader-drawer .student-notebook__detail:not(.is-selected) {display:none;}
+.library-reader .reader-drawer .student-notebook__panel {min-height:0;}
+.library-reader .reader-drawer .student-notebook__detail {min-height:0;padding:12px;overflow-wrap:anywhere;}
+.library-reader .reader-drawer .student-notebook__note {display:grid;gap:2px;width:100%;text-align:left;margin:0;}
+.library-reader .reader-drawer .student-notebook__note.is-selected {border-color:#b93a35;background:#fff0da;}
+.library-reader .reader-drawer .student-notebook__filter label {margin:0;}
+.library-reader .reader-drawer .student-notebook__card {padding:0 0 8px;border:0;border-bottom:1px solid #dfd2bb;background:transparent;border-radius:0;}
+.library-reader .reader-drawer .student-notebook__face {min-height:130px;padding:12px;}
+.library-reader .reader-drawer .student-notebook__actions button {min-height:36px;padding:6px 9px;font-size:12px;}

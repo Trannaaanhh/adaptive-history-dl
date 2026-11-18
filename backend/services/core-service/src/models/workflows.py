@@ -74,12 +74,20 @@ class ReadingHighlight(Base):
     color = Column(String(10), nullable=False)
     created_at = Column(DateTime(timezone=True), default=now, nullable=False)
 
+class FlashcardDeck(Base):
+    __tablename__ = 'study_flashcard_decks'
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    student_id = Column(UUID(as_uuid=True), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    title = Column(String(120), nullable=False)
+
+
 class Flashcard(Base):
     __tablename__ = 'study_flashcards'
     __table_args__ = (UniqueConstraint('student_id', 'note_id'),)
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     student_id = Column(UUID(as_uuid=True), ForeignKey('users.id'), nullable=False)
     note_id = Column(UUID(as_uuid=True), ForeignKey('student_notebook_notes.id', ondelete='CASCADE'), nullable=False)
+    deck_id = Column(UUID(as_uuid=True), ForeignKey('study_flashcard_decks.id', ondelete='SET NULL'), index=True)
     front = Column(Text, nullable=False)
     back = Column(Text, nullable=False)
     step = Column(Integer, nullable=False, default=0)

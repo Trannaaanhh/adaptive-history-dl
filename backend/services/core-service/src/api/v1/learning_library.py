@@ -11,7 +11,7 @@ from src.core.database import get_db
 from src.core.security import require_role
 from src.models.entities import User, StudentNotebookNote, HistoricalPeriod, HistoricalTopic, Question
 from src.services.publication import available_question
-from src.models.workflows import TeachingDocument, ReadingHighlight, Flashcard
+from src.models.workflows import TeachingDocument, ReadingHighlight, Flashcard, FlashcardDeck
 from src.api.v1.document_studio import document_view
 from src.services.document_studio import Book
 
@@ -201,6 +201,105 @@ async def highlights(user:User=Depends(student),db:AsyncSession=Depends(get_db))
     rows=(await db.execute(select(ReadingHighlight,TeachingDocument.title).join(TeachingDocument).where(ReadingHighlight.student_id==user.id).order_by(ReadingHighlight.created_at.desc()))).all()
     return [{'id':str(h.id),'document_id':str(h.document_id),'note_id':str(h.note_id),'title':title,'quote':h.quote,'color':h.color,
              'start_offset':h.start_offset,'end_offset':h.end_offset,'created_at':h.created_at} for h,title in rows]
+
+class PersonalCardInput(BaseModel):
+    deck_id: UUID | None = None
+    front: str = Field(min_length=1, max_length=200)
+    back: str = Field(min_length=1, max_length=10000)
+
+
+@router.post('/student/flashcards', status_code=201)
+async def create_personal_card(payload:PersonalCardInput,user=Depends(student),db:AsyncSession=Depends(get_db)):
+    front,back=payload.front.strip(),payload.back.strip()
+    if not front or not back:
+        raise HTTPException(422,'Nhập nội dung cả hai mặt thẻ.')
+    if payload.deck_id is not None:
+        await owned_card_deck(db,user.id,payload.deck_id)
+    note=StudentNotebookNote(student_id=user.id,title=front,note_content=back)
+    db.add(note)
+    await db.flush()
+    item=Flashcard(student_id=user.id,note_id=note.id,deck_id=payload.deck_id,front=front,back=back)
+    db.add(item)
+    await db.commit()
+    await db.refresh(item)
+    return item
+
+
+class CardDeckInput(BaseModel):
+    title: str = Field(min_length=1, max_length=120)
+
+
+async def owned_card_deck(db, student_id, deck_id):
+    deck=await db.scalar(select(FlashcardDeck).where(FlashcardDeck.id==deck_id,FlashcardDeck.student_id==student_id).with_for_update())
+    if deck is None:
+        raise HTTPException(404,'Không tìm thấy bộ thẻ của bạn.')
+    return deck
+
+
+async def owned_card(db, student_id, card_id):
+    item=await db.scalar(select(Flashcard).where(Flashcard.id==card_id,Flashcard.student_id==student_id).with_for_update())
+    if item is None:
+        raise HTTPException(404,'Không tìm thấy thẻ của bạn.')
+    return item
+
+
+def deck_title(payload):
+    title=payload.title.strip()
+    if not title:
+        raise HTTPException(422,'Nhập tên bộ thẻ.')
+    return title
+
+
+@router.get('/student/flashcard-decks')
+async def list_card_decks(user=Depends(student),db=Depends(get_db)):
+    return (await db.scalars(select(FlashcardDeck).where(FlashcardDeck.student_id==user.id).order_by(FlashcardDeck.title,FlashcardDeck.id))).all()
+
+
+@router.post('/student/flashcard-decks', status_code=201)
+async def create_card_deck(payload:CardDeckInput,user=Depends(student),db=Depends(get_db)):
+    deck=FlashcardDeck(student_id=user.id,title=deck_title(payload))
+    db.add(deck)
+    await db.commit()
+    await db.refresh(deck)
+    return deck
+
+
+@router.put('/student/flashcard-decks/{deck_id}')
+async def rename_card_deck(deck_id:UUID,payload:CardDeckInput,user=Depends(student),db=Depends(get_db)):
+    deck=await owned_card_deck(db,user.id,deck_id)
+    deck.title=deck_title(payload)
+    await db.commit()
+    return {'success':True}
+
+
+@router.delete('/student/flashcard-decks/{deck_id}')
+async def remove_card_deck(deck_id:UUID,user=Depends(student),db=Depends(get_db)):
+    deck=await owned_card_deck(db,user.id,deck_id)
+    await db.delete(deck)
+    await db.commit()
+    return {'success':True}
+
+
+@router.put('/student/flashcards/{card_id}')
+async def edit_personal_card(card_id:UUID,payload:PersonalCardInput,user=Depends(student),db=Depends(get_db)):
+    front,back=payload.front.strip(),payload.back.strip()
+    if not front or not back:
+        raise HTTPException(422,'Nhập nội dung cả hai mặt thẻ.')
+    if payload.deck_id is not None:
+        await owned_card_deck(db,user.id,payload.deck_id)
+    item=await owned_card(db,user.id,card_id)
+    item.front,item.back,item.deck_id=front,back,payload.deck_id
+    await db.commit()
+    return {'success':True}
+
+
+@router.delete('/student/flashcards/{card_id}')
+async def remove_personal_card(card_id:UUID,user=Depends(student),db=Depends(get_db)):
+    item=await owned_card(db,user.id,card_id)
+    await db.delete(item)
+    await db.commit()
+    return {'success':True}
+
 
 @router.post('/student/flashcards/from-note/{note_id}')
 async def card(note_id:UUID,user:User=Depends(student),db:AsyncSession=Depends(get_db)):

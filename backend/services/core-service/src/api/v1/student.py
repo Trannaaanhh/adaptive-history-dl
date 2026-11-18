@@ -2,13 +2,14 @@ from src.services.workspace_grants import feature_user
 from typing import List, Optional
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 
 from src.core.database import get_db
 from src.core.security import require_role
+from src.models.assignment import NotebookGroup
 from src.models.entities import (
     User, StudentNotebookNote, RemedialPackage, HistoricalTopic, Question, LearningAssignment, AssignmentTarget
 )
@@ -19,6 +20,55 @@ class NoteInput(BaseModel):
     title: str
     content: str
     topic_id: Optional[UUID] = None
+    group_id: Optional[UUID] = None
+
+class NotebookGroupInput(BaseModel):
+    title: str = Field(min_length=1,max_length=120)
+
+
+def notebook_group_title(payload):
+    title=payload.title.strip()
+    if not title:
+        raise HTTPException(422,'Nhập tên nhóm ghi chú.')
+    return title
+
+
+async def own_notebook_group(db,user_id,group_id):
+    group=await db.scalar(select(NotebookGroup).where(NotebookGroup.id==group_id,NotebookGroup.student_id==user_id).with_for_update())
+    if group is None:
+        raise HTTPException(404,'Không tìm thấy nhóm ghi chú của bạn.')
+    return group
+
+
+@router.get('/notebook-groups')
+async def list_notebook_groups(user=Depends(feature_user('student')),db=Depends(get_db)):
+    return (await db.scalars(select(NotebookGroup).where(NotebookGroup.student_id==user.id).order_by(NotebookGroup.title,NotebookGroup.id))).all()
+
+
+@router.post('/notebook-groups',status_code=201)
+async def create_notebook_group(payload:NotebookGroupInput,user=Depends(feature_user('student')),db=Depends(get_db)):
+    group=NotebookGroup(student_id=user.id,title=notebook_group_title(payload))
+    db.add(group)
+    await db.commit()
+    await db.refresh(group)
+    return group
+
+
+@router.put('/notebook-groups/{group_id}')
+async def rename_notebook_group(group_id:UUID,payload:NotebookGroupInput,user=Depends(feature_user('student')),db=Depends(get_db)):
+    group=await own_notebook_group(db,user.id,group_id)
+    group.title=notebook_group_title(payload)
+    await db.commit()
+    return {'success':True}
+
+
+@router.delete('/notebook-groups/{group_id}')
+async def delete_notebook_group(group_id:UUID,user=Depends(feature_user('student')),db=Depends(get_db)):
+    group=await own_notebook_group(db,user.id,group_id)
+    await db.delete(group)
+    await db.commit()
+    return {'success':True}
+
 
 @router.get("/notes")
 async def list_notes(
@@ -41,6 +91,7 @@ async def list_notes(
             "content": n.note_content,
             "created_at": n.created_at.isoformat() if n.created_at else None,
             "topic_id": str(n.topic_id) if n.topic_id else None,
+            "group_id": n.group_id,
         }
         for n in notes
     ]
@@ -58,10 +109,13 @@ async def add_note(
     if payload.topic_id is not None and await db.get(HistoricalTopic, payload.topic_id) is None:
         raise HTTPException(status_code=404, detail="Không tìm thấy chủ đề")
 
+    if payload.group_id is not None:
+        await own_notebook_group(db,current_user.id,payload.group_id)
     note = StudentNotebookNote(
         student_id=current_user.id,
         topic_id=payload.topic_id,
         title=payload.title,
+        group_id=payload.group_id,
         note_content=payload.content
     )
     db.add(note)
@@ -91,6 +145,10 @@ async def update_note(note_id: UUID, payload: NoteInput,
         raise HTTPException(404, 'Không tìm thấy ghi chú của bạn')
     if payload.topic_id and await db.get(HistoricalTopic, payload.topic_id) is None:
         raise HTTPException(404, 'Không tìm thấy chủ đề')
+    if 'group_id' in payload.model_fields_set:
+        if payload.group_id is not None:
+            await own_notebook_group(db,user.id,payload.group_id)
+        note.group_id=payload.group_id
     note.title, note.note_content, note.topic_id = payload.title, payload.content, payload.topic_id
     await db.commit()
     return {'success': True, 'id': note.id}

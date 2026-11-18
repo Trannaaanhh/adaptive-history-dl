@@ -6,7 +6,7 @@ import type {PDFDocumentProxy} from 'pdfjs-dist';
 import {apiFetch} from '@adaptive-history/shared-types';
 import {authorizedFetch} from '../../../packages/shared-types/apiClient';
 import PersonalDocument from './PersonalDocument';
-import LibraryActivities from './LibraryActivities';
+import NotebookWorkspace from './NotebookWorkspace';
 import LearningJourney from './LearningJourney';
 import SequentialLearning from './SequentialLearning';
 import './LibraryViewer.css';
@@ -18,10 +18,10 @@ export default function LibraryViewer(props:{id:string;onClose:()=>void}){
 }
 
 function DocumentReader({id,onClose}:{id:string;onClose:()=>void}){
- const[w,setW]=useState<any>(null),[error,setError]=useState(''),[message,setMessage]=useState(''),[pdf,setPdf]=useState<PDFDocumentProxy|null>(null),[url,setUrl]=useState(''),[mode,setMode]=useState('journey'),[zoom,setZoom]=useState(100),[page,setPage]=useState(1),[panel,setPanel]=useState(''),[selectedActivities,setSelectedActivities]=useState<Record<string,string>>({}),[expanded,setExpanded]=useState(false),[dirty,setDirty]=useState(false),[quote,setQuote]=useState(''),[note,setNote]=useState(''),[busy,setBusy]=useState(false);
+ const[w,setW]=useState<any>(null),[error,setError]=useState(''),[message,setMessage]=useState(''),[pdf,setPdf]=useState<PDFDocumentProxy|null>(null),[url,setUrl]=useState(''),[mode,setMode]=useState('journey'),[zoom,setZoom]=useState(100),[page,setPage]=useState(1),[panel,setPanel]=useState(''),[expanded,setExpanded]=useState(false),[dirty,setDirty]=useState(false),[quote,setQuote]=useState(''),[note,setNote]=useState(''),[busy,setBusy]=useState(false);
  const [fileError,setFileError]=useState(''),[fileLoading,setFileLoading]=useState(false);
  const [readingError,setReadingError]=useState('');
- const [toolsOpen,setToolsOpen]=useState(false);
+ const [toolsOpen,setToolsOpen]=useState(false),[notebookOpen,setNotebookOpen]=useState(false);
  const [pageInput,setPageInput]=useState('1'),[pageError,setPageError]=useState('');
  const [canvasWidth,setCanvasWidth]=useState(0),[fitWidth,setFitWidth]=useState(()=>window.innerWidth<768);
  const [fileRetry,setFileRetry]=useState(0);
@@ -91,9 +91,8 @@ function DocumentReader({id,onClose}:{id:string;onClose:()=>void}){
   setPageError('');if(n!==page||!isReading)jump(n);
  }
  function changeZoom(next:number){rememberPosition();setFitWidth(false);setZoom(Math.max(25,Math.min(150,next)));}
- function openTool(tool:string,activityId?:string){
+ function openTool(tool:string){
   rememberPosition();setToolsOpen(true);setPanel(tool);setExpanded(false);
-  if(activityId)setSelectedActivities(old=>({...old,[tool]:activityId}));
  }
  function closeTools(){rememberPosition();setToolsOpen(false);setExpanded(false);requestAnimationFrame(()=>toolsButton.current?.focus());}
  useLayoutEffect(()=>{
@@ -139,7 +138,7 @@ function DocumentReader({id,onClose}:{id:string;onClose:()=>void}){
   anchor.href=link;anchor.download=w.document.filename;anchor.click();setTimeout(()=>URL.revokeObjectURL(link),60000);
  });}
  async function mark(){await run(async()=>{await apiFetch('/api/v1/library/'+id+'/marks',{method:'POST',body:JSON.stringify({id:crypto.randomUUID(),source_sha:w.document.sha256,page:quote?w.pages.find((p:any)=>p.text.includes(quote))?.number||page:page,quote,note})});setQuote('');setNote('');setMessage('Đã lưu vào Sổ tay.');refresh();});}
- const count=(key:string)=>key==='notes'?w?.marks.length||0:w?.activities.filter((activity:any)=>activity.kind==='flashcard').length||0;
+ const count=(key:string)=>key==='notes'?w?.marks.length||0:0;
  useEffect(()=>{if(toolsOverlay)dialog.current?.querySelector<HTMLElement>('#reader-tools button')?.focus();},[toolsOverlay]);
  function printDocument(){
   if(w?.page_kind==='SOURCE_PDF'&&mode==='pdf'&&url){
@@ -239,10 +238,9 @@ function DocumentReader({id,onClose}:{id:string;onClose:()=>void}){
       {!panel&&<p className="reader-tool-hint">Chọn công cụ để luyện tập hoặc ghi chú mà không rời tài liệu.</p>}
       <div className="reader-tool-content">
        {panel==='cards'&&<>
-        <h3>Thẻ ghi nhớ</h3>
-         <LibraryActivities workspace={w} wanted="cards" selectedId={selectedActivities.cards} onRefresh={refresh} onPage={jump}/>
+         <NotebookWorkspace initialTab="cards" personalCards/>
        </>}
-{panel==='notes'&&<><label>Đoạn đã chọn<textarea value={quote} onChange={e=>setQuote(e.target.value)}/></label><label>Ghi chú trang {page}<textarea value={note} onChange={e=>setNote(e.target.value)}/></label><button disabled={busy||(!quote.trim()&&!note.trim())} onClick={()=>void mark()}>Lưu vào Sổ tay</button>{!w.marks.length&&<p>Chưa có ghi chú.</p>}{w.marks.map((m:any)=><section key={m.id}><button onClick={()=>jump(m.page)}>Trang {m.page}</button><blockquote>{m.quote}</blockquote><p>{m.note_content}</p><button disabled={busy} onClick={()=>{const content=window.prompt("Sửa ghi chú riêng",m.note_content);if(content!==null&&content.trim())void run(async()=>{await apiFetch("/api/v1/student/notes/"+m.note_id,{method:"PUT",body:JSON.stringify({title:w.document.title+" · Trang "+m.page,content})});refresh();});}}>Sửa ghi chú</button><button disabled={busy} onClick={()=>{if(confirm("Xóa ghi chú và dấu tô sáng này?"))void run(async()=>{await apiFetch("/api/v1/student/notes/"+m.note_id,{method:"DELETE"});refresh();});}}>Xóa</button><button disabled={busy} onClick={()=>void run(async()=>{await apiFetch('/api/v1/student/flashcards/from-note/'+m.note_id,{method:'POST'});setMessage('Đã tạo thẻ trong Sổ tay học tập.');})}>Tạo thẻ ghi nhớ</button></section>)}</>}
+{panel==='notes'&&<><div className="reader-notebook-switch" role="group" aria-label="Chế độ sổ tay"><button type="button" aria-pressed={!notebookOpen} onClick={()=>setNotebookOpen(false)}>Ghi nhanh</button><button type="button" aria-pressed={notebookOpen} onClick={()=>setNotebookOpen(true)}>Quản lý ghi chú</button></div>{notebookOpen?<NotebookWorkspace notesOnly/>:<div className="reader-notebook-quick"><h3>Ghi chú trang {page}</h3><label>Đoạn đã chọn<textarea value={quote} onChange={e=>setQuote(e.target.value)}/></label><label>Nội dung ghi chú<textarea value={note} onChange={e=>setNote(e.target.value)}/></label><button className="student-notebook__primary" disabled={busy||(!quote.trim()&&!note.trim())} onClick={()=>void mark()}>Lưu vào Sổ tay</button>{!w.marks.length&&<p>Chưa có ghi chú.</p>}{w.marks.map((m:any)=><section key={m.id}><button onClick={()=>jump(m.page)}>Trang {m.page}</button><blockquote>{m.quote}</blockquote><p>{m.note_content}</p><button disabled={busy} onClick={()=>{const content=window.prompt("Sửa ghi chú riêng",m.note_content);if(content!==null&&content.trim())void run(async()=>{await apiFetch("/api/v1/student/notes/"+m.note_id,{method:"PUT",body:JSON.stringify({title:w.document.title+" · Trang "+m.page,content})});refresh();});}}>Sửa ghi chú</button><button disabled={busy} onClick={()=>{if(confirm("Xóa ghi chú và dấu tô sáng này?"))void run(async()=>{await apiFetch("/api/v1/student/notes/"+m.note_id,{method:"DELETE"});refresh();});}}>Xóa</button><button disabled={busy} onClick={()=>void run(async()=>{await apiFetch('/api/v1/student/flashcards/from-note/'+m.note_id,{method:'POST'});setMessage('Đã tạo thẻ trong Sổ tay học tập.');})}>Tạo thẻ ghi nhớ</button></section>)}</div>}</>}
       </div>
      </aside>
     </div>

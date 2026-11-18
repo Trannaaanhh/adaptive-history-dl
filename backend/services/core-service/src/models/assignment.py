@@ -32,6 +32,13 @@ class AssignmentTarget(Base):
     deadline_at = Column(DateTime(timezone=True), nullable=True)
     saved_answers = Column(JSONB, nullable=False, default=dict)
 
+class NotebookGroup(Base):
+    __tablename__ = 'student_notebook_groups'
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    student_id = Column(UUID(as_uuid=True), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    title = Column(String(120), nullable=False)
+
+
 class StudentNotebookNote(Base):
     __tablename__ = "student_notebook_notes"
 
@@ -39,6 +46,7 @@ class StudentNotebookNote(Base):
     student_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     topic_id = Column(UUID(as_uuid=True), ForeignKey("historical_topics.id", ondelete="SET NULL"), nullable=True)
     title = Column(String(200), nullable=False)
+    group_id = Column(UUID(as_uuid=True), ForeignKey('student_notebook_groups.id', ondelete='SET NULL'), index=True)
     note_content = Column(Text, nullable=False)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
