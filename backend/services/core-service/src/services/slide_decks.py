@@ -17,7 +17,6 @@ TEMPLATES={
 async def generate(db,user,payload):
     import json
     from src.models.workflows import TeachingDocument
-    from src.services.lesson_plans import LessonPlanService
     from src.services.teacher_ai import propose
     from src.schemas.slide_decks import SlideSource
     await owned_class(db,user,payload.classroom_id)
@@ -30,10 +29,7 @@ async def generate(db,user,payload):
         sources.append({'title':doc.title,'text':doc.text})
         refs.append(SlideSource(title=doc.title,url=doc.source_url or None,document_id=doc.id))
     if payload.lesson_plan_id:
-        plan=await LessonPlanService(db,user).get(payload.lesson_plan_id)
-        if plan.classroom_id!=payload.classroom_id:raise HTTPException(422,'Giáo án phải thuộc lớp đang chọn')
-        sources.append({'title':plan.title,'text':json.dumps({'objectives':plan.objectives,'content':plan.content},ensure_ascii=False)})
-        refs.append(SlideSource(title=plan.title,lesson_plan_id=plan.id))
+        raise HTTPException(422,'Lesson plans are no longer supported as slide sources.')
     if payload.source_text.strip():
         sources.append({'title':'Nội dung giáo viên nhập','text':payload.source_text.strip()})
         refs.append(SlideSource(title='Nội dung giáo viên nhập'))
@@ -70,12 +66,9 @@ class DeckService:
     async def create(self,payload,plan_id=None):
         await owned_class(self.db,self.user,payload.classroom_id,lock=True)
         await owned_class(self.db,self.user,payload.classroom_id)
-        plan_id=plan_id or payload.lesson_plan_id
-        if plan_id:
-            from src.services.lesson_plans import LessonPlanService
-            plan=await LessonPlanService(self.db,self.user).get(plan_id)
-            if plan.classroom_id!=payload.classroom_id:raise HTTPException(422,'Giáo án phải thuộc lớp của bộ slide')
-        row=SlideDeck(id=uuid4(),owner_id=self.user.id,classroom_id=payload.classroom_id,lesson_plan_id=plan_id,title=payload.title,content=payload.content.model_dump(mode='json'),revision=1)
+        if plan_id or payload.lesson_plan_id:
+            raise HTTPException(422,'Lesson plans are no longer supported as slide sources.')
+        row=SlideDeck(id=uuid4(),owner_id=self.user.id,classroom_id=payload.classroom_id,lesson_plan_id=None,title=payload.title,content=payload.content.model_dump(mode='json'),revision=1)
         self.db.add(row); self.snapshot(row); await self.db.commit(); return row
     async def save(self,id,payload):
         row=await self.get(id,True); check_revision(row,payload.revision)

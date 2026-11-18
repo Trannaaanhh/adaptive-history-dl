@@ -6,7 +6,6 @@ from sqlalchemy import select,func
 from src.models.teaching_rooms import TeachingRoom,RoomParticipant,RoomAnswer
 from src.models.user import User,ClassroomStudent
 from src.services.school import owned_class
-from src.services.slide_decks import DeckService
 from src.services.teaching_common import check_revision
 
 def digest(token):return hashlib.sha256(token.encode()).hexdigest()
@@ -40,13 +39,12 @@ class RoomService:
         await feature_room(self.db,self.user,p.classroom_id,lock=True)
         await feature_room(self.db,self.user,p.classroom_id)
         if p.deck_id:
-            d=await DeckService(self.db,self.user).get(p.deck_id)
-            if d.classroom_id!=p.classroom_id:raise HTTPException(422,'Bộ slide không thuộc lớp đã chọn')
+            raise HTTPException(422,'Phòng học không còn hỗ trợ gắn bộ slide.')
         for _ in range(10):
             code=''.join(secrets.choice(string.ascii_uppercase+string.digits) for _ in range(8))
             if not await self.db.scalar(select(TeachingRoom.id).where(TeachingRoom.code==code)):break
         else:raise HTTPException(503,'Chưa cấp được mã phòng, hãy thử lại')
-        r=TeachingRoom(id=uuid4(),owner_id=self.user.id,classroom_id=p.classroom_id,deck_id=p.deck_id,code=code,title=p.title,questions=[],revision=1,status='OPEN',join_locked=False,accepting_answers=False,results_visible=False)
+        r=TeachingRoom(id=uuid4(),owner_id=self.user.id,classroom_id=p.classroom_id,code=code,title=p.title,questions=[],revision=1,status='OPEN',join_locked=False,accepting_answers=False,results_visible=False)
         self.db.add(r);await self.db.commit();return await self.host_state(r.id)
     async def host_state(self,id):
         r=await self.room(id)
@@ -56,7 +54,7 @@ class RoomService:
         return {**self.public(r),'questions':r.questions,'participants':[{'id':p.id,'display_name':p.display_name,'status':p.status,'identity':identities[p.id],'user_id':p.user_id} for p in participants],
                 'answers':[{'participant_id':a.participant_id,'question_id':a.question_id,'answer':a.answer,'created_at':a.created_at,'identity':identities[a.participant_id]} for a in answers],
                 'statistics':self.statistics(r,answers),'guest_statistics':self.statistics(r,[a for a in answers if identities[a.participant_id]=='GUEST']),
-                'student_statistics':self.statistics(r,[a for a in answers if identities[a.participant_id]=='STUDENT']),'deck_id':r.deck_id}
+                'student_statistics':self.statistics(r,[a for a in answers if identities[a.participant_id]=='STUDENT']),'deck_id':None}
     def public(self,r):return {k:getattr(r,k) for k in ['id','classroom_id','title','code','status','join_locked','revision','current_question_id','accepting_answers','results_visible']}
     def statistics(self,r,answers):
         question=next((q for q in r.questions if q['id']==r.current_question_id),None)

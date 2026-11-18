@@ -141,23 +141,6 @@ async def list_audit_logs(
         for l in logs
     ]
 
-@operations_router.get("/guardrails")
-async def list_guardrails(current_admin: User = Depends(feature_user('operations')), db: AsyncSession = Depends(get_db)):
-    """Lấy danh sách các luật kiểm duyệt dữ liệu lịch sử từ CSDL."""
-    from src.models.entities import ContentSafetyRule
-    res = await db.execute(select(ContentSafetyRule))
-    rules = res.scalars().all()
-    return [
-        {
-            "id": str(r.id),
-            "rule_name": r.rule_name,
-            "category": r.category,
-            "canonical_source": r.canonical_source,
-            "is_active": r.is_active
-        }
-        for r in rules
-    ]
-
 @operations_router.get("/system-stats")
 async def get_system_stats(current_admin: User = Depends(feature_user('operations')), db: AsyncSession = Depends(get_db)):
     """Lấy chỉ số hoạt động thời gian thực của hệ thống."""

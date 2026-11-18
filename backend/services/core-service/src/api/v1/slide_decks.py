@@ -1,13 +1,12 @@
 import asyncio
-from uuid import UUID,uuid4
+from uuid import UUID
 from fastapi import APIRouter,Depends,Query,Response,HTTPException
 from sqlalchemy import select,func
 from src.core.database import get_db
 from src.api.v1.lesson_plans import teacher
 from src.models.slide_decks import SlideDeck,SlideDeckVersion
-from src.schemas.slide_decks import DeckCreate,DeckSave,DeckView,DeckRestore,DeckContent,Slide,DeckGenerate
+from src.schemas.slide_decks import DeckCreate,DeckSave,DeckView,DeckRestore,DeckContent,DeckGenerate
 from src.services.slide_decks import DeckService
-from src.services.lesson_plans import LessonPlanService
 from src.services.school import teaching_class_ids,owned_class
 from src.services.teacher_ai import propose
 
@@ -35,24 +34,6 @@ async def templates(s=Depends(service)):
 async def generate_proposal(payload:DeckGenerate,s=Depends(service)):
     from src.services.slide_decks import generate
     return await generate(s.db,s.user,payload)
-
-@router.post('/from-plan/{plan_id}',response_model=DeckView,status_code=201)
-async def from_plan(plan_id:UUID,s=Depends(service)):
-    plan=await LessonPlanService(s.db,s.user).get(plan_id)
-    slides=[]
-    def append(title,body,notes='',kind='text'):
-        bodies=[body[i:i+12000] for i in range(0,len(body),12000)] or ['']
-        private=[notes[i:i+12000] for i in range(0,len(notes),12000)] or ['']
-        count=max(len(bodies),len(private))
-        for i in range(count):
-            heading=title if count==1 else title[:180]+' · Phần '+str(i+1)
-            slides.append(Slide(id=uuid4().hex,kind=kind,title=heading,body=bodies[i] if i<len(bodies) else '',notes=private[i] if i<len(private) else ''))
-    append(plan.title,'\n'.join(plan.objectives),plan.content.get('preparation',''))
-    for a in plan.content['activities']:
-        append(a['title'],a.get('student_activity',''),a.get('teacher_activity','')+'\nĐánh giá: '+a.get('assessment',''),'activity')
-    append('Củng cố',plan.content.get('conclusion',''))
-    if len(slides)>60:raise HTTPException(422,'Giáo án tạo quá 60 slide. Chia giáo án thành phần nhỏ hơn hoặc soạn các bộ slide riêng.')
-    return await s.create(DeckCreate(classroom_id=plan.classroom_id,title=plan.title,content=DeckContent(slides=slides)),plan.id)
 
 @router.get('/{id}',response_model=DeckView)
 async def detail(id:UUID,s=Depends(service)):return await s.get(id)

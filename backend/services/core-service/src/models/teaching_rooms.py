@@ -9,7 +9,6 @@ class TeachingRoom(Base):
     id=Column(UUID(as_uuid=True),primary_key=True,default=uuid.uuid4)
     owner_id=Column(UUID(as_uuid=True),ForeignKey('users.id'),nullable=False,index=True)
     classroom_id=Column(UUID(as_uuid=True),ForeignKey('classrooms.id'),nullable=False)
-    deck_id=Column(UUID(as_uuid=True),ForeignKey('teacher_slide_decks.id'))
     code=Column(String(12),nullable=False,unique=True)
     title=Column(String(200),nullable=False)
     status=Column(String(20),nullable=False,default='OPEN')

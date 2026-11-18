@@ -10,7 +10,7 @@ from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.database import get_db
 from src.core.security import require_role
-from src.models.entities import User, Classroom, ClassroomStudent, StudentTopicMastery, ContentSafetyRule
+from src.models.entities import User, Classroom, ClassroomStudent, StudentTopicMastery
 from src.models.workflows import TeachingDocument, QuestionProvenance, ContentReview
 from src.models.question import Question
 from src.services.publication import cancel_withdrawn_battles

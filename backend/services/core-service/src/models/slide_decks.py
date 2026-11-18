@@ -9,7 +9,7 @@ class SlideDeck(Base):
     id=Column(UUID(as_uuid=True),primary_key=True,default=uuid.uuid4)
     owner_id=Column(UUID(as_uuid=True),ForeignKey('users.id',ondelete='RESTRICT'),nullable=False,index=True)
     classroom_id=Column(UUID(as_uuid=True),ForeignKey('classrooms.id',ondelete='RESTRICT'),nullable=False)
-    lesson_plan_id=Column(UUID(as_uuid=True),ForeignKey('teacher_lesson_plans.id',ondelete='RESTRICT'))
+    lesson_plan_id=Column(UUID(as_uuid=True))
     title=Column(String(200),nullable=False)
     content=Column(JSONB,nullable=False)
     revision=Column(Integer,nullable=False,default=1)
