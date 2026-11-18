@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_user, feature_room, feature_class_query
 from uuid import UUID
 from fastapi import APIRouter,Depends,Header,Query,Request,HTTPException
 from sqlalchemy import select,func
@@ -10,15 +11,15 @@ from src.schemas.teaching_rooms import RoomCreate,RoomControl,GuestJoin,StudentJ
 from src.services.teaching_rooms import RoomService
 from src.services.school import teaching_class_ids,owned_class
 router=APIRouter(tags=['Teacher live rooms'])
-def host(user=Depends(teacher),db=Depends(get_db)):return RoomService(db,user)
+def host(user=Depends(feature_user('live_classes')),db=Depends(get_db)):return RoomService(db,user)
 def guest(db=Depends(get_db)):return RoomService(db)
 async def optional_identity(request:Request,credentials=Depends(security_bearer),db=Depends(get_db)):
     return await get_current_user(request,credentials,db) if credentials else None
 @router.get('/teacher/live-rooms')
 async def listing(classroom_id:UUID|None=None,limit:int=Query(20,ge=1,le=100),offset:int=Query(0,ge=0),s=Depends(host)):
-    cond=[TeachingRoom.owner_id==s.user.id,TeachingRoom.classroom_id.in_(teaching_class_ids(s.user.id))]
+    cond=[TeachingRoom.owner_id==s.user.id,TeachingRoom.classroom_id.in_(feature_class_query(s.user))]
     if classroom_id:
-        await owned_class(s.db,s.user,classroom_id)
+        await feature_room(s.db,s.user,classroom_id)
         cond.append(TeachingRoom.classroom_id==classroom_id)
     total=await s.db.scalar(select(func.count()).select_from(TeachingRoom).where(*cond))
     rows=(await s.db.scalars(select(TeachingRoom).where(*cond).order_by(TeachingRoom.created_at.desc()).limit(limit).offset(offset))).all()

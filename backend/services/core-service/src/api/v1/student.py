@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_user
 from typing import List, Optional
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
@@ -22,7 +23,7 @@ class NoteInput(BaseModel):
 @router.get("/notes")
 async def list_notes(
     student_id: Optional[UUID] = None,
-    current_user: User = Depends(require_role(["STUDENT"])),
+    current_user: User = Depends(feature_user('student')),
     db: AsyncSession = Depends(get_db)
 ):
     """Lấy danh sách các ghi chú sổ tay học tập từ CSDL."""
@@ -48,7 +49,7 @@ async def list_notes(
 async def add_note(
     payload: NoteInput,
     student_id: Optional[UUID] = None,
-    current_user: User = Depends(require_role(["STUDENT"])),
+    current_user: User = Depends(feature_user('student')),
     db: AsyncSession = Depends(get_db)
 ):
     """Lưu ghi chú mới vào sổ tay."""
@@ -69,7 +70,7 @@ async def add_note(
     return {"success": True, "id": str(note.id), "message": "Đã lưu ghi chú vào sổ tay"}
 
 @router.delete("/notes/{note_id}")
-async def delete_note(note_id: UUID, current_user: User = Depends(require_role(["STUDENT"])), db: AsyncSession = Depends(get_db)):
+async def delete_note(note_id: UUID, current_user: User = Depends(feature_user('student')), db: AsyncSession = Depends(get_db)):
     res = await db.execute(select(StudentNotebookNote).where(
         StudentNotebookNote.id == note_id,
         StudentNotebookNote.student_id == current_user.id,
@@ -84,7 +85,7 @@ async def delete_note(note_id: UUID, current_user: User = Depends(require_role([
 
 @router.put('/notes/{note_id}')
 async def update_note(note_id: UUID, payload: NoteInput,
-                      user: User = Depends(require_role('STUDENT')), db: AsyncSession = Depends(get_db)):
+                      user: User = Depends(feature_user('student')), db: AsyncSession = Depends(get_db)):
     note = await db.get(StudentNotebookNote, note_id)
     if note is None or note.student_id != user.id:
         raise HTTPException(404, 'Không tìm thấy ghi chú của bạn')
@@ -109,7 +110,7 @@ async def student_assignments(user: User = Depends(require_role('STUDENT')), db:
              'submitted_at': target.submitted_at} for a, target, quiz_id in rows]
 
 @router.get("/review-pack")
-async def get_review_pack(topic_id: Optional[UUID] = None, current_user: User = Depends(require_role(["STUDENT"])), db: AsyncSession = Depends(get_db)):
+async def get_review_pack(topic_id: Optional[UUID] = None, current_user: User = Depends(feature_user('student')), db: AsyncSession = Depends(get_db)):
     if topic_id is None:
         raise HTTPException(422, 'Hãy chọn chủ đề cần ôn tập')
     topic = await db.get(HistoricalTopic, topic_id)
@@ -140,7 +141,7 @@ class ReviewAnswerInput(BaseModel):
 
 @router.post('/review-answer')
 async def review_answer(payload: ReviewAnswerInput,
-                        current_user: User = Depends(require_role('STUDENT')),
+                        current_user: User = Depends(feature_user('student')),
                         db: AsyncSession = Depends(get_db)):
     question = (await db.execute(select(Question).options(selectinload(Question.options)).where(
         Question.id == payload.question_id, available_question()))).scalar_one_or_none()

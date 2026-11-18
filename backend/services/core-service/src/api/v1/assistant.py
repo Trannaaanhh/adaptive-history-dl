@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_user, FeatureActor, authorize_feature
 """Authenticated assistant gateway. Audio frames are relayed, never persisted."""
 import os,json,uuid,secrets,asyncio,time,base64,hashlib
 from datetime import timedelta
@@ -12,20 +13,16 @@ from src.core.database import get_db,AsyncSessionLocal
 from src.core.security import require_role
 from src.models.entities import User,Classroom,ClassroomStudent
 from src.models.assistant import AssistantSession,AssistantTask
-from src.services.assistant import now,valid_session,execute_tool,declarations,confirm,arm_confirmation,assessment_guard,normalized,verify_sources
+from src.services.assistant import now,valid_session,execute_tool,declarations,native_tool_role,confirm,arm_confirmation,assessment_guard,normalized,verify_sources
 from src.services import assistant_provider as provider
 
 router=APIRouter(prefix='/assistant',tags=['Conversational assistant'])
-actor=require_role(['STUDENT','TEACHER'])
+actor=feature_user('assistant')
 def redis():return Redis.from_url(settings.REDIS_URL,decode_responses=True,socket_timeout=3,socket_connect_timeout=3)
 
 async def eligible(db,user,workspace):
-    if workspace not in ('SUBJECT_TEACHER','STUDENT') or (workspace=='STUDENT')!=(user.role=='STUDENT'):raise HTTPException(403,'Trợ lý chỉ dùng trong không gian học sinh hoặc giáo viên bộ môn')
-    from src.services.workspaces import validate_workspace
-    await validate_workspace(db,user,workspace)
-    from src.services.feature_access import config,feature_enabled
-    if not feature_enabled((await config(db))['rules'],workspace,'assistant'):
-        raise HTTPException(403,'Trợ lý đã bị tắt trong không gian hiện tại')
+    if isinstance(user,FeatureActor) and user.workspace!=workspace:raise HTTPException(403,'Hội thoại phải dùng đúng workspace đang chọn')
+    await authorize_feature(db,user.user if isinstance(user,FeatureActor) else user,workspace,'assistant')
     if user.role=='STUDENT':
         from src.services.feature_access import enforce
         await enforce(db,user,SimpleNamespace(url=SimpleNamespace(path='/api/v1/student/notes'),method='GET',headers={'X-Active-Role':workspace}))
@@ -34,7 +31,7 @@ async def eligible(db,user,workspace):
 
 @router.get('/capabilities')
 async def capabilities(user=Depends(actor),db=Depends(get_db)):
-    return {**provider.capabilities(),'role':user.role,'experimental':True,'raw_audio_stored':False,'max_session_seconds':900,'idle_seconds':90}
+    return {**provider.capabilities(),'role':user.role,'experimental':True,'workflow_tools':bool(native_tool_role(user,user.workspace)),'active_workspace':user.workspace,'raw_audio_stored':False,'max_session_seconds':900,'idle_seconds':90}
 
 class SessionInput(BaseModel):
     workspace:str
@@ -128,7 +125,7 @@ async def process_message(db,user,sid,payload):
                 history=[];historical_sources=set()
         history.append({'role':'user','parts':[{'text':payload.message}]})
         await db.commit()
-        tools=declarations(user.role)
+        tools=declarations(native_tool_role(user,s.workspace))
         if restricted:tools=[x for x in tools if x['name'] in {'list_tasks','list_classes','list_notices','open_assignment'}]
         results=[];source_ids=list(historical_sources)
         async with asyncio.timeout(120):

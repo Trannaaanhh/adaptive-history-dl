@@ -1,5 +1,5 @@
 .navigation-dropdown{position:relative;min-width:0;font-family:inherit}
-.navigation-dropdown--workspace{flex:1 1 0}
+.navigation-dropdown--workspace{flex:0 1 auto}
 .history-home .history-workspace-nav .navigation-dropdown--workspace>.navigation-dropdown__trigger{width:100%;height:100%;gap:9px;transform:none}
 .navigation-dropdown .navigation-dropdown__trigger{display:inline-flex;align-items:center;gap:10px;cursor:pointer}
 .navigation-dropdown--local{margin:0 0 20px;max-width:100%;width:fit-content}

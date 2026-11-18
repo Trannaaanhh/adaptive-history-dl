@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_user
 """Authenticated CAT API. Row locks cover validate -> AI -> append -> next item."""
 import logging
 from datetime import datetime, timezone
@@ -59,12 +60,12 @@ async def resolve_topic(db, identifier):
 async def start_cat_session(
     payload: StartCATRequest,
     student_id: UUID | None = None,  # legacy query accepted; identity always comes from JWT
-    user: User = Depends(get_current_user),
+    user: User = Depends(feature_user('cat')),
     db: AsyncSession = Depends(get_db),
     ai: CATAIClient = Depends(get_cat_ai),
 ):
-    if user.role.upper() != "STUDENT":
-        raise HTTPException(403, "Chỉ học sinh được bắt đầu bài kiểm tra")
+    if payload.document_id is None:
+        raise HTTPException(422, "Hãy mở một tài liệu trong Tự học để bắt đầu CAT")
     if student_id is not None and student_id != user.id:
         raise HTTPException(403, "Không được tạo phiên cho học sinh khác")
     try:
@@ -121,7 +122,7 @@ async def start_cat_session(
 @router.post("/submit", response_model=SubmitAnswerResponse)
 async def submit_cat_answer(
     payload: SubmitAnswerRequest,
-    user: User = Depends(get_current_user),
+    user: User = Depends(feature_user('cat')),
     db: AsyncSession = Depends(get_db),
     ai: CATAIClient = Depends(get_cat_ai),
 ):
@@ -221,7 +222,7 @@ async def submit_cat_answer(
 
 
 @router.post('/finish', response_model=CATResultResponse)
-async def finish_cat_session(payload: FinishCATRequest, user: User = Depends(get_current_user),
+async def finish_cat_session(payload: FinishCATRequest, user: User = Depends(feature_user('cat')),
                              db: AsyncSession = Depends(get_db)):
     try:
         # Same lock as submit: the winner commits before the other validates.
@@ -258,7 +259,7 @@ async def finish_cat_session(payload: FinishCATRequest, user: User = Depends(get
 
 
 @router.get('/encoding/status')
-async def encoding_status(user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def encoding_status(user: User = Depends(feature_user('cat')), db: AsyncSession = Depends(get_db)):
     row = await db.get(InteractionEncodingState, user.id)
     if row is None:
         return {'status': 'IDLE', 'requested_through': 0, 'encoded_through': 0}
@@ -269,7 +270,7 @@ async def encoding_status(user: User = Depends(get_current_user), db: AsyncSessi
 
 
 @router.get("/sessions/active", response_model=CATNextQuestionResponse | None)
-async def active_session(topic_id: str | None = None, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def active_session(topic_id: str | None = None, user: User = Depends(feature_user('cat')), db: AsyncSession = Depends(get_db)):
     topic_uuid = await resolve_topic(db, topic_id)
     statement = select(CATSession).where(CATSession.student_id == user.id, CATSession.status == 'IN_PROGRESS',
                                          CATSession.engine_version == ENGINE_VERSION)
@@ -279,7 +280,7 @@ async def active_session(topic_id: str | None = None, user: User = Depends(get_c
 
 
 @router.get("/sessions/latest", response_model=CATNextQuestionResponse | None)
-async def latest_session(user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def latest_session(user: User = Depends(feature_user('cat')), db: AsyncSession = Depends(get_db)):
     session = (await db.execute(select(CATSession).where(
         CATSession.student_id == user.id, CATSession.status == 'COMPLETED', CATSession.engine_version == ENGINE_VERSION
     ).order_by(CATSession.completed_at.desc()).limit(1))).scalars().first()
@@ -287,7 +288,7 @@ async def latest_session(user: User = Depends(get_current_user), db: AsyncSessio
 
 
 @router.get("/sessions/{session_id}", response_model=CATNextQuestionResponse)
-async def get_session(session_id: UUID, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def get_session(session_id: UUID, user: User = Depends(feature_user('cat')), db: AsyncSession = Depends(get_db)):
     session=await owned_session(db, session_id, user.id)
     if not await pending_question_available(db,session):
         raise HTTPException(409,'Câu hỏi trong phiên đã bị thu hồi; hãy bắt đầu phiên mới')
@@ -295,7 +296,7 @@ async def get_session(session_id: UUID, user: User = Depends(get_current_user), 
 
 
 @router.get("/sessions/{session_id}/result", response_model=CATResultResponse)
-async def get_result(session_id: UUID, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def get_result(session_id: UUID, user: User = Depends(feature_user('cat')), db: AsyncSession = Depends(get_db)):
     session = await owned_session(db, session_id, user.id)
     if session.status != 'COMPLETED':
         raise HTTPException(409, "Kết quả và đáp án chỉ hiển thị khi phiên CAT đã hoàn thành")

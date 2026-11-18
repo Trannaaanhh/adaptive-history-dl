@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_user, feature_room
 from uuid import UUID
 from datetime import datetime, timezone
 import asyncio
@@ -27,7 +28,7 @@ class QuizAssignmentInput(BaseModel):
     due_at:datetime|None=None
 
 @router.post('/teacher/quiz-assignments')
-async def assign(payload:QuizAssignmentInput,user:User=Depends(teacher),db:AsyncSession=Depends(get_db)):
+async def assign(payload:QuizAssignmentInput,user:User=Depends(feature_user('assignments',('SUBJECT_TEACHER','ADMIN'))),db:AsyncSession=Depends(get_db)):
     return await create_assignment(db,user,payload)
 
 async def assigned(db,user,id,lock=False):
@@ -113,7 +114,7 @@ class MatrixInput(BaseModel):
     title:str=Field(default='Đề kiểm tra',max_length=200)
 
 @router.post('/teacher/exam-matrix/export')
-async def matrix_export(payload:MatrixInput,user:User=Depends(teacher),db:AsyncSession=Depends(get_db)):
+async def matrix_export(payload:MatrixInput,user:User=Depends(feature_user('assignments',('SUBJECT_TEACHER','ADMIN'))),db:AsyncSession=Depends(get_db)):
     if any(n<0 for n in payload.matrix.values()) or not 1<=sum(payload.matrix.values())<=100:raise HTTPException(422,'Tổng số câu cần từ 1 đến 100')
     ids=[]
     for level,count in payload.matrix.items():
@@ -128,8 +129,8 @@ class RemedialInput(BaseModel):
     classroom_id:UUID
 
 @router.post('/teacher/remedial-assignments')
-async def remedial(payload:RemedialInput,user:User=Depends(teacher),db:AsyncSession=Depends(get_db)):
-    await owned_class(db,user,payload.classroom_id)
+async def remedial(payload:RemedialInput,user:User=Depends(feature_user('assignments',('SUBJECT_TEACHER','ADMIN'))),db:AsyncSession=Depends(get_db)):
+    await feature_room(db,user,payload.classroom_id)
     await db.execute(select(Classroom.id).where(Classroom.id==payload.classroom_id).with_for_update())
     members=select(ClassroomStudent.student_id).where(ClassroomStudent.classroom_id==payload.classroom_id,ClassroomStudent.is_active.is_(True))
     gaps=(await db.execute(select(StudentTopicMastery).where(StudentTopicMastery.student_id.in_(members),StudentTopicMastery.mastery_score<.6))).scalars().all()
@@ -149,8 +150,8 @@ async def remedial(payload:RemedialInput,user:User=Depends(teacher),db:AsyncSess
     await db.commit();return {'assignment_ids':created,'topics_without_questions':sorted(set(missing))}
 
 @router.get('/teacher/question-diagnostics')
-async def diagnostics(classroom_id:UUID,user:User=Depends(teacher),db:AsyncSession=Depends(get_db)):
-    await owned_class(db,user,classroom_id)
+async def diagnostics(classroom_id:UUID,user:User=Depends(feature_user('assignments',('SUBJECT_TEACHER','ADMIN'))),db:AsyncSession=Depends(get_db)):
+    await feature_room(db,user,classroom_id)
     members=select(ClassroomStudent.student_id).where(ClassroomStudent.classroom_id==classroom_id,ClassroomStudent.is_active.is_(True))
     rows=(await db.execute(select(UserInteraction.question_id,UserInteraction.selected_option_id,func.count(),func.count().filter(UserInteraction.is_correct.is_(False))).where(UserInteraction.student_id.in_(members)).group_by(UserInteraction.question_id,UserInteraction.selected_option_id))).all()
     return [{'question_id':str(q),'option_id':str(o) if o else None,'attempts':n,'incorrect':wrong} for q,o,n,wrong in rows]

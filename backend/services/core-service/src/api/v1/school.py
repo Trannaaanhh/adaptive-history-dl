@@ -1,8 +1,12 @@
+from src.services.workspace_grants import FeatureActor
+from src.services.workspace_grants import feature_user
+from src.services.workspace_grants import feature_user, feature_room, feature_class_query
+from src.services.workspace_grants import picker_class_queries
 from src.services.document_studio import Book
 from datetime import datetime,timezone
 from typing import Literal
 from uuid import UUID, uuid4
-from fastapi import APIRouter,Depends,HTTPException,Query
+from fastapi import APIRouter,Depends,HTTPException,Query,Header
 from pydantic import BaseModel,Field
 from sqlalchemy import select,func,update
 from src.core.database import get_db
@@ -84,12 +88,15 @@ async def rooms_view(db,rooms,include_code=True):
     return result
 
 @router.get('/school/classes')
-async def classes(user=Depends(require_role(['STUDENT','TEACHER','ADMIN'])),db=Depends(get_db)):
-    statement=select(Classroom).order_by(Classroom.school_year.desc(),Classroom.name)
-    if user.role=='TEACHER':statement=statement.where(Classroom.id.in_(teaching_class_ids(user.id)))
-    elif user.role=='STUDENT':statement=statement.where(Classroom.id.in_(select(ClassroomStudent.classroom_id).where(ClassroomStudent.student_id==user.id,ClassroomStudent.is_active.is_(True))))
-    elif user.role!='ADMIN':raise HTTPException(403,'Không có quyền xem lớp')
-    return await rooms_view(db,(await db.execute(statement)).scalars().all())
+async def classes(user=Depends(get_current_user),db=Depends(get_db),active:str|None=Header(None,alias='X-Active-Role')):
+    scope=active or ('SUBJECT_TEACHER' if user.role=='TEACHER' else user.role)
+    native,visible=await picker_class_queries(db,user,scope)
+    statement=select(Classroom,Classroom.id.in_(native).label('native_access')).where(Classroom.id.in_(visible)).order_by(Classroom.school_year.desc(),Classroom.name)
+    result=[]
+    for room,native_access in (await db.execute(statement)).all():
+        # A delegated metadata view does not expose the class invitation code.
+        result.extend(await rooms_view(db,[room],include_code=bool(native_access)))
+    return result
 
 @router.get('/student/class-preview')
 async def preview(code:str=Query(min_length=4,max_length=20),user=Depends(student),db=Depends(get_db)):
@@ -124,7 +131,8 @@ async def request_join(payload:JoinInput,user=Depends(student),db=Depends(get_db
 @router.get('/school/class-join-requests')
 async def joins(user=Depends(require_role(['STUDENT','TEACHER','ADMIN'])),db=Depends(get_db)):
     statement=select(ClassJoinRequest,Classroom,User).join(Classroom,Classroom.id==ClassJoinRequest.classroom_id).join(User,User.id==ClassJoinRequest.student_id)
-    if user.role=='STUDENT':statement=statement.where(ClassJoinRequest.student_id==user.id)
+    if isinstance(user,FeatureActor) and user.feature=='classrooms':pass
+    elif user.role=='STUDENT':statement=statement.where(ClassJoinRequest.student_id==user.id)
     elif user.role=='TEACHER':statement=statement.where(Classroom.id.in_(teaching_class_ids(user.id)))
     elif user.role!='ADMIN':raise HTTPException(403,'Không có quyền')
     rows=(await db.execute(statement.order_by(ClassJoinRequest.created_at.desc()))).all()
@@ -135,7 +143,8 @@ async def review_join(request_id:UUID,payload:Decision,user=Depends(staff),db=De
     row=await db.get(ClassJoinRequest,request_id)
     if not row:raise HTTPException(404,'Không tìm thấy yêu cầu')
     room=await db.scalar(select(Classroom).where(Classroom.id==row.classroom_id).with_for_update())
-    if user.role=='TEACHER':await owned_class(db,user,room.id)
+    if isinstance(user,FeatureActor) and user.feature=='classrooms':pass
+    elif user.role=='TEACHER':await owned_class(db,user,room.id)
     row=await db.scalar(select(ClassJoinRequest).where(ClassJoinRequest.id==request_id).with_for_update().execution_options(populate_existing=True))
     if row.status!='PENDING':
         if row.status==payload.decision:return {**request_view(row),'reused':True}
@@ -162,17 +171,17 @@ class ClassSettings(BaseModel):
     textbook:Book
 
 @router.put('/admin/classrooms/{classroom_id}/settings')
-async def class_settings(classroom_id:UUID,payload:ClassSettings,user=Depends(admin),db=Depends(get_db)):
+async def class_settings(classroom_id:UUID,payload:ClassSettings,user=Depends(feature_user('classrooms')),db=Depends(get_db)):
     room=await db.scalar(select(Classroom).where(Classroom.id==classroom_id).with_for_update())
     if not room:raise HTTPException(404,'Không tìm thấy lớp')
     await assign_teacher(db,room,payload.teacher_id,user);room.textbook=payload.textbook
     await db.commit();return (await rooms_view(db,[room]))[0]
 
 @router.get('/teacher/quiz-assignments/{assignment_id}')
-async def assignment_detail(assignment_id:UUID,user=Depends(staff),db=Depends(get_db)):
+async def assignment_detail(assignment_id:UUID,user=Depends(feature_user('assignments',('SUBJECT_TEACHER','ADMIN'))),db=Depends(get_db)):
     assignment=await db.get(LearningAssignment,assignment_id)
     if not assignment:raise HTTPException(404,'Không tìm thấy bài tập')
-    await owned_class(db,user,assignment.classroom_id)
+    await feature_room(db,user,assignment.classroom_id)
     quiz=await db.get(AssignmentQuiz,assignment_id)
     if not quiz:raise HTTPException(404,'Bài này chưa có đề trực tuyến')
     rows=(await db.execute(select(AssignmentTarget,User,AssignmentAnswer).join(User,User.id==AssignmentTarget.student_id).outerjoin(AssignmentAnswer,(AssignmentAnswer.student_id==AssignmentTarget.student_id)&(AssignmentAnswer.assignment_id==assignment_id)).where(AssignmentTarget.assignment_id==assignment_id).order_by(User.full_name))).all()
@@ -181,3 +190,12 @@ async def assignment_detail(assignment_id:UUID,user=Depends(staff),db=Depends(ge
             'status':'COMPLETED' if t.status in ('SUBMITTED','COMPLETED','GRADED') else t.status,
             'score':t.score,'score_max':10 if t.status in ('SUBMITTED','GRADED') else 100,
             'submitted_at':t.submitted_at,'answers':a.answers if a else None} for t,u,a in rows]}
+
+
+@router.get('/admin/classrooms/join-requests')
+async def school_join_requests(user=Depends(feature_user('classrooms')),db=Depends(get_db)):
+    return await joins(user,db)
+
+@router.post('/admin/classrooms/join-requests/{request_id}/review')
+async def school_join_decision(request_id:UUID,payload:Decision,user=Depends(feature_user('classrooms')),db=Depends(get_db)):
+    return await review_join(request_id,payload,user,db)

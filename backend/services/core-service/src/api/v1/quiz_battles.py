@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_user
 """Server-timed two-player quizzes; answer keys never leave an active room."""
 import secrets
 from datetime import datetime,timezone,timedelta
@@ -59,7 +60,7 @@ def public(room,user):
     return result
 
 @router.post('')
-async def create(payload:BattleInput,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
+async def create(payload:BattleInput,user:User=Depends(feature_user('student')),db:AsyncSession=Depends(get_db)):
     # Serialize matchmaking and rating settlement across HTTP workers.
     await db.execute(text('SELECT pg_advisory_xact_lock(712007)'))
     active=(await db.execute(select(QuizBattle).where(QuizBattle.status.in_(['WAITING','PLAYING'])))).scalars().all()
@@ -84,7 +85,7 @@ async def create(payload:BattleInput,user:User=Depends(student),db:AsyncSession=
     db.add(room);await db.commit();await db.refresh(room);return public(room,user)
 
 @router.post('/join/{code}')
-async def join(code:str,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
+async def join(code:str,user:User=Depends(feature_user('student')),db:AsyncSession=Depends(get_db)):
     await db.execute(text('SELECT pg_advisory_xact_lock(712007)'))
     r=(await db.execute(select(QuizBattle).where(QuizBattle.code==code.upper()))).scalar_one_or_none()
     if not r or r.mode!='SOLO':raise HTTPException(404,'Không tìm thấy phòng thách đấu')
@@ -101,7 +102,7 @@ async def owned_room(db,user,id):
     await finalize(db,r);return r
 
 @router.get('/{room_id}')
-async def room(room_id:UUID,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
+async def room(room_id:UUID,user:User=Depends(feature_user('student')),db:AsyncSession=Depends(get_db)):
     r=await owned_room(db,user,room_id);await db.commit();return public(r,user)
 
 class BattleAnswer(BaseModel):
@@ -109,7 +110,7 @@ class BattleAnswer(BaseModel):
     option:int=Field(ge=0,le=3)
 
 @router.post('/{room_id}/answer')
-async def answer(room_id:UUID,payload:BattleAnswer,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
+async def answer(room_id:UUID,payload:BattleAnswer,user:User=Depends(feature_user('student')),db:AsyncSession=Depends(get_db)):
     r=await owned_room(db,user,room_id)
     if r.status!='PLAYING':raise HTTPException(409,'Trận chưa bắt đầu hoặc đã kết thúc')
     current=int((datetime.now(timezone.utc)-r.started_at).total_seconds()//r.configuration['seconds'])
@@ -119,7 +120,7 @@ async def answer(room_id:UUID,payload:BattleAnswer,user:User=Depends(student),db
     mine[str(current)]=payload.option;r.answers=answers;await finalize(db,r);await db.commit();return public(r,user)
 
 @router.post('/{room_id}/cancel')
-async def cancel(room_id:UUID,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
+async def cancel(room_id:UUID,user:User=Depends(feature_user('student')),db:AsyncSession=Depends(get_db)):
     r=await owned_room(db,user,room_id)
     if r.status!='WAITING' or r.owner_id!=user.id:raise HTTPException(409,'Chỉ chủ phòng đang chờ được hủy')
     r.status='CANCELLED';await db.commit();return public(r,user)

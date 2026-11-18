@@ -18,10 +18,10 @@ export default function LibraryViewer(props:{id:string;onClose:()=>void}){
 }
 
 function DocumentReader({id,onClose}:{id:string;onClose:()=>void}){
- const[w,setW]=useState<any>(null),[error,setError]=useState(''),[message,setMessage]=useState(''),[pdf,setPdf]=useState<PDFDocumentProxy|null>(null),[url,setUrl]=useState(''),[mode,setMode]=useState('journey'),[zoom,setZoom]=useState(100),[page,setPage]=useState(1),[panel,setPanel]=useState(''),[selectedActivities,setSelectedActivities]=useState<Record<string,string>>({}),[expanded,setExpanded]=useState(false),[dirty,setDirty]=useState(false),[quote,setQuote]=useState(''),[note,setNote]=useState(''),[question,setQuestion]=useState(''),[chat,setChat]=useState<any[]>([]),[busy,setBusy]=useState(false);
+ const[w,setW]=useState<any>(null),[error,setError]=useState(''),[message,setMessage]=useState(''),[pdf,setPdf]=useState<PDFDocumentProxy|null>(null),[url,setUrl]=useState(''),[mode,setMode]=useState('journey'),[zoom,setZoom]=useState(100),[page,setPage]=useState(1),[panel,setPanel]=useState(''),[selectedActivities,setSelectedActivities]=useState<Record<string,string>>({}),[expanded,setExpanded]=useState(false),[dirty,setDirty]=useState(false),[quote,setQuote]=useState(''),[note,setNote]=useState(''),[busy,setBusy]=useState(false);
  const [fileError,setFileError]=useState(''),[fileLoading,setFileLoading]=useState(false);
  const [readingError,setReadingError]=useState('');
- const [toolsOpen,setToolsOpen]=useState(false),[openedTools,setOpenedTools]=useState<string[]>([]);
+ const [toolsOpen,setToolsOpen]=useState(false);
  const [pageInput,setPageInput]=useState('1'),[pageError,setPageError]=useState('');
  const [canvasWidth,setCanvasWidth]=useState(0),[fitWidth,setFitWidth]=useState(()=>window.innerWidth<768);
  const [fileRetry,setFileRetry]=useState(0);
@@ -93,7 +93,6 @@ function DocumentReader({id,onClose}:{id:string;onClose:()=>void}){
  function changeZoom(next:number){rememberPosition();setFitWidth(false);setZoom(Math.max(25,Math.min(150,next)));}
  function openTool(tool:string,activityId?:string){
   rememberPosition();setToolsOpen(true);setPanel(tool);setExpanded(false);
-  setOpenedTools(old=>old.includes(tool)?old:[...old,tool]);
   if(activityId)setSelectedActivities(old=>({...old,[tool]:activityId}));
  }
  function closeTools(){rememberPosition();setToolsOpen(false);setExpanded(false);requestAnimationFrame(()=>toolsButton.current?.focus());}
@@ -132,7 +131,7 @@ function DocumentReader({id,onClose}:{id:string;onClose:()=>void}){
   root.querySelectorAll('[data-page]').forEach(el=>observer.observe(el));return()=>observer.disconnect();
  },[w?.version,mode,expanded,toolsOpen]);
  async function run(fn:()=>Promise<void>){setBusy(true);setError('');try{await fn();}catch(e){setError(e instanceof Error?e.message:'Không thực hiện được');}finally{setBusy(false);}}
- function close(){if((dirty||openedTools.includes('essay'))&&!window.confirm('Bạn đã lưu bài làm/bản cá nhân chưa? Đóng trình đọc?'))return;onClose();}
+ function close(){if(dirty&&!window.confirm('Bạn đã lưu bản cá nhân chưa? Đóng trình đọc?'))return;onClose();}
  async function downloadOriginal(){await run(async()=>{
   const response=await authorizedFetch('/api/v1/learning/library/'+id+'/file');
   if(!response.ok)throw Error('Không tải được tài liệu gốc.');
@@ -140,7 +139,7 @@ function DocumentReader({id,onClose}:{id:string;onClose:()=>void}){
   anchor.href=link;anchor.download=w.document.filename;anchor.click();setTimeout(()=>URL.revokeObjectURL(link),60000);
  });}
  async function mark(){await run(async()=>{await apiFetch('/api/v1/library/'+id+'/marks',{method:'POST',body:JSON.stringify({id:crypto.randomUUID(),source_sha:w.document.sha256,page:quote?w.pages.find((p:any)=>p.text.includes(quote))?.number||page:page,quote,note})});setQuote('');setNote('');setMessage('Đã lưu vào Sổ tay.');refresh();});}
- const count=(key:string)=>key==='notes'?w?.marks.length||0:key==='cards'?w?.activities.filter((a:any)=>['flashcard','timeline'].includes(a.kind)).length||0:key==='cat'?w?.activities.filter((a:any)=>a.kind==='cat').length||0:key==='essay'?w?.activities.filter((a:any)=>a.kind==='essay').length||0:null;
+ const count=(key:string)=>key==='notes'?w?.marks.length||0:w?.activities.filter((activity:any)=>activity.kind==='flashcard').length||0;
  useEffect(()=>{if(toolsOverlay)dialog.current?.querySelector<HTMLElement>('#reader-tools button')?.focus();},[toolsOverlay]);
  function printDocument(){
   if(w?.page_kind==='SOURCE_PDF'&&mode==='pdf'&&url){
@@ -148,7 +147,7 @@ function DocumentReader({id,onClose}:{id:string;onClose:()=>void}){
    frame.onload=()=>{frame.contentWindow?.focus();frame.contentWindow?.print();setTimeout(()=>frame.remove(),60000);};document.body.appendChild(frame);
   }else window.print();
  }
- const tools=[['cat','Trắc nghiệm','Kiểm tra kiến thức theo tài liệu'],['essay','Tự luận','Luyện giải thích và phân tích sử liệu'],['cards','Thẻ ghi nhớ','Ôn sự kiện và mốc thời gian'],['notes','Sổ tay','Lưu trích đoạn và ghi chú riêng'],['assistant','Hỏi về trang này','Giải thích nội dung đang đọc']];
+ const tools=[['cards','Thẻ ghi nhớ','Ôn lại kiến thức'],['notes','Sổ tay','Lưu trích đoạn và ghi chú riêng']];
  return createPortal(
   <div ref={dialog} className="library-reader" role="dialog" aria-modal="true" aria-label="Trình đọc học liệu" onKeyDown={e=>{
    if(e.key==='Escape'){
@@ -239,8 +238,11 @@ function DocumentReader({id,onClose}:{id:string;onClose:()=>void}){
       </nav>
       {!panel&&<p className="reader-tool-hint">Chọn công cụ để luyện tập hoặc ghi chú mà không rời tài liệu.</p>}
       <div className="reader-tool-content">
-       {openedTools.filter(key=>['cat','essay','cards'].includes(key)).map(key=><div key={key} hidden={panel!==key}><h3>{tools.find(t=>t[0]===key)?.[1]}</h3><LibraryActivities workspace={w} wanted={key} selectedId={selectedActivities[key]} onRefresh={refresh} onPage={jump}/></div>)}
-{panel==='notes'&&<><label>Đoạn đã chọn<textarea value={quote} onChange={e=>setQuote(e.target.value)}/></label><label>Ghi chú trang {page}<textarea value={note} onChange={e=>setNote(e.target.value)}/></label><button disabled={busy||(!quote.trim()&&!note.trim())} onClick={()=>void mark()}>Lưu vào Sổ tay</button>{!w.marks.length&&<p>Chưa có ghi chú.</p>}{w.marks.map((m:any)=><section key={m.id}><button onClick={()=>jump(m.page)}>Trang {m.page}</button><blockquote>{m.quote}</blockquote><p>{m.note_content}</p><button disabled={busy} onClick={()=>{const content=window.prompt("Sửa ghi chú riêng",m.note_content);if(content!==null&&content.trim())void run(async()=>{await apiFetch("/api/v1/student/notes/"+m.note_id,{method:"PUT",body:JSON.stringify({title:w.document.title+" · Trang "+m.page,content})});refresh();});}}>Sửa ghi chú</button><button disabled={busy} onClick={()=>{if(confirm("Xóa ghi chú và dấu tô sáng này?"))void run(async()=>{await apiFetch("/api/v1/student/notes/"+m.note_id,{method:"DELETE"});refresh();});}}>Xóa</button><button disabled={busy} onClick={()=>void run(async()=>{await apiFetch('/api/v1/student/flashcards/from-note/'+m.note_id,{method:'POST'});setMessage('Đã tạo thẻ trong Sổ tay học tập.');})}>Tạo thẻ ghi nhớ</button></section>)}</>}{panel==='assistant'&&<><p>Trả lời dựa trên trang {page}. Không dùng trong CAT đang làm.</p><div role="log" aria-live="polite">{chat.map((m,i)=><section key={i}><strong>{m.role==='user'?'Bạn':'Trợ lý'}</strong><p>{m.text}</p>{m.quotes?.map((q:string,j:number)=><blockquote key={j}>{q}</blockquote>)}</section>)}</div><label>Câu hỏi<textarea value={question} onChange={e=>setQuestion(e.target.value)} maxLength={3000}/></label><div>{['Tóm tắt nội dung trang này','Giải thích các thuật ngữ trong trang','Gợi ý cách nhớ mốc thời gian'].map(t=><button key={t} onClick={()=>setQuestion(t)}>{t}</button>)}</div><button disabled={busy||!question.trim()} onClick={()=>void run(async()=>{const text=question;const response=await apiFetch<any>('/api/v1/library/'+id+'/assistant',{method:'POST',body:JSON.stringify({page,message:text})});setChat([...chat,{role:'user',text},{role:'assistant',text:response.answer,quotes:response.quotes}]);setQuestion('');})}>Gửi câu hỏi</button></>}
+       {panel==='cards'&&<>
+        <h3>Thẻ ghi nhớ</h3>
+         <LibraryActivities workspace={w} wanted="cards" selectedId={selectedActivities.cards} onRefresh={refresh} onPage={jump}/>
+       </>}
+{panel==='notes'&&<><label>Đoạn đã chọn<textarea value={quote} onChange={e=>setQuote(e.target.value)}/></label><label>Ghi chú trang {page}<textarea value={note} onChange={e=>setNote(e.target.value)}/></label><button disabled={busy||(!quote.trim()&&!note.trim())} onClick={()=>void mark()}>Lưu vào Sổ tay</button>{!w.marks.length&&<p>Chưa có ghi chú.</p>}{w.marks.map((m:any)=><section key={m.id}><button onClick={()=>jump(m.page)}>Trang {m.page}</button><blockquote>{m.quote}</blockquote><p>{m.note_content}</p><button disabled={busy} onClick={()=>{const content=window.prompt("Sửa ghi chú riêng",m.note_content);if(content!==null&&content.trim())void run(async()=>{await apiFetch("/api/v1/student/notes/"+m.note_id,{method:"PUT",body:JSON.stringify({title:w.document.title+" · Trang "+m.page,content})});refresh();});}}>Sửa ghi chú</button><button disabled={busy} onClick={()=>{if(confirm("Xóa ghi chú và dấu tô sáng này?"))void run(async()=>{await apiFetch("/api/v1/student/notes/"+m.note_id,{method:"DELETE"});refresh();});}}>Xóa</button><button disabled={busy} onClick={()=>void run(async()=>{await apiFetch('/api/v1/student/flashcards/from-note/'+m.note_id,{method:'POST'});setMessage('Đã tạo thẻ trong Sổ tay học tập.');})}>Tạo thẻ ghi nhớ</button></section>)}</>}
       </div>
      </aside>
     </div>

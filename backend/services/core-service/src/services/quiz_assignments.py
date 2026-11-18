@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_room
 """Shared assignment creation and server clock; used by forms and assistant."""
 from uuid import UUID
 from datetime import datetime,timezone,timedelta
@@ -24,7 +25,7 @@ async def snapshot_questions(db,ids,owner_id=None):
 
 
 async def create_assignment(db,user,payload,commit=True):
-    await owned_class(db,user,payload.classroom_id,lock=True)
+    await feature_room(db,user,payload.classroom_id,lock=True)
     members=set((await db.execute(select(ClassroomStudent.student_id).where(ClassroomStudent.classroom_id==payload.classroom_id,ClassroomStudent.is_active.is_(True)))).scalars())
     targets=set(payload.student_ids) if payload.student_ids is not None else members
     if not targets or not targets.issubset(members):raise HTTPException(422,'Chọn học sinh đang học trong lớp')

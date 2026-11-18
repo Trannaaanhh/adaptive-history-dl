@@ -1,3 +1,4 @@
+from src.services.workspace_grants import FeatureActor, authorize_feature
 """Allowlisted tools, DB ownership and human confirmation; model output is never authority."""
 import hashlib,json,unicodedata,uuid
 from datetime import datetime,timezone,timedelta
@@ -25,6 +26,8 @@ async def valid_session(db,user,sid,lock=False,allow_expired=False):
     if not allow_expired and s.expires_at<=now():raise HTTPException(409,'Hội thoại hết hạn; hãy bắt đầu phiên mới')
     from src.services.workspaces import validate_workspace
     await validate_workspace(db,user,s.workspace)
+    if isinstance(user,FeatureActor) and user.workspace!=s.workspace:raise HTTPException(404,'Hội thoại thuộc workspace khác')
+    await authorize_feature(db,user.user if isinstance(user,FeatureActor) else user,s.workspace,'assistant')
     return s
 
 async def verify_sources(db,user,ids):
@@ -65,7 +68,12 @@ TOOL_SPECS=[
 ]
 TEACHER_TOOLS={'class_report','list_classes','list_tasks','find_sources','read_source','find_topics','prepare_exam','generate_draft','read_draft','replace_draft_question','submit_draft','prepare_from_draft','task_status'}
 STUDENT_TOOLS={'open_source','list_notices','list_classes','list_tasks','find_sources','read_source','get_recommendations','open_assignment','prepare_note','task_status'}
+def native_tool_role(user,workspace):
+    # SELF conversation delegation is not authority for a workflow mutation.
+    return user.role if (user.role=='TEACHER' and workspace=='SUBJECT_TEACHER') or (user.role=='STUDENT' and workspace=='STUDENT') else ''
+
 def declarations(role):
+    if role not in ('STUDENT','TEACHER'):return []
     allowed=TEACHER_TOOLS if role=='TEACHER' else STUDENT_TOOLS
     required={'find_topics':[],'prepare_exam':['classroom_id','topic_id','title','count','duration_minutes'],'generate_draft':['document_ids','count'],'prepare_from_draft':['draft_id','classroom_id','title','duration_minutes']}
     return [{'name':n,'description':d,'parameters':{'type':'object','properties':p,'required':required.get(n,list(p))}} for n,d,p in TOOL_SPECS if n in allowed]
@@ -222,6 +230,7 @@ async def execute_tool(db,user,s,name,args,call_id):
     raise HTTPException(422,'Không hỗ trợ công cụ')
 
 async def confirm(db,user,s,utterance):
+    if not native_tool_role(user,s.workspace):return None
     """Only trusted user text / provider input transcription enters here, never model tool args."""
     word=normalized(utterance)
     if word not in {'dong y giao','dong y luu','dong y gui duyet','huy','khong giao','khong luu'}:return None

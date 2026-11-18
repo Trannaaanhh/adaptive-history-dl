@@ -41,7 +41,7 @@ export default function NavigationDropdown({label,items,activeKey,onSelect,varia
   {items.map(item=><button key={item.key} type="button" role="menuitem" data-tab={item.key} aria-current={activeKey===item.key?'page':undefined} onClick={()=>{close(true);onSelect(item.key);}}><span className="navigation-dropdown__item-title">{item.label}{item.badge}</span>{item.description&&<small>{item.description}</small>}</button>)}
  </div>:null;
  return <div ref={root} className={`navigation-dropdown navigation-dropdown--${variant}${open?' is-open':''}`}>
-  <button ref={trigger} type="button" className={`navigation-dropdown__trigger${variant==='workspace'?' history-nav__item':''}${active?' is-active':''}`} aria-label={label} aria-expanded={open} aria-haspopup="menu" aria-controls={open?id:undefined} onClick={()=>open?close():show()} onKeyDown={event=>{if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();show(event.key==='ArrowUp'?'last':'first');}}}>
+  <button ref={trigger} type="button" className={`navigation-dropdown__trigger${variant==='workspace'?' history-nav__item':''}${active?' is-active':''}`} aria-label={label} aria-current={variant==='workspace'&&active?'page':undefined} aria-expanded={open} aria-haspopup="menu" aria-controls={open?id:undefined} onClick={()=>open?close():show()} onKeyDown={event=>{if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();show(event.key==='ArrowUp'?'last':'first');}}}>
    {triggerContent||<><span>{label}</span>{variant==='local'&&selected&&<span className="navigation-dropdown__selection">{selected.label}</span>}</>}<span className="navigation-dropdown__chevron" aria-hidden="true"/>
   </button>
   {mobile?menu:menu&&createPortal(menu,document.body)}

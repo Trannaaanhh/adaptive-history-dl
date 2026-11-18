@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_user
 import uuid
 from fastapi import APIRouter,Depends,HTTPException
 from pydantic import BaseModel,Field
@@ -21,7 +22,7 @@ async def catalog(user=Depends(get_current_user),db=Depends(get_db)):
  periods=(await db.execute(select(HistoricalPeriod).order_by(HistoricalPeriod.order_index))).scalars().all()
  return {'document_classification':{'stages':DOCUMENT_STAGES,'kinds':DOCUMENT_KINDS},'books':books,'topics':[{'id':str(t.id),'title':t.title,'period_id':str(t.period_id)} for t in topics],'periods':[{'id':str(p.id),'name':p.name} for p in periods]}
 @router.post('/books')
-async def book(payload:NameInput,user=Depends(require_role(['TEACHER','ADMIN'])),db=Depends(get_db)):
+async def book(payload:NameInput,user=Depends(feature_user('curriculum')),db=Depends(get_db)):
  name=' '.join(payload.name.split())
  if not name:raise HTTPException(422,'Nhập tên bộ sách')
  existing=(await db.execute(text('SELECT value,label FROM textbook_catalog WHERE lower(label)=lower(:name) OR lower(value)=lower(:name)'),{'name':name})).mappings().first()
@@ -30,7 +31,7 @@ async def book(payload:NameInput,user=Depends(require_role(['TEACHER','ADMIN']))
  await db.commit()
  return {'value':name,'label':name}
 @router.post('/topics')
-async def topic(payload:TopicInput,user=Depends(require_role(['TEACHER','ADMIN'])),db=Depends(get_db),cache=Depends(get_graph_cache)):
+async def topic(payload:TopicInput,user=Depends(feature_user('curriculum')),db=Depends(get_db),cache=Depends(get_graph_cache)):
  title=' '.join(payload.title.split())
  if not title:raise HTTPException(422,'Nhập tên chủ đề')
  if not await db.get(HistoricalPeriod,payload.period_id):raise HTTPException(404,'Thời kỳ không tồn tại')

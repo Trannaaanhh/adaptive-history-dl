@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import text
 from src.core.security import require_role
 from src.core.database import get_db
-from src.services.feature_access import FEATURES, ROLES, LABELS, config, feature_enabled, INHERITS
+from src.services.feature_access import FEATURES, ROLES, LABELS, config, feature_enabled, INHERITS, eligible_roles, feature_allowed, restriction_reason
 router=APIRouter(prefix='/admin/role-permissions',tags=['Role permissions'])
 
 # Policy/scope administration always requires the real ADMIN workspace. It is
@@ -62,8 +62,8 @@ async def read_scopes(user_id:UUID,workspace:str,feature:str,user=Depends(policy
 @router.put('/scopes/{user_id}/{workspace}/{feature}')
 async def save_scopes(user_id:UUID,workspace:str,feature:str,payload:GrantInput,user=Depends(policy_admin),db=Depends(get_db)):
  if workspace not in ROLES or feature not in FEATURES:raise HTTPException(422,'Workspace/chức năng không hợp lệ')
- if payload.scopes and feature not in DELEGATED_FEATURES:
-  raise HTTPException(422,'Chức năng này chưa hoàn tất tích hợp phạm vi cấp chéo; không cấp quyền chỉ bằng checkbox')
+ if payload.scopes and (feature not in DELEGATED_FEATURES or not feature_allowed(workspace,feature)):
+  raise HTTPException(422,restriction_reason(feature))
  # Same lock order as policy updates (policy -> recipients). Lock the target
  # even for a first grant so concurrent inserts cannot both pass revision=0.
  policy=await config(db,True)
@@ -100,7 +100,7 @@ class PolicyInput(BaseModel):
 async def get_policy(user=Depends(policy_admin),db=Depends(get_db)):
  p=await config(db)
  return {'version':p['version'],'roles':[{'code':r,'label':LABELS[r]} for r in ROLES],
-  'features':[{'key':k,'label':v[0],'eligible_roles':ROLES,'native_roles':v[1],'scope_types':scope_types(k),'delegation_ready':k in DELEGATED_FEATURES} for k,v in FEATURES.items()],
+  'features':[{'key':k,'label':v[0],'eligible_roles':eligible_roles(k),'restriction_reason':restriction_reason(k),'native_roles':v[1],'scope_types':scope_types(k),'delegation_ready':k in DELEGATED_FEATURES} for k,v in FEATURES.items()],
   'rules':{r:{k:feature_enabled(p['rules'],r,k) for k in FEATURES} for r in ROLES}}
 @router.put('')
 async def update_policy(payload:PolicyInput,user=Depends(policy_admin),db=Depends(get_db)):
@@ -108,6 +108,8 @@ async def update_policy(payload:PolicyInput,user=Depends(policy_admin),db=Depend
  if set(payload.rules)!=set(ROLES):raise HTTPException(422,'Danh sách vai trò không hợp lệ')
  for role,rules in payload.rules.items():
   if set(rules)-set(FEATURES):raise HTTPException(422,'Chức năng không hợp lệ')
+  for feature,enabled in rules.items():
+   if enabled and not feature_allowed(role,feature):raise HTTPException(422,LABELS[role]+' — '+FEATURES[feature][0]+': '+restriction_reason(feature))
   # Older clients send only native cells. Preserve every omitted effective cell,
   # including delegated cells; never turn omission into an implicit revocation.
   for feature in FEATURES:rules.setdefault(feature,feature_enabled(old['rules'],role,feature))

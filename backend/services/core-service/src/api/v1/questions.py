@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_user,native_admin
 from typing import List, Optional
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -16,10 +17,7 @@ from src.models.entities import Question, QuestionOption, HistoricalTopic, User,
 router = APIRouter(prefix="/questions", tags=["Question Bank Management"])
 
 
-async def question_manager(user: User = Depends(require_role(['TEACHER','ADMIN']))):
-    if user.role.upper() not in ('TEACHER', 'ADMIN'):
-        raise HTTPException(403, 'Chỉ giáo viên và quản trị viên được truy cập ngân hàng đáp án')
-    return user
+question_manager=feature_user('questions')
 
 class OptionInput(BaseModel):
     option_key: str
@@ -63,7 +61,7 @@ async def list_questions(
 ):
     """Lấy danh sách câu hỏi ngân hàng kèm các đáp án và thông số IRT."""
     stmt = select(Question).options(selectinload(Question.options), selectinload(Question.topic))
-    if current_user.role.upper() != 'ADMIN':
+    if not native_admin(current_user):
         stmt=stmt.where(or_(Question.created_by==current_user.id,available_question()))
     if topic_id:
         stmt = stmt.where(Question.topic_id == topic_id)
@@ -169,7 +167,7 @@ async def delete_question(
     q = res.scalars().first()
     if not q:
         raise HTTPException(status_code=404, detail="Không tìm thấy câu hỏi")
-    if current_user.role.upper() != 'ADMIN' and q.created_by != current_user.id:
+    if not native_admin(current_user) and q.created_by != current_user.id:
         raise HTTPException(403, 'Chỉ tác giả hoặc quản trị viên được xóa câu hỏi')
     used = (await db.execute(select(UserInteraction.id).where(UserInteraction.question_id == question_id).limit(1))).first()
     pending = (await db.execute(select(CATSession.id).where(CATSession.pending_question_id == question_id).limit(1))).first()

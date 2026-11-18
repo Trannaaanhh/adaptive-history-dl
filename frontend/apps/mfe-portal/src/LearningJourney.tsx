@@ -66,7 +66,9 @@ export default function LearningJourney({workspace,onSource,onPage,onTool}:{work
    {stage===3&&<JourneyProse text={outcome}/>}
    {[1,2,3].includes(stage)&&workspace.document.source_url&&<p><a href={workspace.document.source_url} target="_blank" rel="noreferrer">Đối chiếu nguồn tư liệu </a></p>}
    {stage===4&&<>
-    {workspace.activities.length?<><p>Chọn một bài luyện tập bên dưới. Đọc lại nguồn khi cần đối chiếu.</p>{workspace.activities.map((activity:any)=><button className="learning-journey__activity" key={activity.id} onClick={()=>onTool(activity.kind==='flashcard'||activity.kind==='timeline'?'cards':activity.kind,activity.id)}>{activity.title}</button>)}</>:<><p>Tài liệu này chưa có bài luyện tập. Em có thể ghi lại ý chính hoặc câu hỏi trong Sổ tay.</p><button onClick={()=>onTool('notes')}>Viết ghi chú</button></>}
+    <p>Ôn bằng thẻ ghi nhớ hoặc ghi ý chính trong Sổ tay.</p>
+    <button className="learning-journey__activity" onClick={()=>onTool('cards')}>Mở Thẻ ghi nhớ</button>
+    <button className="learning-journey__activity" onClick={()=>onTool('notes')}>Mở Sổ tay</button>
    </>}
    <div className="learning-journey__footer"><button onClick={onSource}>Đọc tài liệu</button>{nextStage!==undefined&&<button onClick={()=>go(nextStage)}>Tiếp theo: {stages[nextStage]}</button>}</div>
    </div>

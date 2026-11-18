@@ -4,11 +4,14 @@ from uuid import UUID
 from typing import Literal
 from fastapi import APIRouter,Depends,HTTPException,Query
 from pydantic import BaseModel,Field,field_validator
-from sqlalchemy import select
+from sqlalchemy import select, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 from src.core.database import get_db
 from src.core.security import require_role
-from src.models.workflows import TeachingDocument,QuestionProvenance
+from src.models.workflows import TeachingDocument,QuestionProvenance,QuizDraft,AssignmentQuiz,QuizBattle
+from src.models.assessment import CATSession,UserInteraction
+from src.models.assignment import RemedialPackage
 from src.models.question import Question
 from src.services.content_review import document_reason,question_reason,decide_document,decide_question
 router=APIRouter(prefix='/admin',tags=['Bulk content review']);admin=require_role('ADMIN')
@@ -57,3 +60,53 @@ async def process(kind,payload,user,db):
 async def documents(payload:Bulk,user=Depends(admin),db=Depends(get_db)):return await process('documents',payload,user,db)
 @router.post('/questions/bulk-review')
 async def questions(payload:Bulk,user=Depends(admin),db=Depends(get_db)):return await process('questions',payload,user,db)
+
+
+@router.delete('/content-review/{kind}/{item_id}')
+async def remove_content(kind:Literal['documents','questions'],item_id:UUID,user=Depends(admin),db=Depends(get_db)):
+    is_document=kind=='documents'
+    model=TeachingDocument if is_document else Question
+    item=await db.scalar(select(model).where(model.id==item_id).with_for_update())
+    if item is None:
+        raise HTTPException(404,'Không tìm thấy nội dung cần xóa.')
+    status=item.status if is_document else item.review_status
+    if status=='OCR_PENDING':
+        raise HTTPException(409,'Tài liệu đang được xử lý nên chưa thể xóa.')
+    withdrawn_document=is_document and status in ('REJECTED','REVOKED')
+    checks=[]
+    if is_document:
+        checks.extend([
+            select(QuizDraft.id).where(QuizDraft.document_ids.contains([str(item_id)])),
+            select(Question.id).where(Question.source_reference.like(f'document:{item_id}#%')),
+        ])
+        if item.storage_metadata and not withdrawn_document:
+            raise HTTPException(409,'Tài liệu có tệp lưu ngoài hệ thống; hãy thu hồi thay vì xóa tại đây.')
+    else:
+        checks.extend([
+            select(UserInteraction.id).where(UserInteraction.question_id==item_id),
+            select(CATSession.id).where(CATSession.pending_question_id==item_id),
+            select(QuizDraft.id).where(QuizDraft.saved_question_ids.contains([str(item_id)])),
+            select(AssignmentQuiz.assignment_id).where(AssignmentQuiz.questions.contains([{'id':str(item_id)}])),
+            select(QuizBattle.id).where(QuizBattle.questions.contains([{'id':str(item_id)}])),
+            select(RemedialPackage.id).where(RemedialPackage.mini_quiz_question_ids.contains([str(item_id)])),
+        ])
+        linked=await db.scalar(text("SELECT 1 FROM library_metadata WHERE CAST(activities AS text) LIKE :ref LIMIT 1"),{'ref':f'%"{item_id}"%'})
+        if linked:
+            raise HTTPException(409,'Câu hỏi đang được dùng trong lộ trình học.')
+    for check in checks:
+        if await db.scalar(check.limit(1)) is not None:
+            raise HTTPException(409,'Nội dung đang được tham chiếu nên không thể xóa.')
+    try:
+        if withdrawn_document:
+            params={'id':item_id}
+            personal=await db.scalar(text('SELECT 1 FROM personal_documents WHERE document_id=:id LIMIT 1'),params)
+            if personal:
+                raise HTTPException(409,'Học sinh đã lưu bản cá nhân nên không thể xóa tài liệu.')
+            await db.execute(text('DELETE FROM library_manifests WHERE document_id=:id'),params)
+            await db.execute(text('DELETE FROM library_metadata WHERE document_id=:id'),params)
+        await db.delete(item)
+        await db.commit()
+    except IntegrityError as exc:
+        await db.rollback()
+        raise HTTPException(409,'Nội dung còn dữ liệu liên quan nên không thể xóa.') from exc
+    return {'deleted':True}

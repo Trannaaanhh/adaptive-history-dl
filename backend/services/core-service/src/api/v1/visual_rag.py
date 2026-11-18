@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_user, FeatureActor
 """Real image retrieval; PostgreSQL publication is checked on every query."""
 import hashlib,io,json,math,time,uuid,base64,logging
 import httpx
@@ -42,7 +43,7 @@ async def capabilities(user=Depends(get_current_user),db=Depends(get_db)):
     return {'ready':bool(info.get('ready') and count),'reason':info.get('error') or ('' if count else 'Chưa có tư liệu đã duyệt và index tương thích'),'model_version':meta.get('model_version'),'index_version':meta.get('index_version'),'indexed_assets':count,'max_bytes':2097152,'gemini_ready':bool(info.get('gemini',{}).get('ready')),'gemini_reason':info.get('gemini',{}).get('reason',''),'analysis_ready':bool(info.get('gemini',{}).get('ready'))}
 
 @router.post('/visual-query')
-async def query(image:UploadFile=File(...),user=Depends(student),db=Depends(get_db)):
+async def query(image:UploadFile=File(...),user=Depends(feature_user('scanner')),db=Depends(get_db)):
     start=time.perf_counter();raw=await image.read(2097153);im=validate_image(raw,quality=True)
     buffer=io.BytesIO();im.thumbnail((960,960));im.save(buffer,format='JPEG',quality=85)
     if not settings.STUDIO_INTERNAL_TOKEN:raise HTTPException(503,'Chưa cấu hình mô hình ảnh')
@@ -66,7 +67,7 @@ async def query(image:UploadFile=File(...),user=Depends(student),db=Depends(get_
       SELECT * FROM ranked WHERE rn=1 ORDER BY similarity DESC,id LIMIT 5"""),{'vector':json.dumps(vector),'model':model,'idx':index})).mappings().all()
     matches=[]
     for row in records:
-        if review_reason(row) is None and asset_available(row):matches.append({**await view(db,row),'similarity':float(row['similarity'])})
+        if review_reason(row) is None and asset_available(row):matches.append({**await scanner_view(db,row),'similarity':float(row['similarity'])})
     if records and not matches:raise HTTPException(503,'Ảnh đối chiếu trong kho chưa sẵn sàng')
     state='NO_MATCH'
     if matches and matches[0]['similarity']>=threshold:
@@ -77,13 +78,12 @@ async def query(image:UploadFile=File(...),user=Depends(student),db=Depends(get_
 async def accessible(db,id,user,lock=False):
     row=(await db.execute(text('SELECT * FROM visual_assets WHERE id=:id'+(' FOR UPDATE' if lock else '')),{'id':id})).mappings().first()
     if not row:raise HTTPException(404,'Không tìm thấy tư liệu')
-    if user.role=='STUDENT':
+    if (isinstance(user,FeatureActor) and user.feature=='scanner') or user.role=='STUDENT':
         if row['status']!='APPROVED' or review_reason(row):raise HTTPException(404,'Tư liệu chưa được xuất bản')
     elif user.role!='ADMIN' and row['owner_id']!=user.id:raise HTTPException(404,'Không tìm thấy tư liệu thuộc bạn')
     return row
 
-@router.get('/assets/{id}/image')
-async def image_file(id:uuid.UUID,user=Depends(require_role(['STUDENT','TEACHER','ADMIN'])),db=Depends(get_db)):
+async def asset_image(id:uuid.UUID,user,db):
     row=await accessible(db,id,user)
     if row.get('storage_provider','LOCAL')=='LOCAL':
         path=asset_path(row['relative_path'])
@@ -96,6 +96,19 @@ async def image_file(id:uuid.UUID,user=Depends(require_role(['STUDENT','TEACHER'
         mime={'JPEG':'image/jpeg','MPO':'image/jpeg','PNG':'image/png','WEBP':'image/webp'}.get(image.format)
     if not mime:raise HTTPException(502,'Định dạng ảnh lưu trữ không hợp lệ')
     return Response(raw,media_type=mime,headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'})
+
+@router.get('/assets/{id}/image')
+async def image_file(id:uuid.UUID,user=Depends(require_role(['STUDENT','TEACHER','ADMIN'])),db=Depends(get_db)):
+    return await asset_image(id,user,db)
+
+@router.get('/scanner/assets/{id}/image')
+async def scanner_image(id:uuid.UUID,user=Depends(feature_user('scanner')),db=Depends(get_db)):
+    # This route can never serve drafts, even to an actual admin/asset owner.
+    return await asset_image(id,user,db)
+
+async def scanner_view(db,row):
+    result=await view(db,row)
+    return {**result,'image_url':'/api/v1/rag/scanner/assets/'+str(row['id'])+'/image'}
 
 @router.get('/manage/assets')
 async def listing(q:str='',status:str='ALL',page:int=Query(default=1,ge=1),user=Depends(editor),db=Depends(get_db)):
@@ -166,11 +179,11 @@ async def refresh_native(db,native,user):
     # Provider response may take seconds: never return a source revoked while waiting.
     if native.get('result'):
         old=native['result']
-        try:native['result']={**await view(db,await accessible(db,uuid.UUID(str(old['id'])),user)),'similarity':old['similarity']}
+        try:native['result']={**await scanner_view(db,await accessible(db,uuid.UUID(str(old['id'])),user)),'similarity':old['similarity']}
         except HTTPException:native['result']=None;native['status']='NO_MATCH'
     current=[]
     for old in native.get('candidates',[]):
-        try:current.append({**await view(db,await accessible(db,uuid.UUID(str(old['id'])),user)),'similarity':old['similarity']})
+        try:current.append({**await scanner_view(db,await accessible(db,uuid.UUID(str(old['id'])),user)),'similarity':old['similarity']})
         except HTTPException:pass
     native['candidates']=current
     if native['status']=='UNCERTAIN' and not current:native['status']='NO_MATCH'
@@ -210,7 +223,7 @@ async def _assist(image,allow_external,user,db,request=None):
         if selected not in {x['asset_id'] for x in parts}:raise ValueError('Out-of-candidate identity')
         row=await accessible(db,uuid.UUID(selected),user)
         if not isinstance(quotes,list) or not 1<=len(quotes)<=3 or any(not isinstance(q,str) or not 8<=len(q)<=700 or (q not in row['title'] and q not in row['description']) for q in quotes):raise ValueError('Unsupported source')
-        suggestion=await view(db,row)
+        suggestion=await scanner_view(db,row)
         agrees=native.get('result') and str(native['result']['id'])==selected
         return {**native,'assistant':{'status':'SUPPORTED' if agrees else 'SUGGESTED','message':'Gemini chọn đoạn nguồn phù hợp; không thay kết luận model hoặc xác nhận của giáo viên','selected_asset_id':selected,'suggested_asset':None if agrees else suggestion,'source_quotes':quotes,'explanation':'\n'.join(quotes),'source_url':row['source_url'],'model_version':str(result.get('model_version',''))[:200],'cached':bool(result.get('cached')),'output_kind':'EXTRACTIVE_APPROVED_SOURCE'}}
     except RedisError as exc:
@@ -230,7 +243,7 @@ async def _assist(image,allow_external,user,db,request=None):
 
 
 @router.post('/visual-assist')
-async def assist(image:UploadFile=File(...),allow_external:bool=Form(False),user=Depends(student),db=Depends(get_db),request:Request=None):
+async def assist(image:UploadFile=File(...),allow_external:bool=Form(False),user=Depends(feature_user('scanner')),db=Depends(get_db),request:Request=None):
     started=time.perf_counter()
     result=await _assist(image,allow_external,user,db,request)
     result['assistant']['elapsed_ms']=round((time.perf_counter()-started)*1000,2)
@@ -248,7 +261,7 @@ class UnverifiedAnalysis(BaseModel):
 
 
 @router.post('/visual-explain')
-async def explain_unknown(image:UploadFile=File(...),allow_external:bool=Form(False),user=Depends(student),db=Depends(get_db),request:Request=None):
+async def explain_unknown(image:UploadFile=File(...),allow_external:bool=Form(False),user=Depends(feature_user('scanner')),db=Depends(get_db),request:Request=None):
     """Explicit user action only. Never persist the frame, explanation or mastery."""
     if not allow_external:raise HTTPException(422,'Cần đồng ý gửi ảnh tới dịch vụ AI để phân tích')
     started=time.perf_counter();raw=await image.read(2097153);im=validate_image(raw,quality=True);await image.seek(0)

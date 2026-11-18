@@ -28,6 +28,37 @@ FEATURES={
  'publication':('Duyệt, thu hồi học liệu',['ADMIN']),
  'operations':('Nhật ký và vận hành',['ADMIN']),
 }
+# Business-supported delegation, by actual workspace. A checkbox is never
+# authority for a different role or for personal/family/admin workflows.
+CROSS_WORKSPACES={
+ 'documents':('HOMEROOM_TEACHER','HEAD_OF_DEPARTMENT'),
+ 'questions':('HOMEROOM_TEACHER','HEAD_OF_DEPARTMENT'),
+ 'reports':('HOMEROOM_TEACHER','HEAD_OF_DEPARTMENT'),
+ 'parent_link_review':('HEAD_OF_DEPARTMENT',),
+ 'notices':('SUBJECT_TEACHER','HEAD_OF_DEPARTMENT','ADMIN'),
+}
+CROSS_REASONS={
+ 'documents':'Biên soạn nguồn chỉ dành cho giáo viên và quản trị viên; học sinh, phụ huynh dùng học liệu đã duyệt.',
+ 'questions':'Ngân hàng đáp án chỉ dành cho giáo viên và quản trị viên.',
+ 'reports':'Báo cáo lớp dành cho nhân sự phụ trách; học sinh và phụ huynh xem kết quả cá nhân hoặc của con.',
+ 'parent_link_review':'Xác minh liên kết gia đình dành cho nhân sự nhà trường được cấp phạm vi lớp.',
+ 'notices':'Gửi thông báo gia đình dành cho nhân sự nhà trường được cấp phạm vi lớp.',
+}
+
+def eligible_roles(feature):
+ if feature not in FEATURES:return []
+ return list(dict.fromkeys([*FEATURES[feature][1],*CROSS_WORKSPACES.get(feature,())]))
+
+def feature_allowed(workspace,feature):
+ return workspace in ROLES and workspace in eligible_roles(feature)
+
+def restriction_reason(feature):
+ if feature in CROSS_REASONS:return CROSS_REASONS[feature]
+ if feature in ('users','classrooms','publication','operations'):return 'Nghiệp vụ quản trị chỉ sử dụng trong workspace Quản trị viên; không cấp chéo.'
+ if feature=='family':return 'Liên kết và xem thông tin của con phải dùng workspace Phụ huynh với liên kết đã xác minh.'
+ if feature in ('student','cat','scanner'):return 'Hoạt động học và kết quả cá nhân sử dụng trong workspace Học sinh.'
+ return 'Chức năng này giữ đúng workspace nghiệp vụ gốc, không cấp chéo.'
+
 INHERITS={'lesson_plans':'documents','slides':'documents','live_classes':'assignments',
  'timetable':'assignments','assistant':'student','scanner':'student'}
 
@@ -38,7 +69,7 @@ def feature_for(path,method):
  for prefix,key in [('/teacher/lesson-plans','lesson_plans'),('/teacher/lesson-plan-ai','lesson_plans'),
   ('/teacher/slide-decks','slides'),('/teacher/live-rooms','live_classes'),('/teacher/timetable','timetable'),
   ('/admin/timetable','timetable'),('/department/timetable','timetable'),('/assistant','assistant'),('/rag/visual-query','scanner'),
-  ('/rag/visual-assist','scanner'),('/rag/visual-explain','scanner')]:
+  ('/rag/visual-assist','scanner'),('/rag/visual-explain','scanner'),('/rag/scanner/assets','scanner')]:
   if p==prefix or p.startswith(prefix+'/'):return key
  if p.startswith('/catalog'):return 'curriculum' if method!='GET' else None
  if p.startswith('/topics'):return 'curriculum' if method not in ('GET','HEAD') else None
@@ -61,7 +92,7 @@ async def config(db,lock=False):
  return row
 
 def feature_enabled(rules,role,feature):
- if role not in ROLES or feature not in FEATURES:return False
+ if not feature_allowed(role,feature):return False
  value=rules.get(role,{}).get(feature)
  if value is not None:return value
  # Newly supported policy cells are off. This function is only a switch;

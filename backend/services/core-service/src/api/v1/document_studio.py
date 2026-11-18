@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_user
 from uuid import UUID
 from pathlib import Path
 import hashlib,json
@@ -14,10 +15,10 @@ from src.core.security import require_role
 from src.core.config import settings
 from src.models.entities import User, HistoricalTopic, Question, QuestionOption
 from src.models.workflows import TeachingDocument, QuizDraft, QuestionProvenance
-from src.services.document_studio import Book, DraftQuestion, GenerateRequest, DIFFICULTY, extract_document, validate_sources, export_docx
+from src.services.document_studio import Book, DraftQuestion, GenerateRequest, DIFFICULTY, extract_document, validate_sources, export_docx, source_sections, generation_documents
 
 router=APIRouter(prefix='/teacher/documents',tags=['Document-to-Quiz Studio'])
-teacher=require_role(['TEACHER','ADMIN'])
+teacher=feature_user('documents')
 
 async def owned_documents(db,user,ids,lock=False,allow_processing=False):
     statement=select(TeachingDocument).where(TeachingDocument.id.in_(ids),TeachingDocument.owner_id==user.id).options(defer(TeachingDocument.file_bytes))
@@ -155,6 +156,12 @@ async def drafts(user:User=Depends(teacher),db:AsyncSession=Depends(get_db)):
 async def document(document_id:UUID,user:User=Depends(teacher),db:AsyncSession=Depends(get_db)):
     return document_view((await owned_documents(db,user,[document_id],allow_processing=True))[0],True)
 
+@router.get('/{document_id}/question-sections')
+async def question_sections(document_id:UUID,user:User=Depends(teacher),db:AsyncSession=Depends(get_db)):
+    doc=(await owned_documents(db,user,[document_id]))[0]
+    return {'document_id':str(doc.id),'title':doc.title,**source_sections(doc)}
+
+
 @router.post('/{document_id}/retry-ocr')
 async def retry_ocr(document_id:UUID,user:User=Depends(teacher),db:AsyncSession=Depends(get_db)):
     doc=(await owned_documents(db,user,[document_id],allow_processing=True))[0]
@@ -199,9 +206,9 @@ async def update_source(document_id:UUID,payload:SourceInput,user:User=Depends(t
 
 async def generated_questions(payload,docs):
     if len({(d.grade,d.textbook) for d in docs})!=1:raise HTTPException(422,'Chọn tài liệu cùng khối và bộ sách')
+    scoped=generation_documents(payload,docs)
     if not settings.STUDIO_INTERNAL_TOKEN:raise HTTPException(503,'Chưa cấu hình kết nối dịch vụ sinh câu hỏi')
-    sources=[{'document_id':str(d.id),'chunk_id':c['id'],'text':c['text']} for d in docs for c in d.chunks]
-    if sum(len(c['text']) for c in sources)>100_000:raise HTTPException(413,'Chọn ít tài liệu hơn; tối đa 100.000 ký tự mỗi lượt')
+    sources=[{'document_id':str(d.id),'chunk_id':c['id'],'text':c['text']} for d in scoped for c in d.chunks]
     try:
         async with httpx.AsyncClient(timeout=100) as client:
             response=await client.post(settings.AI_ENGINE_URL.rstrip('/')+'/documents/generate-questions',
@@ -212,7 +219,7 @@ async def generated_questions(payload,docs):
         questions=[DraftQuestion.model_validate(q) for q in result['questions']]
     except (httpx.HTTPError,ValueError,KeyError,TypeError) as exc:
         raise HTTPException(502,'Không sinh được bản thảo hợp lệ; chưa lưu câu hỏi nào') from exc
-    validate_sources(questions,docs,payload.matrix)
+    validate_sources(questions,scoped,payload.matrix)
     model=str(result.get('model_version','')).strip()
     if not model:raise HTTPException(502,'Dịch vụ sinh câu hỏi không ghi nhận model thực tế')
     return questions,model[:200]
@@ -227,12 +234,13 @@ async def reserve_generation(user):
         raise HTTPException(503,'Chưa kiểm tra được hạn mức sinh câu hỏi; hãy thử lại sau') from exc
     finally:
         await client.aclose()
-    if count>5:raise HTTPException(429,'Tối đa 5 lượt sinh câu hỏi mỗi phút; hãy thử lại sau')
+    if count>5:raise HTTPException(429,'Tài khoản đã đạt giới hạn 5 lượt yêu cầu AI trong một phút. Hạn mức này dùng chung cho các tác vụ AI; vui lòng chờ rồi thử lại.')
 
 
 @router.post('/generate-questions')
 async def generate(payload:GenerateRequest,user:User=Depends(teacher),db:AsyncSession=Depends(get_db)):
     docs=await owned_documents(db,user,payload.document_ids)
+    generation_documents(payload,docs)
     await reserve_generation(user)
     questions,model=await generated_questions(payload,docs)
     draft=QuizDraft(owner_id=user.id,document_ids=[str(d.id) for d in docs],questions=[q.model_dump(mode='json') for q in questions],
@@ -261,9 +269,11 @@ async def regenerate(draft_id:UUID,payload:RegenerateInput,user:User=Depends(tea
     if payload.index>=len(draft.questions):raise HTTPException(422,'Vị trí câu hỏi không tồn tại')
     original=DraftQuestion.model_validate(draft.questions[payload.index])
     docs=await owned_documents(db,user,[original.document_id])
+    request=GenerateRequest(document_ids=[original.document_id],matrix={original.cognitive_level:1},guidance=payload.guidance,
+        source_ranges=[r for r in draft.configuration.get('source_ranges',[]) if r['document_id']==str(original.document_id)])
+    generation_documents(request,docs)
     await reserve_generation(user)
-    questions,model=await generated_questions(GenerateRequest(document_ids=[original.document_id],
-        matrix={original.cognitive_level:1},guidance=payload.guidance),docs)
+    questions,model=await generated_questions(request,docs)
     changed=list(draft.questions);changed[payload.index]=questions[0].model_dump(mode='json');draft.questions=changed
     config=dict(draft.configuration)
     config['regenerations']=[*config.get('regenerations',[]),{'index':payload.index,'model_version':model,'generated_at':datetime.now(timezone.utc).isoformat()}]
@@ -279,6 +289,25 @@ async def edit_draft(draft_id:UUID,payload:ReviewInput,user:User=Depends(teacher
     docs=await owned_documents(db,user,[UUID(x) for x in draft.document_ids]);validate_sources(payload.questions,docs)
     draft.questions=[q.model_dump(mode='json') for q in payload.questions]
     await db.commit();return draft
+
+@router.delete('/drafts/{draft_id}')
+async def delete_draft(draft_id:UUID,user:User=Depends(teacher),db:AsyncSession=Depends(get_db)):
+    from sqlalchemy.exc import IntegrityError
+    from src.models.school import PeerReview
+
+    draft=await owned_draft(db,user,draft_id)
+    if draft.saved_question_ids:
+        raise HTTPException(409,'Bản thảo đã lưu câu hỏi vào ngân hàng nên không thể xóa.')
+    if await db.scalar(select(PeerReview.id).where(PeerReview.draft_id==draft_id).limit(1)):
+        raise HTTPException(409,'Bản thảo đã có hồ sơ thẩm định nên không thể xóa.')
+    await db.delete(draft)
+    try:
+        await db.commit()
+    except IntegrityError as exc:
+        await db.rollback()
+        raise HTTPException(409,'Bản thảo đang được sử dụng nên không thể xóa.') from exc
+    return {'deleted':True}
+
 
 @router.post('/drafts/{draft_id}/save')
 async def save_draft(draft_id:UUID,user:User=Depends(teacher),db:AsyncSession=Depends(get_db)):

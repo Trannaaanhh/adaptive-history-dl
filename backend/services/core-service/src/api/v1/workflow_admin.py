@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_user
 from src.services.document_studio import Book
 from uuid import UUID
 from typing import Literal
@@ -83,7 +84,7 @@ class ClassInput(BaseModel):
     code:str=Field(min_length=4,max_length=20,pattern=r'^[A-Za-z0-9-]+$')
 
 @router.post('/classrooms')
-async def create_class(payload:ClassInput,user:User=Depends(admin),db:AsyncSession=Depends(get_db)):
+async def create_class(payload:ClassInput,user:User=Depends(feature_user('classrooms')),db:AsyncSession=Depends(get_db)):
     code = payload.code.upper().strip()
     teacher=await db.get(User,payload.teacher_id)
     if not teacher or teacher.role!='TEACHER':raise HTTPException(422,'Cần chọn tài khoản giáo viên')
@@ -95,7 +96,7 @@ async def create_class(payload:ClassInput,user:User=Depends(admin),db:AsyncSessi
     await db.commit();await db.refresh(room);return room
 
 @router.post('/classrooms/{class_id}/students/{student_id}')
-async def enroll(class_id:UUID,student_id:UUID,user:User=Depends(admin),db:AsyncSession=Depends(get_db)):
+async def enroll(class_id:UUID,student_id:UUID,user:User=Depends(feature_user('classrooms')),db:AsyncSession=Depends(get_db)):
     room=(await db.execute(select(Classroom).where(Classroom.id==class_id).with_for_update())).scalar_one_or_none()
     student=await db.get(User,student_id)
     if not room or not student or student.role!='STUDENT':raise HTTPException(404,'Không tìm thấy lớp hoặc học sinh')
@@ -108,3 +109,10 @@ async def enroll(class_id:UUID,student_id:UUID,user:User=Depends(admin),db:Async
         from src.services.notifications import student_enrolled
         await student_enrolled(db,room,student_id,uuid4())
     await db.commit();return {'enrolled':True}
+
+
+@router.get('/classrooms/teachers')
+async def class_teachers(user=Depends(feature_user('classrooms')),db=Depends(get_db)):
+    # Picker data only; no account permissions, email or administrative accounts.
+    result=await db.execute(select(User.id,User.full_name,User.role,User.is_verified,User.is_active).where(User.role=='TEACHER',User.is_verified.is_(True),User.is_active.is_(True),User.status=='ACTIVE').order_by(User.full_name,User.id))
+    return [dict(row) for row in result.mappings().all()]

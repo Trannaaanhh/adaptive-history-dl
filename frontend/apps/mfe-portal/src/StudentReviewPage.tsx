@@ -12,7 +12,7 @@ export default function StudentReviewPage({onNavigate}:Pick<RemoteAppProps,'onNa
  return <WorkflowFrame role="STUDENT" title="Ôn tập" onNavigate={onNavigate}>
   <NavigationDropdown label="Cách ôn tập" activeKey={view} items={[{key:'cards',label:'Thẻ nhớ'},{key:'questions',label:'Kiểm tra kiến thức'},{key:'mistakes',label:'Câu cần ôn lại'},{key:'progress',label:'Tiến độ và gợi ý'}]} onSelect={key=>setView(key as View)}/>
   {view==='cards'&&<NotebookWorkspace initialTab="cards" cardsOnly/>}
-  {view==='questions'&&<><LiveReviewPage embedded onNavigate={onNavigate}/><button onClick={()=>onNavigate?.('cat')}>Kiểm tra để gợi ý ôn tập</button></>}
+  {view==='questions'&&<><LiveReviewPage embedded onNavigate={onNavigate}/></>}
   {view==='mistakes'&&<Mistakes/>}
   {view==='progress'&&<><p>Xem chủ đề cần ôn, kết quả kiểm tra và gợi ý học tiếp.</p><button onClick={()=>onNavigate?.('map')}>Mở bản đồ tiến độ</button></>}
  </WorkflowFrame>;

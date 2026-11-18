@@ -6,7 +6,7 @@ from src.core.database import AsyncSessionLocal
 from src.core.config import settings
 from src.models.entities import User
 from src.models.workflows import TeachingDocument
-from src.services.assistant import valid_session,confirm,declarations,assessment_guard,now
+from src.services.assistant import valid_session,confirm,declarations,native_tool_role,assessment_guard,now
 from src.services import assistant_provider as provider
 
 async def live_gateway(ws):
@@ -52,7 +52,7 @@ async def live_gateway(ws):
         source_ids.update(x for item in s.history for x in item.get('_source_ids',[]))
         user,s=await validate();key,model=provider.config(live=True)
         async with connect('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent',additional_headers={'x-goog-api-key':key},max_size=2_000_000,open_timeout=15) as google:
-            setup={'setup':{'model':'models/'+model,'generationConfig':{'responseModalities':['AUDIO'],'temperature':.1},'systemInstruction':{'parts':[{'text':provider.system_instruction()+' Vai trò hiện tại: '+user.role}]},'tools':[{'functionDeclarations':declarations(user.role)}],'inputAudioTranscription':{'languageCodes':['vi-VN'],'customVocabulary':['Đồng ý giao','Đồng ý lưu','Đồng ý gửi duyệt','Hủy']},'outputAudioTranscription':{}}}
+            setup={'setup':{'model':'models/'+model,'generationConfig':{'responseModalities':['AUDIO'],'temperature':.1},'systemInstruction':{'parts':[{'text':provider.system_instruction()+' Vai trò hiện tại: '+user.role}]},'tools':[{'functionDeclarations':declarations(native_tool_role(user,s.workspace))}],'inputAudioTranscription':{'languageCodes':['vi-VN'],'customVocabulary':['Đồng ý giao','Đồng ý lưu','Đồng ý gửi duyệt','Hủy']},'outputAudioTranscription':{}}}
             await google.send(json.dumps(setup))
             ack=json.loads(await asyncio.wait_for(google.recv(),20))
             if 'setupComplete' not in ack:raise HTTPException(503,'Gemini Live không khởi tạo được với model/quota hiện tại')

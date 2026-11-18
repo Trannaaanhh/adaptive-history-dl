@@ -6,7 +6,7 @@ import {statusLabel} from '../../shell/src/components/SchoolContext';
 import '../../shell/src/components/SchoolRolesWorkspace.css';
 import {fields,type Room} from '../../mfe-portal/src/FamilyLearningReport';
 export default function StaffDutiesPage({onNavigate}:Partial<RemoteAppProps>){
- const rooms=useData<Room[]>('/api/v1/school/classes'),teachers=useData<any[]>('/api/v1/admin/users?limit=100'),duties=useData<any[]>('/api/v1/admin/staff-assignments'),a=useAction(),[preview,setPreview]=useState<any>(null);
+ const rooms=useData<Room[]>('/api/v1/school/classes'),teachers=useData<any[]>('/api/v1/admin/classrooms/teachers'),duties=useData<any[]>('/api/v1/admin/staff-assignments'),a=useAction(),[preview,setPreview]=useState<any>(null);
  const links=useData<any[]>('/api/v1/admin/parent-links');
  const teacherRows=Array.isArray(teachers.data)?teachers.data:(teachers.data as any)?.items||[];
  const labels:any={SUBJECT_TEACHER:'Giáo viên bộ môn',HOMEROOM_TEACHER:'Giáo viên chủ nhiệm',HEAD_OF_DEPARTMENT:'Tổ trưởng chuyên môn'};

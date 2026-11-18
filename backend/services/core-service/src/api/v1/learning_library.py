@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_user
 from datetime import datetime, timezone, timedelta
 from uuid import UUID
 from typing import Literal
@@ -15,7 +16,7 @@ from src.api.v1.document_studio import document_view
 from src.services.document_studio import Book
 
 router=APIRouter(tags=['Reading and notebook'])
-student=require_role(['STUDENT'])
+student=feature_user('student')
 
 
 @router.get('/learning/catalog')

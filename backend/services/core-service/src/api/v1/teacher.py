@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_user, feature_room, feature_class_query
 from src.services.school import teaching_class_ids,owned_class
 from typing import List, Optional
 from uuid import UUID
@@ -106,10 +107,10 @@ async def get_teacher_overview(
     }
 
 @router.get("/assignments")
-async def list_assignments(current_teacher: User = Depends(require_role(["TEACHER", "ADMIN"])), db: AsyncSession = Depends(get_db)):
+async def list_assignments(current_teacher: User = Depends(feature_user('assignments',('SUBJECT_TEACHER','ADMIN'))), db: AsyncSession = Depends(get_db)):
     """Lấy danh sách các bài tập đã giao từ CSDL."""
     res = await db.execute(
-        select(LearningAssignment).where(LearningAssignment.classroom_id.in_(teaching_class_ids(current_teacher.id)))
+        select(LearningAssignment).where(LearningAssignment.classroom_id.in_(feature_class_query(current_teacher)))
         .order_by(LearningAssignment.created_at.desc())
     )
     assignments = res.scalars().all()
@@ -130,11 +131,11 @@ async def list_assignments(current_teacher: User = Depends(require_role(["TEACHE
 @router.post("/assignments")
 async def create_assignment(
     payload: AssignmentInput,
-    current_teacher: User = Depends(require_role(["TEACHER", "ADMIN"])),
+    current_teacher: User = Depends(feature_user('assignments',('SUBJECT_TEACHER','ADMIN'))),
     db: AsyncSession = Depends(get_db)
 ):
     classroom = await db.get(Classroom, payload.classroom_id)
-    await owned_class(db,current_teacher,payload.classroom_id)
+    await feature_room(db,current_teacher,payload.classroom_id)
     if payload.target_type != 'ALL':
         raise HTTPException(422, 'Chỉ hỗ trợ giao cho toàn bộ lớp ở phiên bản hiện tại')
     if not payload.title.strip():

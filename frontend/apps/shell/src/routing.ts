@@ -1,4 +1,5 @@
 import type { AuthUser, UserRole } from '@adaptive-history/shared-types';
+import {remoteForTab} from './components/workspaceNavigation';
 import type { WorkspaceCode } from './components/RoleContextSwitcher';
 
 export type ShellRoute =
@@ -11,14 +12,14 @@ const portals: Record<UserRole, { path: string; defaultTab: string; tabs: string
   PARENT: {path: 'parent', defaultTab: 'dashboard', tabs: ['dashboard', 'profile'], aliases: {}},
   STUDENT: {
     path: 'student', defaultTab: 'map',
-    tabs: ['dashboard', 'my-classes', 'class-join', 'library', 'explore', 'battle', 'campaign', 'map', 'lessons', 'cat', 'cat-result', 'assignments', 'review', 'review-3min', 'scanner', 'chat', 'notebook', 'profile'],
-    aliases: { result: 'cat-result', progress: 'assignments', tasks: 'assignments', homework: 'assignments', 'cat-progress': 'assignments', scan: 'scanner', tutor: 'chat', companion: 'chat', notes: 'notebook' },
+    tabs: ['dashboard', 'my-classes', 'class-join', 'library', 'explore', 'battle', 'map', 'lessons', 'cat', 'cat-result', 'assignments', 'review', 'review-3min', 'scanner', 'chat', 'notebook', 'profile'],
+    aliases: { campaign: 'library', result: 'cat-result', progress: 'assignments', tasks: 'assignments', homework: 'assignments', 'cat-progress': 'assignments', scan: 'scanner', tutor: 'chat', companion: 'chat', notes: 'notebook' },
   },
   TEACHER: {
     path: 'teacher', defaultTab: 'today',
-    tabs: ['parent-link-reviews', 'homeroom-notices', 'today', 'materials', 'bank', 'shared-drafts', 'dag', 'campaign-editor', 'advanced', 'classes', 'classrooms', 'assignments', 'results', 'profile', 'assistant-chat', 'voice-assistant', 'live-rooms'],
+    tabs: ['parent-link-reviews', 'homeroom-notices', 'today', 'materials', 'bank', 'shared-drafts', 'dag', 'advanced', 'classes', 'classrooms', 'assignments', 'results', 'profile', 'assistant-chat', 'voice-assistant', 'live-rooms'],
     aliases: {
-      dashboard: 'today', home: 'today', 'hom-nay': 'today', timetable: 'today',
+      'campaign-editor': 'materials', dashboard: 'today', home: 'today', 'hom-nay': 'today', timetable: 'today',
       'lesson-plans': 'materials', 'slide-studio': 'materials', plans: 'materials', 'bai-giang': 'materials', 'giao-an': 'materials',
       'ai-assistant': 'materials', media: 'materials', library: 'materials', 'tu-lieu': 'materials', 'hoc-lieu': 'materials', questions: 'bank', 'question-bank': 'bank', 'cau-hoi': 'bank', editor: 'dag', curriculum: 'dag', 'knowledge-graph': 'dag', 'cay-su-kien': 'dag', drag: 'dag',
       assign: 'assignments', assignment: 'assignments', 'lop-hoc': 'classes',
@@ -34,7 +35,10 @@ const portals: Record<UserRole, { path: string; defaultTab: string; tabs: string
 
 /** Preserve supported deep links; match the subject-teacher remote's fallback. */
 export function resolveWorkspaceTab(role: UserRole, tab: string, workspace?: WorkspaceCode): string {
+  if (tab === 'campaign') return 'library';
+  if (tab === 'campaign-editor') return 'materials';
   if (role !== 'TEACHER' || workspace === 'HOMEROOM_TEACHER' || workspace === 'HEAD_OF_DEPARTMENT' || workspace === 'PARENT' || tab === 'notifications') return tab;
+  if(remoteForTab(tab,workspace||role))return tab;
   const config = portals.TEACHER;
   const normalized = config.aliases[tab] ?? tab;
   return config.tabs.includes(normalized) ? tab : config.defaultTab;

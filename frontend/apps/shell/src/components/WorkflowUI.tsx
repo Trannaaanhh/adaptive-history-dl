@@ -32,7 +32,8 @@ export function WorkflowFrame({role,title,onNavigate,children}:{role:keyof typeo
  const active=selectedWorkspace();
  const raw=useContext(HistoryRouteContext);
  const [features,setFeatures]=useState<Record<string,boolean>>();
- if(tokenStorage.getUser()&&active in roleMenus)role=active==='SUBJECT_TEACHER'?'TEACHER':active as keyof typeof roleMenus;
+ const actualRole=active==='SUBJECT_TEACHER'?'TEACHER':active;
+ if(tokenStorage.getUser()&&actualRole in roleMenus)role=actualRole as keyof typeof roleMenus;
  const entry=navigationItem(role,raw);
  const start=role==='TEACHER'?'today':'dashboard';
  return <div className="history-home workflow" data-workspace={role} style={historySurface}><a className="history-skip" href="#workspace-content">Bỏ qua điều hướng</a><div className="history-home__ornament history-home__ornament--left" aria-hidden="true"/><div className="history-home__ornament history-home__ornament--right" aria-hidden="true"/><HistoryMasthead/><HistoryNavigation role={role} onNavigate={onNavigate} onFeatures={setFeatures}/><SchoolClassSelector role={role}/><main id="workspace-content" className="workflow-content"><NotificationFocus/><p className="history-breadcrumb">{workspaceLabels[role]} / {entry?.label||title}</p><h2>{entry?.label||title}</h2>{entry&&<p className="workspace-purpose">{entry.description}</p>}{raw!==start&&raw!=='dashboard'&&<button className="workspace-back" onClick={()=>onNavigate?.(start)}> Về việc cần làm</button>}<WorkspaceAccess.Provider value={{role,features}}>{children}</WorkspaceAccess.Provider><details className="workspace-help"><summary>Trợ giúp sử dụng</summary><p>Chọn đúng vai trò và lớp hoặc con đang xem ở phía trên. Đánh dấu đã đọc thông báo không có nghĩa là đã hoàn thành nhiệm vụ.</p><ul>{navigationGroups(role,features).flatMap(g=>g.items).map(i=><li key={i.tab}><button onClick={()=>onNavigate?.(i.tab)}>{i.label}</button> — {i.description}</li>)}</ul></details></main><HistoryFooter/></div>;

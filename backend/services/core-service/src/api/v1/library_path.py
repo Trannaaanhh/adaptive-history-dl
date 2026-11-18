@@ -1,12 +1,15 @@
+from src.services.workspace_grants import feature_user
 """Student sequential learning endpoints; all operations recheck publication/version."""
 import json,time,uuid
 from fastapi import APIRouter,Depends,HTTPException
 from pydantic import BaseModel,Field,ConfigDict
 from sqlalchemy import text
-from src.api.v1.library_workspace import student,teacher,owned_doc
+from src.api.v1.library_workspace import student,owned_doc
 from src.api.v1.learning_library import published
 from src.core.database import get_db
 from src.models.question import Question
+from src.models.workflows import TeachingDocument,QuestionProvenance
+from src.services.publication import available_question
 from src.services.library_workspace import configuration,version,rows
 from src.services.library_path import ordered,accessible,public_questions,grade,record_watch,snapshots,question_query
 router=APIRouter()
@@ -33,10 +36,13 @@ async def save(db,user,id,v,state):
     await db.execute(text("INSERT INTO library_progress(student_id,document_id,version,learning_state) VALUES(:s,:d,:v,CAST(:state AS jsonb)) ON CONFLICT(student_id,document_id,version) DO UPDATE SET learning_state=EXCLUDED.learning_state,updated_at=now()"),{'s':user.id,'d':id,'v':v,'state':json.dumps(state)})
     await db.commit()
 @router.get('/teacher/library/{document_id}/path-questions')
-async def choices(document_id:uuid.UUID,q:str='',page:int=1,user=Depends(teacher),db=Depends(get_db)):
-    if page<1 or len(q)>200:raise HTTPException(422,'Bộ lọc không hợp lệ')
+async def choices(document_id:uuid.UUID,q:str='',page:int=1,source:str='available',user=Depends(feature_user('documents')),db=Depends(get_db)):
+    if page<1 or len(q)>200 or source not in ('available','document','published'):raise HTTPException(422,'Bộ lọc không hợp lệ')
     doc=await owned_doc(db,user,document_id)
-    found=(await db.scalars(question_query(doc,authoring=True).where(Question.content.ilike('%'+q+'%')).order_by(Question.id).offset((page-1)*20).limit(21))).all()
+    query=question_query(doc,authoring=True)
+    if source=='document':query=query.where(QuestionProvenance.document_id==doc.id)
+    elif source=='published':query=query.where(TeachingDocument.status=='PUBLISHED',available_question(doc.owner_id))
+    found=(await db.scalars(query.where(Question.content.ilike('%'+q+'%')).order_by(Question.id).offset((page-1)*20).limit(21))).all()
     return {'items':[{'id':str(x.id),'content':x.content} for x in found[:20]],'more':len(found)>20}
 @router.get('/library/{document_id}/path')
 async def path(document_id:uuid.UUID,user=Depends(student),db=Depends(get_db)):

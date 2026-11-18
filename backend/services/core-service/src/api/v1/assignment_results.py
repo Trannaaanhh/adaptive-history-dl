@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_user, feature_room, feature_class_query
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
@@ -14,6 +15,6 @@ router = APIRouter(prefix='/teacher/assignments', tags=['Teacher assignment resu
 
 @router.get('/{assignment_id}', response_model=AssignmentResults)
 async def get_assignment_results(assignment_id: UUID,
-                                 user: User = Depends(require_role(['TEACHER', 'ADMIN'])),
+                                 user: User = Depends(feature_user('assignments',('SUBJECT_TEACHER','ADMIN'))),
                                  db: AsyncSession = Depends(get_db)):
     return await assignment_results(db, user, assignment_id)

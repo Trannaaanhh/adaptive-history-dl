@@ -1,3 +1,4 @@
+from src.services.workspace_grants import FeatureActor, authorize_feature, feature_room
 import hashlib,secrets,string
 from uuid import uuid4
 from fastapi import HTTPException
@@ -15,19 +16,29 @@ class RoomService:
         r=await self.db.get(TeachingRoom,id)
         if r is None or (not guest and (self.user is None or r.owner_id!=self.user.id)):raise HTTPException(404,'Không tìm thấy phòng của bạn')
         owner=await self.db.get(User,r.owner_id)
-        if not owner or owner.role!='TEACHER' or not owner.is_verified or not owner.is_active or owner.status!='ACTIVE':raise HTTPException(403,'Chủ phòng không còn quyền vận hành')
-        from src.services.feature_access import config
-        policy=await config(self.db)
-        if policy['rules'].get('SUBJECT_TEACHER',{}).get('assignments',True) is False:
-            raise HTTPException(403,'Chức năng vận hành phòng của giáo viên đang tắt')
-        await owned_class(self.db,owner,r.classroom_id,lock=lock)
+        if not owner or not owner.is_verified or not owner.is_active or owner.status!='ACTIVE':raise HTTPException(403,'Chủ phòng không còn quyền vận hành')
+        if not guest and isinstance(self.user,FeatureActor):
+            # The host request uses its exact active workspace, never another role.
+            await feature_room(self.db,self.user,r.classroom_id,lock=lock)
+        else:
+            # Guests may use an invitation only while the real owner remains
+            # authorized for this class in an actually assigned workspace.
+            from src.services.workspaces import roles_for
+            authorized=False
+            for workspace in await roles_for(self.db,owner):
+                try:
+                    actor=await authorize_feature(self.db,owner,workspace['code'],'live_classes')
+                    await feature_room(self.db,actor,r.classroom_id,lock=lock)
+                    authorized=True;break
+                except HTTPException as exc:
+                    if exc.status_code not in (403,404):raise
+            if not authorized:raise HTTPException(403,'Chủ phòng không còn phạm vi vận hành lớp này')
         if lock:
-            await owned_class(self.db,owner,r.classroom_id)
             r=await self.db.scalar(select(TeachingRoom).where(TeachingRoom.id==id).with_for_update().execution_options(populate_existing=True))
         return r
     async def create(self,p):
-        await owned_class(self.db,self.user,p.classroom_id,lock=True)
-        await owned_class(self.db,self.user,p.classroom_id)
+        await feature_room(self.db,self.user,p.classroom_id,lock=True)
+        await feature_room(self.db,self.user,p.classroom_id)
         if p.deck_id:
             d=await DeckService(self.db,self.user).get(p.deck_id)
             if d.classroom_id!=p.classroom_id:raise HTTPException(422,'Bộ slide không thuộc lớp đã chọn')

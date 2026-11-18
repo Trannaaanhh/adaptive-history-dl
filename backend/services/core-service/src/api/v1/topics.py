@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_user
 import logging
 from src.services.publication import available_question
 from uuid import UUID
@@ -39,7 +40,6 @@ from src.services.content_graph import (
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/topics", tags=["Content & Knowledge Graph"])
-teacher_only = require_role("TEACHER")
 
 
 async def _commit(db: AsyncSession, detail: str = "Dữ liệu bị trùng hoặc đang được tham chiếu") -> None:
@@ -172,7 +172,7 @@ async def list_periods(
 async def create_period(
     payload: PeriodCreate,
     db: AsyncSession = Depends(get_db),
-    _user: User = Depends(teacher_only),
+    _user: User = Depends(feature_user('curriculum')),
     cache=Depends(get_graph_cache),
 ):
     row = HistoricalPeriod(**payload.model_dump())
@@ -188,7 +188,7 @@ async def update_period(
     period_id: UUID,
     payload: PeriodUpdate,
     db: AsyncSession = Depends(get_db),
-    _user: User = Depends(teacher_only),
+    _user: User = Depends(feature_user('curriculum')),
     cache=Depends(get_graph_cache),
 ):
     row = await _period_or_404(db, period_id)
@@ -204,7 +204,7 @@ async def update_period(
 async def delete_period(
     period_id: UUID,
     db: AsyncSession = Depends(get_db),
-    _user: User = Depends(teacher_only),
+    _user: User = Depends(feature_user('curriculum')),
     cache=Depends(get_graph_cache),
 ):
     row = await _period_or_404(db, period_id)
@@ -228,7 +228,7 @@ async def list_relations(
 async def create_relation(
     payload: RelationCreate,
     db: AsyncSession = Depends(get_db),
-    _user: User = Depends(teacher_only),
+    _user: User = Depends(feature_user('curriculum')),
     cache=Depends(get_graph_cache),
 ):
     await _check_topic_exists(db, payload.source_topic_id)
@@ -247,7 +247,7 @@ async def update_relation(
     relation_id: UUID,
     payload: RelationUpdate,
     db: AsyncSession = Depends(get_db),
-    _user: User = Depends(teacher_only),
+    _user: User = Depends(feature_user('curriculum')),
     cache=Depends(get_graph_cache),
 ):
     row = await _relation_or_404(db, relation_id)
@@ -266,7 +266,7 @@ async def update_relation(
 async def delete_relation(
     relation_id: UUID,
     db: AsyncSession = Depends(get_db),
-    _user: User = Depends(teacher_only),
+    _user: User = Depends(feature_user('curriculum')),
     cache=Depends(get_graph_cache),
 ):
     row = await _relation_or_404(db, relation_id)
@@ -300,7 +300,7 @@ async def get_topic(
 async def create_topic(
     payload: TopicCreate,
     db: AsyncSession = Depends(get_db),
-    user: User = Depends(teacher_only),
+    user: User = Depends(feature_user('curriculum')),
     cache=Depends(get_graph_cache),
 ):
     await _period_or_404(db, payload.period_id)
@@ -317,7 +317,7 @@ async def update_topic(
     topic_id: UUID,
     payload: TopicUpdate,
     db: AsyncSession = Depends(get_db),
-    _user: User = Depends(teacher_only),
+    _user: User = Depends(feature_user('curriculum')),
     cache=Depends(get_graph_cache),
 ):
     row = await _topic_or_404(db, topic_id)
@@ -335,7 +335,7 @@ async def patch_topic_position(
     topic_id: UUID,
     payload: TopicPositionPatch,
     db: AsyncSession = Depends(get_db),
-    _user: User = Depends(teacher_only),
+    _user: User = Depends(feature_user('curriculum')),
     cache=Depends(get_graph_cache),
 ):
     row = await _topic_or_404(db, topic_id)
@@ -351,7 +351,7 @@ async def patch_topic_position(
 async def delete_topic(
     topic_id: UUID,
     db: AsyncSession = Depends(get_db),
-    _user: User = Depends(teacher_only),
+    _user: User = Depends(feature_user('curriculum')),
     cache=Depends(get_graph_cache),
 ):
     row = await _topic_or_404(db, topic_id, lock=True)

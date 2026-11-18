@@ -147,3 +147,39 @@
 .sequential-cover{float:right;width:160px;max-width:30%;margin:0 0 20px 24px}.sequential-cover img{width:100%;max-height:225px;object-fit:contain}.sequential-learning header::after{content:'';display:block;clear:both}@media(max-width:600px){.sequential-cover{width:88px;margin-left:12px}}
 .library-reader .sequential-learning>header button{background:#c3423f;color:#fff;border-color:#c3423f}.library-reader .sequential-learning button:hover:not(:disabled){background:#a8342e;color:#fff}.sequential-outline-toggle{display:none}.sequential-layout aside button{box-sizing:border-box;max-width:100%}@media(max-width:750px){.sequential-outline-toggle{display:inline-flex}.sequential-layout aside{display:none}.sequential-layout aside.is-open{display:block}}
 .sequential-lesson{padding:12px 0;border-top:1px solid #decfb8}.sequential-lesson h4{margin:4px 0;color:#843831}.sequential-lesson p{font-size:12px}.sequential-layout aside .sequential-lesson>button:first-of-type{background:#f0e2ca;color:#52392d}
+
+/* Blur only the decorative background; document pages and controls stay sharp. */
+.library-reader .reader-body{
+ background:#f5eddf;isolation:isolate;
+}
+.library-reader .reader-body::before{
+ content:'';position:absolute;inset:-8px;z-index:-1;pointer-events:none;
+ background:url('./assets/self-study-parchment.webp') center center / cover no-repeat;
+ filter:blur(2px);opacity:.42;
+}
+.library-reader .reader-canvas--journey{background:transparent}
+.library-reader .learning-journey{background:transparent}
+.library-reader .learning-journey>nav{background:#fff8e9f5;border-right-color:#d3bc96}
+.library-reader .learning-journey__content{background:transparent;padding:32px clamp(20px,4vw,64px)}
+.library-reader .learning-journey__reading{background:#fffbf3f7;border-color:#d3bc96;box-shadow:0 8px 28px #65432118}
+.library-reader .sequential-learning{width:100%;max-width:1440px;padding:clamp(16px,2.5vw,36px);align-self:flex-start;overflow-wrap:anywhere}
+.library-reader .sequential-learning>header{background:#fffbf3f7;border:1px solid #d3bc96;border-radius:12px;padding:24px 28px;box-shadow:0 4px 18px #65432112}
+.library-reader .sequential-learning>header h2{margin:8px 0 16px;line-height:1.35}
+.library-reader .sequential-layout{gap:24px;align-items:start}
+.library-reader .sequential-layout>aside{background:#fff8eaf7;border-color:#d3bc96;padding:20px;min-width:0}
+.library-reader .sequential-layout>main{background:#fffbf3fa;border:1px solid #d3bc96;border-radius:12px;padding:clamp(18px,2.5vw,32px);box-shadow:0 8px 28px #65432118}
+.library-reader .sequential-layout>main>h2:first-child{margin-top:0}
+.library-reader .sequential-learning fieldset{background:#fffdf8;border:1px solid #dcc9aa;border-radius:8px;min-width:0}
+.library-reader .sequential-learning legend{padding-inline:6px;line-height:1.6}
+.library-reader .sequential-layout main>details{border-top:1px solid #dcc9aa;margin-top:24px;padding-top:16px}
+.library-reader .sequential-layout summary{cursor:pointer;font-weight:650;line-height:1.6}
+.library-reader .sequential-learning>p[role=alert],.library-reader .reader-canvas--journey>p[role=status]{padding:16px;background:#fff8eb;border:1px solid #d3bc96;border-radius:8px;align-self:flex-start}
+@media(max-width:750px){
+ .library-reader .reader-body::before{background-position:center center}
+ .library-reader .sequential-learning{padding:12px}
+ .library-reader .sequential-learning>header{padding:18px}
+ .library-reader .sequential-layout{gap:16px;margin-top:12px}
+ .library-reader .sequential-layout>main,.library-reader .sequential-layout>aside{padding:16px}
+ .library-reader .learning-journey__content{padding:16px}
+}
+@media print{.library-reader .reader-body{background:#fff!important}.library-reader .reader-body::before{display:none}}

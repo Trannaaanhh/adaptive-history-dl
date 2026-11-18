@@ -1,3 +1,5 @@
+from src.services.workspace_grants import feature_user
+from src.services.workspace_grants import feature_user, feature_room, feature_class_query
 """Phase two: scoped staff duties, family consent, notices and peer reviews."""
 from datetime import datetime, timezone, timedelta
 from typing import Literal
@@ -25,7 +27,7 @@ router=APIRouter(tags=['School workspaces'])
 admin=require_role('ADMIN')
 homeroom=workspace('HOMEROOM_TEACHER')
 department=workspace('HEAD_OF_DEPARTMENT')
-parent=workspace('PARENT')
+parent=feature_user('family')
 subject=workspace('SUBJECT_TEACHER')
 def now():return datetime.now(timezone.utc)
 class Input(BaseModel):
@@ -33,7 +35,7 @@ class Input(BaseModel):
 
 @router.get('/auth/my-roles')
 async def my_roles(user=Depends(get_current_user),db=Depends(get_db)):
-    from src.services.feature_access import config,FEATURES,feature_enabled
+    from src.services.feature_access import config,FEATURES,feature_enabled,feature_allowed
     from src.services.workspace_grants import grants_for,valid_scopes,DELEGATED_FEATURES
     policy=await config(db);roles=await roles_for(db,user)
     grants=await grants_for(db,user.id)
@@ -43,10 +45,11 @@ async def my_roles(user=Depends(get_current_user),db=Depends(get_db)):
     result=[]
     for role in roles:
         scopes={g['feature']:[s for s in valid_scopes(g['scopes'],g['feature']) if s['kind']!='CLASS' or years.get(UUID(s['classroom_id']))==s['academic_year']]
-                for g in grants if g['workspace']==role['code'] and g['feature'] in DELEGATED_FEATURES}
+                for g in grants if g['workspace']==role['code'] and g['feature'] in DELEGATED_FEATURES and feature_allowed(role['code'],g['feature'])}
         flags={key:feature_enabled(policy['rules'],role['code'],key) for key in FEATURES}
         result.append({**role,'feature_policy':flags,'scopes':scopes,
-            'features':{key:bool(flags[key] and (role['code'] in FEATURES[key][1] or scopes.get(key))) for key in FEATURES}})
+            'features':{**{key:bool(flags[key] and (role['code'] in FEATURES[key][1] or scopes.get(key))) for key in FEATURES},
+                'assignments_manage':bool(flags.get('assignments') and (role['code'] in ('SUBJECT_TEACHER','ADMIN') or scopes.get('assignments')))}})
     return {'available_roles':result,'policy_version':policy['version'],'experimental_model':True}
 
 class Switch(Input):
@@ -63,12 +66,12 @@ class Duty(Input):
     academic_year:str=Field(min_length=4,max_length=20)
 
 @router.get('/admin/staff-assignments')
-async def duties(user=Depends(admin),db=Depends(get_db)):
+async def duties(user=Depends(feature_user('classrooms')),db=Depends(get_db)):
     rows=(await db.execute(select(StaffAssignment,User.full_name,Classroom.name).join(User,User.id==StaffAssignment.user_id).join(Classroom,Classroom.id==StaffAssignment.classroom_id).order_by(StaffAssignment.created_at.desc()))).all()
     return [{**{k:getattr(a,k) for k in ('id','user_id','classroom_id','role_scope','academic_year','is_active')},'full_name':name,'classroom_name':room} for a,name,room in rows]
 
 @router.post('/admin/staff-assignments')
-async def assign(payload:Duty,user=Depends(admin),db=Depends(get_db)):
+async def assign(payload:Duty,user=Depends(feature_user('classrooms')),db=Depends(get_db)):
     room=await db.scalar(select(Classroom).where(Classroom.id==payload.classroom_id).with_for_update())
     target=await db.get(User,payload.user_id)
     if not room or not target:raise HTTPException(404,'Không tìm thấy giáo viên hoặc lớp')
@@ -88,7 +91,7 @@ async def assign(payload:Duty,user=Depends(admin),db=Depends(get_db)):
     return {'status':'ASSIGNED'}
 
 @router.delete('/admin/staff-assignments/{assignment_id}')
-async def revoke_duty(assignment_id:UUID,user=Depends(admin),db=Depends(get_db)):
+async def revoke_duty(assignment_id:UUID,user=Depends(feature_user('classrooms')),db=Depends(get_db)):
     item=await db.get(StaffAssignment,assignment_id)
     if not item:raise HTTPException(404,'Không tìm thấy phân công')
     # Serialize with assignments for this room.
@@ -123,12 +126,12 @@ async def learning_report(db,student_id,classroom_id):
         'unavailable':['Chuyên cần','Điểm môn khác','Radar bốn mức nhận thức']}
 
 @router.get('/homeroom/classes')
-async def hr_classes(user=Depends(homeroom),db=Depends(get_db)):
-    return (await db.execute(select(Classroom).where(Classroom.id.in_(scoped_classes(user.id,'HOMEROOM_TEACHER'))).order_by(Classroom.code))).scalars().all()
+async def hr_classes(user=Depends(feature_user('homeroom')),db=Depends(get_db)):
+    return (await db.execute(select(Classroom).where(Classroom.id.in_(feature_class_query(user))).order_by(Classroom.code))).scalars().all()
 
 @router.get('/homeroom/class-roster')
-async def roster(classroom_id:UUID,user=Depends(homeroom),db=Depends(get_db)):
-    await scoped_room(db,user,'HOMEROOM_TEACHER',classroom_id)
+async def roster(classroom_id:UUID,user=Depends(feature_user('homeroom')),db=Depends(get_db)):
+    await feature_room(db,user,classroom_id)
     students=(await db.execute(select(User).join(ClassroomStudent,ClassroomStudent.student_id==User.id).where(ClassroomStudent.classroom_id==classroom_id,ClassroomStudent.is_active.is_(True)).order_by(User.full_name))).scalars().all()
     result=[]
     for student in students:
@@ -142,8 +145,8 @@ class PinInput(Input):
     student_id:UUID
     classroom_id:UUID
 @router.post('/homeroom/generate-student-pin')
-async def make_pin(payload:PinInput,user=Depends(homeroom),db=Depends(get_db)):
-    await scoped_room(db,user,'HOMEROOM_TEACHER',payload.classroom_id,lock=True)
+async def make_pin(payload:PinInput,user=Depends(feature_user('homeroom')),db=Depends(get_db)):
+    await feature_room(db,user,payload.classroom_id,lock=True)
     await member(db,payload.student_id,payload.classroom_id)
     # Lock student to serialize issuance even when no PIN row exists.
     await db.scalar(select(User).where(User.id==payload.student_id).with_for_update())
@@ -417,8 +420,8 @@ def fingerprint(draft):
 class SubmitReview(Input):
     classroom_id:UUID
 @router.post('/teacher/shared-drafts/{draft_id}/submit')
-async def submit_shared(draft_id:UUID,payload:SubmitReview,user=Depends(subject),db=Depends(get_db)):
-    room=await scoped_room(db,user,'SUBJECT_TEACHER',payload.classroom_id)
+async def submit_shared(draft_id:UUID,payload:SubmitReview,user=Depends(feature_user('shared_drafts')),db=Depends(get_db)):
+    room=await feature_room(db,user,payload.classroom_id)
     draft=await db.scalar(select(QuizDraft).where(QuizDraft.id==draft_id,QuizDraft.owner_id==user.id).with_for_update())
     if not draft:raise HTTPException(404,'Không tìm thấy bản thảo của bạn')
     if draft.saved_question_ids:raise HTTPException(409,'Bản đã lưu riêng không chuyển thành đề dùng chung. Tạo bản thảo mới để gửi thẩm định.')
@@ -444,25 +447,25 @@ async def submit_shared(draft_id:UUID,payload:SubmitReview,user=Depends(subject)
     return {'id':row.id,'status':row.status}
 
 @router.get('/teacher/shared-drafts')
-async def own_reviews(user=Depends(subject),db=Depends(get_db)):
+async def own_reviews(user=Depends(feature_user('shared_drafts')),db=Depends(get_db)):
     return (await db.execute(select(PeerReview).where(PeerReview.owner_id==user.id).order_by(PeerReview.created_at.desc()))).scalars().all()
 
 @router.get('/department/review-queue')
-async def queue(user=Depends(department),db=Depends(get_db)):
-    return (await db.execute(select(PeerReview).where(PeerReview.classroom_id.in_(scoped_classes(user.id,'HEAD_OF_DEPARTMENT'))).order_by(PeerReview.created_at.desc()))).scalars().all()
+async def queue(user=Depends(feature_user('peer_review')),db=Depends(get_db)):
+    return (await db.execute(select(PeerReview).where(PeerReview.classroom_id.in_(feature_class_query(user))).order_by(PeerReview.created_at.desc()))).scalars().all()
 
 class PeerDecision(Input):
     decision:Literal['APPROVED','NEEDS_REVISION','REJECTED']
     note:str=Field(min_length=5,max_length=2000)
     historical_fact_verified:bool=False
 @router.post('/department/review/{review_id}')
-async def peer_decision(review_id:UUID,payload:PeerDecision,user=Depends(department),db=Depends(get_db)):
+async def peer_decision(review_id:UUID,payload:PeerDecision,user=Depends(feature_user('peer_review')),db=Depends(get_db)):
     # Lock draft first: same order as submit/save/edit to serialize approval and edits.
     existing=await db.get(PeerReview,review_id)
     if not existing:raise HTTPException(404,'Không tìm thấy đề thẩm định')
     draft=await db.scalar(select(QuizDraft).where(QuizDraft.id==existing.draft_id).with_for_update())
     row=await db.scalar(select(PeerReview).where(PeerReview.id==review_id).with_for_update().execution_options(populate_existing=True))
-    await scoped_room(db,user,'HEAD_OF_DEPARTMENT',row.classroom_id)
+    await feature_room(db,user,row.classroom_id)
     if row.owner_id==user.id:raise HTTPException(403,'Người soạn không được tự thẩm định')
     if row.status!='PENDING':raise HTTPException(409,'Phiên bản này đã có kết luận')
     if fingerprint(draft)!=row.fingerprint:raise HTTPException(409,'Bản thảo đã sửa. Yêu cầu người soạn gửi phiên bản mới.')
@@ -474,8 +477,8 @@ async def peer_decision(review_id:UUID,payload:PeerDecision,user=Depends(departm
     return {'status':row.status,'note':'Thẩm định chuyên môn không thay thế duyệt xuất bản nguồn.'}
 
 @router.get('/department/cross-class-benchmark')
-async def benchmark(user=Depends(department),db=Depends(get_db)):
-    rooms=(await db.execute(select(Classroom).where(Classroom.id.in_(scoped_classes(user.id,'HEAD_OF_DEPARTMENT'))).order_by(Classroom.code))).scalars().all()
+async def benchmark(user=Depends(feature_user('peer_review')),db=Depends(get_db)):
+    rooms=(await db.execute(select(Classroom).where(Classroom.id.in_(feature_class_query(user))).order_by(Classroom.code))).scalars().all()
     result=[]
     for room in rooms:
         ids=select(ClassroomStudent.student_id).where(ClassroomStudent.classroom_id==room.id,ClassroomStudent.is_active.is_(True))

@@ -11,7 +11,7 @@ from src.core.database import engine
 from src.core.readiness_logging import log_dependency_failure
 from src.core.startup_dependencies import warm_database, readiness_redis, check_redis
 from src.api.v1.auth import router as auth_router
-from src.api.v1.admin import router as admin_router
+from src.api.v1.admin import router as admin_router, operations_router, users_router
 from src.api.v1.topics import router as topics_router
 from src.api.v1.curriculum_topics import router as curriculum_topics_router
 from src.api.v1.chapters import router as chapters_router
@@ -64,6 +64,8 @@ app.add_middleware(
 # Đăng ký các Router API
 app.include_router(auth_router, prefix=settings.API_V1_STR)
 app.include_router(admin_router, prefix=settings.API_V1_STR)
+app.include_router(operations_router, prefix=settings.API_V1_STR)
+app.include_router(users_router, prefix=settings.API_V1_STR)
 app.include_router(topics_router, prefix=settings.API_V1_STR)
 app.include_router(curriculum_topics_router, prefix=settings.API_V1_STR)
 app.include_router(chapters_router, prefix=settings.API_V1_STR)

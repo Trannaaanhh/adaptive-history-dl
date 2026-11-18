@@ -64,3 +64,10 @@
 .workflow .workflow-content>h2 {margin-bottom:8px;}
 .workflow .workflow-content>.workspace-purpose {max-width:80ch;}
 .workflow .workflow-content .workspace-loading {background:#f3ebd8;color:#514738;border-color:#d5c8b2;}
+
+/* Frame plain top-level disclosures like the shared help block. */
+.workflow .workflow-content>details:not([class]) {margin:24px 0;padding:16px 20px;border:1px solid #d6c6aa;border-radius:8px;}
+.workflow .workflow-content>details:not([class])>summary {margin:-16px -20px;padding:16px 20px;min-height:52px;cursor:pointer;font-weight:700;line-height:1.5;overflow-wrap:anywhere;}
+.workflow .workflow-content>details:not([class])[open]>summary {margin-bottom:16px;border-bottom:1px solid #d6c6aa;}
+.workflow .workflow-content>details:not([class])>summary:hover {background:#f2e5cb66;}
+.workflow .workflow-content>details:not([class])>summary:focus-visible {outline:3px solid #a87528;outline-offset:3px;border-radius:7px;}

@@ -4,6 +4,8 @@ from pathlib import Path
 from collections import Counter
 import zipfile
 import re
+import hashlib
+from types import SimpleNamespace
 from fastapi import HTTPException
 from pydantic import BaseModel, Field, model_validator
 from typing import Literal
@@ -112,15 +114,84 @@ class DraftQuestion(BaseModel):
             raise ValueError('Cần bốn phương án khác nhau, không rỗng')
         return self
 
+class SourceRange(BaseModel):
+    document_id: UUID
+    start: int = Field(ge=0)
+    end: int = Field(gt=0)
+    text_sha: str = Field(pattern=r'^[0-9a-f]{64}$')
+
+
+def source_sections(document):
+    # Structural headings only. Repeated headings (including contents entries)
+    # remain separate choices; never guess which occurrence is the real chapter.
+    text = document.text or ''
+    pattern = re.compile(r'(?im)^[ \t]*(?P<kind>chủ\s+đề|chu\s+de|chương|chuong)[ \t\n]+(?P<number>[0-9]{1,2}|[IVXLCDM]+)\b')
+    matches = list(pattern.finditer(text))
+    result = []
+    for index, match in enumerate(matches):
+        kind = 'subject' if match['kind'].casefold().startswith(('chủ', 'chu ')) else 'chapter'
+        end = next((other.start() for other in matches[index+1:]
+                    if ('subject' if other['kind'].casefold().startswith(('chủ', 'chu ')) else 'chapter') == kind), len(text))
+        result.append({'start':match.start(), 'end':end, 'kind':kind, 'number':match['number'].upper(),
+                       'title':' '.join(text[match.start():text.find('\n',match.end()) if text.find('\n',match.end())>=0 else len(text)].split())[:200],
+                       'preview':text[match.end():end].strip()[:300], 'characters':end-match.start()})
+    return {'text_sha':hashlib.sha256(text.encode()).hexdigest(), 'characters':len(text), 'sections':result}
+
+
+def generation_documents(payload, documents):
+    ranges = {str(r.document_id):r for r in payload.source_ranges}
+    hints = list(re.finditer(r'(?i)(chủ\s+đề|chu\s+de|chương|chuong)\s+([0-9]{1,2}|[IVXLCDM]+)\b',payload.guidance))
+    if not ranges and hints:
+        targets = {('subject' if h[1].casefold().startswith(('chủ','chu ')) else 'chapter',h[2].upper()) for h in hints}
+        if len(targets)!=1:raise HTTPException(422,'Yêu cầu có nhiều phạm vi. Hãy chọn rõ phần tài liệu dùng để soạn câu hỏi.')
+        target = next(iter(targets))
+        inferred = []
+        for doc in documents:
+            outline = source_sections(doc)
+            matches = [item for item in outline['sections'] if (item['kind'],item['number'])==target]
+            if len(matches)!=1:
+                raise HTTPException(422,'Chưa xác định duy nhất chủ đề/chương trong văn bản (có thể trùng mục lục hoặc OCR). Hãy chọn phần nguồn và kiểm tra đoạn xem trước; không gửi toàn bộ sách.')
+            item = matches[0]
+            inferred.append(SourceRange(document_id=doc.id,start=item['start'],end=item['end'],text_sha=outline['text_sha']))
+        payload.source_ranges = inferred
+        ranges = {str(r.document_id):r for r in inferred}
+    scoped=[]
+    for doc in documents:
+        selected = ranges.get(str(doc.id))
+        if selected is None:
+            scoped.append(doc)
+            continue
+        text=doc.text or ''
+        if selected.text_sha!=hashlib.sha256(text.encode()).hexdigest():
+            raise HTTPException(409,'Nội dung nguồn đã thay đổi. Tải lại phạm vi tài liệu trước khi tạo câu hỏi.')
+        if not 0<=selected.start<selected.end<=len(text):raise HTTPException(422,'Phạm vi nguồn không hợp lệ')
+        chunks=[]
+        for chunk in doc.chunks:
+            start,end=chunk.get('start'),chunk.get('end')
+            if not isinstance(start,int) or not isinstance(end,int) or text[start:end]!=chunk['text']:
+                raise HTTPException(409,'Nguồn cũ chưa có vị trí đoạn văn hợp lệ. Cần cập nhật lại tài liệu trước khi giới hạn phạm vi.')
+            left,right=max(start,selected.start),min(end,selected.end)
+            if left<right and text[left:right].strip():chunks.append({**chunk,'start':left,'end':right,'text':text[left:right]})
+        if not chunks:raise HTTPException(422,'Phần nguồn đã chọn chưa có văn bản đọc được')
+        scoped.append(SimpleNamespace(id=doc.id,chunks=chunks))
+    if sum(len(c['text']) for doc in scoped for c in doc.chunks)>100_000:
+        raise HTTPException(413,'Phần nguồn vượt 100.000 ký tự. Hãy chọn một chủ đề/chương hoặc đoạn ngắn hơn trong Phạm vi soạn câu hỏi; nhập định hướng không thay thế việc chọn phạm vi.')
+    return scoped
+
+
 class GenerateRequest(BaseModel):
     document_ids: list[UUID] = Field(min_length=1,max_length=8)
     matrix: dict[Level,int]
     guidance: str = Field(default='',max_length=2000)
+    source_ranges: list[SourceRange] = Field(default_factory=list,max_length=8)
     @model_validator(mode='after')
     def valid_matrix(self):
         if any(n<0 for n in self.matrix.values()) or not 1<=sum(self.matrix.values())<=40:
             raise ValueError('Ma trận cần tổng số câu từ 1 đến 40')
         if len(set(self.document_ids))!=len(self.document_ids): raise ValueError('Tài liệu bị trùng')
+        ids=[r.document_id for r in self.source_ranges]
+        if len(ids)!=len(set(ids)) or any(id not in self.document_ids for id in ids):
+            raise ValueError('Phạm vi nguồn phải thuộc tài liệu đã chọn và không trùng')
         return self
 
 def validate_sources(questions, documents, matrix=None):

@@ -2,9 +2,6 @@
 .history-workspace-nav .history-tab-badge {display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-width:23px;height:23px;padding:0 6px;margin-left:8px;border-radius:999px;background:#b33230;color:#fff8ec;border:1px solid #b33230;font:700 12px/1 'Plus Jakarta Sans',sans-serif;white-space:nowrap;}
 .history-workspace-nav .history-tab-badge.has-information {background:#f4e5c9;color:#7a4216;border-color:#b68b54;}
 .history-workspace-nav .is-active .history-tab-badge {background:#fff0d0;color:#8e2624;border-color:#fff0d0;}
-.history-workspace-nav {height:auto;min-height:90px;padding-top:12px;}
-.history-workspace-nav .history-nav__items {display:flex;flex-wrap:wrap;height:auto;}
-.history-workspace-nav .history-nav__item {flex:1 0 auto;height:64px;padding:12px 22px;font-size:16px;}
 .history-account-toolbar {position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;width:min(1510px,calc(100% - 56px));margin:0 auto;padding:12px 0;color:#75695d;border-bottom:1px solid #cbbca3;font-size:14px;}
 .history-account-toolbar button {flex-shrink:0;background:transparent;border:1px solid #c3423f;border-radius:24px;padding:8px 16px;color:#a9312f;cursor:pointer;}
 .history-home button:focus-visible,.history-home a:focus-visible {outline:3px solid #a87528;outline-offset:3px;}
@@ -22,7 +19,7 @@
 .recommendation-panel p {margin:12px 0;line-height:1.55;}
 .recommendation-panel article {padding:16px 0;border-bottom:1px solid #d8cdb7;}
 .recommendation-panel button {margin:5px 8px 5px 0;padding:10px 16px;border:1px solid #c3423f;border-radius:24px;background:#c3423f;color:#ffe5b2;}
-@media(max-width:900px){.history-workspace-nav {min-height:62px;}.history-workspace-nav .history-nav__items {display:none;}.history-workspace-nav.is-open .history-nav__items {display:grid;}.history-workspace-nav .history-nav__item {height:auto;min-height:48px;white-space:normal;font-size:14px;padding:12px;}.history-account-toolbar {width:calc(100% - 36px);font-size:13px;}.history-account-toolbar span {overflow-wrap:anywhere;}}
+@media(max-width:900px){.history-account-toolbar {width:calc(100% - 36px);font-size:13px;}.history-account-toolbar span {overflow-wrap:anywhere;}}
 [data-workspace=TEACHER] .history-account-toolbar {font-size:16px;flex-wrap:wrap;}
 [data-workspace=TEACHER] .history-account-toolbar :is(button,select) {min-height:44px;font-size:16px;}
 [data-workspace=TEACHER] .history-account-toolbar :is(label,span) {min-width:0;}
@@ -45,13 +42,29 @@
 }
 
 /* Task-oriented content; the masthead uses the shared homepage styles. */
-/* Preserve the approved menu structure; use the original slanted red artwork. */
-.history-home .history-workspace-nav.history-nav {height:auto;min-height:56px;padding-top:6px;z-index:12;}
-.history-home .history-workspace-nav.history-nav .history-nav__items {display:flex;flex-wrap:nowrap;height:auto;align-items:stretch;}
+/* Reuse the homepage tab artwork, proportions and typography for every workspace. */
+.history-home .history-workspace-nav.history-nav {box-sizing:border-box;width:min(1600px,100%);height:auto;min-height:109px;padding:18px 0 0;z-index:12;}
+.history-home .history-workspace-nav.history-nav .history-nav__items {display:flex;justify-content:flex-start;height:91px;align-items:stretch;}
 .history-home .history-workspace-nav.history-nav .history-nav__toggle {display:none;}
-.history-home .history-workspace-nav .history-nav__item {height:auto;min-height:52px;padding:10px 12px;font-size:14px;flex:1 1 0;min-width:0;white-space:normal;}
-.history-home .history-workspace-nav .history-nav__item.is-active {background:transparent;color:#fff;transform:none;}
-.history-home .history-workspace-nav .history-nav__item.is-active>img {display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:-1;pointer-events:none;}
+.history-home .history-workspace-nav .history-nav__item {box-sizing:border-box;position:relative;isolation:isolate;height:91px;min-width:0;padding:12px 8px;white-space:normal;border-radius:0;background:transparent;box-shadow:none;transform:none;}
+@media(min-width:761px){
+ .history-home .history-workspace-nav.history-nav .history-nav__items {gap:clamp(4px,1vw,16px)}
+ .history-home .history-workspace-nav.history-nav .history-nav__items>* {flex:none;width:max-content;min-width:max-content}
+ .history-home .history-workspace-nav .navigation-dropdown--workspace {display:flex}
+ .history-home .history-workspace-nav .history-nav__items .history-nav__item {height:100%;width:max-content;min-width:max-content;padding-inline:10px clamp(24px,2.4vw,38px);white-space:nowrap;font-size:clamp(13px,1.55vw,24px)}
+ .history-home .history-workspace-nav .navigation-dropdown--workspace>.navigation-dropdown__trigger {flex:none;gap:6px}
+ .history-home .history-workspace-nav .history-nav__items .history-nav__item {position:relative;inset:auto;margin:0;overflow:clip}
+ .history-home .history-workspace-nav .history-nav__items .history-nav__item::before {inset:50% 0 auto;width:auto;height:clamp(42px,4vw,58px);margin:0;transform:translateY(-50%);background:var(--history-red,#c3423f);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 100%,0 100%)}
+}
+.history-home .history-workspace-nav .history-nav__item:hover {color:var(--history-red,#c3423f);transform:translateY(-2px);}
+.history-home .history-workspace-nav .history-nav__item:is(.is-active,[aria-expanded=true]) {background:transparent;color:var(--history-cream,#ffe5b2);}
+/* The open menu gets the visual emphasis; aria-current still marks the actual page. */
+.history-home .history-workspace-nav:has(.navigation-dropdown.is-open) .history-nav__item.is-active:not([aria-expanded=true]) {color:#17130f;}
+.history-home .history-workspace-nav:has(.navigation-dropdown.is-open) .history-nav__item.is-active:not([aria-expanded=true])::before {opacity:0;}
+@media(max-width:1180px){
+ .history-home .history-workspace-nav.history-nav {padding-inline:18px;}
+}
+
 .workspace-purpose {color:#665b4d;max-width:75ch;}
 .workspace-back {margin-bottom:16px;}
 .workspace-help,.workspace-start {border:1px solid #d6c6aa;padding:16px 20px;border-radius:8px;margin:24px 0;}
@@ -104,10 +117,14 @@
  .history-home .history-account-toolbar>.workspace-switcher {grid-column:1/-1;}
 }
 @media(max-width:760px) {
+ .history-home .history-workspace-nav.history-nav {min-height:0;padding-top:0;}
  .history-home .history-workspace-nav.history-nav .history-nav__toggle {display:flex;}
  .history-home .history-workspace-nav.history-nav .history-nav__items {display:none;}
- .history-home .history-workspace-nav.history-nav.is-open .history-nav__items {display:flex;flex-direction:column;width:100%;}
- .history-home .history-workspace-nav .history-nav__item {justify-content:flex-start;text-align:left;flex:auto;}
+ .history-home .history-workspace-nav.history-nav.is-open .history-nav__items {display:flex;flex-direction:column;width:100%;height:auto;}
+ .history-home .history-workspace-nav .history-nav__item {width:100%;height:62px;min-height:62px;justify-content:flex-start;text-align:left;flex:none;white-space:normal;padding:0 22px;}
+ .history-home .history-workspace-nav .history-nav__item::before {background:none;border-radius:12px;}
+ .history-home .history-workspace-nav .history-nav__item:is(.is-active,[aria-expanded=true])::before {background:var(--history-red,#c3423f);}
+ .history-home .history-workspace-nav .history-nav__item:hover {transform:none;}
  .history-home .history-account-toolbar {grid-template-columns:minmax(0,1fr) auto;gap:14px 10px;padding:16px 0;}
  .history-home .history-account-toolbar>.workspace-switcher {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;}
  .history-home .workspace-switcher>label {font-size:12px;}
@@ -117,4 +134,9 @@
  .history-home .school-class-context {display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px 0;}
  .history-home .school-class-context>label {display:grid;grid-template-columns:1fr;gap:6px;}
  .history-home .school-class-context select {width:100%;margin:0;}
+}
+
+@media(max-width:560px){
+ .history-home .history-workspace-nav.history-nav {padding-inline:16px;}
+ .history-home .history-workspace-nav .history-nav__item {height:54px;min-height:54px;padding-inline:16px;}
 }

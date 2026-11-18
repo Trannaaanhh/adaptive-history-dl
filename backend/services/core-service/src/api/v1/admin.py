@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_user, native_admin
 from typing import List, Optional
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -15,18 +16,22 @@ router = APIRouter(
     dependencies=[Depends(require_role(["ADMIN"]))],
 )
 
-@router.get("/users", response_model=List[UserResponse])
+operations_router=APIRouter(prefix='/admin',tags=['Operations'])
+users_router=APIRouter(prefix='/admin',tags=['Delegated account status'])
+
+@users_router.get("/users", response_model=List[UserResponse])
 async def list_users(
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=100),
     search: Optional[str] = None,
     role: Optional[str] = None,
     user_status: Optional[str] = None,
-    current_admin: User = Depends(require_role(["ADMIN"])),
+    current_admin: User = Depends(feature_user('users')),
     db: AsyncSession = Depends(get_db)
 ):
     """Admin lấy danh sách người dùng trực tiếp từ CSDL PostgreSQL."""
     stmt = select(User).order_by(User.created_at.desc())
+    if not native_admin(current_admin):stmt=stmt.where(User.role!='ADMIN')
 
     if role and role.upper() != "ALL":
         stmt = stmt.where(User.role == role.upper())
@@ -80,10 +85,10 @@ async def update_user_role_and_permissions(
     await db.refresh(user)
     return user
 
-@router.post("/users/{user_id}/toggle-status", response_model=UserResponse)
+@users_router.post("/users/{user_id}/toggle-status", response_model=UserResponse)
 async def toggle_user_status(
     user_id: UUID,
-    current_admin: User = Depends(require_role(["ADMIN"])),
+    current_admin: User = Depends(feature_user('users')),
     db: AsyncSession = Depends(get_db)
 ):
     """Admin khóa hoặc mở khóa tài khoản người dùng."""
@@ -91,6 +96,9 @@ async def toggle_user_status(
     user = result.scalars().first()
     if not user:
         raise HTTPException(status_code=404, detail="Không tìm thấy người dùng")
+
+    if user.role=='ADMIN' and not native_admin(current_admin):
+        raise HTTPException(403,'Chỉ ADMIN gốc được thay đổi tài khoản quản trị')
 
     if user.id == current_admin.id:
         raise HTTPException(status_code=400, detail="Không thể tự khóa tài khoản của chính mình")
@@ -108,10 +116,10 @@ async def toggle_user_status(
     await db.refresh(user)
     return user
 
-@router.get("/audit-logs")
+@operations_router.get("/audit-logs")
 async def list_audit_logs(
     limit: int = Query(50, ge=1, le=200),
-    current_admin: User = Depends(require_role(["ADMIN"])),
+    current_admin: User = Depends(feature_user('operations')),
     db: AsyncSession = Depends(get_db)
 ):
     """Lấy danh sách nhật ký kiểm toán hệ thống từ CSDL."""
@@ -133,8 +141,8 @@ async def list_audit_logs(
         for l in logs
     ]
 
-@router.get("/guardrails")
-async def list_guardrails(current_admin: User = Depends(require_role(["ADMIN"])), db: AsyncSession = Depends(get_db)):
+@operations_router.get("/guardrails")
+async def list_guardrails(current_admin: User = Depends(feature_user('operations')), db: AsyncSession = Depends(get_db)):
     """Lấy danh sách các luật kiểm duyệt dữ liệu lịch sử từ CSDL."""
     from src.models.entities import ContentSafetyRule
     res = await db.execute(select(ContentSafetyRule))
@@ -150,8 +158,8 @@ async def list_guardrails(current_admin: User = Depends(require_role(["ADMIN"]))
         for r in rules
     ]
 
-@router.get("/system-stats")
-async def get_system_stats(current_admin: User = Depends(require_role(["ADMIN"])), db: AsyncSession = Depends(get_db)):
+@operations_router.get("/system-stats")
+async def get_system_stats(current_admin: User = Depends(feature_user('operations')), db: AsyncSession = Depends(get_db)):
     """Lấy chỉ số hoạt động thời gian thực của hệ thống."""
     import time
     import httpx

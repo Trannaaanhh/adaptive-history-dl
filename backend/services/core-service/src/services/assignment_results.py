@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_room
 from fastapi import HTTPException
 from sqlalchemy import select
 
@@ -11,7 +12,7 @@ async def assignment_results(db, user, assignment_id):
     assignment = await db.get(LearningAssignment, assignment_id)
     if assignment is None:
         raise HTTPException(404, 'Không tìm thấy bài tập')
-    await owned_class(db, user, assignment.classroom_id)
+    await feature_room(db, user, assignment.classroom_id)
     quiz = await db.get(AssignmentQuiz, assignment_id)
     rows = (await db.execute(
         select(AssignmentTarget, User, AssignmentAnswer)

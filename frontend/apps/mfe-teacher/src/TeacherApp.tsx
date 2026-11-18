@@ -13,12 +13,15 @@ const AssistantPage=lazy(()=>import('../../mfe-portal/src/AssistantPage'));
 const ProfilePage=lazy(()=>import('../../mfe-portal/src/LiveProfilePage'));
 const LiveRoomsPage=lazy(()=>import('./LiveRoomsPage'));
 const TeacherTodayPage=lazy(()=>import('./TeacherTodayPage'));
+const LibraryTeaching=lazy(()=>import('./LibraryTeaching'));
+const VisualAssetManager=lazy(()=>import('../../mfe-portal/src/VisualAssetManager'));
 const DocumentStudioPage=lazy(()=>import('./DocumentStudioPage'));
 const QuestionBankPage=lazy(()=>import('./LiveQuestionBankPage'));
 const SchoolAssignmentsPage=lazy(()=>import('./SchoolAssignmentsPage'));
 const SchoolReportsPage=lazy(()=>import('./SchoolReportsPage'));
 const TeacherKnowledgeGraphPage=lazy(()=>import('./TeacherKnowledgeGraphPage'));
-const CampaignEditorPage=lazy(()=>import('./CampaignEditorPage'));
+const HomeroomWorkspace=lazy(()=>import('./StaffWorkspaces').then(module=>({default:module.HomeroomWorkspace})));
+const DepartmentWorkspace=lazy(()=>import('./StaffWorkspaces').then(module=>({default:module.DepartmentWorkspace})));
 const StaffWorkspaces=lazy(()=>import('./StaffWorkspaces'));
 const SharedDraftSubmissions=lazy(()=>import('./StaffWorkspaces').then(module=>({default:module.SharedDraftSubmissions})));
 
@@ -32,18 +35,25 @@ function TeacherRoutes({
 }: Partial<RemoteAppProps>) {
   const policy=useData<{available_roles:{code:string;features:Record<string,boolean>}[]}>('/api/v1/auth/my-roles');
   React.useEffect(()=>{const refresh=()=>policy.refresh();addEventListener('ah-permissions-changed',refresh);addEventListener('focus',refresh);return()=>{removeEventListener('ah-permissions-changed',refresh);removeEventListener('focus',refresh);};},[]);
-  const scope=workspace||'SUBJECT_TEACHER';
+  const scope=workspace||(role==='TEACHER'?'SUBJECT_TEACHER':role);
   const rights=policy.data?.available_roles.find(r=>r.code===scope)?.features;
-  const feature=activeTab==='parent-link-reviews'?'parent_link_review':activeTab==='homeroom-notices'?'notices':activeTab==='profile'?null:
-    activeTab==='results'?'reports':scope==='HOMEROOM_TEACHER'?'homeroom':scope==='HEAD_OF_DEPARTMENT'?'peer_review':
-    ({'live-rooms':'live_classes',materials:'documents',bank:'questions',dag:'curriculum',
-      'campaign-editor':'documents',assignments:'assignments',results:'reports','shared-drafts':'shared_drafts','assistant-chat':'assistant','voice-assistant':'assistant'} as Record<string,string>)[activeTab];
-  if(feature&&(!rights||rights[feature]===false))return <WorkflowFrame role={scope==='HOMEROOM_TEACHER'||scope==='HEAD_OF_DEPARTMENT'?scope:'TEACHER'} title="Quyền truy cập chức năng" onNavigate={onNavigate}><Load {...policy}/>{!policy.loading&&!policy.error&&<p role="alert">Chức năng này chưa được cấp cho không gian đang chọn. Liên hệ quản trị viên để kiểm tra quyền và phân công.</p>}</WorkflowFrame>;
+  const feature=activeTab==='profile'?null:({
+    'parent-link-reviews':'parent_link_review','homeroom-notices':'notices',
+    'homeroom-students':'homeroom','department-review':'peer_review',
+    'department-history':'peer_review','department-report':'peer_review',
+    'live-rooms':'live_classes',materials:'documents','library-design':'documents','visual-assets':'documents',bank:'questions',dag:'curriculum',
+    assignments:'assignments_manage','manage-assignments':'assignments_manage',
+    results:'reports',classes:'reports',classrooms:'reports','shared-drafts':'shared_drafts',
+    'assistant-chat':'assistant','voice-assistant':'assistant',
+  } as Record<string,string>)[activeTab]||(scope==='HOMEROOM_TEACHER'?'homeroom':scope==='HEAD_OF_DEPARTMENT'?'peer_review':null);
+  if(feature&&rights?.[feature]!==true)return <WorkflowFrame role={role} title="Quyền truy cập chức năng" onNavigate={onNavigate}><Load {...policy}/>{!policy.loading&&!policy.error&&<p role="alert">Chức năng này chưa được cấp cho vai trò đang chọn. Liên hệ quản trị viên để kiểm tra quyền và phạm vi sử dụng.</p>}</WorkflowFrame>;
   if(activeTab==='parent-link-reviews')return <ParentLinkReviews workspace={workspace} onNavigate={onNavigate}/>;
   if(activeTab==='homeroom-notices')return <HomeroomNotices workspace={workspace||scope} onNavigate={onNavigate}/>;
   if(activeTab==='results')return <SchoolReportsPage onNavigate={onNavigate}/>;
-  // Không gian chuyên biệt (Chủ nhiệm / Tổ trưởng)
-  if (workspace === 'HOMEROOM_TEACHER' || workspace === 'HEAD_OF_DEPARTMENT') {
+  if(activeTab==='homeroom-students')return <HomeroomWorkspace activeTab={activeTab} onNavigate={onNavigate} features={rights}/>;
+  if(['department-review','department-history','department-report'].includes(activeTab))return <DepartmentWorkspace activeTab={activeTab} onNavigate={onNavigate}/>;
+  // Only the start page uses the workspace-specific dashboard.
+  if (['dashboard','today','home','hom-nay'].includes(activeTab)&&(workspace === 'HOMEROOM_TEACHER' || workspace === 'HEAD_OF_DEPARTMENT')) {
     return <StaffWorkspaces workspace={workspace} activeTab={activeTab} onNavigate={onNavigate} features={rights} />;
   }
 
@@ -65,6 +75,9 @@ function TeacherRoutes({
   ) {
     return <TeacherTodayPage onNavigate={onNavigate} />;
   }
+
+  if(activeTab==='library-design'||(activeTab==='materials'&&new URLSearchParams(window.location.search).has('attemptId')))return <WorkflowFrame role={role} title="Thiết kế học liệu và chấm bài" onNavigate={onNavigate}><LibraryTeaching initialOpen embedded/></WorkflowFrame>;
+  if(activeTab==='visual-assets')return <WorkflowFrame role={role} title="Kho ảnh tư liệu" onNavigate={onNavigate}><VisualAssetManager embedded/></WorkflowFrame>;
 
   // 3. HỌC LIỆU (Mục 3/5 - Nạp tài liệu nguồn, ngân hàng câu hỏi, đề dùng chung, cây tri thức, chiến dịch)
   if (
@@ -98,9 +111,6 @@ function TeacherRoutes({
   ) {
     return <TeacherKnowledgeGraphPage onNavigate={onNavigate} currentUser={currentUser} />;
   }
-  if (activeTab === 'campaign-editor') {
-    return <CampaignEditorPage onNavigate={onNavigate} />;
-  }
   if (activeTab === 'advanced') {
     return <ExplorePage role="TEACHER" onNavigate={onNavigate} />;
   }
@@ -109,7 +119,7 @@ function TeacherRoutes({
   if (activeTab === 'classes' || activeTab === 'classrooms' || activeTab === 'lop-hoc') {
     return <TeacherClassesPage onNavigate={onNavigate} />;
   }
-  if (activeTab === 'assignments' || activeTab === 'assign' || activeTab === 'assignment') {
+  if (activeTab === 'manage-assignments' || activeTab === 'assignments' || activeTab === 'assign' || activeTab === 'assignment') {
     return <SchoolAssignmentsPage onNavigate={onNavigate} />;
   }
 
@@ -175,7 +185,7 @@ export default function TeacherApp(props: Partial<RemoteAppProps>) {
   };
 
   const staff=props.workspace==='HOMEROOM_TEACHER'||props.workspace==='HEAD_OF_DEPARTMENT';
-  const tab=props.activeTab==='timetable'?(staff?'dashboard':'today'):staff?(props.activeTab||'dashboard'):(aliases[props.activeTab||'']||props.activeTab||'today');
+  const tab=props.activeTab==='campaign-editor'?'materials':props.activeTab==='timetable'?(staff?'dashboard':'today'):staff?(props.activeTab||'dashboard'):(aliases[props.activeTab||'']||props.activeTab||'today');
 
   return (
     <HistoryRouteContext.Provider value={tab}>

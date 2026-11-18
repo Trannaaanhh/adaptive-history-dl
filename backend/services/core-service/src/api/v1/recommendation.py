@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_user
 from datetime import datetime, timezone
 import asyncio
 from uuid import UUID
@@ -23,7 +24,7 @@ async def completed_session(db, session_id, user_id):
 
 @router.post('/retry', status_code=202)
 async def retry_recommendation(after_session_id: UUID,
-                               user: User = Depends(require_role('STUDENT')),
+                               user: User = Depends(feature_user('student')),
                                db: AsyncSession = Depends(get_db)):
     await completed_session(db, after_session_id, user.id)
     from src.workers.celery_app import celery_app
@@ -37,7 +38,7 @@ async def retry_recommendation(after_session_id: UUID,
 
 @router.get('/path')
 async def recommendation_path(after_session_id: UUID | None = None,
-                              user: User = Depends(require_role('STUDENT')),
+                              user: User = Depends(feature_user('student')),
                               db: AsyncSession = Depends(get_db)):
     session = None
     if after_session_id:

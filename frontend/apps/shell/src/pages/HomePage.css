@@ -37,9 +37,12 @@
 .history-home .history-nav { position: relative; z-index: 3; width: min(1600px, 100%); height: 109px; margin: 0 auto; padding-top: 18px; }
 .history-home .history-nav__items { height: 91px; display: grid; grid-template-columns: repeat(6, 218px); align-items: center; }
 .history-home .history-nav__item { position: relative; isolation: isolate; min-width: 0; height: 91px; display: flex; justify-content: center; align-items: center; padding: 12px 8px; background: transparent; color: #17130f; font: 600 24px 'Plus Jakarta Sans', sans-serif; white-space: nowrap; border: none; cursor: pointer; }
+/* One tab treatment for public navigation and every workspace, including dropdown triggers. */
+.history-home .history-nav__item::before { content:""; position:absolute; inset:0; z-index:-1; background:url('../assets/figma-home/nav-detail.svg') center/100% 100% no-repeat; opacity:0; transition:opacity .16s; pointer-events:none; }
+.history-home .history-nav__item:is(.is-active,[aria-expanded=true])::before { opacity:1; }
 .history-home .history-nav__item img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; z-index: -1; }
 .history-home .history-nav__item:hover { color: var(--history-red); transform: translateY(-2px); }
-.history-home .history-nav__item.is-active { color: var(--history-cream); }
+.history-home .history-nav__item:is(.is-active,[aria-expanded=true]) { color: var(--history-cream); }
 .history-home .history-account-menu { position: relative; z-index: 5; display: flex; align-items: center; min-width: 0; height: 91px; }
 .history-home .history-account-menu__trigger { display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0; min-height: 48px; padding: 7px 10px; border: 1px solid #d7c4a7; border-radius: 25px; background: #fffaf0; color: #79332d; font: 700 14px 'Plus Jakarta Sans', sans-serif; text-align: left; cursor: pointer; }
 .history-home .history-account-menu__trigger:hover, .history-home .history-account-menu__trigger[aria-expanded="true"] { border-color: var(--history-red); background: #fff1db; }
@@ -241,6 +244,7 @@
   .history-home .history-nav.is-open .history-nav__items { display: grid; }
   .history-home .history-nav__item { height: 62px; justify-content: flex-start; padding: 0 22px; border: 0; border-radius: 0; background: transparent; color: #17130f; font: 500 18px Roboto, Arial, sans-serif; text-align: left; }
   .history-home .history-nav__item img { display: none; }
+  .history-home .history-nav__item::before { background:none; }
   .history-home .history-nav__item:hover { color: var(--history-red); transform: none; }
   .history-home .history-nav__item.is-active { border-radius: 12px; background: var(--history-red); color: var(--history-cream); }
   .history-home .history-account-menu { height: 62px; }

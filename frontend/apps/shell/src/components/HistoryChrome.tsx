@@ -7,7 +7,6 @@ import motif from '../assets/figma-home/history-motif.png';
 import drum from '../assets/figma-home/drum.png';
 import monument from '../assets/figma-home/monument.png';
 import footerPattern from '../assets/figma-home/footer-pattern.png';
-import navDetail from '../assets/figma-home/nav-detail.svg';
 import {workspaceNavigation,navigationGroups,navigationItem} from './workspaceNavigation';
 import '../pages/HomePage.css';
 import './HistoryChrome.css';
@@ -71,12 +70,12 @@ export function HistoryNavigation({role,onNavigate,activeTab,onFeatures}:{role:k
  <button className="history-nav__toggle" onClick={()=>setOpen(!open)} aria-expanded={open}><span>Menu</span></button>
  <div className="history-nav__items">{groups.map(g=>{
   const more=g.label==='Thêm',items=[...g.items.map(i=>({key:i.tab,label:i.label,description:i.description,badge:badge(i.tab)})),...(more?[{key:'workspace-help',label:'Trợ giúp sử dụng',description:'Hướng dẫn theo vai trò đang sử dụng.',badge:null}]:[])];
-  if(items.length>1||more)return <NavigationDropdown key={g.label} label={g.label} variant="workspace" active={activeGroup===g} activeKey={entry?.tab} items={items} triggerContent={<>{activeGroup===g&&<img src={navDetail} alt=""/>}{g.label}</>} onSelect={key=>key==='workspace-help'?showHelp():go(key)}/>;
-  return <button key={g.label} data-tab={g.items[0].tab} aria-current={activeGroup===g?'page':undefined} className={`history-nav__item ${activeGroup===g?'is-active':''}`} onClick={()=>go(g.items[0].tab)}>{activeGroup===g&&<img src={navDetail} alt=""/>}{g.label}{badge(g.items[0].tab)}</button>;
+  if(items.length>1||more)return <NavigationDropdown key={g.label} label={g.label} variant="workspace" active={activeGroup===g} activeKey={entry?.tab} items={items} onSelect={key=>key==='workspace-help'?showHelp():go(key)}/>;
+  return <button key={g.label} data-tab={g.items[0].tab} aria-current={activeGroup===g?'page':undefined} className={`history-nav__item ${activeGroup===g?'is-active':''}`} onClick={()=>go(g.items[0].tab)}>{g.label}{badge(g.items[0].tab)}</button>;
  })}</div></nav>
  <div className="history-account-toolbar"><RoleContextSwitcher onRoles={setWorkspaceRoles}/><span><strong>{cleanDisplayName(user?.full_name,role)}</strong></span><div><NotificationBell onNavigate={onNavigate}/><details className="workspace-account-menu"><summary>Tài khoản</summary><div><button onClick={()=>go('home')}>Trang chủ</button><button onClick={()=>go('profile')}>Hồ sơ và bảo mật</button>{user&&<button onClick={()=>void logout()}>Đăng xuất</button>}</div></details></div></div>
 
- {help&&<section className="workspace-help"><h3>Trợ giúp sử dụng</h3><p>Chọn vai trò và lớp đang xem trước khi thao tác. Kiểm tra để gợi ý ôn tập (CAT) khác bài giáo viên giao; dữ liệu chưa đánh giá không phải điểm 0.</p><button onClick={()=>setHelp(false)}>Đóng trợ giúp</button></section>}
+ {help&&<section className="workspace-help"><h3>Trợ giúp sử dụng</h3><p>Chọn vai trò và lớp đang xem trước khi thao tác. Dữ liệu chưa đánh giá không phải điểm 0.</p><button onClick={()=>setHelp(false)}>Đóng trợ giúp</button></section>}
  {error&&<p className="history-session-error" role="alert">{error}</p>}</>;
 }
 

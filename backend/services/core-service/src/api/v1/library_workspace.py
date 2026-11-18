@@ -1,3 +1,4 @@
+from src.services.workspace_grants import feature_user, native_admin
 import json,uuid
 from datetime import datetime,timezone
 from fastapi import APIRouter,Depends,HTTPException
@@ -16,7 +17,7 @@ import httpx
 from src.services.library_path import LearningPath,validate_path
 
 router=APIRouter(tags=['Learning workspace'])
-student=require_role('STUDENT');teacher=require_role(['TEACHER','ADMIN'])
+student=feature_user('student');teacher=require_role(['TEACHER','ADMIN'])
 class Input(BaseModel):
     model_config=ConfigDict(extra='forbid')
 class JourneySections(Input):
@@ -64,16 +65,16 @@ class Edit(Input):
 
 async def owned_doc(db,user,document_id):
     doc=await db.get(TeachingDocument,document_id)
-    if not doc or (user.role!='ADMIN' and doc.owner_id!=user.id):raise HTTPException(404,'Không tìm thấy tài liệu của bạn')
+    if not doc or (not native_admin(user) and doc.owner_id!=user.id):raise HTTPException(404,'Không tìm thấy tài liệu của bạn')
     return doc
 
 @router.get('/teacher/library/{document_id}/design')
-async def design(document_id:uuid.UUID,user=Depends(teacher),db=Depends(get_db)):
+async def design(document_id:uuid.UUID,user=Depends(feature_user('documents')),db=Depends(get_db)):
     doc=await owned_doc(db,user,document_id);cfg=await configuration(db,doc)
     return {**cfg,'pages':await manifest(db,doc),'status':doc.status,'page_kind':'SOURCE_PDF' if doc.filename.lower().endswith('.pdf') else 'READER'}
 
 @router.put('/teacher/library/{document_id}/design')
-async def save_design(document_id:uuid.UUID,payload:Edit,user=Depends(teacher),db=Depends(get_db)):
+async def save_design(document_id:uuid.UUID,payload:Edit,user=Depends(feature_user('documents')),db=Depends(get_db)):
     doc=await db.scalar(select(TeachingDocument).where(TeachingDocument.id==document_id).with_for_update())
     if not doc or (user.role!='ADMIN' and doc.owner_id!=user.id):raise HTTPException(404,'Không tìm thấy tài liệu')
     if doc.status not in ('PRIVATE','REJECTED','PUBLISHED'):raise HTTPException(409,'Tài liệu đang chờ duyệt hoặc xử lý; hãy chờ hoàn tất trước khi sửa thiết kế.')
