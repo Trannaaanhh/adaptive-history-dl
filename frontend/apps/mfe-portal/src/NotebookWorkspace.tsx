@@ -5,12 +5,13 @@ import './NotebookWorkspace.css';
 
 type Note = {id: string; title: string; content: string; created_at: string; topic_id?:string|null; group_id?:string|null};
 type Card = {id: string; front: string; back: string; due_at: string; deck_id?:string|null};
+type Deck = {id: string; title: string};
 type Tab = 'notes' | 'cards' | 'sources' | 'timeline';
 
 const PAGE_SIZE = 6;
 
 export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,personalCards=false,notesOnly=false}:{initialTab?:Tab;cardsOnly?:boolean;personalCards?:boolean;notesOnly?:boolean}) {
-  const notes = useData<Note[]>(personalCards?null:'/api/v1/student/notes');
+  const notes = useData<Note[]>(personalCards||cardsOnly?null:'/api/v1/student/notes');
   const cards = useData<Card[]>(notesOnly?null:'/api/v1/student/flashcards');
   const groupApi='/api/v1/student/notebook-groups';
   const groups=useData<{id:string;title:string}[]>(personalCards||cardsOnly?null:groupApi);
@@ -18,9 +19,9 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
   const [groupEditor,setGroupEditor]=useState<{id:string;title:string}|null>(null);
   const activeGroup=groups.data?.find(group=>group.id===groupFilter);
   const action = useAction();
-  const decks = useData<{id:string;title:string}[]>(cardsOnly||notesOnly?null:'/api/v1/student/flashcard-decks');
+  const decks = useData<Deck[]>(notesOnly?null:'/api/v1/student/flashcard-decks');
   const [deckFilter,setDeckFilter]=useState('all');
-  const [deckEditor,setDeckEditor]=useState<{id:string;title:string}|null>(null);
+  const [deckEditor,setDeckEditor]=useState<Deck|null>(null);
   const [cardEditor,setCardEditor]=useState<Card|null>(null);
   const activeDeck=decks.data?.find(deck=>deck.id===deckFilter);
   const deckApi='/api/v1/student/flashcard-decks';
@@ -35,7 +36,32 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
 
   const allNotes = notes.data ?? [];
   const noteList = allNotes.filter(note=>groupFilter==='all'||(note.group_id||'unassigned')===groupFilter).filter(note=>tab==='timeline'?note.title.startsWith('[Mốc] '):tab==='sources'?note.title.includes(' · Trang '):!note.title.startsWith('[Mốc] ')&&!note.title.startsWith('[Ôn lại] ')&&!note.title.includes(' · Trang '));
-  const cardList = cardsOnly?(cards.data ?? []).filter(card=>Date.parse(card.due_at)<=Date.now()):(cards.data ?? []).filter(card=>deckFilter==='all'||(card.deck_id||'unassigned')===deckFilter);
+  const allCards = cards.data ?? [];
+  const deckOverview = cardsOnly && deckFilter === 'all';
+  const now = Date.now();
+  const deckCounts = new Map<string, {total: number; due: number}>();
+  if (deckOverview) {
+    for (const card of allCards) {
+      const key = card.deck_id || 'unassigned';
+      const count = deckCounts.get(key) ?? {total: 0, due: 0};
+      count.total += 1;
+      if (Date.parse(card.due_at) <= now) count.due += 1;
+      deckCounts.set(key, count);
+    }
+  }
+  const listedDecks = [
+    ...(decks.data ?? []),
+    ...(deckCounts.has('unassigned') ? [{id:'unassigned',title:'Thẻ chưa phân bộ'}] : []),
+  ];
+  const cardList = allCards.filter(card=>deckFilter==='all'||(card.deck_id||'unassigned')===deckFilter);
+
+  function selectDeck(id: string) {
+    setDeckFilter(id);
+    setCardPage(1);
+    setCardEditor(null);
+    setDeckEditor(null);
+    setShowBack({});
+  }
   const notePages = Math.max(1, Math.ceil(noteList.length / PAGE_SIZE));
   const cardPages = Math.max(1, Math.ceil(cardList.length / PAGE_SIZE));
   const currentNotePage = Math.min(notePage, notePages);
@@ -61,15 +87,15 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
   }
 
   return <div className="student-notebook">
-    <div className="student-notebook__toolbar">
-      {personalCards?null:cardsOnly?<h3>Thẻ ôn đến hạn</h3>:<><div className="student-notebook__tabs" role="tablist" aria-label="Nội dung sổ tay">
+    {!personalCards&&!cardsOnly&&<div className="student-notebook__toolbar">
+      <div className="student-notebook__tabs" role="tablist" aria-label="Nội dung sổ tay">
         <button type="button" role="tab" aria-selected={tab === 'notes'} className={tab === 'notes' ? 'is-active' : ''} onClick={() => {setTab('notes');setSelectedId(null);}}>Ghi chú <span>{allNotes.filter(note=>!note.title.startsWith('[Mốc] ')&&!note.title.startsWith('[Ôn lại] ')&&!note.title.includes(' · Trang ')).length}</span></button>
         <button type="button" role="tab" aria-selected={tab === 'sources'} className={tab === 'sources' ? 'is-active' : ''} onClick={() => {setTab('sources');setSelectedId(null);}}>Tư liệu đã lưu <span>{allNotes.filter(note=>note.title.includes(' · Trang ')).length}</span></button>
         <button type="button" role="tab" aria-selected={tab === 'timeline'} className={tab === 'timeline' ? 'is-active' : ''} onClick={() => {setTab('timeline');setSelectedId(null);}}>Timeline cá nhân <span>{allNotes.filter(note=>note.title.startsWith('[Mốc] ')).length}</span></button>
         {!notesOnly&&<button type="button" role="tab" aria-selected={tab === 'cards'} className={tab === 'cards' ? 'is-active' : ''} onClick={() => setTab('cards')}>Thẻ ôn <span>{cardList.length}</span></button>}
       </div>
-      <button type="button" className="student-notebook__new student-notebook__primary" onClick={formOpen ? closeForm : openNewNote}>{formOpen ? 'Đóng biểu mẫu' : "Tạo ghi chú"}</button></>}
-    </div>
+      <button type="button" className="student-notebook__new student-notebook__primary" onClick={formOpen ? closeForm : openNewNote}>{formOpen ? 'Đóng biểu mẫu' : "Tạo ghi chú"}</button>
+    </div>}
 
     <Feedback {...action}/>
 
@@ -103,7 +129,7 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
         <button disabled={action.busy}>Lưu nhóm</button><button type="button" onClick={()=>setGroupEditor(null)}>Hủy</button>
       </form>}
     </>}
-    {!personalCards&&formOpen && <form key={editing?.id ?? 'new'} className="student-notebook__form" onSubmit={event => {
+    {!personalCards&&!cardsOnly&&formOpen && <form key={editing?.id ?? 'new'} className="student-notebook__form" onSubmit={event => {
       event.preventDefault();
       const form = event.currentTarget;
       const values = new FormData(form);
@@ -126,7 +152,7 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
       <button disabled={action.busy||groups.loading||Boolean(groups.error)} type="submit">Lưu ghi chú</button>
     </form>}
 
-    {tab !== 'cards' && <div role="tabpanel" className="student-notebook__panel">
+    {!cardsOnly && tab !== 'cards' && <div role="tabpanel" className="student-notebook__panel">
       <Load {...notes}/>
       {!notes.loading && !notes.error && noteList.length === 0 && <p className="student-notebook__empty">{tab==='timeline'?'Chưa có mốc được lưu. Mở hành trình học và lưu một mốc diễn biến đã duyệt.':tab==='sources'?'Chưa có tư liệu đã lưu. Hãy chọn một đoạn trong tài liệu gốc và lưu vào Sổ tay.':'Bạn chưa có ghi chú. Hãy tạo ghi chú mới hoặc lưu đoạn trích khi đọc học liệu.'}</p>}
       {noteList.length > 0 && <div className="student-notebook__layout">
@@ -167,59 +193,73 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
       </div>}
     </div>}
 
-    {tab === 'cards' && <div role="tabpanel" className="student-notebook__panel">
-      {!cardsOnly&&<>
-        {decks.error?<div className="student-notebook__notice" role="status"><span>Chưa tải được bộ thẻ.</span><button type="button" onClick={decks.refresh}>Thử lại</button></div>:<Load {...decks}/>}
-        <div className="student-notebook__actions student-notebook__filter">
-          <label>Bộ thẻ<select value={deckFilter} onChange={e=>{setDeckFilter(e.target.value);setCardPage(1);setCardEditor(null);setDeckEditor(null);}}>
+    {(cardsOnly || tab === 'cards') && <div role="tabpanel" className="student-notebook__panel">
+      {decks.error?<div className="student-notebook__notice" role="status"><span>Chưa tải được bộ thẻ.</span><button type="button" onClick={decks.refresh}>Thử lại</button></div>:<Load {...decks}/>}
+      <div className="student-notebook__actions student-notebook__filter">
+        {cardsOnly
+          ? deckOverview
+            ? <h3>Bộ thẻ của em</h3>
+            : <><button type="button" disabled={action.busy} onClick={()=>selectDeck('all')}>Về danh sách bộ thẻ</button><h3>{activeDeck?.title ?? (deckFilter==='unassigned'?'Thẻ chưa phân bộ':'Bộ thẻ đã chọn')}</h3></>
+          : <label>Bộ thẻ<select value={deckFilter} onChange={e=>selectDeck(e.target.value)}>
             <option value="all">Tất cả thẻ</option><option value="unassigned">Chưa phân bộ</option>
             {decks.data?.map(deck=><option key={deck.id} value={deck.id}>{deck.title}</option>)}
-          </select></label>
-          <button type="button" disabled={action.busy||Boolean(decks.error)} onClick={()=>{setCardEditor(null);setDeckEditor({id:'',title:''});}}>Tạo bộ thẻ</button>
-          <button type="button" disabled={action.busy} className="student-notebook__primary" onClick={()=>{setDeckEditor(null);setCardEditor({id:'',front:'',back:'',due_at:'',deck_id:activeDeck?.id});}}>Tạo thẻ ghi nhớ</button>
-          {activeDeck&&<>
-            <button type="button" disabled={action.busy||Boolean(decks.error)} onClick={()=>{setCardEditor(null);setDeckEditor(activeDeck);}}>Đổi tên bộ</button>
-            <button type="button" disabled={action.busy} onClick={()=>{if(window.confirm('Xóa bộ thẻ? Các thẻ vẫn còn trong nhóm Chưa phân bộ.'))void action.run(async()=>{
-              await apiFetch(deckApi+'/'+activeDeck.id,{method:'DELETE'});
-              setDeckFilter('unassigned');setCardPage(1);setDeckEditor(null);setCardEditor(null);decks.refresh();cards.refresh();
-              action.setMessage('Đã xóa bộ thẻ.');
-            });}}>Xóa bộ</button>
-          </>}
-        </div>
-        {deckEditor&&<form key={deckEditor.id||'new-deck'} className="student-notebook__form" onSubmit={event=>{
-          event.preventDefault();
-          const title=new FormData(event.currentTarget).get('title');
-          void action.run(async()=>{
-            const deck=await apiFetch<{id?:string}>(deckApi+(deckEditor.id?'/'+deckEditor.id:''),{method:deckEditor.id?'PUT':'POST',body:JSON.stringify({title})});
-            if(deck.id){setDeckFilter(deck.id);setCardPage(1);}
-            setDeckEditor(null);decks.refresh();action.setMessage('Đã lưu bộ thẻ.');
-          });
-        }}>
-          <label>Tên bộ thẻ<input name="title" required maxLength={120} defaultValue={deckEditor.title}/></label>
-          <button type="submit" disabled={action.busy}>Lưu bộ thẻ</button><button type="button" onClick={()=>setDeckEditor(null)}>Hủy</button>
-        </form>}
-        {cardEditor&&<form key={cardEditor.id||'new-card'} className="student-notebook__form" onSubmit={event=>{
-          event.preventDefault();
-          const values=new FormData(event.currentTarget);
-          const deckId=String(values.get('deck_id')||'');
-          void action.run(async()=>{
-            await apiFetch(cardApi+(cardEditor.id?'/'+cardEditor.id:''),{method:cardEditor.id?'PUT':'POST',body:JSON.stringify({front:values.get('front'),back:values.get('back'),deck_id:deckId||null})});
-            setCardEditor(null);setCardPage(1);cards.refresh();action.setMessage('Đã lưu thẻ ghi nhớ.');
-          });
-        }}>
-          <label>Mặt trước<input name="front" required maxLength={200} defaultValue={cardEditor.front}/></label>
-          <label>Mặt sau<textarea name="back" required maxLength={10000} rows={3} defaultValue={cardEditor.back}/></label>
-          <label>Thuộc bộ thẻ<select name="deck_id" defaultValue={cardEditor.deck_id||''}>
-            <option value="">Chưa phân bộ</option>{decks.data?.map(deck=><option key={deck.id} value={deck.id}>{deck.title}</option>)}
-          </select></label>
-          <button type="submit" disabled={action.busy||decks.loading||Boolean(decks.error)}>Lưu thẻ</button><button type="button" onClick={()=>setCardEditor(null)}>Hủy</button>
-        </form>}
-      </>}
+          </select></label>}
+        {(!cardsOnly||deckOverview)&&<button type="button" disabled={action.busy||decks.loading||Boolean(decks.error)} className={deckOverview?'student-notebook__primary':undefined} onClick={()=>{setCardEditor(null);setDeckEditor({id:'',title:''});}}>Tạo bộ thẻ</button>}
+        {!deckOverview&&<button type="button" disabled={action.busy||decks.loading||Boolean(decks.error)} className="student-notebook__primary" onClick={()=>{setDeckEditor(null);setCardEditor({id:'',front:'',back:'',due_at:'',deck_id:activeDeck?.id});}}>Tạo thẻ ghi nhớ</button>}
+        {activeDeck&&<>
+          <button type="button" disabled={action.busy||Boolean(decks.error)} onClick={()=>{setCardEditor(null);setDeckEditor(activeDeck);}}>Đổi tên bộ</button>
+          <button type="button" disabled={action.busy} onClick={()=>{if(window.confirm('Xóa bộ thẻ? Các thẻ vẫn còn trong nhóm Chưa phân bộ.'))void action.run(async()=>{
+            await apiFetch(deckApi+'/'+activeDeck.id,{method:'DELETE'});
+            selectDeck(cardsOnly?'all':'unassigned');decks.refresh();cards.refresh();
+            action.setMessage('Đã xóa bộ thẻ.');
+          });}}>Xóa bộ</button>
+        </>}
+      </div>
+      {deckEditor&&<form key={deckEditor.id||'new-deck'} className="student-notebook__form" onSubmit={event=>{
+        event.preventDefault();
+        const title=new FormData(event.currentTarget).get('title');
+        void action.run(async()=>{
+          const deck=await apiFetch<{id?:string}>(deckApi+(deckEditor.id?'/'+deckEditor.id:''),{method:deckEditor.id?'PUT':'POST',body:JSON.stringify({title})});
+          if(deck.id) selectDeck(deck.id);
+          setDeckEditor(null);decks.refresh();action.setMessage('Đã lưu bộ thẻ.');
+        });
+      }}>
+        <label>Tên bộ thẻ<input name="title" required maxLength={120} defaultValue={deckEditor.title}/></label>
+        <button type="submit" disabled={action.busy}>Lưu bộ thẻ</button><button type="button" onClick={()=>setDeckEditor(null)}>Hủy</button>
+      </form>}
+      {cardEditor&&<form key={cardEditor.id||'new-card'} className="student-notebook__form" onSubmit={event=>{
+        event.preventDefault();
+        const values=new FormData(event.currentTarget);
+        const deckId=String(values.get('deck_id')||'');
+        void action.run(async()=>{
+          await apiFetch(cardApi+(cardEditor.id?'/'+cardEditor.id:''),{method:cardEditor.id?'PUT':'POST',body:JSON.stringify({front:values.get('front'),back:values.get('back'),deck_id:deckId||null})});
+          setCardEditor(null);setCardPage(1);cards.refresh();action.setMessage('Đã lưu thẻ ghi nhớ.');
+        });
+      }}>
+        <label>Mặt trước<input name="front" required maxLength={200} defaultValue={cardEditor.front}/></label>
+        <label>Mặt sau<textarea name="back" required maxLength={10000} rows={3} defaultValue={cardEditor.back}/></label>
+        <label>Thuộc bộ thẻ<select name="deck_id" defaultValue={cardEditor.deck_id||''}>
+          <option value="">Chưa phân bộ</option>{decks.data?.map(deck=><option key={deck.id} value={deck.id}>{deck.title}</option>)}
+        </select></label>
+        <button type="submit" disabled={action.busy||decks.loading||Boolean(decks.error)}>Lưu thẻ</button><button type="button" onClick={()=>setCardEditor(null)}>Hủy</button>
+      </form>}
       <Load {...cards}/>
-      {!cards.loading && !cards.error && cardList.length === 0 && <p className="student-notebook__empty">{personalCards?'Chưa có thẻ cá nhân. Bấm Tạo thẻ ghi nhớ để bắt đầu.':cardsOnly?'Hôm nay chưa có thẻ đến hạn ôn.':'Không có thẻ trong danh sách này. Bạn có thể tạo thẻ mới.'}</p>}
-      {cardList.length > 0 && <>
+      {deckOverview&&decks.data&&(!decks.loading||decks.data.length>0)&&<>
+        {!cards.loading&&!cards.error&&listedDecks.length===0&&<p className="student-notebook__empty">Em chưa có bộ thẻ. Tạo bộ đầu tiên rồi thêm câu hỏi và đáp án cho từng thẻ.</p>}
+        {listedDecks.length>0&&<ul className="student-deck-list">
+          {listedDecks.map(deck=>{
+            const count = deckCounts.get(deck.id);
+            return <li key={deck.id}>
+              <div><h4>{deck.title}</h4>{cards.data&&<p>{count?.total??0} thẻ · {count?.due??0} đến hạn ôn</p>}</div>
+              <button type="button" disabled={action.busy} onClick={()=>selectDeck(deck.id)} aria-label={(count?.total?'Ôn bộ thẻ: ':'Mở bộ thẻ: ')+deck.title}>{count?.total?'Ôn bộ thẻ':'Mở bộ thẻ'}</button>
+            </li>;
+          })}
+        </ul>}
+      </>}
+      {!deckOverview&&!cards.loading&&!cards.error&&cardList.length===0&&<p className="student-notebook__empty">{cardsOnly?'Bộ này chưa có thẻ. Bấm Tạo thẻ ghi nhớ để thêm thẻ đầu tiên.':personalCards?'Chưa có thẻ cá nhân. Bấm Tạo thẻ ghi nhớ để bắt đầu.':'Không có thẻ trong danh sách này. Bạn có thể tạo thẻ mới.'}</p>}
+      {!deckOverview&&cardList.length>0&&<>
         <div className="student-notebook__cards">{visibleCards.map(card => {
-          const due = Date.parse(card.due_at) <= Date.now();
+          const due = Date.parse(card.due_at) <= now;
           const flipped = Boolean(showBack[card.id]);
           return <div className="student-notebook__card" key={card.id}>
             <button type="button" className="student-notebook__flip" aria-pressed={flipped} onClick={() => setShowBack(previous => ({...previous, [card.id]: !previous[card.id]}))}>
@@ -230,15 +270,13 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
             </button>
             <small>{due ? 'Đến hạn ôn' : 'Ôn lúc'} {new Date(card.due_at).toLocaleString('vi-VN')}</small>
             <div className="student-notebook__actions">
-              {!cardsOnly&&<>
-                <button type="button" disabled={action.busy} onClick={()=>{setDeckEditor(null);setCardEditor(card);}}>Sửa thẻ</button>
-                <button type="button" disabled={action.busy} onClick={()=>{if(window.confirm('Xóa thẻ này? Ghi chú gốc vẫn được giữ.'))void action.run(async()=>{
-                  await apiFetch(cardApi+'/'+card.id,{method:'DELETE'});
-                  if(cardEditor?.id===card.id)setCardEditor(null);
-                  cards.refresh();action.setMessage('Đã xóa thẻ.');
-                });}}>Xóa thẻ</button>
-              </>}
-              {showBack[card.id] && [true, false].map(remembered => <button key={String(remembered)} type="button" disabled={action.busy || !due} onClick={() => void action.run(async () => {
+              <button type="button" disabled={action.busy} onClick={()=>{setDeckEditor(null);setCardEditor(card);}}>Sửa thẻ</button>
+              <button type="button" disabled={action.busy} onClick={()=>{if(window.confirm('Xóa thẻ này? Ghi chú gốc vẫn được giữ.'))void action.run(async()=>{
+                await apiFetch(cardApi+'/'+card.id,{method:'DELETE'});
+                if(cardEditor?.id===card.id)setCardEditor(null);
+                cards.refresh();action.setMessage('Đã xóa thẻ.');
+              });}}>Xóa thẻ</button>
+              {flipped && due && [true, false].map(remembered => <button key={String(remembered)} type="button" disabled={action.busy} onClick={() => void action.run(async () => {
                 await apiFetch('/api/v1/student/flashcards/' + card.id + '/review', {method: 'POST', body: JSON.stringify({remembered, expected_due_at: card.due_at})});
                 setShowBack(previous => ({...previous, [card.id]: false}));
                 cards.refresh();

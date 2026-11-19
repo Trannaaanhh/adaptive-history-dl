@@ -26,7 +26,6 @@ async def projection(db,user,scope=None):
     if 'SUBJECT_TEACHER' in roles:
         add('SUBJECT_TEACHER','classes','join_request',"SELECT id FROM class_join_requests WHERE classroom_id IN (SELECT id FROM own_rooms) AND status='PENDING'")
         add('SUBJECT_TEACHER','ai-assistant','document',"SELECT id FROM teaching_documents WHERE owner_id=:user AND status IN ('REJECTED','NEEDS_REVISION')")
-        add('SUBJECT_TEACHER','ai-assistant','library_attempt',"SELECT id FROM library_attempts WHERE classroom_id IN (SELECT id FROM own_rooms) AND status='SUBMITTED' AND body->'activity_snapshot'->>'kind'='essay' AND COALESCE((SELECT (rules->'SUBJECT_TEACHER'->>'reports')::boolean FROM policy),true)")
         add('SUBJECT_TEACHER','shared-drafts','peer_review',"SELECT draft_id id FROM (SELECT draft_id,status,row_number() OVER(PARTITION BY draft_id ORDER BY created_at DESC,id DESC) rn FROM question_peer_reviews WHERE owner_id=:user AND classroom_id IN (SELECT id FROM own_rooms)) latest WHERE rn=1 AND status IN ('REJECTED','NEEDS_REVISION')")
     for review_scope in sorted(roles.intersection(TAB_FEATURES)):
         add(review_scope,'parent-link-reviews','parent_link',"SELECT id FROM parent_student_links p WHERE p.status='PENDING' AND p.classroom_id IN (SELECT classroom_id FROM review_rooms WHERE scope='"+review_scope+"') AND EXISTS(SELECT 1 FROM classroom_students m WHERE m.classroom_id=p.classroom_id AND m.student_id=p.student_id AND m.is_active)")
@@ -59,7 +58,6 @@ async def projection(db,user,scope=None):
       CASE
        WHEN workspace='STUDENT' AND entity_type='assignment' AND kind IN ('ASSIGNMENT_CREATED','ASSIGNMENT_DUE','ASSIGNMENT_OVERDUE') THEN 'assignments'
        WHEN workspace='SUBJECT_TEACHER' AND entity_type='join_request' AND kind='CLASS_JOIN_REQUESTED' THEN 'classes'
-       WHEN workspace='SUBJECT_TEACHER' AND entity_type='library_attempt' AND kind='ESSAY_SUBMITTED' THEN 'ai-assistant'
        WHEN workspace='SUBJECT_TEACHER' AND entity_type='document' AND kind='DOCUMENT_REVIEWED' AND COALESCE((SELECT decision FROM content_reviews r WHERE n.event_key='document-reviewed:'||r.id::text),'')<>'PUBLISHED' THEN 'ai-assistant'
        WHEN workspace='SUBJECT_TEACHER' AND entity_type='shared_draft' AND EXISTS(SELECT 1 FROM tasks t WHERE t.scope='SUBJECT_TEACHER' AND t.entity='peer_review' AND t.entity_id=n.entity_id) THEN 'shared-drafts'
        WHEN workspace='ADMIN' AND entity_type IN ('document','question') AND kind='REVIEW_REQUESTED' THEN 'content-review'

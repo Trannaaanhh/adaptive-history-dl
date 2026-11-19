@@ -9,14 +9,14 @@ export const workspaceNavigation:Record<NavigationRole,NavGroup[]>={
  {label:'Việc cần làm',items:[item('Việc cần làm','dashboard','Bắt đầu từ bài được giao; tự học và ôn thêm khi sẵn sàng.')]},
  {label:'Bài được giao',items:[item('Bài được giao','assignments','Bài giáo viên giao cho em: xem hạn nộp, làm bài và theo dõi kết quả.','assignments',['progress','tasks','homework','cat-progress'])]},
  {label:'Tự học',items:[item('Tự học','library','Chọn tài liệu đã được duyệt để tự học thêm theo nhu cầu của em.','student',['lessons'])]},
- {label:'Ôn tập',items:[item('Ôn tập','review','Luyện lại nội dung cần củng cố bằng thẻ nhớ và câu hỏi ôn tập.','student',['review-3min'])]},
+ {label:'Luyện tập',items:[item('Thẻ ghi nhớ','review','Chọn một bộ thẻ để ôn hoặc tạo bộ thẻ của riêng em.','student'),item('Sổ tay','notebook','Ghi chú, đoạn tô sáng và thẻ nhớ của em.','student',['notes'])]},
  {label:'Kết quả học tập',items:[item('Kết quả học tập','map','Xem kết quả bài đã làm và chọn nội dung cần ôn tiếp.','student')]},
- {label:'Thêm',items:[item('Lớp của em','my-classes','Xem lớp, bài tập và yêu cầu tham gia.',undefined,['class-join']),item('Sổ tay','notebook','Ghi chú, đoạn tô sáng và thẻ nhớ của em.','student',['notes']),item('Trợ lý học tập','chat','Hỏi về nội dung và nhiệm vụ học tập.','assistant',['tutor','companion']),item('Quét tư liệu','scanner','Dùng camera hoặc tải ảnh để tra cứu.','scanner',['scan']),item('Thi đấu kiến thức','battle','Tham gia hoạt động cùng bạn học.','student')]}
+ {label:'Thêm',items:[item('Lớp của em','my-classes','Xem lớp, bài tập và yêu cầu tham gia.',undefined,['class-join']),item('Trợ lý học tập','chat','Hỏi về nội dung và nhiệm vụ học tập.','assistant',['tutor','companion']),item('Quét tư liệu','scanner','Dùng camera hoặc tải ảnh để tra cứu.','scanner',['scan']),item('Thi đấu kiến thức','battle','Tham gia hoạt động cùng bạn học.','student')]}
  ],
  TEACHER:[
  {label:'Việc cần làm',items:[item('Việc cần làm','today','Chuẩn bị tiết dạy, tiếp tục bản soạn và theo dõi bài đã giao.',undefined,['dashboard','home','hom-nay'])]},
  {label:'Lớp phụ trách',items:[item('Lớp phụ trách','classes','Quản lý học sinh trong các lớp được phân công.','reports',['classrooms','lop-hoc'])]},
- {label:'Chuẩn bị bài',items:[item('Tài liệu và câu hỏi','materials','Đưa tài liệu vào để đọc lại và soạn câu hỏi; theo dõi xét duyệt trước khi sử dụng.','documents',['ai-assistant','media','library','tu-lieu','hoc-lieu']),item('Ngân hàng câu hỏi','bank','Tìm, rà soát và tái sử dụng câu hỏi đã có để tạo bài cho lớp.','questions',['questions','question-bank','cau-hoi']),item('Thiết kế học liệu và chấm bài','library-design','Sắp xếp chủ đề, bài học và chấm bài tự luận.','documents'),item('Kho ảnh tư liệu','visual-assets','Nạp và quản lý ảnh tư liệu.','documents')]},
+ {label:'Chuẩn bị bài',items:[item('Tài liệu và câu hỏi','materials','Đưa tài liệu vào để đọc lại và soạn câu hỏi; theo dõi xét duyệt trước khi sử dụng.','documents',['ai-assistant','media','library','tu-lieu','hoc-lieu']),item('Ngân hàng câu hỏi','bank','Tìm, rà soát và tái sử dụng câu hỏi đã có để tạo bài cho lớp.','questions',['questions','question-bank','cau-hoi']),item('Thiết kế học liệu','library-design','Sắp xếp chủ đề, bài học và câu hỏi ôn tập.','documents'),item('Kho ảnh tư liệu','visual-assets','Nạp và quản lý ảnh tư liệu.','documents')]},
  {label:'Giao và chấm bài',items:[item('Giao và chấm bài','assignments','Chọn lớp và câu hỏi, xem lại trước khi giao, theo dõi kết quả nộp.','assignments',['assign','assignment'])]},
  {label:'Kết quả lớp',items:[item('Kết quả lớp','results','Xem học sinh cần hỗ trợ; heatmap là chế độ đối chiếu theo chủ đề.','reports',['reports','report','overview','heatmap','bao-cao','tong-quan','ket-qua'])]},
  {label:'Thêm',items:[item('Đề dùng chung','shared-drafts','Gửi tổ trưởng thẩm định trước khi dùng chung.','shared_drafts'),item('Quản lý chủ đề','dag','Xem, thêm và chỉnh sửa thời kỳ, chủ đề và nội dung bài học.','curriculum',['drag','editor','curriculum','knowledge-graph','cay-su-kien']),item('Phòng học tương tác','live-rooms','Tổ chức hoạt động cho lớp được phân công.','live_classes'),item('Trợ lý công việc','assistant-chat','Hỗ trợ các tác vụ được phép; xác nhận khi cần.','assistant',['voice-assistant']),item('Duyệt liên kết phụ huynh','parent-link-reviews','Chỉ xét duyệt trong phạm vi riêng đã được cấp.','parent_link_review'),item('Công cụ giảng dạy','advanced','Các lối mở công cụ hiện có, không thay đổi quyền.')]}],
@@ -60,7 +60,7 @@ const delegatedPages:NavItem[]=[
  item('Báo cáo tổ','department-report','Đối chiếu các lớp thuộc phạm vi chuyên môn.','peer_review'),
  item('Đề dùng chung','shared-drafts','Gửi bản thảo của bạn để thẩm định.','shared_drafts'),
  item('Tự học','library','Đọc học liệu đã xuất bản và lưu tiến độ của bản thân.','student'),
- item('Ôn tập','review','Ôn thẻ và luyện tập của bản thân.','student'),
+ item('Thẻ ghi nhớ','review','Tạo bộ thẻ và ôn bằng thẻ của bản thân.','student'),
  item('Sổ tay','notebook','Ghi chú và thẻ nhớ của bản thân.','student'),
  item('Kết quả học tập của tôi','map','Kết quả và nội dung cần ôn của bản thân.','student'),
  item('Quét tư liệu','scanner','Tra cứu tư liệu bằng ảnh theo quyền được cấp.','scanner'),

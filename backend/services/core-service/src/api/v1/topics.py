@@ -362,7 +362,6 @@ async def delete_topic(
             'cat_sessions': 'phiên kiểm tra', 'student_topic_mastery': 'mức độ nắm bài',
             'student_notebook_notes': 'ghi chú học sinh', 'remedial_packages': 'gói ôn tập',
             'campaign_events': 'mốc Timeline', 'historical_artifacts': 'tư liệu hiện vật',
-            'topic_multimedia': 'học liệu đa phương tiện',
         }
         raise HTTPException(status_code=409, detail="Chưa thể xóa chủ đề vì đang được dùng trong: " + ", ".join(labels.get(name, name) for name in references) + ". Dữ liệu liên quan được giữ nguyên.")
     await db.execute(delete(TopicRelation).where(or_(

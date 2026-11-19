@@ -76,7 +76,7 @@ function TeacherRoutes({
     return <TeacherTodayPage onNavigate={onNavigate} />;
   }
 
-  if(activeTab==='library-design'||(activeTab==='materials'&&new URLSearchParams(window.location.search).has('attemptId')))return <WorkflowFrame role={role} title="Thiết kế học liệu và chấm bài" onNavigate={onNavigate}><LibraryTeaching initialOpen embedded/></WorkflowFrame>;
+  if(activeTab==='library-design'||(activeTab==='materials'&&new URLSearchParams(window.location.search).has('attemptId')))return <WorkflowFrame role={role} title="Thiết kế học liệu" onNavigate={onNavigate}><LibraryTeaching initialOpen embedded/></WorkflowFrame>;
   if(activeTab==='visual-assets')return <WorkflowFrame role={role} title="Kho ảnh tư liệu" onNavigate={onNavigate}><VisualAssetManager embedded/></WorkflowFrame>;
 
   // 3. HỌC LIỆU (Mục 3/5 - Nạp tài liệu nguồn, ngân hàng câu hỏi, đề dùng chung, cây tri thức, chiến dịch)

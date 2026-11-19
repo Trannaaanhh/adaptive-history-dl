@@ -1,5 +1,8 @@
-.student-review-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;border-bottom:1px solid #dac9ae;}
-.workflow-content .student-review-nav button{margin:0 0 -1px;border-radius:8px 8px 0 0;background:#f3e6d2;color:#803e33;}
-.workflow-content .student-review-nav button[aria-selected="true"]{background:#c3423f;color:#fff3d9;}
-.student-review-mistakes article{padding:14px 0;border-bottom:1px solid #dccdb4;}
-.student-review-mistakes article p{white-space:pre-wrap;}
+.student-deck-workspace .student-notebook__filter {align-items:center;gap:10px;margin:0 0 14px;}
+.workflow-content .student-deck-workspace .student-notebook__filter h3 {flex:1 1 180px;margin:0;overflow-wrap:anywhere;}
+.student-deck-list {display:grid;gap:10px;margin:0;padding:0;list-style:none;}
+.student-deck-list li {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:14px 16px;border:1px solid #dfd2bb;border-radius:9px;background:#fffaf1;}
+.student-deck-list li > div {flex:1 1 180px;min-width:0;}
+.workflow-content .student-deck-list h4 {margin:0;color:#8f302c;overflow-wrap:anywhere;}
+.workflow-content .student-deck-list p {margin:4px 0 0;color:#685c50;}
+.workflow-content .student-deck-list button {flex:none;margin:0;}

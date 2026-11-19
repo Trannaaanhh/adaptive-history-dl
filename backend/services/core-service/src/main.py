@@ -165,8 +165,6 @@ app.include_router(notifications_router, prefix=settings.API_V1_STR)
 
 from src.api.v1.assignment_results import router as assignment_results_router
 app.include_router(assignment_results_router, prefix=settings.API_V1_STR)
-from src.api.v1.slide_decks import router as slide_decks_router
-app.include_router(slide_decks_router, prefix=settings.API_V1_STR)
 from src.api.v1.teaching_rooms import router as teaching_rooms_router
 app.include_router(teaching_rooms_router, prefix=settings.API_V1_STR)
 

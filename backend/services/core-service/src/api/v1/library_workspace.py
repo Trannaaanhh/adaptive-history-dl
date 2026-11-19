@@ -10,7 +10,6 @@ from src.models.workflows import TeachingDocument
 from src.models.entities import StudentNotebookNote,User,Classroom,ClassroomStudent
 from src.api.v1.learning_library import published
 from src.services.library_workspace import validate_classification,rows,configuration,manifest,progress,version,learner_activities
-from src.services.school import owned_class,teaching_class_ids
 from src.api.v1.document_studio import reserve_generation
 from src.core.config import settings
 import httpx
@@ -179,6 +178,7 @@ async def attempt(document_id:uuid.UUID,activity_id:str,payload:AttemptInput,use
     if payload.version!=v:raise HTTPException(409,'Hoạt động đã thay đổi')
     activity=next((a for a in cfg['activities'] if a['id']==activity_id),None)
     if not activity or activity['kind']=='cat':raise HTTPException(404,'Hoạt động không tồn tại hoặc phải làm qua CAT')
+    if activity['kind']=='essay':raise HTTPException(410,'Hoạt động tự luận đã ngừng nhận bài.')
     await db.execute(text('SELECT pg_advisory_xact_lock(hashtextextended(:key,0))'),{'key':str(user.id)+str(doc.id)+activity_id})
     existing=await rows(db,'SELECT * FROM library_attempts WHERE student_id=:s AND document_id=:d AND version=:v AND activity_id=:a',s=user.id,d=doc.id,v=v,a=activity_id)
     old=existing[0] if existing else None
@@ -188,13 +188,7 @@ async def attempt(document_id:uuid.UUID,activity_id:str,payload:AttemptInput,use
         if not member:raise HTTPException(403,'Bạn không thuộc lớp đã chọn')
         room=await db.get(Classroom,payload.classroom_id)
         if room.grade!=doc.grade or room.textbook!=doc.textbook:raise HTTPException(422,'Chọn lớp cùng khối và bộ sách')
-    if payload.submit and activity['kind']=='essay' and not payload.answer.strip():raise HTTPException(422,'Nhập bài làm trước khi nộp')
-    if activity['kind']=='essay':
-        allowed_quotes={activity['quote']}
-        if activity.get('related_source'):allowed_quotes.add(activity['related_source']['quote'])
-        if len(set(payload.evidence_refs))!=len(payload.evidence_refs) or any(ref not in allowed_quotes for ref in payload.evidence_refs):raise HTTPException(422,'Dẫn chứng phải thuộc nguồn đã được duyệt')
-        if payload.submit and activity.get('exercise_type')=='historian' and not payload.evidence_refs:raise HTTPException(422,'Kết luận cần ít nhất một dẫn chứng từ nguồn đã duyệt')
-    elif payload.evidence_refs:raise HTTPException(422,'Hoạt động này không nhận dẫn chứng tự luận')
+    if payload.evidence_refs:raise HTTPException(422,'Hoạt động này không nhận dẫn chứng tự luận')
     result=None
     if payload.submit and activity['kind']=='timeline':
         correct=activity['correct_order']
@@ -203,11 +197,6 @@ async def attempt(document_id:uuid.UUID,activity_id:str,payload:AttemptInput,use
     body=payload.model_dump(mode='json');body['activity_snapshot']=activity
     aid=old['id'] if old else uuid.uuid4();status='SUBMITTED' if payload.submit else 'DRAFT'
     await db.execute(text('INSERT INTO library_attempts(id,student_id,document_id,version,activity_id,classroom_id,body,result,status,revision) VALUES(:id,:s,:d,:v,:a,:c,CAST(:b AS jsonb),CAST(:r AS jsonb),:status,:revision) ON CONFLICT(student_id,document_id,version,activity_id) DO UPDATE SET body=EXCLUDED.body,result=EXCLUDED.result,status=EXCLUDED.status,revision=EXCLUDED.revision,classroom_id=EXCLUDED.classroom_id,updated_at=now()'),{'id':aid,'s':user.id,'d':doc.id,'v':v,'a':activity_id,'c':payload.classroom_id,'b':json.dumps(body),'r':json.dumps(result),'status':status,'revision':payload.revision+1})
-    if payload.submit and activity['kind']=='essay' and payload.classroom_id:
-        from src.services.notifications import notify,class_teachers
-        await notify(db,await class_teachers(db,payload.classroom_id),event_key=f'library-submitted:{aid}',
-            kind='ESSAY_SUBMITTED',title='Có bài tự luận đã nộp',body=f'{user.full_name} · {doc.title}',
-            entity_type='library_attempt',entity_id=aid,workspace='SUBJECT_TEACHER')
     await db.commit();return {'id':aid,'status':status,'revision':payload.revision+1,'result':result}
 
 class Ask(Input):
@@ -247,51 +236,3 @@ async def assistant(document_id:uuid.UUID,payload:Ask,user=Depends(student),db=D
     await db.refresh(doc)
     if doc.status!='PUBLISHED':raise HTTPException(404,'Nguồn đã được thu hồi')
     return {**result,'page':payload.page,'experimental':True}
-@router.post('/library/attempts/{attempt_id}/assess')
-async def assess(attempt_id:uuid.UUID,user=Depends(student),db=Depends(get_db)):
-    found=await rows(db,'SELECT * FROM library_attempts WHERE id=:id AND student_id=:s',id=attempt_id,s=user.id)
-    if not found:raise HTTPException(404,'Không tìm thấy bài làm')
-    item=found[0];activity=item['body']['activity_snapshot'];await published(db,item['document_id'])
-    if item['status']!='SUBMITTED' or activity['kind']!='essay':raise HTTPException(409,'Chỉ nhận xét bài tự luận đã nộp và chưa chấm chính thức')
-    related=activity.get('related_source')
-    source=activity['quote']+(('\nNguồn đối chiếu: '+related['title']+'\n'+related['quote']+'\nMối liên hệ đã biên tập: '+related['relation']) if related else '')
-    answer=item['body']['answer']+'\nDẫn chứng đã chọn: '+'; '.join(item['body'].get('evidence_refs',[]))
-    result=await ai_request(user,{'mode':'essay','source':source,'message':activity['prompt'],'rubric':activity['rubric'],'answer':answer})
-    doc=await db.get(TeachingDocument,item['document_id']);await db.refresh(doc)
-    if doc.status!='PUBLISHED':raise HTTPException(404,'Nguồn đã được thu hồi')
-    updated=await db.execute(text("UPDATE library_attempts SET result=CAST(:result AS jsonb) WHERE id=:id AND status='SUBMITTED' AND revision=:revision"),{'result':json.dumps({'proposal':result,'official':False}),'id':attempt_id,'revision':item['revision']})
-    if updated.rowcount!=1:raise HTTPException(409,'Giáo viên đã duyệt điểm; tải lại kết quả')
-    await db.commit();return {'proposal':result,'official':False}
-
-@router.get('/teacher/library/submissions')
-async def submissions(user=Depends(teacher),db=Depends(get_db)):
-    classes=(await db.execute(teaching_class_ids(user.id))).scalars().all() if user.role!='ADMIN' else (await db.execute(select(Classroom.id))).scalars().all()
-    if not classes:return []
-    records=await rows(db,"SELECT a.*,u.full_name,d.title FROM library_attempts a JOIN users u ON u.id=a.student_id JOIN teaching_documents d ON d.id=a.document_id WHERE a.classroom_id=ANY(:classes) AND a.status IN ('SUBMITTED','GRADED') AND a.body->'activity_snapshot'->>'kind'='essay' ORDER BY a.updated_at DESC LIMIT 200",classes=classes)
-    return records
-class Grade(Input):
-    revision:int=Field(ge=0)
-    scores:list[float]=Field(min_length=1,max_length=10)
-    feedback:str=Field(min_length=1,max_length=6000)
-@router.post('/teacher/library/submissions/{attempt_id}/grade')
-async def grade(attempt_id:uuid.UUID,payload:Grade,user=Depends(teacher),db=Depends(get_db)):
-    found=await rows(db,'SELECT * FROM library_attempts WHERE id=:id FOR UPDATE',id=attempt_id)
-    if not found:raise HTTPException(404,'Không tìm thấy bài')
-    item=found[0]
-    if not item['classroom_id']:raise HTTPException(403,'Bài tự luyện không có lớp nhận chấm')
-    if user.role!='ADMIN':await owned_class(db,user,item['classroom_id'])
-    if item['revision']!=payload.revision or item['status']!='SUBMITTED':raise HTTPException(409,'Bài đã thay đổi hoặc đã được duyệt')
-    rubric=item['body']['activity_snapshot']['rubric']
-    import math
-    if len(rubric)!=len(payload.scores) or any(not math.isfinite(s) or s<0 or s>r['max_score'] for s,r in zip(payload.scores,rubric)):raise HTTPException(422,'Điểm không khớp giới hạn rubric')
-    result={**(item['result'] or {}),'official':True,'scores':payload.scores,'total':sum(payload.scores),'feedback':payload.feedback,'teacher_id':str(user.id)}
-    await db.execute(text("UPDATE library_attempts SET result=CAST(:r AS jsonb),status='GRADED',revision=revision+1,updated_at=now() WHERE id=:id"),{'r':json.dumps(result),'id':attempt_id})
-    await db.execute(text('INSERT INTO library_grade_audit(attempt_id,teacher_id,result) VALUES(:id,:teacher,CAST(:r AS jsonb))'),{'id':attempt_id,'teacher':user.id,'r':json.dumps(result)})
-    from src.services.notifications import notify
-    from src.services.notification_events import family_event
-    doc=await db.get(TeachingDocument,item['document_id'])
-    await notify(db,[item['student_id']],event_key=f'essay-graded:{attempt_id}',kind='ESSAY_GRADED',
-        title='Giáo viên đã chấm bài tự luận',body=doc.title,entity_type='library_attempt',entity_id=attempt_id,workspace='STUDENT')
-    await family_event(db,item['classroom_id'],[item['student_id']],event_key=f'essay-graded:{attempt_id}',
-        title='Giáo viên đã chấm bài tự luận của con',body=doc.title)
-    await db.commit();return result

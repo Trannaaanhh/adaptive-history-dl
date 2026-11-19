@@ -74,7 +74,7 @@ def feature_for(path,method):
  if p.startswith('/catalog'):return 'curriculum' if method!='GET' else None
  if p.startswith('/topics'):return 'curriculum' if method not in ('GET','HEAD') else None
  for prefix,key in [
- ('/assistant','student'),('/rag/admin','publication'),('/rag/manage','documents'),('/rag/assets','student'),('/rag/visual-assist','student'),('/rag/visual-explain','student'),('/rag/visual-query','student'),('/library','student'),('/teacher/library/submissions','reports'),('/teacher/library','documents'),
+ ('/assistant','student'),('/rag/admin','publication'),('/rag/manage','documents'),('/rag/assets','student'),('/rag/visual-assist','student'),('/rag/visual-explain','student'),('/rag/visual-query','student'),('/library','student'),('/teacher/library','documents'),
  ('/teacher/documents','documents'),('/teacher/lesson-plans','documents'),('/teacher/lesson-plan-ai','documents'),('/teacher/slide-decks','documents'),('/teacher/live-rooms','assignments'),('/teacher/timetable','assignments'),('/admin/timetable','operations'),('/questions','questions'),
  ('/teacher/shared-drafts','shared_drafts'),('/department','peer_review'),
  ('/homeroom/broadcast-notice','notices'),('/homeroom/notices','notices'),('/homeroom','homeroom'),('/parent','family'),
