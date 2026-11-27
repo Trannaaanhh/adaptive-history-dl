@@ -10,7 +10,7 @@ def source_valid(url):
     p=urlparse(url or '');return p.scheme in ('http','https') and bool(p.netloc)
 def document_reason(doc):
     if doc.status=='PUBLISHED':return 'Đã xuất bản'
-    if doc.status!='PENDING':return 'Giáo viên chưa gửi duyệt'
+    if doc.status not in ('PENDING','CLASS_PUBLISHED'):return 'Giáo viên chưa gửi duyệt'
     if not source_valid(doc.source_url) or len((doc.usage_rights or '').strip())<5:return 'Cần URL nguồn và quyền sử dụng hợp lệ'
     return None
 def question_reason(q,document=None,has_document=False):
@@ -26,7 +26,8 @@ async def decide_document(db,id,user,decision,note):
     doc=await db.scalar(select(TeachingDocument).where(TeachingDocument.id==id).with_for_update().execution_options(populate_existing=True))
     if not doc:raise HTTPException(404,'Không tìm thấy tài liệu')
     if doc.status==decision:return doc,True
-    if doc.status not in ('PENDING','PUBLISHED'):raise HTTPException(409,'Giáo viên chưa gửi duyệt')
+    was_class_published=doc.status=='CLASS_PUBLISHED'
+    if doc.status not in ('PENDING','PUBLISHED','CLASS_PUBLISHED'):raise HTTPException(409,'Giáo viên chưa gửi duyệt')
     if decision=='PUBLISHED' and document_reason(doc):raise HTTPException(422,document_reason(doc))
     if decision=='PUBLISHED':
         from src.services.library_workspace import configuration
@@ -46,7 +47,11 @@ async def decide_document(db,id,user,decision,note):
         elif decision=='REJECTED':
             if q.review_status=='APPROVED':q.review_status='TEACHER_APPROVED'
             q.is_active=False
-    if decision=='REJECTED':await cancel_withdrawn_battles(db,[q.id for q in linked])
+    if decision=='REJECTED':
+        await cancel_withdrawn_battles(db,[q.id for q in linked])
+        if was_class_published:
+            from src.services.school import audit
+            audit(db,user,'ADMIN_POST_AUDIT_REVOKE',doc.id)
     review=ContentReview(entity_type='DOCUMENT',entity_id=id,reviewer_id=user.id,decision=decision,note=note)
     db.add(review);await db.flush()
     from src.services.notifications import notify

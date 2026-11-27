@@ -9,7 +9,7 @@ const openedEvent='ah-navigation-dropdown-open';
 /** Shared by Shell and separately bundled remotes; opening a menu never fetches page data. */
 export default function NavigationDropdown({label,items,activeKey,onSelect,variant='local',active=false,triggerContent}:Props){
  const id=useId(),root=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),panel=useRef<HTMLDivElement>(null);
- const [open,setOpen]=useState(false),[mobile,setMobile]=useState(()=>matchMedia('(max-width:760px)').matches),[position,setPosition]=useState<CSSProperties>({});
+ const [open,setOpen]=useState(false),[mobile,setMobile]=useState(()=>matchMedia('(max-width:900px)').matches),[position,setPosition]=useState<CSSProperties>({});
  const selected=items.find(item=>item.key===activeKey);
  function close(restore=false){setOpen(false);if(restore)trigger.current?.focus();}
  function show(focus?:'first'|'last'){
@@ -17,7 +17,7 @@ export default function NavigationDropdown({label,items,activeKey,onSelect,varia
   window.dispatchEvent(new CustomEvent(openedEvent,{detail:id}));setOpen(true);
   if(focus)requestAnimationFrame(()=>{const buttons=panel.current?.querySelectorAll<HTMLButtonElement>('[role=menuitem]');(focus==='last'?buttons?.[buttons.length-1]:buttons?.[0])?.focus();});
  }
- useEffect(()=>{const query=matchMedia('(max-width:760px)');const change=()=>{setMobile(query.matches);setOpen(false);};query.addEventListener('change',change);return()=>query.removeEventListener('change',change);},[]);
+ useEffect(()=>{const query=matchMedia('(max-width:900px)');const change=()=>{setMobile(query.matches);setOpen(false);};query.addEventListener('change',change);return()=>query.removeEventListener('change',change);},[]);
  useEffect(()=>{const other=(event:Event)=>{if((event as CustomEvent).detail!==id)setOpen(false);};window.addEventListener(openedEvent,other);return()=>window.removeEventListener(openedEvent,other);},[id]);
  useEffect(()=>{setOpen(false);},[activeKey,label,items.map(item=>item.key).join('|')]);
  useLayoutEffect(()=>{

@@ -44,19 +44,29 @@ export default function NotificationHistoryPage({role,onNavigate}:{role:keyof ty
   }
   const visibleData=dataIdentity.current===identity?data:null,visibleSelected=selectedIdentity.current===identity?selected:null;
   const itemView=(item:NotificationItem)=><article key={item.id} data-notification-id={item.id} className={`${item.read_at?'is-read':'is-unread'}${item.task_pending?' has-pending-task':''}`}>
-    <h3>{!item.read_at&&<span className="notification-dot" aria-label="Chưa đọc"/>}{item.title}</h3><small>{notificationKindLabels[item.kind]||item.kind}</small><NotificationStatus item={item}/>
-    <p className="notification-history__body">{item.body}</p><time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString('vi-VN')}</time>
-    <div><button disabled={busy} onClick={()=>void act('open',item)}>{notificationTaskPresentation(item).action}</button>{!item.read_at&&<button disabled={busy} onClick={()=>void act('read',item)}>Đánh dấu đã đọc</button>}</div>
+    <div className="notification-history__content">
+      <h3>{item.title}</h3>
+      <p className="notification-history__body">{item.body}</p>
+      <div className="notification-history__meta">
+        <span>{notificationKindLabels[item.kind]||item.kind}</span>
+        <time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'})}</time>
+        <NotificationStatus item={item}/>
+      </div>
+    </div>
+    <div className="notification-history__actions">
+      <button disabled={busy} onClick={()=>void act('open',item)}>{notificationTaskPresentation(item).action}</button>
+      {!item.read_at&&<button className="notification-history__secondary" disabled={busy} onClick={()=>void act('read',item)}>Đánh dấu đã đọc</button>}
+    </div>
   </article>;
   return <WorkflowFrame role={role} title="Thông báo của bạn" onNavigate={onNavigate}>
     <section className="notification-history" aria-label="Lịch sử thông báo" aria-busy={loading||busy}>
-      <div className="workflow-row"><label>Trạng thái thông báo<select value={state} onChange={e=>{setState(e.target.value);setPage(1);setSelected(null);const url=new URL(location.href);url.searchParams.delete('notificationId');history.replaceState(null,'',url);}}><option value="all">Tất cả</option><option value="unread">Chưa đọc</option><option value="read">Đã đọc</option><option value="pending">Nhiệm vụ chưa xong</option><option value="completed">Nhiệm vụ đã hoàn thành</option></select></label>
-        <button disabled={busy||!(visibleData?.unseen_count??visibleData?.unread_count)} onClick={()=>void act('all')}>Đánh dấu tất cả đã đọc</button></div>
-      <p className="notification-reading-help">Đã đọc không có nghĩa là đã hoàn thành nhiệm vụ.</p>
+      <div className="notification-history__toolbar"><label>Trạng thái thông báo<select value={state} onChange={e=>{setState(e.target.value);setPage(1);setSelected(null);const url=new URL(location.href);url.searchParams.delete('notificationId');history.replaceState(null,'',url);}}><option value="all">Tất cả</option><option value="unread">Chưa đọc</option><option value="read">Đã đọc</option><option value="pending">Nhiệm vụ chưa xong</option><option value="completed">Nhiệm vụ đã hoàn thành</option></select></label>
+        <button className="notification-history__secondary" disabled={busy||!(visibleData?.unseen_count??visibleData?.unread_count)} onClick={()=>void act('all')}>Đánh dấu tất cả đã đọc</button></div>
+      <p className="notification-reading-help">Trạng thái nhiệm vụ cập nhật khi bạn hoàn thành công việc.</p>
       {loading&&<p role="status">Đang tải thông báo…</p>}{error&&<p role="alert">{error} <button onClick={()=>setVersion(v=>v+1)}>Thử lại</button></p>}
       {visibleSelected&&itemView(visibleSelected)}{visibleData?.items.filter(item=>item.id!==visibleSelected?.id).map(itemView)}
       {!loading&&!error&&visibleData?.total===0&&<p>Bạn chưa có thông báo phù hợp.</p>}
-      {visibleData&&<nav className="notification-pagination" aria-label="Phân trang lịch sử"><button disabled={loading||page<=1} onClick={()=>setPage(page-1)}>Trang trước</button><span>Trang {page}/{Math.max(1,Math.ceil(visibleData.total/visibleData.page_size))} · {visibleData.total} thông báo</span><button disabled={loading||page*visibleData.page_size>=visibleData.total} onClick={()=>setPage(page+1)}>Trang sau</button></nav>}
+      {visibleData&&visibleData.total>visibleData.page_size&&<nav className="notification-pagination" aria-label="Phân trang lịch sử"><button disabled={loading||page<=1} onClick={()=>setPage(page-1)}>Trang trước</button><span>Trang {page}/{Math.max(1,Math.ceil(visibleData.total/visibleData.page_size))} · {visibleData.total} thông báo</span><button disabled={loading||page*visibleData.page_size>=visibleData.total} onClick={()=>setPage(page+1)}>Trang sau</button></nav>}
     </section>
   </WorkflowFrame>;
 }

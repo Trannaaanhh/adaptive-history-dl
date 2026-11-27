@@ -18,7 +18,7 @@
 .navigation-dropdown__panel>button[aria-current=page]>small{color:#fff!important}
 .navigation-dropdown__panel .history-tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;min-height:22px;padding:0 5px;border-radius:12px;background:#bb3e38;color:white;font-size:12px}
 .navigation-dropdown__panel>button[aria-current=page] .history-tab-badge{background:#fff9ed;color:#79332d}
-@media(max-width:760px){
+@media(max-width:900px){
  .navigation-dropdown--workspace{flex:auto;width:100%}
  .history-home .history-workspace-nav .navigation-dropdown--workspace>.navigation-dropdown__trigger{justify-content:flex-start;text-align:left}
  .navigation-dropdown--local{width:100%}

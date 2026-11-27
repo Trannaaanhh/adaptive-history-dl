@@ -19,9 +19,19 @@ def available_question(owner_id=None):
     approved_shared = exists(select(QuestionProvenance.question_id).join(PeerReview,PeerReview.id==QuestionProvenance.shared_review_id).where(
         QuestionProvenance.question_id==Question.id,PeerReview.status=='APPROVED').correlate(Question))
     scope=or_(Question.usage_scope=='LEGACY',and_(Question.usage_scope=='DEPARTMENT',approved_shared))
-    if owner_id is not None:scope=or_(scope,and_(Question.usage_scope=='CLASS_PRIVATE',Question.created_by==owner_id))
-    return and_(scope,Question.is_active.is_(True), Question.review_status == 'APPROVED',
-                or_(~provenance, published_source))
+    if owner_id is not None:
+        fast_track_source = exists(select(QuestionProvenance.question_id).join(
+            TeachingDocument, TeachingDocument.id == QuestionProvenance.document_id).where(
+            QuestionProvenance.question_id == Question.id,
+            TeachingDocument.status == 'CLASS_PUBLISHED',
+            TeachingDocument.owner_id == owner_id,
+            QuestionProvenance.shared_review_id.is_(None),
+        ).correlate(Question))
+        scope=or_(scope,and_(Question.usage_scope=='CLASS_PRIVATE',Question.created_by==owner_id))
+        source_ok=or_(~provenance, published_source, and_(Question.usage_scope=='CLASS_PRIVATE',Question.created_by==owner_id,fast_track_source))
+    else:
+        source_ok=or_(~provenance, published_source)
+    return and_(scope,Question.is_active.is_(True), Question.review_status == 'APPROVED', source_ok)
 
 
 async def cancel_withdrawn_battles(db, question_ids):

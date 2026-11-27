@@ -128,7 +128,7 @@ async def documents(user:User=Depends(teacher),db:AsyncSession=Depends(get_db),
                     page:int|None=None,page_size:int=6,q:str='',status:str='',grade:int|None=None,textbook:str='',ids:str=''):
     if (page is not None and page<1) or not 1<=page_size<=50 or len(q)>200 or len(textbook)>120 or (grade is not None and grade not in range(6,13)):
         raise HTTPException(422,'Bộ lọc không hợp lệ')
-    if status and status not in ('PRIVATE','PENDING','PUBLISHED','REJECTED'):raise HTTPException(422,'Trạng thái không hợp lệ')
+    if status and status not in ('PRIVATE','PENDING','PUBLISHED','CLASS_PUBLISHED','REJECTED'):raise HTTPException(422,'Trạng thái không hợp lệ')
     criteria=[TeachingDocument.owner_id==user.id]
     if q:criteria.append(func.strpos(func.lower(TeachingDocument.title),q.lower())>0)
     if status:criteria.append(TeachingDocument.status==status)
@@ -186,6 +186,39 @@ async def request_publication(document_id:UUID,user:User=Depends(teacher),db:Asy
         title='Học liệu mới cần phê duyệt',body=doc.title,entity_type='document',entity_id=doc.id)
     await db.commit()
     return {'status':doc.status}
+
+
+@router.post('/{document_id}/fast-track-publish')
+async def fast_track_publish(document_id:UUID,user:User=Depends(teacher),db:AsyncSession=Depends(get_db)):
+    """Cơ chế Hậu kiểm (Fast-Track): GV tự xuất bản tài liệu nội bộ để giao bài ngay cho lớp mình."""
+    doc=(await owned_documents(db,user,[document_id],lock=True))[0]
+    if doc.status=='PUBLISHED':
+        raise HTTPException(409,'Tài liệu đã được xuất bản chính thức')
+    if doc.status=='CLASS_PUBLISHED':
+        return {'status':doc.status,'reused':True,'activated_questions':0}
+    from src.services.content_review import source_valid
+    if doc.status != 'PRIVATE':
+        raise HTTPException(409,'Chỉ tài liệu riêng tư mới có thể chuyển sang dùng cho lớp.')
+    if not (doc.text or '').strip() or not doc.chunks:
+        raise HTTPException(422,'Tài liệu chưa có nội dung đọc được.')
+    if not source_valid(doc.source_url) or len((doc.usage_rights or '').strip()) < 5:
+        raise HTTPException(422,'Bổ sung đường dẫn nguồn và quyền sử dụng trước khi dùng cho lớp.')
+    doc.status='CLASS_PUBLISHED'
+    doc.review_note='Tài liệu lớp học nội bộ (Tự xuất bản - Chờ hậu kiểm)'
+    linked=(await db.execute(select(Question).join(QuestionProvenance,QuestionProvenance.question_id==Question.id).where(
+        QuestionProvenance.document_id==doc.id,Question.usage_scope=='CLASS_PRIVATE',Question.created_by==user.id,
+        Question.review_status=='TEACHER_APPROVED').with_for_update())).scalars().all()
+    for q in linked:
+        q.review_status='APPROVED';q.is_active=True
+    from uuid import uuid4
+    from src.services.school import audit
+    from src.services.notifications import notify_admins
+    audit(db,user,'TEACHER_FAST_TRACK_PUBLISH',doc.id)
+    await notify_admins(db,event_key=f'document-fast-track:{doc.id}:{uuid4()}',kind='REVIEW_REQUESTED',
+        title='Tài liệu lớp học nội bộ mới (Hậu kiểm)',body=f'{doc.title} · GV tự xuất bản để giao bài',
+        entity_type='document',entity_id=doc.id)
+    await db.commit()
+    return {'status':doc.status,'reused':False,'activated_questions':len(linked)}
 
 
 class SourceInput(BaseModel):
@@ -325,7 +358,8 @@ async def save_draft(draft_id:UUID,user:User=Depends(teacher),db:AsyncSession=De
     ids=[]
     for item in questions:
         doc=by_id[str(item.document_id)]
-        approved=doc.status=='PUBLISHED' and bool(doc.source_url and doc.usage_rights)
+        officially_published=doc.status=='PUBLISHED' and bool(doc.source_url and doc.usage_rights)
+        approved=officially_published or (shared_review_id is None and doc.status=='CLASS_PUBLISHED')
         q=Question(usage_scope='DEPARTMENT' if shared_review_id else 'CLASS_PRIVATE',topic_id=doc.topic_id,content=item.content,difficulty_level=DIFFICULTY[item.cognitive_level],explanation=item.explanation,
                    source_reference=f'document:{doc.id}#chunk={item.chunk_id}',irt_parameter_status='ASSUMED',
                    created_by=user.id,review_status='APPROVED' if approved else 'TEACHER_APPROVED',is_active=approved)

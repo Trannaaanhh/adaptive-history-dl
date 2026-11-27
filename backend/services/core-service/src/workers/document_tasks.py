@@ -80,7 +80,7 @@ async def persist_page(document_id,checksum,page,encoded):
     digest=hashlib.sha256(data).hexdigest()
     try:
         async with AsyncSessionLocal() as db:
-            meta=await db.scalar(select(TeachingDocument.storage_metadata).where(TeachingDocument.id==UUID(document_id),TeachingDocument.sha256==checksum,TeachingDocument.status.in_(['PRIVATE','PENDING','PUBLISHED'])))
+            meta=await db.scalar(select(TeachingDocument.storage_metadata).where(TeachingDocument.id==UUID(document_id),TeachingDocument.sha256==checksum,TeachingDocument.status.in_(['PRIVATE','PENDING','PUBLISHED','CLASS_PUBLISHED'])))
         if meta is None:return {'status':'SKIPPED'}
         if meta.get('pages',{}).get(str(page),{}).get('sha256')==digest:return {'status':'REUSED'}
         reference=await asyncio.to_thread(upload,data,digest)
@@ -106,7 +106,7 @@ async def prepare_pages(document_id,page=0):
     try:
         async with AsyncSessionLocal() as db:
             row=(await db.execute(select(TeachingDocument.sha256,TeachingDocument.filename,TeachingDocument.storage_metadata).where(
-                TeachingDocument.id==UUID(document_id),TeachingDocument.status.in_(['PRIVATE','PENDING','PUBLISHED'])))).first()
+                TeachingDocument.id==UUID(document_id),TeachingDocument.status.in_(['PRIVATE','PENDING','PUBLISHED','CLASS_PUBLISHED'])))).first()
         if not row:return {'status':'SKIPPED'}
         checksum,filename,meta=row
         if not meta.get('original'):return {'status':'SKIPPED'}

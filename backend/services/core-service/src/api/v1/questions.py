@@ -1,12 +1,12 @@
-from src.services.workspace_grants import feature_user,native_admin
+from src.services.workspace_grants import feature_user,native_admin,authorize_feature
 from typing import List, Optional
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Header
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from typing import Literal
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import or_
+from sqlalchemy import or_, String, cast, func
 from sqlalchemy.orm import selectinload
 
 from src.core.database import get_db
@@ -50,30 +50,52 @@ class QuestionInput(BaseModel):
             raise ValueError('Tham số đã hiệu chỉnh cần ghi rõ nguồn hiệu chỉnh')
         return self
 
+async def question_list_actor(assignable: bool = False, user=Depends(get_current_user),
+                              db=Depends(get_db), active: str | None = Header(None, alias='X-Active-Role')):
+    workspace = active or ('SUBJECT_TEACHER' if user.role == 'TEACHER' else user.role)
+    if assignable:
+        return await authorize_feature(db, user, workspace, 'assignments', ('SUBJECT_TEACHER', 'ADMIN'))
+    return await authorize_feature(db, user, workspace, 'questions')
+
+
 @router.get("")
 async def list_questions(
-    current_user: User = Depends(question_manager),
+    current_user: User = Depends(question_list_actor),
     topic_id: Optional[UUID] = Query(None),
     difficulty: Optional[str] = Query(None),
     search: Optional[str] = Query(None),
     limit: int = Query(50, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    assignable: bool = False,
+    ids: list[UUID] | None = Query(None, max_length=100),
     db: AsyncSession = Depends(get_db)
 ):
     """Lấy danh sách câu hỏi ngân hàng kèm các đáp án và thông số IRT."""
+    from src.models.workflows import QuestionProvenance, TeachingDocument
     stmt = select(Question).options(selectinload(Question.options), selectinload(Question.topic))
-    if not native_admin(current_user):
+    if assignable:
+        from src.services.quiz_assignments import assignable_question
+        stmt = stmt.where(assignable_question(current_user.id))
+    elif not native_admin(current_user):
         stmt=stmt.where(or_(Question.created_by==current_user.id,available_question()))
+    if ids is not None:
+        stmt = stmt.where(Question.id.in_(ids))
     if topic_id:
         stmt = stmt.where(Question.topic_id == topic_id)
     if difficulty and difficulty.upper() != "ALL":
         stmt = stmt.where(Question.difficulty_level == difficulty.upper())
     if search:
-        stmt = stmt.where(Question.content.ilike(f"%{search.strip()}%"))
+        term = f"%{search.strip()}%"
+        matches = Question.content.ilike(term)
+        if assignable:
+            source_match = select(QuestionProvenance.question_id).join(TeachingDocument).where(TeachingDocument.title.ilike(term))
+            matches = or_(matches, Question.topic.has(HistoricalTopic.title.ilike(term)),
+                          Question.id.in_(source_match), func.concat('Q-',func.substr(cast(Question.id,String),1,6)).ilike(term))
+        stmt = stmt.where(matches)
 
-    stmt = stmt.order_by(Question.created_at.desc()).limit(limit)
+    stmt = stmt.order_by(Question.created_at.desc(), Question.id).offset(offset).limit(limit)
     res = await db.execute(stmt)
     questions = res.scalars().all()
-    from src.models.workflows import QuestionProvenance,TeachingDocument
     metadata=(await db.execute(select(QuestionProvenance.question_id,TeachingDocument.title,QuestionProvenance.grade,QuestionProvenance.textbook,QuestionProvenance.cognitive_level)
         .outerjoin(TeachingDocument,TeachingDocument.id==QuestionProvenance.document_id)
         .where(QuestionProvenance.question_id.in_([q.id for q in questions])))).all()

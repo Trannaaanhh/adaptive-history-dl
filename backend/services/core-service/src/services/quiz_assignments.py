@@ -9,9 +9,21 @@ from src.models.entities import Question,QuestionOption,LearningAssignment,Assig
 from src.models.workflows import AssignmentQuiz,AssignmentAnswer,QuestionProvenance
 from src.services.publication import available_question
 from src.services.school import owned_class
+def assignable_question(owner_id):
+    valid_options = select(QuestionOption.question_id).where(
+        QuestionOption.question_id == Question.id
+    ).group_by(QuestionOption.question_id).having(
+        func.count() == 4, func.count().filter(QuestionOption.is_correct.is_(True)) == 1
+    ).correlate(Question).exists()
+    return available_question(owner_id) & valid_options
+
+
 async def snapshot_questions(db,ids,owner_id=None):
-    rows=(await db.execute(select(Question).options(selectinload(Question.options)).where(Question.id.in_(ids),available_question(owner_id)))).scalars().all()
-    if len(rows)!=len(set(ids)):raise HTTPException(422,'Có câu hỏi không tồn tại hoặc đã ngừng sử dụng')
+    rows=(await db.execute(select(Question).options(selectinload(Question.options)).where(Question.id.in_(ids),assignable_question(owner_id)))).scalars().all()
+    missing = set(ids) - {q.id for q in rows}
+    if missing:
+        codes = ', '.join('Q-' + str(qid)[:6].upper() for qid in sorted(missing))
+        raise HTTPException(422, f'Câu cần thay trước khi giao bài: {codes}')
     by_id={q.id:q for q in rows};result=[]
     for id in ids:
         q=by_id[id];opts=sorted(q.options,key=lambda o:o.order_index)

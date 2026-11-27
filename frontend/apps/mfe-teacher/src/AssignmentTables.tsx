@@ -22,7 +22,7 @@ export function QuestionSelectionTable({questions, selected, onChange, search}: 
       <thead><tr><th scope="col" className="assignment-table__check">Chọn</th><th scope="col" className="assignment-table__code">Mã</th><th scope="col" className="assignment-table__topic">Chủ đề</th><th scope="col">Câu hỏi</th><th scope="col" className="assignment-table__source">Nguồn</th></tr></thead>
       <tbody>
         {visible.map(question => <tr key={question.id} data-question-id={question.id} className={selected.includes(question.id) ? 'is-selected' : ''}>
-          <td><input type="checkbox" aria-label={`Chọn câu hỏi ${question.code}`} checked={selected.includes(question.id)} onChange={event => onChange(event.target.checked ? [...selected, question.id] : selected.filter(id => id !== question.id))} /></td>
+          <td><input type="checkbox" aria-label={`Chọn câu hỏi ${question.code}`} disabled={selected.length>=100&&!selected.includes(question.id)} checked={selected.includes(question.id)} onChange={event => onChange(event.target.checked ? [...selected, question.id] : selected.filter(id => id !== question.id))} /></td>
           <td><strong>{question.code}</strong></td>
           <td>{question.topic_title}</td>
           <td>{question.content}</td>
