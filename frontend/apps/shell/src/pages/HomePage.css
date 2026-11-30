@@ -265,6 +265,8 @@
  .history-home .history-masthead__statue {left:-40px;}
 }
 
+.history-public-home { display: flex; flex-direction: column; }
+.history-public-home > .history-footer { margin-block-start: auto; }
 .history-public-home .history-nav__items > a {text-decoration: none;}
 .history-public-home :is(#featured, #curriculum, #portals) {scroll-margin-block-start: 20px;}
 @media (min-width: 901px) {
