@@ -178,7 +178,7 @@ export default function ReviewThreeMinPage({ onNavigate }: ReviewProps) {
               <div className="review-panel__body">
                 {/* Meta row badges */}
                 <div className="review-meta-row">
-                  <span className="review-badge review-badge--mastery">Mastery hiện tại 52%</span>
+                  <span className="review-badge review-badge--mastery">Mức độ nắm bài hiện tại 52%</span>
                   <span className="review-badge review-badge--timer">◷ 03:00 • Ôn tập nhanh</span>
                   <span className="review-badge review-badge--done">Đã đọc 5/5 ý</span>
                 </div>
@@ -251,7 +251,7 @@ export default function ReviewThreeMinPage({ onNavigate }: ReviewProps) {
 
                 {/* Success alert */}
                 <div className="review-success-box">
-                  Hoàn thành! Em trả lời đúng 3/3 câu củng cố. Kiểm tra lại để cập nhật mastery; kết quả ôn tập không tự thay đổi điểm CAT.
+                  Hoàn thành! Em trả lời đúng 3/3 câu củng cố. Kiểm tra lại để cập nhật mức độ nắm bài. Kết quả ôn tập không tự thay đổi điểm kiểm tra thích ứng.
                 </div>
 
                 {/* Actions */}

@@ -1,4 +1,4 @@
-import {API_BASE_URL} from '@adaptive-history/shared-types';
+import {API_BASE_URL,apiErrorMessage} from '@adaptive-history/shared-types';
 
 export type PeriodDto = {
   id: string;
@@ -62,14 +62,14 @@ export async function contentGraphRequest<T>(path: string, init: RequestInit = {
   try {
     response = await fetch(`${apiBase}/api/v1${path}`, { ...init, headers });
   } catch {
-    throw new Error('Không kết nối được Core API. Hãy kiểm tra kết nối và thử lại.');
+    throw new Error('Không kết nối được máy chủ. Hãy kiểm tra kết nối và thử lại.');
   }
 
   if (!response.ok) {
     const body = await response.json().catch(() => null) as { detail?: string } | null;
     if (response.status === 401) throw new Error('API yêu cầu phiên đăng nhập hợp lệ.');
     if (response.status === 403) throw new Error('Tài khoản hiện tại không có quyền thực hiện thao tác này.');
-    throw new Error(body?.detail || `Core API trả về lỗi ${response.status}.`);
+    throw new Error(apiErrorMessage(response.status, body?.detail));
   }
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;

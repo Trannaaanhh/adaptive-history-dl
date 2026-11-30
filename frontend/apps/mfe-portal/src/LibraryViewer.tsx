@@ -4,7 +4,7 @@ import {lazy,Suspense,useCallback,useEffect,useLayoutEffect,useRef,useState} fro
 import {createPortal} from 'react-dom';
 import type {PDFDocumentProxy} from 'pdfjs-dist';
 import {apiFetch} from '@adaptive-history/shared-types';
-import {authorizedFetch} from '../../../packages/shared-types/apiClient';
+import {authorizedFetch,apiErrorMessage} from '../../../packages/shared-types/apiClient';
 import PersonalDocument from './PersonalDocument';
 import NotebookWorkspace from './NotebookWorkspace';
 import LearningJourney from './LearningJourney';
@@ -60,7 +60,7 @@ function DocumentReader({id,onClose}:{id:string;onClose:()=>void}){
     task=getDocument({data:new Uint8Array(await blob.arrayBuffer())});
     const document=await task.promise;if(!controller.signal.aborted)setPdf(document);
    }
-  }catch(e){if(!controller.signal.aborted)setFileError('Chưa mở được tài liệu gốc. '+(e instanceof Error?e.message:''));}
+  }catch(e){if(!controller.signal.aborted)setFileError('Chưa mở được tài liệu gốc. '+apiErrorMessage(0,e instanceof Error?e.message:undefined));}
   finally{clearTimeout(timeout);if(!controller.signal.aborted)setFileLoading(false);}})();
   const aborted=()=>{setFileLoading(false);setFileError('Tải tài liệu quá lâu. Hãy kiểm tra kết nối và thử lại.');};controller.signal.addEventListener('abort',aborted);
   return()=>{controller.signal.removeEventListener('abort',aborted);clearTimeout(timeout);controller.abort();task?.destroy();if(objectUrl)URL.revokeObjectURL(objectUrl);};

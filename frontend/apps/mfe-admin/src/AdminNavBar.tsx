@@ -15,7 +15,7 @@ const adminNavItems: Array<[string, AdminNavTab]> = [
   ['Tài khoản & phân quyền', 'users'],
   ['Duyệt học liệu', 'content-review'],
   ['Lớp học', 'classrooms'],
-  ['Giám sát Guardrails', 'guardrails'],
+  ['Giám sát kiểm duyệt', 'guardrails'],
   ['Nhật ký hệ thống', 'audit'],
   ['Hạ tầng & Dịch vụ', 'system'],
 ];

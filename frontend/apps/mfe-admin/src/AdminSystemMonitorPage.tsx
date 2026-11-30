@@ -21,10 +21,10 @@ type ServiceStatusItem = {
 };
 
 const initialServices: ServiceStatusItem[] = [
-  { id: '1', name: 'PostgreSQL Database', status: 'Warning', uptime: 'Chưa đo', latency: 'Chưa đo' },
-  { id: '2', name: 'Core API Backend', status: 'Warning', uptime: 'Chưa đo', latency: 'Chưa đo' },
-  { id: '3', name: 'Redis Cache & Broker', status: 'Warning', uptime: 'Chưa đo', latency: 'Chưa đo' },
-  { id: '4', name: 'AI Engine (CAT/IRT)', status: 'Warning', uptime: 'Chưa đo', latency: 'Chưa đo' },
+  { id: '1', name: 'Cơ sở dữ liệu PostgreSQL', status: 'Warning', uptime: 'Chưa đo', latency: 'Chưa đo' },
+  { id: '2', name: 'Máy chủ ứng dụng', status: 'Warning', uptime: 'Chưa đo', latency: 'Chưa đo' },
+  { id: '3', name: 'Bộ nhớ đệm và hàng đợi Redis', status: 'Warning', uptime: 'Chưa đo', latency: 'Chưa đo' },
+  { id: '4', name: 'Dịch vụ kiểm tra thích ứng', status: 'Warning', uptime: 'Chưa đo', latency: 'Chưa đo' },
 ];
 
 type DlMetric = {
@@ -36,9 +36,9 @@ type DlMetric = {
 };
 
 const initialDlMetrics: DlMetric[] = [
-  { id: 'dl1', metric: 'Validation AUC', current: 'Chưa tải', target: 'Test ≥0.75', comparison: 'Chưa có test độc lập' },
-  { id: 'dl2', metric: 'Validation accuracy', current: 'Chưa tải', target: '—', comparison: 'Chưa có test độc lập' },
-  { id: 'dl3', metric: 'Test AUC', current: 'Chưa có', target: '≥0.75', comparison: 'Chưa có test độc lập' },
+  { id: 'dl1', metric: 'AUC trên tập xác thực', current: 'Chưa tải', target: 'Kiểm thử ≥ 0,75', comparison: 'Chưa có kiểm thử độc lập' },
+  { id: 'dl2', metric: 'Độ chính xác trên tập xác thực', current: 'Chưa tải', target: '—', comparison: 'Chưa có kiểm thử độc lập' },
+  { id: 'dl3', metric: 'AUC trên tập kiểm thử', current: 'Chưa có', target: '≥0.75', comparison: 'Chưa có kiểm thử độc lập' },
 ];
 
 type OperationalAlert = {
@@ -74,17 +74,17 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
         setStats(data);
         if (data.active_services) {
           setServices([
-            { id: '1', name: 'PostgreSQL Database', status: data.active_services.postgres === 'CONNECTED' ? 'Healthy' : 'Critical', uptime: 'Chưa đo', latency: 'Chưa đo' },
-            { id: '2', name: 'Core API Backend', status: 'Healthy', uptime: 'Chưa đo', latency: `${data.api_latency_ms}ms` },
-            { id: '3', name: 'Redis Cache & Broker', status: data.active_services.redis === 'CONNECTED' ? 'Healthy' : 'Warning', uptime: 'Chưa đo', latency: 'Chưa đo' },
-            { id: '4', name: 'AI Engine (CAT/IRT)', status: data.active_services.ai_engine === 'READY' ? 'Healthy' : 'Warning', uptime: 'Chưa đo', latency: 'Chưa đo' },
+            { id: '1', name: 'Cơ sở dữ liệu PostgreSQL', status: data.active_services.postgres === 'CONNECTED' ? 'Healthy' : 'Critical', uptime: 'Chưa đo', latency: 'Chưa đo' },
+            { id: '2', name: 'Máy chủ ứng dụng', status: 'Healthy', uptime: 'Chưa đo', latency: `${data.api_latency_ms}ms` },
+            { id: '3', name: 'Bộ nhớ đệm và hàng đợi Redis', status: data.active_services.redis === 'CONNECTED' ? 'Healthy' : 'Warning', uptime: 'Chưa đo', latency: 'Chưa đo' },
+            { id: '4', name: 'Dịch vụ kiểm tra thích ứng', status: data.active_services.ai_engine === 'READY' ? 'Healthy' : 'Warning', uptime: 'Chưa đo', latency: 'Chưa đo' },
           ]);
         }
         const model = data.model_metadata;
         if (model) setDlMetrics([
-          { id: 'dl1', metric: 'Validation AUC', current: Number(model.best_val_auc).toFixed(4), target: 'Test ≥0.75', comparison: model.model_version || 'Baseline' },
-          { id: 'dl2', metric: 'Validation accuracy', current: `${(Number(model.best_val_acc) * 100).toFixed(2)}%`, target: '—', comparison: 'Checkpoint hiện hành' },
-          { id: 'dl3', metric: 'Test AUC', current: model.test_metrics?.auc == null ? 'Chưa có' : Number(model.test_metrics.auc).toFixed(4), target: '≥0.75', comparison: model.test_metrics ? 'Tập test độc lập' : 'Chưa có test độc lập' },
+          { id: 'dl1', metric: 'AUC trên tập xác thực', current: Number(model.best_val_auc).toFixed(4), target: 'Kiểm thử ≥ 0,75', comparison: model.model_version || 'Mô hình đối chứng' },
+          { id: 'dl2', metric: 'Độ chính xác trên tập xác thực', current: `${(Number(model.best_val_acc) * 100).toFixed(2)}%`, target: '—', comparison: 'Mô hình hiện hành' },
+          { id: 'dl3', metric: 'AUC trên tập kiểm thử', current: model.test_metrics?.auc == null ? 'Chưa có' : Number(model.test_metrics.auc).toFixed(4), target: '≥0.75', comparison: model.test_metrics ? 'Tập kiểm thử độc lập' : 'Chưa có kiểm thử độc lập' },
         ]);
       })
       .catch((err) => console.error('Fetch system stats failed:', err));
@@ -205,30 +205,30 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
                 <div className="sys-mon-stats-grid">
                   <div className="sys-mon-stat-card">
                     <div className="sys-mon-stat-number">{stats?.uptime_percent == null ? 'Chưa đo' : `${stats.uptime_percent}%`}</div>
-                    <div className="sys-mon-stat-title">Uptime hệ thống</div>
-                    <div className="sys-mon-stat-sub">Cần hệ thống thu thập uptime</div>
+                    <div className="sys-mon-stat-title">Thời gian hệ thống hoạt động</div>
+                    <div className="sys-mon-stat-sub">Cần hệ thống thu thập thời gian hoạt động</div>
                   </div>
                   <div className="sys-mon-stat-card">
                     <div className="sys-mon-stat-number" style={{ color: '#d97706' }}>{stats?.total_cat_sessions ?? 'Chưa tải'}</div>
-                    <div className="sys-mon-stat-title">Phiên CAT trong CSDL</div>
+                    <div className="sys-mon-stat-title">Phiên kiểm tra thích ứng đã lưu</div>
                     <div className="sys-mon-stat-sub">{stats ? `${stats.total_users} người dùng • ${stats.total_questions} câu hỏi` : 'Đang đồng bộ CSDL...'}</div>
                   </div>
                   <div className="sys-mon-stat-card">
                     <div className="sys-mon-stat-number" style={{ color: '#0284c7' }}>{stats?.api_latency_ms == null ? 'Chưa đo' : `${stats.api_latency_ms}ms`}</div>
-                    <div className="sys-mon-stat-title">Độ trễ API Core</div>
+                    <div className="sys-mon-stat-title">Độ trễ máy chủ ứng dụng</div>
                     <div className="sys-mon-stat-sub">FastAPI kết nối cơ sở dữ liệu</div>
                   </div>
                 </div>
 
                 <div className="sys-mon-subhead-text">Tình trạng dịch vụ</div>
                 <div className="sys-mon-pills-row">
-                  <span className="sys-mon-pill sys-mon-pill--green">Healthy • {services.filter(s => s.status === 'Healthy').length} dịch vụ</span>
-                  <span className="sys-mon-pill sys-mon-pill--amber">Warning • {services.filter(s => s.status === 'Warning').length} dịch vụ</span>
-                  <span className="sys-mon-pill sys-mon-pill--red">Down • {services.filter(s => s.status === 'Critical').length} dịch vụ</span>
+                  <span className="sys-mon-pill sys-mon-pill--green">Bình thường • {services.filter(s => s.status === 'Healthy').length} dịch vụ</span>
+                  <span className="sys-mon-pill sys-mon-pill--amber">Cảnh báo • {services.filter(s => s.status === 'Warning').length} dịch vụ</span>
+                  <span className="sys-mon-pill sys-mon-pill--red">Ngừng hoạt động • {services.filter(s => s.status === 'Critical').length} dịch vụ</span>
                 </div>
 
                 <p className="sys-mon-note">
-                  Trạng thái lấy từ lần kiểm tra API gần nhất. Uptime và độ trễ từng dịch vụ chưa được thu thập.
+                  Trạng thái lấy từ lần kiểm tra API gần nhất. Thời gian hoạt động và độ trễ từng dịch vụ chưa được thu thập.
                 </p>
               </div>
             </section>
@@ -243,7 +243,7 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
                       <tr>
                         <th style={{ width: '35%' }}>Dịch vụ</th>
                         <th style={{ width: '22%' }}>Trạng thái</th>
-                        <th style={{ width: '23%' }}>Uptime</th>
+                        <th style={{ width: '23%' }}>Thời gian hoạt động</th>
                         <th style={{ width: '20%' }}>Độ trễ</th>
                       </tr>
                     </thead>
@@ -259,7 +259,7 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
                                   : 'sys-mon-status-pill--warning'
                               }`}
                             >
-                              {svc.status}
+                              {{Healthy:'Hoạt động bình thường',Warning:'Cảnh báo',Critical:'Lỗi nghiêm trọng'}[svc.status]}
                             </span>
                           </td>
                           <td>{svc.uptime}</td>
@@ -301,7 +301,7 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
                 </div>
 
                 <div className="sys-mon-alert-amber">
-                  Validation metric lấy từ checkpoint đang chạy. Test metric chỉ xuất hiện khi checkpoint có kết quả đánh giá độc lập.
+                  Chỉ số xác thực lấy từ mô hình đang chạy. Chỉ số kiểm thử xuất hiện khi có kết quả đánh giá độc lập.
                 </div>
               </div>
             </section>
@@ -375,7 +375,7 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
                           </td>
                         </tr>
                       ))}
-                      {initialBackups.length === 0 && <tr><td colSpan={3}>Chưa kết nối danh mục backup với API.</td></tr>}
+                      {initialBackups.length === 0 && <tr><td colSpan={3}>Chưa kết nối danh mục sao lưu với máy chủ.</td></tr>}
                     </tbody>
                   </table>
                 </div>
@@ -396,7 +396,7 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
                 </div>
 
                 <div className="sys-mon-alert-amber">
-                  Sao lưu và phục hồi được vận hành bằng lệnh trong README; giao diện này chưa kết nối API backup.
+                  Sao lưu và phục hồi được thực hiện bằng lệnh trong tài liệu hướng dẫn. Giao diện này chưa kết nối với dịch vụ sao lưu.
                 </div>
               </div>
             </section>
@@ -450,8 +450,8 @@ export default function AdminSystemMonitorPage({ onNavigate }: SystemMonitorProp
                   <button className="sys-mon-quick-btn" onClick={() => go('users')}>
                     <span>Tài khoản</span>
                   </button>
-                  <button className="sys-mon-quick-btn" onClick={() => showToast('Mở Guardrails')}>
-                    <span>Guardrails</span>
+                  <button className="sys-mon-quick-btn" onClick={() => showToast('Mở phần kiểm duyệt')}>
+                    <span>Kiểm duyệt</span>
                   </button>
                   <button className="sys-mon-quick-btn" onClick={() => showToast('Mở Cổng AI')}>
                     <span>Cổng AI</span>

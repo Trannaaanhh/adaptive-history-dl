@@ -48,7 +48,7 @@ export default function NotificationHistoryPage({role,onNavigate}:{role:keyof ty
       <h3>{item.title}</h3>
       <p className="notification-history__body">{item.body}</p>
       <div className="notification-history__meta">
-        <span>{notificationKindLabels[item.kind]||item.kind}</span>
+        <span>{notificationKindLabels[item.kind]??'Thông báo hệ thống'}</span>
         <time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'})}</time>
         <NotificationStatus item={item}/>
       </div>

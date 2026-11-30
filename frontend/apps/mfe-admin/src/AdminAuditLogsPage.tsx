@@ -50,7 +50,7 @@ const initialLogEntries: AuditLogItem[] = [
   {
     id: 'log-3',
     timestamp: '12/10/2026 09:18:31',
-    user: 'Admin Portal',
+    user: 'Cổng quản trị',
     role: 'Quản trị viên',
     action: 'UPDATE_RBAC_POLICY',
     endpoint: '/api/rbac/policies',
@@ -179,14 +179,14 @@ export function AdminAuditLogsPage({ onNavigate }: AuditLogsProps) {
 
                 <div className="audit-log-subhead-text">Phân bổ sự kiện theo dịch vụ</div>
                 <div className="audit-log-pills-row">
-                  <span className="audit-log-pill audit-log-pill--green">API Gateway • 420</span>
-                  <span className="audit-log-pill audit-log-pill--amber">Celery Worker • 312</span>
-                  <span className="audit-log-pill audit-log-pill--red">Database • 216</span>
-                  <span className="audit-log-pill audit-log-pill--gray">AI / RBAC • 300</span>
+                  <span className="audit-log-pill audit-log-pill--green">Cổng API • 420</span>
+                  <span className="audit-log-pill audit-log-pill--amber">Dịch vụ xử lý nền Celery • 312</span>
+                  <span className="audit-log-pill audit-log-pill--red">Cơ sở dữ liệu • 216</span>
+                  <span className="audit-log-pill audit-log-pill--gray">Trí tuệ nhân tạo và phân quyền • 300</span>
                 </div>
 
                 <p className="audit-log-note">
-                  Sự kiện ghi nhận từ API Gateway, Celery Worker, PostgreSQL và AI / RBAC. Dữ liệu ghi nhận trực tiếp từ CSDL.
+                  Sự kiện ghi nhận từ cổng API, Dịch vụ xử lý nền Celery, PostgreSQL và Trí tuệ nhân tạo và phân quyền. Dữ liệu ghi nhận trực tiếp từ CSDL.
                 </p>
               </div>
             </section>
@@ -250,14 +250,14 @@ export function AdminAuditLogsPage({ onNavigate }: AuditLogsProps) {
                 </div>
 
                 <p className="audit-log-note">
-                  Sự kiện tăng mạnh do thay đổi RBAC, cấu hình AI và chặn guardrail. Dữ liệu ghi nhận trực tiếp cho 3 vai trò và các dịch vụ chính.
+                  Sự kiện tăng mạnh do thay đổi phân quyền, cấu hình AI và lượt chặn theo quy tắc. Dữ liệu ghi nhận trực tiếp cho 3 vai trò và các dịch vụ chính.
                 </p>
               </div>
             </section>
 
-            {/* Panel 3: CHI TIẾT LOG */}
+            {/* Panel 3: CHI TIẾT NHẬT KÝ */}
             <section className="audit-log-panel">
-              <h3 className="audit-log-panel__title">CHI TIẾT LOG</h3>
+              <h3 className="audit-log-panel__title">CHI TIẾT NHẬT KÝ</h3>
               <div className="audit-log-panel__body">
                 <div className="audit-log-table-wrap">
                   <table className="audit-log-table">
@@ -267,9 +267,9 @@ export function AdminAuditLogsPage({ onNavigate }: AuditLogsProps) {
                         <th>Người dùng</th>
                         <th>Vai trò</th>
                         <th>Hành động</th>
-                        <th>Endpoint</th>
+                        <th>Đường dẫn yêu cầu</th>
                         <th>IP</th>
-                        <th>Response</th>
+                        <th>Thời gian phản hồi</th>
                         <th>HTTP</th>
                       </tr>
                     </thead>
@@ -360,7 +360,7 @@ export function AdminAuditLogsPage({ onNavigate }: AuditLogsProps) {
                   14 sự kiện lỗi • 5 sự kiện bảo mật
                 </div>
                 <p className="audit-log-priority-desc">
-                  2 thay đổi RBAC • 1 cấu hình AI • 1 chặn guardrail. Hạn 14/10 lúc 21:00.
+                  2 thay đổi phân quyền • 1 cấu hình AI • 1 lượt chặn theo quy tắc. Hạn 14/10 lúc 21:00.
                 </p>
                 <button
                   type="button"

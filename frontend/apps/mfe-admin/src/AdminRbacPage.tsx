@@ -440,7 +440,7 @@ export default function AdminRbacPage({ onNavigate, currentUser }: AdminRbacProp
                               )}
                               <button
                                 className="admin-rbac-mini-btn admin-rbac-mini-btn--reset"
-                                onClick={() => showToast(`Gửi link đặt lại mật khẩu cho ${user.email}`)}
+                                onClick={() => showToast(`Gửi đường dẫn đặt lại mật khẩu cho ${user.email}`)}
                               >
                                 Đặt lại
                               </button>
@@ -566,7 +566,7 @@ export default function AdminRbacPage({ onNavigate, currentUser }: AdminRbacProp
                     />
                   </div>
                   <div className="admin-rbac-field">
-                    <label className="admin-rbac-label" htmlFor="form-user">Username</label>
+                    <label className="admin-rbac-label" htmlFor="form-user">Tên đăng nhập</label>
                     <input
                       id="form-user"
                       className="admin-rbac-input"
@@ -697,8 +697,8 @@ export default function AdminRbacPage({ onNavigate, currentUser }: AdminRbacProp
                   <button className="admin-rbac-quick-btn" onClick={() => showToast('Mở Nhật ký thay đổi quyền')}>
                     <span>Nhật ký thay đổi quyền</span>
                   </button>
-                  <button className="admin-rbac-quick-btn" onClick={() => showToast('Mở Guardrails bảo mật')}>
-                    <span>Guardrails bảo mật</span>
+                  <button className="admin-rbac-quick-btn" onClick={() => showToast('Mở Quy tắc bảo mật')}>
+                    <span>Quy tắc bảo mật</span>
                   </button>
                   <button className="admin-rbac-quick-btn" onClick={() => showToast('Mở Cài đặt AI')}>
                     <span>Cài đặt AI</span>

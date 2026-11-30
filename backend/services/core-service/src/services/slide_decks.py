@@ -29,7 +29,7 @@ async def generate(db,user,payload):
         sources.append({'title':doc.title,'text':doc.text})
         refs.append(SlideSource(title=doc.title,url=doc.source_url or None,document_id=doc.id))
     if payload.lesson_plan_id:
-        raise HTTPException(422,'Lesson plans are no longer supported as slide sources.')
+        raise HTTPException(422,'Không thể dùng giáo án làm nguồn cho bản trình chiếu.')
     if payload.source_text.strip():
         sources.append({'title':'Nội dung giáo viên nhập','text':payload.source_text.strip()})
         refs.append(SlideSource(title='Nội dung giáo viên nhập'))
@@ -67,7 +67,7 @@ class DeckService:
         await owned_class(self.db,self.user,payload.classroom_id,lock=True)
         await owned_class(self.db,self.user,payload.classroom_id)
         if plan_id or payload.lesson_plan_id:
-            raise HTTPException(422,'Lesson plans are no longer supported as slide sources.')
+            raise HTTPException(422,'Không thể dùng giáo án làm nguồn cho bản trình chiếu.')
         row=SlideDeck(id=uuid4(),owner_id=self.user.id,classroom_id=payload.classroom_id,lesson_plan_id=None,title=payload.title,content=payload.content.model_dump(mode='json'),revision=1)
         self.db.add(row); self.snapshot(row); await self.db.commit(); return row
     async def save(self,id,payload):

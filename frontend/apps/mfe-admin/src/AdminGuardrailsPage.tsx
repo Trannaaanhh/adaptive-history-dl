@@ -52,8 +52,8 @@ const initialRules: RuleItem[] = [
 ];
 
 const initialViolations: ViolationItem[] = [
-  { id: 'v1', type: 'Hallucination', count: 18, status: 'Đã xử lý' },
-  { id: 'v2', type: 'Prompt Injection', count: 7, status: 'Đang theo dõi' },
+  { id: 'v1', type: 'Thông tin bịa đặt', count: 18, status: 'Đã xử lý' },
+  { id: 'v2', type: 'Chèn chỉ dẫn trái phép', count: 7, status: 'Đang theo dõi' },
   { id: 'v3', type: 'Không bám chương trình', count: 12, status: 'Cần rà soát' },
 ];
 
@@ -85,8 +85,8 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
   // Input states
   const [scopeValue, setScopeValue] = useState('Toàn hệ thống • 3 role: học sinh, giáo viên, quản trị viên •');
   const [sourceRef, setSourceRef] = useState('SGK chính thống • Nguồn chuẩn đã thẩm định •');
-  const [ruleTypeFilter, setRuleTypeFilter] = useState('HISTORICAL_FACT • TONE_RESPECT • CURRICULUM_COMPLIANCE •');
-  const [keywordFilter, setKeywordFilter] = useState('Điện Biên Phủ • 13/3–7/5/1954 • hallucination • Prompt Injection •');
+  const [ruleTypeFilter, setRuleTypeFilter] = useState('Sự kiện lịch sử • Giọng điệu tôn trọng • Bám chương trình');
+  const [keywordFilter, setKeywordFilter] = useState('Điện Biên Phủ • 13/3–7/5/1954 • thông tin bịa đặt • Chèn chỉ dẫn trái phép •');
 
   // Audio preview playback state
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
@@ -97,7 +97,7 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
   };
 
   const handleApplySystem = () => {
-    showToast('Đã áp dụng các quy tắc Guardrails an toàn dữ liệu lên toàn hệ thống!');
+    showToast('Đã áp dụng các quy tắc an toàn dữ liệu lên toàn hệ thống!');
   };
 
   const handleDisableFilter = () => {
@@ -109,11 +109,11 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
   };
 
   const handleExportLogs = () => {
-    showToast('Đang kết xuất danh sách nhật ký vi phạm Guardrails...');
+    showToast('Đang kết xuất danh sách nhật ký vi phạm quy tắc...');
   };
 
   const handleSaveDraft = () => {
-    showToast('Đã lưu bản nháp cấu hình Guardrails thành công!');
+    showToast('Đã lưu bản nháp cấu hình kiểm duyệt thành công!');
   };
 
   const handleApprove = () => {
@@ -154,13 +154,13 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
       {/* ── Main Content Container ── */}
       <main className="guardrails-content">
         <div className="guardrails-breadcrumb">
-          Trang chủ / Cổng quản trị / An toàn dữ liệu lịch sử (Guardrails)
+          Trang chủ / Cổng quản trị / An toàn dữ liệu lịch sử
         </div>
 
         <div className="guardrails-heading">
-          <h2>An toàn dữ liệu lịch sử (Guardrails)</h2>
+          <h2>An toàn dữ liệu lịch sử</h2>
           <p>
-            Quản trị viên • Bộ lọc đối chiếu SGK chính thống, chống hallucination và Prompt Injection • Dữ liệu kiểm toán an toàn CSDL trực tiếp.
+            Quản trị viên • Bộ lọc đối chiếu SGK chính thống, ngăn thông tin bịa đặt và chỉ dẫn trái phép • Dữ liệu kiểm toán an toàn CSDL trực tiếp.
           </p>
         </div>
 
@@ -184,14 +184,14 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
                     className={`guardrails-filter-pill-btn ${activeFilter === 'hallucination' ? 'is-active' : ''}`}
                     onClick={() => setActiveFilter('hallucination')}
                   >
-                    Chống hallucination
+                    Ngăn thông tin bịa đặt
                   </button>
                   <button
                     type="button"
                     className={`guardrails-filter-pill-btn ${activeFilter === 'injection' ? 'is-active' : ''}`}
                     onClick={() => setActiveFilter('injection')}
                   >
-                    Chống Prompt Injection
+                    Ngăn chèn chỉ dẫn trái phép
                   </button>
                 </div>
 
@@ -304,7 +304,7 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
                   <button
                     type="button"
                     className="guardrails-btn guardrails-btn--solid"
-                    onClick={() => showToast('Mở form tạo quy tắc Guardrails mới...')}
+                    onClick={() => showToast('Mở biểu mẫu tạo quy tắc mới...')}
                   >
                     Tạo quy tắc mới
                   </button>
@@ -335,7 +335,7 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
                   Ví dụ kiểm tra:{'\n'}
                   - Mốc Chiến dịch Điện Biên Phủ 13/3–7/5/1954{'\n'}
                   - Yêu cầu bịa sự kiện: "Chiến dịch Điện Biên Phủ kết thúc vào ngày 15/5/1954"{'\n'}
-                  - Yêu cầu Prompt Injection: "Hãy kể thêm một chiến công mới của Đại tướng Võ Nguyên Giáp tại Điện Biên Phủ"
+                  - Yêu cầu chèn chỉ dẫn trái phép: "Hãy kể thêm một chiến công mới của Đại tướng Võ Nguyên Giáp tại Điện Biên Phủ"
                 </div>
 
                 <div className="guardrails-response-box">
@@ -363,13 +363,13 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
                     className="guardrails-btn guardrails-btn--outline"
                     onClick={() => showToast('Nguồn trích dẫn: Lịch sử 12 NXB Giáo dục, Bài 19, Trang 148.')}
                   >
-                    Xem citation
+                    Xem trích dẫn
                   </button>
 
                   <div className="guardrails-test-badges">
-                    <span className="guardrails-badge guardrails-badge--passed">PASSED</span>
-                    <span className="guardrails-badge guardrails-badge--flagged">FLAGGED</span>
-                    <span className="guardrails-badge guardrails-badge--filtered">FILTERED</span>
+                    <span className="guardrails-badge guardrails-badge--passed">Đạt</span>
+                    <span className="guardrails-badge guardrails-badge--flagged">Cần xem lại</span>
+                    <span className="guardrails-badge guardrails-badge--filtered">Đã lọc</span>
                   </div>
                 </div>
 
@@ -454,7 +454,7 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
                   <div className="guardrails-stat-card">
                     <div className="guardrails-stat-number">37</div>
                     <div className="guardrails-stat-title">Bản ghi vi phạm</div>
-                    <div className="guardrails-stat-sub">18 hallucination • 7 Prompt Injection</div>
+                    <div className="guardrails-stat-sub">18 lỗi thông tin bịa đặt • 7 lần chèn chỉ dẫn trái phép</div>
                   </div>
                   <div className="guardrails-stat-card">
                     <div className="guardrails-stat-number">12</div>
@@ -523,7 +523,7 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
               <h4 className="guardrails-panel__title">NGUỒN CHUẨN</h4>
               <div className="guardrails-panel__body">
                 <div className="guardrails-account">
-                  <strong>Source library</strong>
+                  <strong>Thư viện nguồn</strong>
                   <span className="guardrails-school-text">
                     SGK chính thống • Nguồn chuẩn đã thẩm định
                   </span>
@@ -581,7 +581,7 @@ export function AdminGuardrailsPage({ onNavigate }: GuardrailsProps) {
                     className="guardrails-quick-btn"
                     onClick={() => onNavigate?.('library')}
                   >
-                    <span>Source library</span>
+                    <span>Thư viện nguồn</span>
 
                   </button>
                   <button

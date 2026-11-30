@@ -41,7 +41,7 @@ export default function KnowledgeMapPage({ onNavigate }: MapProps) {
         }
       } catch (err: any) {
         if (isMounted) {
-          setApiError('Đang chạy ở chế độ cục bộ. Đảm bảo Backend :8000 đang bật để nạp đồ thị thời gian thực.');
+          setApiError('Chưa tải được danh sách thời kỳ. Hãy thử lại sau.');
         }
       }
     }
@@ -92,7 +92,7 @@ export default function KnowledgeMapPage({ onNavigate }: MapProps) {
         if (isMounted) {
           setNodes([]);
           setEdges([]);
-          setApiError(`Lưu ý: Không kết nối được Backend (${API_BASE_URL}/api/v1/topics/graph). Vui lòng kiểm tra Docker container core-service.`);
+          setApiError('Không kết nối được dịch vụ dữ liệu lịch sử. Hãy thử lại sau.');
         }
       } finally {
         if (isMounted) setLoading(false);

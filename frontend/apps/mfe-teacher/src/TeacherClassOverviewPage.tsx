@@ -125,7 +125,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
         <div className="teacher-overview-heading">
           <h2>Tổng quan lớp & báo cáo học tập</h2>
           <p>
-            {className || 'Chưa có lớp học'} · {heatmapData.length} học sinh · Chẩn đoán theo chủ đề, không dùng mastery để xếp loại học sinh.
+            {className || 'Chưa có lớp học'} · {heatmapData.length} học sinh · Chẩn đoán theo chủ đề, không dùng mức độ nắm bài để xếp loại học sinh.
           </p>
         </div>
 
@@ -178,7 +178,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                   </div>
                   <div className="teacher-overview-stat-card">
                     <div className="teacher-overview-stat-number">{averageMastery === null ? '—' : `${averageMastery}%`}</div>
-                    <div className="teacher-overview-stat-title">Mastery trung bình</div>
+                    <div className="teacher-overview-stat-title">Mức độ nắm bài trung bình</div>
                     <div className="teacher-overview-stat-sub">{scores.length ? `${scores.length} kết quả đã đo` : 'Chưa có dữ liệu'}</div>
                   </div>
                   <div className="teacher-overview-stat-card">
@@ -201,9 +201,9 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
               </div>
             </section>
 
-            {/* Panel 2: HEATMAP HỌC SINH × CHỦ ĐỀ */}
+            {/* Panel 2: BẢNG MỨC ĐỘ NẮM BÀI THEO CHỦ ĐỀ */}
             <section className="teacher-overview-panel">
-              <h3 className="teacher-overview-panel__title">HEATMAP HỌC SINH × CHỦ ĐỀ</h3>
+              <h3 className="teacher-overview-panel__title">BẢNG MỨC ĐỘ NẮM BÀI THEO CHỦ ĐỀ</h3>
               <div className="teacher-overview-panel__body">
                 <div className="teacher-overview-heatmap-wrap">
                   <table className="teacher-overview-heatmap-table">
@@ -284,7 +284,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                 </div>
 
                 <p className="teacher-overview-note">
-                  {loadError ? 'Không tải được dữ liệu lớp' : hasLiveHeatmap ? 'Heatmap cập nhật từ dữ liệu lớp' : 'Đang tải dữ liệu lớp'} · Ô “Chưa đo” là học sinh chưa có kết quả CAT.
+                  {loadError ? 'Không tải được dữ liệu lớp' : hasLiveHeatmap ? 'Bảng được cập nhật từ dữ liệu lớp' : 'Đang tải dữ liệu lớp'} · Ô “Chưa đo” là học sinh chưa có kết quả CAT.
                 </p>
               </div>
             </section>
@@ -298,7 +298,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
                     <thead>
                       <tr>
                         <th>Học sinh</th>
-                        <th>Mastery trung bình</th>
+                        <th>Mức độ nắm bài trung bình</th>
                         <th>Chẩn đoán</th>
                         <th>Gợi ý</th>
                       </tr>
@@ -361,7 +361,7 @@ export function TeacherClassOverviewPage({ onNavigate }: OverviewProps) {
             <section className="teacher-overview-panel">
               <h3 className="teacher-overview-panel__title">TIẾN BỘ THEO TUẦN</h3>
               <div className="teacher-overview-panel__body">
-                <p className="teacher-overview-note">Chưa có dữ liệu mastery theo tuần để hiển thị biểu đồ.</p>
+                <p className="teacher-overview-note">Chưa có dữ liệu mức độ nắm bài theo tuần để hiển thị biểu đồ.</p>
               </div>
             </section>
           </div>

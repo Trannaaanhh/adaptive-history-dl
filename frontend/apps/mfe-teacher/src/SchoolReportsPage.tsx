@@ -29,7 +29,7 @@ export default function SchoolReportsPage({onNavigate}:Pick<RemoteAppProps,'onNa
       studentName(student.name),...data.topics.map(topic=>student.topic_scores[topic.id]??''),
     ])].map(row=>row.map(cell).join(',')).join('\r\n');
     const url=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));
-    const anchor=document.createElement('a');anchor.href=url;anchor.download='heatmap.csv';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const anchor=document.createElement('a');anchor.href=url;anchor.download='muc-do-nam-bai-theo-chu-de.csv';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   return <WorkflowFrame role="TEACHER" title="Báo cáo học tập của lớp" onNavigate={onNavigate}>
     <Load {...overview}/>
@@ -48,7 +48,7 @@ export default function SchoolReportsPage({onNavigate}:Pick<RemoteAppProps,'onNa
       </div>:!overview.loading&&!overview.error&&<p>Chưa có học sinh cần hỗ trợ.</p>}
       {selectedWorkspace()==='SUBJECT_TEACHER'&&<WorkspaceAction tab="assignments" disabled={!support.length} onNavigate={onNavigate}>Giao bài ôn tập</WorkspaceAction>}
     </section>
-    <details><summary>Xem heatmap mức độ nắm bài theo chủ đề</summary>
+    <details><summary>Xem bảng mức độ nắm bài theo chủ đề</summary>
     <section className="class-report"><h3>Mức độ nắm bài theo chủ đề</h3>
       <div className="report-legend" aria-label="Mức đánh giá">
         <span><i className="is-strong"/>Vững ≥ 80%</span><span><i className="is-review"/>Củng cố 60–79%</span>

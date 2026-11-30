@@ -62,25 +62,72 @@ const refreshKey=Symbol.for('adaptive-history.refresh');
 type SessionRuntime={promise?:Promise<string|null>};
 function runtime():SessionRuntime{const host=globalThis as any;return host[refreshKey]||(host[refreshKey]={});}
 function expireSession(){tokenStorage.clearSession();if(typeof window!=='undefined')window.dispatchEvent(new Event('ah-session-expired'));}
+const requestErrorByStatus: Record<number, string> = {
+  400: 'Yêu cầu không hợp lệ. Hãy kiểm tra thông tin đã nhập.',
+  401: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Hãy đăng nhập lại.',
+  403: 'Bạn không có quyền thực hiện thao tác này.',
+  404: 'Không tìm thấy nội dung được yêu cầu.',
+  405: 'Thao tác này chưa được hỗ trợ.',
+  409: 'Dữ liệu đã thay đổi hoặc bị trùng. Hãy kiểm tra và thử lại.',
+  413: 'Tệp tải lên vượt quá dung lượng cho phép.',
+  415: 'Định dạng tệp không được hỗ trợ.',
+  422: 'Thông tin chưa hợp lệ. Hãy kiểm tra các trường đã nhập.',
+  429: 'Bạn đã gửi quá nhiều yêu cầu. Hãy chờ một lát rồi thử lại.',
+};
+
+const validationLabels: Record<string, string> = {
+  missing: 'Thông tin bắt buộc còn thiếu.',
+  int_parsing: 'Giá trị phải là số nguyên.',
+  float_parsing: 'Giá trị phải là số.',
+  uuid_parsing: 'Mã định danh không hợp lệ.',
+  string_too_short: 'Nội dung ngắn hơn độ dài tối thiểu.',
+  string_too_long: 'Nội dung vượt quá độ dài cho phép.',
+  json_invalid: 'Dữ liệu gửi lên không đúng định dạng.',
+};
+
+export function apiErrorMessage(status: number, detail?: unknown): string {
+  if (typeof detail === 'string' && /[À-ỹ]/u.test(detail)) return detail;
+  if (Array.isArray(detail)) {
+    const messages = detail.map(item => {
+      if (typeof item === 'string') return /[À-ỹ]/u.test(item) ? item : undefined;
+      if (typeof item?.msg === 'string' && /[À-ỹ]/u.test(item.msg)) return item.msg;
+      return validationLabels[item?.type];
+    });
+    const unique = [...new Set(messages.filter(Boolean))];
+    if (unique.length) return unique.join(' ');
+  }
+  return requestErrorByStatus[status] ?? (status >= 500
+    ? 'Dịch vụ tạm thời gặp sự cố. Hãy thử lại sau.'
+    : 'Không thực hiện được yêu cầu. Hãy thử lại.');
+}
+
+async function fetchFromCore(endpoint: string, options: RequestInit): Promise<Response> {
+  try {
+    return await fetch(API_BASE_URL + endpoint, options);
+  } catch (error) {
+    if (options.signal?.aborted || (error instanceof Error && error.name === 'AbortError')) throw error;
+    throw new Error('Không kết nối được dịch vụ. Hãy kiểm tra mạng và thử lại.');
+  }
+}
+
 export async function authorizedFetch(endpoint:string,options:RequestInit={}):Promise<Response>{
  const headers=new Headers(options.headers);const original=tokenStorage.getAccessToken();if(original&&!headers.has('Authorization'))headers.set('Authorization','Bearer '+original);
- let response=await fetch(API_BASE_URL+endpoint,{...options,headers});
+ let response=await fetchFromCore(endpoint,{...options,headers});
  if(response.status!==401||!original||headers.get('Authorization')!=='Bearer '+original||endpoint.startsWith('/api/v1/auth/')&&endpoint!=='/api/v1/auth/me')return response;
  let next=tokenStorage.getAccessToken();
  if(next===original){
   const state=runtime();if(!state.promise){const refresh=tokenStorage.getRefreshToken();
    if(!refresh){expireSession();return response;}
-   state.promise=(async()=>{const r=await fetch(API_BASE_URL+'/api/v1/auth/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refresh})});
+   state.promise=(async()=>{const r=await fetchFromCore('/api/v1/auth/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refresh})});
     if(!r.ok){if([401,403].includes(r.status)&&tokenStorage.getRefreshToken()===refresh)expireSession();if(r.status>=500)throw Error('Dịch vụ gia hạn phiên tạm thời không sẵn sàng. Hãy thử lại.');return null;}
     const tokens=await r.json();if(tokenStorage.getRefreshToken()!==refresh)return tokenStorage.getAccessToken();tokenStorage.saveSession(tokens);return tokens.access_token as string;
    })().finally(()=>{state.promise=undefined;});}
   next=await state.promise;
  }
- if(!next)return response;headers.set('Authorization','Bearer '+next);response=await fetch(API_BASE_URL+endpoint,{...options,headers});if(response.status===401&&tokenStorage.getAccessToken()===next)expireSession();return response;
+ if(!next)return response;headers.set('Authorization','Bearer '+next);response=await fetchFromCore(endpoint,{...options,headers});if(response.status===401&&tokenStorage.getAccessToken()===next)expireSession();return response;
 }
 
 export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
-  const url = `${API_BASE_URL}${endpoint}`;
   const headers = new Headers(options.headers || {});
 
   if (!headers.has('Content-Type') && !(options.body instanceof FormData)) {
@@ -94,36 +141,11 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  let response: Response;
-  try {
-    response = await authorizedFetch(endpoint, { ...options, headers });
-  } catch (err: any) {
-    throw new Error('Không kết nối được dịch vụ. Hãy kiểm tra mạng và thử lại.');
-  }
-
+  const response = await authorizedFetch(endpoint, { ...options, headers });
   if (!response.ok) {
-    let errorDetail = 'Lỗi kết nối máy chủ';
-    try {
-      const errJson = await response.json();
-      if (typeof errJson.detail === 'string') {
-        errorDetail = errJson.detail;
-      } else if (Array.isArray(errJson.detail)) {
-        errorDetail = errJson.detail
-          .map((d: any) => {
-            if (typeof d === 'string') return d;
-            const field = d.loc ? d.loc.slice(1).join('.') : '';
-            return field ? `${field}: ${d.msg || JSON.stringify(d)}` : (d.msg || JSON.stringify(d));
-          })
-          .join('; ');
-      } else if (errJson.detail && typeof errJson.detail === 'object') {
-        errorDetail = errJson.detail.message || JSON.stringify(errJson.detail);
-      } else {
-        errorDetail = errJson.message || JSON.stringify(errJson);
-      }
-    } catch {
-      errorDetail = response.statusText || `Lỗi HTTP ${response.status}`;
-    }
-    throw Object.assign(new Error(errorDetail), {status: response.status});
+    const body = await response.json().catch(() => null);
+    const detail = body?.detail?.message ?? body?.detail ?? body?.message;
+    throw Object.assign(new Error(apiErrorMessage(response.status, detail)), {status: response.status});
   }
 
   const data = await response.json() as T;

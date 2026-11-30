@@ -68,7 +68,7 @@ export function HistoryNavigation({role,onNavigate,activeTab,onFeatures}:{role:k
  function showHelp(){const panel=document.querySelector<HTMLDetailsElement>('details.workspace-help');if(panel){panel.open=true;panel.scrollIntoView({behavior:'smooth'});}else setHelp(true);setOpen(false);}
  useEffect(()=>{setOpen(false);},[role,raw]);
  return <><nav className={`history-nav history-workspace-nav ${open?'is-open':''}`} aria-label="Điều hướng công việc">
- <button className="history-nav__toggle" onClick={()=>setOpen(!open)} aria-expanded={open}><span>Menu</span></button>
+ <button className="history-nav__toggle" onClick={()=>setOpen(!open)} aria-expanded={open}><span>Danh mục</span></button>
  <div className="history-nav__items">{groups.map(g=>{
   const more=g.label==='Thêm',items=[...g.items.map(i=>({key:i.tab,label:i.label,description:i.description,badge:badge(i.tab)})),...(more?[{key:'workspace-help',label:'Trợ giúp sử dụng',description:'Hướng dẫn theo vai trò đang sử dụng.',badge:null}]:[])];
   if(items.length>1||more)return <NavigationDropdown key={g.label} label={g.label} variant="workspace" active={activeGroup===g} activeKey={entry?.tab} items={items} onSelect={key=>key==='workspace-help'?showHelp():go(key)}/>;

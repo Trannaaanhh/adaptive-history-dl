@@ -116,12 +116,12 @@ export default function LiveCampaignPage({onNavigate}:Pick<RemoteAppProps,'onNav
   }
  }
 
- return <WorkflowFrame role="STUDENT" title="Timeline lịch sử" onNavigate={onNavigate}>
+ return <WorkflowFrame role="STUDENT" title="Niên biểu lịch sử" onNavigate={onNavigate}>
   <p>Rê chuột lên chấm để xem ảnh đại diện; bấm ảnh để đọc tư liệu. Kéo hoặc vuốt trục thời gian, hoặc dùng nút Trước/Tiếp để chuyển mốc.</p>
-  <Load {...options}/>{emptyCurriculum&&<p id="timeline-empty-curriculum" role="status">Chưa có timeline để xem. Các bài học sẽ xuất hiện ở đây sau khi giáo viên biên soạn và được duyệt. Em có thể quay lại Tự học để chọn tài liệu khác.</p>}<div className="workflow-row" aria-label="Chọn phạm vi timeline">
-   {([['grade','Khối lớp'],['textbook','Bộ sách'],['chapter','Chương'],['lesson','Bài học']] as const).map(([field,label],i)=><label key={field}>{label}<select aria-label={label} value={selection[field]} disabled={options.loading||Boolean(options.error)||!hasCurriculum||(i>0&&!selection[(['grade','textbook','chapter'] as const)[i-1]])} aria-describedby={emptyCurriculum?'timeline-empty-curriculum':undefined} onChange={e=>choose(field,e.target.value)}><option value="">{i===0&&emptyCurriculum?'Chưa có timeline để chọn':'Chọn '+label.toLocaleLowerCase('vi')}</option>{choices(field).map(value=><option key={value} value={value}>{field==='textbook'?bookLabel(value):value}</option>)}</select></label>)}
+  <Load {...options}/>{emptyCurriculum&&<p id="timeline-empty-curriculum" role="status">Chưa có niên biểu để xem. Các bài học sẽ xuất hiện ở đây sau khi giáo viên biên soạn và được duyệt. Em có thể quay lại Tự học để chọn tài liệu khác.</p>}<div className="workflow-row" aria-label="Chọn phạm vi niên biểu">
+   {([['grade','Khối lớp'],['textbook','Bộ sách'],['chapter','Chương'],['lesson','Bài học']] as const).map(([field,label],i)=><label key={field}>{label}<select aria-label={label} value={selection[field]} disabled={options.loading||Boolean(options.error)||!hasCurriculum||(i>0&&!selection[(['grade','textbook','chapter'] as const)[i-1]])} aria-describedby={emptyCurriculum?'timeline-empty-curriculum':undefined} onChange={e=>choose(field,e.target.value)}><option value="">{i===0&&emptyCurriculum?'Chưa có niên biểu để chọn':'Chọn '+label.toLocaleLowerCase('vi')}</option>{choices(field).map(value=><option key={value} value={value}>{field==='textbook'?bookLabel(value):value}</option>)}</select></label>)}
   </div>
-  {hasCurriculum&&!ready&&<p>Chọn khối, bộ sách, chương và bài học để xem timeline tương ứng. Danh sách chỉ gồm bài đã có mốc sự kiện được xuất bản.</p>}
+  {hasCurriculum&&!ready&&<p>Chọn khối, bộ sách, chương và bài học để xem niên biểu tương ứng. Danh sách chỉ gồm bài đã có mốc sự kiện được xuất bản.</p>}
 
   <Load {...events}/>
   {ready&&!events.loading&&!events.error&&milestones.length===0&&<p>Bài đang chọn chưa có mốc lịch sử được xuất bản.</p>}

@@ -17,11 +17,11 @@ export default function CampaignEditorPage({onNavigate}:Pick<RemoteAppProps,'onN
    await apiFetch('/api/v1/teacher/campaign-events',{method:'POST',body:JSON.stringify({
     topic_id:f.get('topic_id'),title:f.get('title'),date:f.get('date'),description:f.get('description'),source_url:f.get('source_url'),points,
     curriculum:{grade:Number(f.get('grade')),textbook,chapter:f.get('chapter'),lesson:f.get('lesson')},
-   })});form.reset();setTextbook('');events.refresh();action.setMessage('Đã gửi mốc timeline chờ quản trị viên duyệt.');
+   })});form.reset();setTextbook('');events.refresh();action.setMessage('Đã gửi mốc sự kiện chờ quản trị viên duyệt.');
   });
  }
- return <WorkflowFrame role="TEACHER" title="Biên soạn timeline lịch sử" onNavigate={onNavigate}>
-  <p>Tạo các mốc sự kiện theo bộ sách, chương và bài học. Sau khi quản trị viên duyệt, học sinh chọn đúng bài tại Khám phá → Timeline lịch sử để xem. Diễn biến chiến dịch là một loại nội dung có thể biên soạn ở đây, không phải một chức năng chiến đấu.</p>
+ return <WorkflowFrame role="TEACHER" title="Biên soạn niên biểu lịch sử" onNavigate={onNavigate}>
+  <p>Tạo các mốc sự kiện theo bộ sách, chương và bài học. Sau khi quản trị viên duyệt, học sinh chọn đúng bài tại Khám phá → Niên biểu lịch sử để xem. Diễn biến chiến dịch là một loại nội dung có thể biên soạn ở đây, không phải một chức năng chiến đấu.</p>
   <Feedback {...action}/><form onSubmit={submit}><fieldset disabled={action.busy}><legend>Phạm vi bài học</legend>
    <div className="workflow-row"><label>Khối<select name="grade" defaultValue="12">{[6,7,8,9,10,11,12].map(g=><option key={g}>{g}</option>)}</select></label><label>Bộ sách<BookField value={textbook} onChange={setTextbook}/></label></div>
    <label>Chương<input name="chapter" required maxLength={200} placeholder="Tên chương đúng trong bộ sách"/></label>

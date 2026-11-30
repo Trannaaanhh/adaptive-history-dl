@@ -1,3 +1,5 @@
+import {apiErrorMessage} from '@adaptive-history/shared-types';
+
 const API_BASE_URL = (import.meta.env.VITE_CORE_API_URL ?? '').replace(/\/+$/, '');
 const API_V1_PREFIX = `${API_BASE_URL}/api/v1`;
 
@@ -217,7 +219,7 @@ async function parseErrorResponse(response: Response): Promise<ApiError> {
     }
 
     const fallbackUserMessage = typeof detail === 'string' && detail.trim()
-      ? detail
+      ? apiErrorMessage(status, detail)
       : 'Dữ liệu nhập chưa hợp lệ. Vui lòng kiểm tra lại các trường báo đỏ.';
 
     return new ApiError({

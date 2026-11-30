@@ -15,7 +15,7 @@ async def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
     db: AsyncSession = Depends(get_db),
 ) -> User:
-    unauthorized = HTTPException(401, "Authentication required or invalid access token", headers={"WWW-Authenticate": "Bearer"})
+    unauthorized = HTTPException(401, "Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Hãy đăng nhập lại.", headers={"WWW-Authenticate": "Bearer"})
     if credentials is None:
         raise unauthorized
     payload = decode_token(credentials.credentials)
@@ -34,6 +34,6 @@ async def get_current_user(
 def require_role(*roles: str):
     async def check_role(user: User = Depends(get_current_user)) -> User:
         if user.role not in roles:
-            raise HTTPException(403, "Your role does not have permission for this action")
+            raise HTTPException(403, "Vai trò hiện tại không có quyền thực hiện thao tác này.")
         return user
     return check_role

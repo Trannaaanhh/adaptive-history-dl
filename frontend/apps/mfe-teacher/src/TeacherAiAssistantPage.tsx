@@ -48,7 +48,7 @@ const initialSchedule: ScheduleSession[] = [
     time: 'Tuần 2 • Buổi 2',
     goal: 'Củng cố, đánh giá lại năng lực',
     activity: '2 câu vận dụng + CAT',
-    assessment: 'Mục tiêu mastery ≥60%',
+    assessment: 'Mục tiêu nắm bài ≥60%',
   },
 ];
 

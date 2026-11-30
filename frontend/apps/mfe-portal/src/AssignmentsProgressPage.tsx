@@ -55,7 +55,7 @@ const initialAssignments: Assignment[] = [
     id: 'a4',
     name: 'Biên Giới Thu–Đông 1950',
     deadline: '08/10/2026 • 21:00',
-    status: 'Đã nộp • Mastery 81%',
+    status: 'Đã nộp • Mức độ nắm bài 81%',
     statusType: 'submitted',
     actionLabel: 'Xem kết quả',
     actionRoute: 'cat-result',
@@ -248,7 +248,7 @@ export default function AssignmentsProgressPage({ onNavigate }: AssignmentsProps
 
                 {/* Amber Priority Note Box */}
                 <div className="assign-alert-box">
-                  Bài ưu tiên: Ôn Kế hoạch Nava — mastery hiện 52%. Hoàn thành ôn tập rồi làm CAT lại để
+                  Bài ưu tiên: Ôn Kế hoạch Nava — mức độ nắm bài hiện là 52%. Hoàn thành ôn tập rồi làm CAT lại để
                   cập nhật năng lực.
                 </div>
 
@@ -311,7 +311,7 @@ export default function AssignmentsProgressPage({ onNavigate }: AssignmentsProps
                     <thead>
                       <tr>
                         <th>Chủ đề</th>
-                        <th>Mastery</th>
+                        <th>Mức độ nắm bài</th>
                         <th>Mức độ</th>
                         <th>Bước tiếp theo</th>
                       </tr>
@@ -439,7 +439,7 @@ export default function AssignmentsProgressPage({ onNavigate }: AssignmentsProps
                 </div>
 
                 <p className="assign-footnote">
-                  Tăng 14 điểm ở lần CAT gần nhất: 58% → 72%. Hoàn thành ôn 3/3 chưa tự nâng mastery; cần CAT lại để đo tiến bộ.
+                  Tăng 14 điểm ở lần CAT gần nhất: 58% → 72%. Hoàn thành ôn 3/3 chưa tự nâng mức độ nắm bài; cần CAT lại để đo tiến bộ.
                 </p>
               </div>
             </section>
@@ -483,7 +483,7 @@ export default function AssignmentsProgressPage({ onNavigate }: AssignmentsProps
 
                 <div className="assign-notice-item">
                   <strong>Điện Biên Phủ tiến bộ</strong>
-                  <p>Mastery tăng 14 điểm sau CAT.</p>
+                  <p>Mức độ nắm bài tăng 14 điểm sau CAT.</p>
                 </div>
               </div>
             </section>

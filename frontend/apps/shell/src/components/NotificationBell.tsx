@@ -37,7 +37,7 @@ export function NotificationDropdown(props: DropdownProps) {
     <ul>{data?.items.map(item => <li key={item.id} data-notification-id={item.id} className={`${item.read_at?'is-read':'is-unread'}${item.task_pending?' has-pending-task':''}`}>
       <button type="button" className="notification-item__open" disabled={busy} onClick={() => props.onOpen(item)}>
         <strong>{!item.read_at && <span className="notification-dot" aria-label="Chưa đọc"/>}{item.title}</strong>
-        <small>{notificationKindLabels[item.kind]||item.kind}</small><NotificationStatus item={item}/><span>{item.body}</span><time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString('vi-VN')}</time>
+        <small>{notificationKindLabels[item.kind]??'Thông báo hệ thống'}</small><NotificationStatus item={item}/><span>{item.body}</span><time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString('vi-VN')}</time>
         {item.is_task&&<span className="notification-task-action">{notificationTaskPresentation(item).action} </span>}
       </button>
       {!item.read_at && <button type="button" className="notification-item__read" disabled={busy} onClick={() => props.onRead(item)}>Đánh dấu đã đọc</button>}

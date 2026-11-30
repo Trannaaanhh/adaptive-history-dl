@@ -202,7 +202,7 @@ export default function TeacherMediaLibraryPage({ onNavigate }: MediaLibraryProp
                   </div>
                   <div className="media-lib-stat-card">
                     <div className="media-lib-stat-number" style={{ color: '#dc2626' }}>12</div>
-                    <div className="media-lib-stat-title">Embedding lỗi</div>
+                    <div className="media-lib-stat-title">Lỗi tạo biểu diễn ảnh</div>
                     <div className="media-lib-stat-sub">Cần kiểm tra lại dữ liệu</div>
                   </div>
                 </div>
@@ -210,7 +210,7 @@ export default function TeacherMediaLibraryPage({ onNavigate }: MediaLibraryProp
                 <div className="media-lib-pills-row">
                   <span className="media-lib-pill media-lib-pill--green">Đã duyệt • 128</span>
                   <span className="media-lib-pill media-lib-pill--amber">Chờ duyệt • 18</span>
-                  <span className="media-lib-pill media-lib-pill--red">Embedding lỗi • 12</span>
+                  <span className="media-lib-pill media-lib-pill--red">Lỗi tạo biểu diễn ảnh • 12</span>
                 </div>
 
                 <p className="media-lib-note">
@@ -231,7 +231,7 @@ export default function TeacherMediaLibraryPage({ onNavigate }: MediaLibraryProp
                         <th style={{ width: '12%' }}>Loại</th>
                         <th style={{ width: '18%' }}>Thời kỳ</th>
                         <th style={{ width: '16%' }}>Tình trạng</th>
-                        <th style={{ width: '16%' }}>Embedding</th>
+                        <th style={{ width: '16%' }}>Biểu diễn ảnh</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -448,7 +448,7 @@ export default function TeacherMediaLibraryPage({ onNavigate }: MediaLibraryProp
               <h3 className="media-lib-panel__title">ƯU TIÊN TUẦN NÀY</h3>
               <div className="media-lib-panel__body">
                 <p className="media-lib-priority-name">Quản lý kho</p>
-                <p className="media-lib-priority-stats">18 chờ duyệt • 12 lỗi embedding</p>
+                <p className="media-lib-priority-stats">18 chờ duyệt • 12 lỗi tạo biểu diễn ảnh</p>
                 <p className="media-lib-priority-desc">
                   3 tư liệu mới cần thẩm định trước 14/10. Chỉ mục sẽ được cập nhật sau khi duyệt.
                 </p>
