@@ -12,8 +12,8 @@ const portals: Record<UserRole, { path: string; defaultTab: string; tabs: string
   PARENT: {path: 'parent', defaultTab: 'dashboard', tabs: ['dashboard', 'profile'], aliases: {}},
   STUDENT: {
     path: 'student', defaultTab: 'map',
-    tabs: ['dashboard', 'my-classes', 'class-join', 'library', 'explore', 'battle', 'map', 'lessons', 'cat', 'cat-result', 'assignments', 'review', 'review-3min', 'scanner', 'chat', 'notebook', 'profile'],
-    aliases: { campaign: 'library', result: 'cat-result', progress: 'assignments', tasks: 'assignments', homework: 'assignments', 'cat-progress': 'assignments', scan: 'scanner', tutor: 'chat', companion: 'chat', notes: 'notebook' },
+    tabs: ['dashboard', 'my-classes', 'class-join', 'library', 'explore', 'map', 'lessons', 'cat', 'cat-result', 'assignments', 'review', 'review-3min', 'scanner', 'chat', 'notebook', 'profile'],
+    aliases: { battle: 'dashboard', campaign: 'library', result: 'cat-result', progress: 'assignments', tasks: 'assignments', homework: 'assignments', 'cat-progress': 'assignments', scan: 'scanner', tutor: 'chat', companion: 'chat', notes: 'notebook' },
   },
   TEACHER: {
     path: 'teacher', defaultTab: 'today',
@@ -35,6 +35,7 @@ const portals: Record<UserRole, { path: string; defaultTab: string; tabs: string
 
 /** Preserve supported deep links; match the subject-teacher remote's fallback. */
 export function resolveWorkspaceTab(role: UserRole, tab: string, workspace?: WorkspaceCode): string {
+  if (role === 'STUDENT' && tab === 'battle') return 'dashboard';
   if (tab === 'campaign') return 'library';
   if (tab === 'campaign-editor') return 'materials';
   if (role !== 'TEACHER' || workspace === 'HOMEROOM_TEACHER' || workspace === 'HEAD_OF_DEPARTMENT' || workspace === 'PARENT' || tab === 'notifications') return tab;

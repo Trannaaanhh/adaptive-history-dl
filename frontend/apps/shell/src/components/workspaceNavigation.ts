@@ -11,7 +11,7 @@ export const workspaceNavigation:Record<NavigationRole,NavGroup[]>={
  {label:'Tự học',items:[item('Tự học','library','Chọn tài liệu đã được duyệt để tự học thêm theo nhu cầu của em.','student',['lessons'])]},
  {label:'Luyện tập',items:[item('Thẻ ghi nhớ','review','Chọn một bộ thẻ để ôn hoặc tạo bộ thẻ của riêng em.','student'),item('Sổ tay','notebook','Ghi chú, đoạn tô sáng và thẻ nhớ của em.','student',['notes'])]},
  {label:'Kết quả học tập',items:[item('Kết quả học tập','map','Xem kết quả bài đã làm và chọn nội dung cần ôn tiếp.','student')]},
- {label:'Thêm',items:[item('Lớp của em','my-classes','Xem lớp, bài tập và yêu cầu tham gia.',undefined,['class-join']),item('Trợ lý học tập','chat','Hỏi về nội dung và nhiệm vụ học tập.','assistant',['tutor','companion']),item('Quét tư liệu','scanner','Dùng camera hoặc tải ảnh để tra cứu.','scanner',['scan']),item('Thi đấu kiến thức','battle','Tham gia hoạt động cùng bạn học.','student')]}
+ {label:'Thêm',items:[item('Lớp của em','my-classes','Xem lớp, bài tập và yêu cầu tham gia.',undefined,['class-join']),item('Trợ lý học tập','chat','Hỏi về nội dung và nhiệm vụ học tập.','assistant',['tutor','companion']),item('Quét tư liệu','scanner','Dùng camera hoặc tải ảnh để tra cứu.','scanner',['scan'])]}
  ],
  TEACHER:[
  {label:'Việc cần làm',items:[item('Việc cần làm','today','Chuẩn bị tiết dạy, tiếp tục bản soạn và theo dõi bài đã giao.',undefined,['dashboard','home','hom-nay'])]},
@@ -90,7 +90,7 @@ export function remoteForTab(tab:string,workspace?:string):'teacher'|'portal'|'a
  if(tab==='classrooms'&&(workspace==='TEACHER'||workspace==='SUBJECT_TEACHER'))return 'teacher';
  if(['materials','library-design','visual-assets','ai-assistant','bank','questions','dag','manage-assignments','live-rooms','homeroom-students','homeroom-notices','parent-link-reviews','results','department-review','department-history','department-report','shared-drafts','assistant-chat'].includes(tab))return 'teacher';
  if(['users','classrooms','staff-duties','teacher-requests','role-permissions','content-review','content-review-questions','content-review-images','operations','audit','monitor','guardrails'].includes(tab))return 'admin';
- if(tab.startsWith('parent-')||['self-library','library','review','notebook','map','cat','cat-result','scanner','chat','battle','my-classes','class-join','lessons','review-3min'].includes(tab))return 'portal';
+ if(tab.startsWith('parent-')||['self-library','library','review','notebook','map','cat','cat-result','scanner','chat','my-classes','class-join','lessons','review-3min'].includes(tab))return 'portal';
  if(tab==='assignments')return workspace==='STUDENT'?'portal':'teacher';
 }
 export function navigationItem(role:NavigationRole,tab:string){return workspaceNavigation[role].flatMap(g=>g.items).find(i=>i.tab===tab||i.aliases?.includes(tab));}

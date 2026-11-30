@@ -13,7 +13,6 @@ from src.core.security import require_role
 from src.models.entities import User, Classroom, ClassroomStudent, StudentTopicMastery
 from src.models.workflows import TeachingDocument, QuestionProvenance, ContentReview
 from src.models.question import Question
-from src.services.publication import cancel_withdrawn_battles
 from src.api.v1.document_studio import document_view
 
 router=APIRouter(prefix='/admin',tags=['School workflows'])

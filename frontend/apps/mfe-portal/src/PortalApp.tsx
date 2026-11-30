@@ -11,7 +11,6 @@ const CatResultPage=lazy(()=>import('./CatResultPage'));
 const ReviewThreeMinPage=lazy(()=>import('./LiveReviewPage'));
 const LiveServicePage=lazy(()=>import('./LiveServicePage'));
 const LiveLearningPage=lazy(()=>import('./LiveLearningPage'));
-const LiveBattlePage=lazy(()=>import('./LiveBattlePage'));
 const ParentWorkspace=lazy(()=>import('./ParentWorkspace'));
 const StudentTodayPage=lazy(()=>import('./StudentTodayPage'));
 const StudentExplorePage=lazy(()=>import('./StudentExplorePage'));
@@ -38,7 +37,6 @@ if(activeTab==='class-join')return <StudentClassesPage onNavigate={onNavigate}/>
 if(activeTab==='explore')return <StudentExplorePage onNavigate={onNavigate}/>;
 const catView = new URLSearchParams(window.location.search).get('catView');
 if (activeTab === 'library') return <LiveLearningPage onNavigate={onNavigate}/>;
-if (activeTab === 'battle') return <LiveBattlePage onNavigate={onNavigate}/>;
 if (activeTab === 'map' && catView === 'result') return <CatResultPage onNavigate={onNavigate} />;
 if (activeTab === 'map') return <KnowledgeMapPage onNavigate={onNavigate} />;
 if (activeTab === 'lessons') return <LessonDetailPage onNavigate={onNavigate} />;

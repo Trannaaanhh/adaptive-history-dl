@@ -1,7 +1,7 @@
 """The single publication rule used by student-facing question selectors."""
-from sqlalchemy import and_, exists, or_, select, update
+from sqlalchemy import and_, exists, or_, select
 from src.models.question import Question
-from src.models.workflows import QuestionProvenance, TeachingDocument, QuizBattle
+from src.models.workflows import QuestionProvenance, TeachingDocument
 from src.models.school import PeerReview
 
 
@@ -32,10 +32,3 @@ def available_question(owner_id=None):
     else:
         source_ok=or_(~provenance, published_source)
     return and_(scope,Question.is_active.is_(True), Question.review_status == 'APPROVED', source_ok)
-
-
-async def cancel_withdrawn_battles(db, question_ids):
-    if not question_ids:return
-    await db.execute(update(QuizBattle).where(QuizBattle.status.in_(['WAITING','PLAYING']),or_(
-        *(QuizBattle.questions.contains([{'id':str(id)}]) for id in question_ids)
-    )).values(status='CANCELLED'))

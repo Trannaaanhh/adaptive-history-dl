@@ -108,26 +108,6 @@ class AssignmentAnswer(Base):
     answers = Column(JSONB, nullable=False)
     created_at = Column(DateTime(timezone=True), default=now, nullable=False)
 
-class QuizBattle(Base):
-    __tablename__ = 'quiz_battles'
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    code = Column(String(12), nullable=False, unique=True)
-    owner_id = Column(UUID(as_uuid=True), ForeignKey('users.id'), nullable=False)
-    opponent_id = Column(UUID(as_uuid=True), ForeignKey('users.id'), nullable=True)
-    mode = Column(String(10), nullable=False)
-    status = Column(String(20), nullable=False, default='WAITING')
-    configuration = Column(JSONB, nullable=False)
-    questions = Column(JSONB, nullable=False)
-    answers = Column(JSONB, nullable=False, default=dict)
-    started_at = Column(DateTime(timezone=True), nullable=True)
-    created_at = Column(DateTime(timezone=True), default=now, nullable=False)
-
-class BattleRating(Base):
-    __tablename__ = 'battle_ratings'
-    student_id = Column(UUID(as_uuid=True), ForeignKey('users.id'), primary_key=True)
-    points = Column(Integer, nullable=False, default=0)
-    wins = Column(Integer, nullable=False, default=0)
-
 class CampaignEvent(Base):
     __tablename__ = 'campaign_events'
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)

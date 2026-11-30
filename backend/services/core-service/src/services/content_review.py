@@ -5,7 +5,6 @@ from sqlalchemy import select,text
 from sqlalchemy.orm import selectinload
 from src.models.workflows import TeachingDocument,QuestionProvenance,ContentReview
 from src.models.question import Question
-from src.services.publication import cancel_withdrawn_battles
 def source_valid(url):
     p=urlparse(url or '');return p.scheme in ('http','https') and bool(p.netloc)
 def document_reason(doc):
@@ -48,7 +47,6 @@ async def decide_document(db,id,user,decision,note):
             if q.review_status=='APPROVED':q.review_status='TEACHER_APPROVED'
             q.is_active=False
     if decision=='REJECTED':
-        await cancel_withdrawn_battles(db,[q.id for q in linked])
         if was_class_published:
             from src.services.school import audit
             audit(db,user,'ADMIN_POST_AUDIT_REVOKE',doc.id)
@@ -74,5 +72,4 @@ async def decide_question(db,id,user,approved,note):
     reason=question_reason(q,doc,bool(provenance and provenance.document_id)) if approved else None
     if reason:raise HTTPException(409 if 'nguồn trước' in reason else 422,reason)
     q.review_status=state;q.is_active=approved
-    if not approved:await cancel_withdrawn_battles(db,[q.id])
     db.add(ContentReview(entity_type='QUESTION',entity_id=id,reviewer_id=user.id,decision=state,note=note));return q,False

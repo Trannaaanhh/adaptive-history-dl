@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 from src.core.database import get_db
 from src.core.security import require_role
-from src.models.workflows import TeachingDocument,QuestionProvenance,QuizDraft,AssignmentQuiz,QuizBattle
+from src.models.workflows import TeachingDocument,QuestionProvenance,QuizDraft,AssignmentQuiz
 from src.models.assessment import CATSession,UserInteraction
 from src.models.assignment import RemedialPackage
 from src.models.question import Question
@@ -87,7 +87,6 @@ async def remove_content(kind:Literal['documents','questions'],item_id:UUID,user
             select(CATSession.id).where(CATSession.pending_question_id==item_id),
             select(QuizDraft.id).where(QuizDraft.saved_question_ids.contains([str(item_id)])),
             select(AssignmentQuiz.assignment_id).where(AssignmentQuiz.questions.contains([{'id':str(item_id)}])),
-            select(QuizBattle.id).where(QuizBattle.questions.contains([{'id':str(item_id)}])),
             select(RemedialPackage.id).where(RemedialPackage.mini_quiz_question_ids.contains([str(item_id)])),
         ])
         linked=await db.scalar(text("SELECT 1 FROM library_metadata WHERE CAST(activities AS text) LIKE :ref LIMIT 1"),{'ref':f'%"{item_id}"%'})

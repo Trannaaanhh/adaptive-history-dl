@@ -44,7 +44,6 @@ export function TeacherClassesPage({onNavigate}:Props){const school=useSchoolCla
 export function ExplorePage({role,onNavigate}:Props&{role:UserRole}){
  const actions=role==='STUDENT'?[
   ['Quét tư liệu Lịch sử','scanner','Dùng camera hoặc ảnh có sẵn để tra cứu tư liệu, hiện vật.'],
-  ['Thi đấu kiến thức','battle','Tạo hoặc tham gia phòng trả lời câu hỏi với bạn học.'],
  ]:role==='TEACHER'?[
   ['Quản lý chủ đề','dag','Xem, thêm và chỉnh sửa thời kỳ, chủ đề và nội dung bài học.'],
   ['Ngân hàng câu hỏi','bank','Soạn và rà soát câu hỏi trước khi dùng để giao bài.'],

@@ -86,8 +86,6 @@ app.include_router(learning_library_router, prefix=settings.API_V1_STR)
 app.include_router(workflow_admin_router, prefix=settings.API_V1_STR)
 from src.api.v1.quiz_assignments import router as quiz_assignments_router
 app.include_router(quiz_assignments_router, prefix=settings.API_V1_STR)
-from src.api.v1.quiz_battles import router as quiz_battles_router
-app.include_router(quiz_battles_router, prefix=settings.API_V1_STR)
 
 
 @app.exception_handler(ServiceError)
