@@ -3,7 +3,7 @@ export type NavigationRole='STUDENT'|'TEACHER'|'ADMIN'|'PARENT'|'HOMEROOM_TEACHE
 export type NavItem={label:string;tab:string;feature?:string;description:string;aliases?:string[]};
 export type NavGroup={label:string;items:NavItem[]};
 const item=(label:string,tab:string,description:string,feature?:string,aliases?:string[]):NavItem=>({label,tab,description,feature,aliases});
-export const workspaceLabels:Record<NavigationRole,string>={STUDENT:'Học sinh',TEACHER:'Giáo viên bộ môn',ADMIN:'Quản trị viên',PARENT:'Phụ huynh',HOMEROOM_TEACHER:'Giáo viên chủ nhiệm',HEAD_OF_DEPARTMENT:'Tổ trưởng chuyên môn'};
+export const workspaceLabels:Record<NavigationRole,string>={STUDENT:'Học sinh',TEACHER:'Giáo viên',ADMIN:'Quản trị viên',PARENT:'Phụ huynh',HOMEROOM_TEACHER:'Giáo viên chủ nhiệm',HEAD_OF_DEPARTMENT:'Tổ trưởng chuyên môn'};
 export const workspaceNavigation:Record<NavigationRole,NavGroup[]>={
  STUDENT:[
  {label:'Việc cần làm',items:[item('Việc cần làm','dashboard','Bắt đầu từ bài được giao; tự học và ôn thêm khi sẵn sàng.')]},
@@ -19,13 +19,8 @@ export const workspaceNavigation:Record<NavigationRole,NavGroup[]>={
  {label:'Chuẩn bị bài',items:[item('Tài liệu và câu hỏi','materials','Đưa tài liệu vào để đọc lại và soạn câu hỏi; theo dõi xét duyệt trước khi sử dụng.','documents',['ai-assistant','media','library','tu-lieu','hoc-lieu']),item('Ngân hàng câu hỏi','bank','Tìm, rà soát và tái sử dụng câu hỏi đã có để tạo bài cho lớp.','questions',['questions','question-bank','cau-hoi']),item('Thiết kế học liệu','library-design','Sắp xếp chủ đề, bài học và câu hỏi ôn tập.','documents'),item('Kho ảnh tư liệu','visual-assets','Nạp và quản lý ảnh tư liệu.','documents')]},
  {label:'Giao và chấm bài',items:[item('Giao và chấm bài','assignments','Chọn lớp và câu hỏi, xem lại trước khi giao, theo dõi kết quả nộp.','assignments',['assign','assignment'])]},
  {label:'Kết quả lớp',items:[item('Kết quả lớp','results','Xem học sinh cần hỗ trợ; heatmap là chế độ đối chiếu theo chủ đề.','reports',['reports','report','overview','heatmap','bao-cao','tong-quan','ket-qua'])]},
- {label:'Thêm',items:[item('Đề dùng chung','shared-drafts','Gửi quản trị viên thẩm định trước khi dùng chung.','shared_drafts'),item('Quản lý chủ đề','dag','Xem, thêm và chỉnh sửa thời kỳ, chủ đề và nội dung bài học.','curriculum',['drag','editor','curriculum','knowledge-graph','cay-su-kien']),item('Phòng học tương tác','live-rooms','Tổ chức hoạt động cho lớp được phân công.','live_classes'),item('Trợ lý công việc','assistant-chat','Hỗ trợ các tác vụ được phép; xác nhận khi cần.','assistant',['voice-assistant']),item('Duyệt liên kết phụ huynh','parent-link-reviews','Chỉ xét duyệt trong phạm vi riêng đã được cấp.','parent_link_review'),item('Công cụ giảng dạy','advanced','Các lối mở công cụ hiện có, không thay đổi quyền.')]}],
- HOMEROOM_TEACHER:[
- {label:'Việc chủ nhiệm',items:[item('Việc chủ nhiệm','dashboard','Kiểm tra liên kết phụ huynh chờ xác minh, theo dõi học sinh và gửi thông báo cho gia đình.','homeroom')]},
- {label:'Học sinh và phụ huynh',items:[item('Học sinh và gia đình','homeroom-students','Danh sách, tiến độ và mã liên kết trong lớp chủ nhiệm.','homeroom'),item('Liên kết chờ xác minh','parent-link-reviews','Đối chiếu quan hệ trước khi cho phép xem dữ liệu con.','parent_link_review')]},
- {label:'Thông báo',items:[item('Thông báo phụ huynh','homeroom-notices','Chọn người nhận → soạn → xem lại → gửi → theo dõi kết quả.','notices')]},
- {label:'Theo dõi lớp',items:[item('Theo dõi lớp','results','Kết quả môn Lịch sử trong phạm vi được cấp.','reports')]},
- {label:'Thêm',items:[]}],
+ {label:'Thêm',items:[item('Đề dùng chung','shared-drafts','Gửi quản trị viên thẩm định trước khi dùng chung.','shared_drafts'),item('Quản lý chủ đề','dag','Xem, thêm và chỉnh sửa thời kỳ, chủ đề và nội dung bài học.','curriculum',['drag','editor','curriculum','knowledge-graph','cay-su-kien']),item('Phòng học tương tác','live-rooms','Tổ chức hoạt động cho lớp được phân công.','live_classes'),item('Trợ lý công việc','assistant-chat','Hỗ trợ các tác vụ được phép; xác nhận khi cần.','assistant',['voice-assistant']),item('Học sinh và gia đình','homeroom-students','Xem học sinh, tiến độ, liên kết và cấp mã cho lớp chủ nhiệm.','homeroom'),item('Duyệt liên kết phụ huynh','parent-link-reviews','Chỉ xét duyệt trong phạm vi riêng đã được cấp.','parent_link_review'),item('Công cụ giảng dạy','advanced','Các lối mở công cụ hiện có, không thay đổi quyền.')]}],
+ HOMEROOM_TEACHER:[],
  HEAD_OF_DEPARTMENT:[],
  ADMIN:[
  {label:'Việc cần xử lý',items:[item('Việc cần xử lý','dashboard','Chuẩn bị lớp, phân công và xử lý các yêu cầu đang chờ.')]},
@@ -87,8 +82,8 @@ export function remoteForTab(tab:string,workspace?:string):'teacher'|'portal'|'a
  if(tab==='assignments')return workspace==='STUDENT'?'portal':'teacher';
 }
 export function navigationItem(role:NavigationRole,tab:string){return workspaceNavigation[role].flatMap(g=>g.items).find(i=>i.tab===tab||i.aliases?.includes(tab));}
-export function navigationGroups(role:NavigationRole,features?:Record<string,boolean>,policy?:Record<string,boolean>){
+export function navigationGroups(role:NavigationRole,features?:Record<string,boolean>){
  return workspaceNavigation[role].map(group=>({...group,items:group.items.filter(item=>
-   !item.feature||features?.[item.feature]===true||(role==='TEACHER'&&item.tab==='homeroom-notices'&&policy?.notices===true)
+   !item.feature||features?.[item.feature]===true
  )})).filter(group=>group.items.length||group.label==='Thêm');
 }

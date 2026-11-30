@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import {apiFetch,tokenStorage,API_BASE_URL,type UserRole} from '@adaptive-history/shared-types';
-export type SchoolClass={id:string;name:string;grade:number;textbook:string|null;school_year:string;teacher_id:string;teacher_name:string;code:string;students:number};
+export type SchoolClass={id:string;name:string;grade:number;textbook:string|null;school_year:string;teacher_id:string;teacher_name:string;code:string|null;students:number;teaching_access?:boolean};
 const key=()=>{const user=tokenStorage.getUser();return `ah_active_class:${user?.id||'anonymous'}:${localStorage.getItem('ah_workspace:'+user?.id)||user?.role||''}`;};
 // Share in-flight reads across Shell/MFE bundles; never cache completed permission data.
 type ClassRequest={promise:Promise<SchoolClass[]>;controller:AbortController;subscribers:number};

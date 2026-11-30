@@ -34,7 +34,7 @@ def backfill_test12(db,apply=False):
         family(recipients,f'assignment:{a.id}','Con có bài tập mới',a.title)
     for s in staff:
         if s.role_scope not in ('SUBJECT_TEACHER','HOMEROOM_TEACHER'):continue
-        event([s.user_id],s.role_scope,'staff_assignment',s.id,f'staff:{s.id}','STAFF_ASSIGNED','Bạn được phân công lớp học',room.name+' · '+room.school_year)
+        event([s.user_id],'SUBJECT_TEACHER','staff_assignment',s.id,f'staff:{s.id}','STAFF_ASSIGNED','Bạn được phân công lớp học',room.name+' · '+room.school_year)
     for n in db.scalars(select(SchoolNotice).where(SchoolNotice.classroom_id==room.id)):
         targets=members if not n.student_id else members&{n.student_id}
         event(targets,'STUDENT','school_notice',n.id,f'notice:{n.id}','CLASS_NOTICE',n.title,n.body)
@@ -48,7 +48,7 @@ def backfill_test12(db,apply=False):
         event(admins,'ADMIN','peer_review',r.id,f'shared-review:{r.id}','REVIEW_REQUESTED','Đề dùng chung đang chờ thẩm định',room.name)
     homeroom={s.user_id for s in staff if s.role_scope=='HOMEROOM_TEACHER'}
     for link in db.scalars(select(ParentLink).where(ParentLink.classroom_id==room.id,ParentLink.status=='PENDING')):
-        event(homeroom,'HOMEROOM_TEACHER','parent_link',link.id,f'parent-link-request:{link.id}','REVIEW_REQUESTED','Liên kết phụ huynh đang chờ xác minh',room.name)
+        event(homeroom,'SUBJECT_TEACHER','parent_link',link.id,f'parent-link-request:{link.id}','REVIEW_REQUESTED','Liên kết phụ huynh đang chờ xác minh',room.name)
     # Match by business object too: runtime resubmissions can use a fresh event key.
     existing=set()
     for model in (Notification,NotificationDelivery):

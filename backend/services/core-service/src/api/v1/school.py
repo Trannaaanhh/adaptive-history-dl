@@ -95,7 +95,9 @@ async def classes(user=Depends(get_current_user),db=Depends(get_db),active:str|N
     result=[]
     for room,native_access in (await db.execute(statement)).all():
         # A delegated metadata view does not expose the class invitation code.
-        result.extend(await rooms_view(db,[room],include_code=bool(native_access)))
+        batch=await rooms_view(db,[room],include_code=bool(native_access))
+        if scope=='SUBJECT_TEACHER':batch[0]['teaching_access']=bool(native_access)
+        result.extend(batch)
     return result
 
 @router.get('/student/class-preview')

@@ -6,12 +6,13 @@ from src.core.security import get_current_user
 from src.models.user import Classroom
 from src.models.school import StaffAssignment
 
-LABELS={'STUDENT':'Học sinh','SUBJECT_TEACHER':'Giáo viên bộ môn','HOMEROOM_TEACHER':'Giáo viên chủ nhiệm',
+LABELS={'STUDENT':'Học sinh','SUBJECT_TEACHER':'Giáo viên','HOMEROOM_TEACHER':'Giáo viên chủ nhiệm',
         'PARENT':'Phụ huynh','ADMIN':'Quản trị viên'}
 
 def scoped_classes(user_id,scope):
+    duty = StaffAssignment.role_scope == scope if isinstance(scope,str) else StaffAssignment.role_scope.in_(scope)
     return select(StaffAssignment.classroom_id).join(Classroom,Classroom.id==StaffAssignment.classroom_id).where(
-        StaffAssignment.user_id==user_id,StaffAssignment.role_scope==scope,StaffAssignment.is_active.is_(True),
+        StaffAssignment.user_id==user_id,duty,StaffAssignment.is_active.is_(True),
         StaffAssignment.academic_year==Classroom.school_year)
 
 async def roles_for(db,user):
@@ -21,10 +22,11 @@ async def roles_for(db,user):
         rows=(await db.execute(select(StaffAssignment.role_scope,Classroom).join(Classroom,Classroom.id==StaffAssignment.classroom_id).where(
             StaffAssignment.user_id==user.id,StaffAssignment.role_scope.in_(('SUBJECT_TEACHER','HOMEROOM_TEACHER')),
             StaffAssignment.is_active.is_(True),StaffAssignment.academic_year==Classroom.school_year).order_by(Classroom.code))).all()
-        for scope,room in rows:
-            item=next((x for x in result if x['code']==scope),None)
-            if item is None:item={'code':scope,'label':LABELS[scope],'classrooms':[]};result.append(item)
-            item['classrooms'].append({'id':str(room.id),'name':room.name})
+        classrooms = {}
+        for duty,room in rows:
+            item = classrooms.setdefault(room.id, {'id':str(room.id),'name':room.name,'duties':[]})
+            item['duties'].append(duty)
+        result[0]['classrooms'] = list(classrooms.values())
     # Any verified adult identity can link a child, without another login.
     if user.role in ('TEACHER','ADMIN'):result.append({'code':'PARENT','label':LABELS['PARENT'],'classrooms':[]})
     return result

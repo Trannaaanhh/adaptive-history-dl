@@ -101,7 +101,7 @@ async def staff_assigned(db, item, room):
     await db.flush()
     await notify(db, [item.user_id], event_key=f'staff:{item.id}', kind='STAFF_ASSIGNED',
         title='Bạn được phân công lớp học', body=f'{room.name} · {item.academic_year}',
-        entity_type='staff_assignment', entity_id=item.id, workspace=item.role_scope)
+        entity_type='staff_assignment', entity_id=item.id, workspace='SUBJECT_TEACHER')
     await notify_admins(db, event_key=f'admin-staff:{item.id}', kind='STAFF_CHANGED',
         title='Đã cập nhật phân công lớp', body=f'{room.name} · {item.role_scope} · {item.academic_year}',
         entity_type='admin_staff', entity_id=item.id)
@@ -109,7 +109,7 @@ async def staff_assigned(db, item, room):
 
 async def resolve_target(db, user, notification):
     """Resolve only allowlisted destinations, rechecking CURRENT permissions."""
-    scope = notification.workspace
+    scope = 'SUBJECT_TEACHER' if notification.workspace=='HOMEROOM_TEACHER' else notification.workspace
     await validate_workspace(db, user, scope)
     params = {}
     feature = None
@@ -252,12 +252,12 @@ async def resolve_target(db, user, notification):
         room = await db.get(Classroom, item.classroom_id) if item else None
         if not item or not room or item.user_id != user.id or not item.is_active or item.academic_year != room.school_year:
             raise HTTPException(404, 'Phân công không còn hiệu lực')
-        if scope not in ('SUBJECT_TEACHER','HOMEROOM_TEACHER'):raise HTTPException(404,'Phân công không còn hiệu lực')
-        tab = 'classes' if scope == 'SUBJECT_TEACHER' else 'dashboard'
-        feature = {'SUBJECT_TEACHER': 'reports', 'HOMEROOM_TEACHER': 'homeroom'}[scope]
+        if scope != 'SUBJECT_TEACHER':raise HTTPException(404,'Phân công không còn hiệu lực')
+        tab,feature = ('homeroom-students','homeroom') if item.role_scope=='HOMEROOM_TEACHER' else ('classes','reports')
         params = {'classroomId': str(room.id)}
     else:
         raise HTTPException(404, 'Không có đích điều hướng hợp lệ')
-    if feature and (await config(db))['rules'].get(scope, {}).get(feature, True) is False:
+    from src.services.feature_access import feature_enabled
+    if feature and not feature_enabled((await config(db))['rules'],scope,feature):
         raise HTTPException(403, 'Chức năng này đã bị tắt cho vai trò của bạn')
     return {'workspace': scope, 'tab': tab, 'params': params}

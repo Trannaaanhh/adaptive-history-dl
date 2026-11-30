@@ -17,7 +17,7 @@ const portals: Record<UserRole, { path: string; defaultTab: string; tabs: string
   },
   TEACHER: {
     path: 'teacher', defaultTab: 'today',
-    tabs: ['parent-link-reviews', 'homeroom-notices', 'today', 'materials', 'bank', 'shared-drafts', 'dag', 'advanced', 'classes', 'classrooms', 'assignments', 'results', 'profile', 'assistant-chat', 'voice-assistant', 'live-rooms'],
+    tabs: ['parent-link-reviews', 'homeroom-students', 'homeroom-notices', 'today', 'materials', 'bank', 'shared-drafts', 'dag', 'advanced', 'classes', 'classrooms', 'assignments', 'results', 'profile', 'assistant-chat', 'voice-assistant', 'live-rooms'],
     aliases: {
       'campaign-editor': 'materials', dashboard: 'today', home: 'today', 'hom-nay': 'today', timetable: 'today',
       'lesson-plans': 'materials', 'slide-studio': 'materials', plans: 'materials', 'bai-giang': 'materials', 'giao-an': 'materials',
@@ -39,7 +39,7 @@ export function resolveWorkspaceTab(role: UserRole, tab: string, workspace?: Wor
   if (['department-review','department-history','department-report'].includes(tab)) return role==='ADMIN'?'content-review-shared':'dashboard';
   if (tab === 'campaign') return 'library';
   if (tab === 'campaign-editor') return 'materials';
-  if (role !== 'TEACHER' || workspace === 'HOMEROOM_TEACHER' || workspace === 'PARENT' || tab === 'notifications') return tab;
+  if (role !== 'TEACHER' || workspace === 'PARENT' || tab === 'notifications') return tab;
   if(remoteForTab(tab,workspace||role))return tab;
   const config = portals.TEACHER;
   const normalized = config.aliases[tab] ?? tab;

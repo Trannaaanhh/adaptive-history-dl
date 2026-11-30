@@ -32,7 +32,12 @@ export default function TeacherTodayPage({onNavigate}: Pick<RemoteAppProps, 'onN
   return <WorkflowFrame role="TEACHER" title="Việc cần làm" onNavigate={onNavigate}>
     <div className="teacher-today">
       <TaskOverview priority={<><h3>Chuẩn bị nội dung cho lớp</h3><p>Chọn nguồn tài liệu. Rà soát và gửi duyệt trước khi giao câu hỏi cho học sinh.</p><WorkspaceAction tab="materials" onNavigate={onNavigate}>Chuẩn bị tài liệu và câu hỏi</WorkspaceAction></>}
-      ongoing={<><h3>Theo dõi bài đã giao</h3><Load {...assignments}/>{assignments.data&&(recentAssignments[0]?<><p>{recentAssignments[0].title}</p><WorkspaceAction tab="assignments" onNavigate={onNavigate}>Xem bài đã giao và bài nộp</WorkspaceAction></>:<><p>Chưa có bài tập được giao cho lớp đang xem.</p><WorkspaceAction tab="assignments" onNavigate={onNavigate}>Giao bài cho lớp</WorkspaceAction></>)}</>}/>
+      ongoing={<><h3>Theo dõi bài đã giao</h3><Load {...assignments}/>{assignments.data&&(recentAssignments[0]?<><p>{recentAssignments[0].title}</p><WorkspaceAction tab="assignments" onNavigate={onNavigate}>Xem bài đã giao và bài nộp</WorkspaceAction></>:<><p>Chưa có bài tập được giao cho lớp đang xem.</p><WorkspaceAction tab="assignments" disabled={room?.teaching_access===false} onNavigate={onNavigate}>Giao bài cho lớp</WorkspaceAction></>)}</>}/>
+      <div className="workflow-row">
+        <WorkspaceAction tab="homeroom-students" onNavigate={onNavigate}>Học sinh và gia đình</WorkspaceAction>
+        <WorkspaceAction tab="parent-link-reviews" onNavigate={onNavigate}>Liên kết chờ xác minh</WorkspaceAction>
+        <WorkspaceAction tab="homeroom-notices" onNavigate={onNavigate}>Gửi thông báo gia đình</WorkspaceAction>
+      </div>
       <GettingStarted onNavigate={onNavigate} steps={[{label:'Kiểm tra lớp được phân công',done:school.loading||school.error?null:school.classes.length>0,tab:'classes'},{label:'Chuẩn bị nguồn và nội dung',done:null,tab:'materials'},{label:'Rà soát rồi giao bài',done:assignments.loading||assignments.error?null:recentAssignments.length>0,tab:'assignments'}]}/>
 
       <details className="workspace-details"><summary>Thông tin lớp và bài đã giao</summary><section className="today-overview" aria-labelledby="today-class-heading">

@@ -19,8 +19,12 @@ async def notification_scope(user=Depends(get_current_user),db=Depends(get_db),a
     await validate_workspace(db,user,scope)
     return scope
 
+def inbox_workspaces(scope):
+    return ('SUBJECT_TEACHER','HOMEROOM_TEACHER') if scope=='SUBJECT_TEACHER' else (scope,)
+
+
 async def owned(db, user, id, scope):
-    row = await db.scalar(select(Notification).where(Notification.id == id, Notification.recipient_id == user.id, Notification.workspace == scope))
+    row = await db.scalar(select(Notification).where(Notification.id == id, Notification.recipient_id == user.id, Notification.workspace.in_(inbox_workspaces(scope))))
     if row is None: raise HTTPException(404, 'Không tìm thấy thông báo')
     return row
 
@@ -44,7 +48,7 @@ async def unread_count(response: Response, user=Depends(get_current_user), db=De
 @router.post('/read-all')
 async def read_all(user=Depends(get_current_user), db=Depends(get_db),scope=Depends(notification_scope)):
     result = await db.execute(update(Notification).where(Notification.recipient_id == user.id,
-        Notification.workspace==scope,Notification.read_at.is_(None)).values(read_at=datetime.now(timezone.utc)))
+        Notification.workspace.in_(inbox_workspaces(scope)),Notification.read_at.is_(None)).values(read_at=datetime.now(timezone.utc)))
     await db.commit()
     return {'updated': result.rowcount}
 

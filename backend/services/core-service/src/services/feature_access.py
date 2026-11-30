@@ -2,7 +2,7 @@
 from fastapi import HTTPException
 from sqlalchemy import text
 from src.services.workspaces import LABELS, validate_workspace
-ROLES=list(LABELS)
+ROLES=[role for role in LABELS if role!='HOMEROOM_TEACHER']
 FEATURES={
  'lesson_plans':('Giáo án và kế hoạch bài dạy',['SUBJECT_TEACHER','ADMIN']),
  'slides':('Soạn và xuất trình chiếu',['SUBJECT_TEACHER','ADMIN']),
@@ -15,9 +15,9 @@ FEATURES={
  'curriculum':('Thêm và sửa danh mục chủ đề',['SUBJECT_TEACHER','ADMIN']),
  'assignments':('Giao bài và xem bài được giao',['SUBJECT_TEACHER','STUDENT','ADMIN']),
  'reports':('Báo cáo lớp bộ môn',['SUBJECT_TEACHER','ADMIN']),
- 'homeroom':('Quản lý lớp chủ nhiệm, liên kết gia đình',['HOMEROOM_TEACHER']),
- 'parent_link_review':('Duyệt liên kết phụ huynh',['SUBJECT_TEACHER','HOMEROOM_TEACHER','ADMIN']),
- 'notices':('Gửi thông báo gia đình',['HOMEROOM_TEACHER']),
+ 'homeroom':('Quản lý lớp chủ nhiệm, liên kết gia đình',['SUBJECT_TEACHER']),
+ 'parent_link_review':('Duyệt liên kết phụ huynh',['SUBJECT_TEACHER','ADMIN']),
+ 'notices':('Gửi thông báo gia đình',['SUBJECT_TEACHER']),
  'family':('Liên kết và xem tiến độ con',['PARENT']),
  'shared_drafts':('Gửi đề dùng chung',['SUBJECT_TEACHER']),
  'cat':('Kiểm tra thích ứng',['STUDENT']),
@@ -30,10 +30,7 @@ FEATURES={
 # Business-supported delegation, by actual workspace. A checkbox is never
 # authority for a different role or for personal/family/admin workflows.
 CROSS_WORKSPACES={
- 'documents':('HOMEROOM_TEACHER',),
- 'questions':('HOMEROOM_TEACHER',),
- 'reports':('HOMEROOM_TEACHER',),
- 'notices':('SUBJECT_TEACHER','ADMIN'),
+ 'notices':('ADMIN',),
 }
 CROSS_REASONS={
  'documents':'Biên soạn nguồn chỉ dành cho giáo viên và quản trị viên; học sinh, phụ huynh dùng học liệu đã duyệt.',
@@ -92,14 +89,23 @@ async def config(db,lock=False):
 def feature_enabled(rules,role,feature):
  if not feature_allowed(role,feature):return False
  value=rules.get(role,{}).get(feature)
+ if role=='SUBJECT_TEACHER':
+  old=rules.get('HOMEROOM_TEACHER')
+  if old is not None:
+   if feature=='homeroom':return old.get(feature,True)
+   if feature in ('documents','questions','reports'):
+    return (value if value is not None else True) or old.get(feature,False)
+   if feature in ('notices','parent_link_review'):
+    return bool(value) or old.get(feature,old.get('homeroom',True) if feature=='parent_link_review' else True)
+  elif feature in ('notices','parent_link_review') and value is None:
+   return False
  if value is not None:return value
  # Newly supported policy cells are off. This function is only a switch;
  # endpoint role guards and per-account object scopes remain mandatory.
  if role not in FEATURES[feature][1]:return False
  if feature in INHERITS:return rules.get(role,{}).get(INHERITS[feature],True)
  if feature=='parent_link_review':
-  # Preserve the existing homeroom switch; subject teachers must opt in.
-  return rules.get(role,{}).get('homeroom',True) if role=='HOMEROOM_TEACHER' else role=='ADMIN'
+  return role=='ADMIN'
  return True
 
 async def enforce(db,user,request):

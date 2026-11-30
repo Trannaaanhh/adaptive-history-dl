@@ -31,14 +31,11 @@ function TeacherRoutes({
   onLogout,
   workspace,
 }: Partial<RemoteAppProps>) {
-  const policy=useData<{available_roles:{code:string;features:Record<string,boolean>;feature_policy?:Record<string,boolean>}[]}>('/api/v1/auth/my-roles');
+  const policy=useData<{available_roles:{code:string;features:Record<string,boolean>}[]}>('/api/v1/auth/my-roles');
   React.useEffect(()=>{const refresh=()=>policy.refresh();addEventListener('ah-permissions-changed',refresh);addEventListener('focus',refresh);return()=>{removeEventListener('ah-permissions-changed',refresh);removeEventListener('focus',refresh);};},[]);
   const scope=workspace||(role==='TEACHER'?'SUBJECT_TEACHER':role);
   const activeRole=policy.data?.available_roles.find(r=>r.code===scope);
   const rights=activeRole?.features;
-  if(activeTab==='homeroom-notices'&&scope==='SUBJECT_TEACHER'&&activeRole?.feature_policy?.notices===true&&rights?.notices!==true){
-    return <WorkflowFrame role="TEACHER" title="Thông báo gia đình" onNavigate={onNavigate}><p role="status">Chức năng đã bật cho Giáo viên bộ môn. Quản trị viên cần cấp phạm vi lớp cho tài khoản này tại Nhân sự và quyền → Phân quyền chức năng → Phạm vi sử dụng của từng tài khoản.</p></WorkflowFrame>;
-  }
   const feature=activeTab==='profile'?null:({
     'parent-link-reviews':'parent_link_review','homeroom-notices':'notices',
     'homeroom-students':'homeroom',
@@ -46,17 +43,12 @@ function TeacherRoutes({
     assignments:'assignments_manage','manage-assignments':'assignments_manage',
     results:'reports',classes:'reports',classrooms:'reports','shared-drafts':'shared_drafts',
     'assistant-chat':'assistant','voice-assistant':'assistant',
-  } as Record<string,string>)[activeTab]||(scope==='HOMEROOM_TEACHER'?'homeroom':null);
+  } as Record<string,string>)[activeTab];
   if(feature&&rights?.[feature]!==true)return <WorkflowFrame role={role} title="Quyền truy cập chức năng" onNavigate={onNavigate}><Load {...policy}/>{!policy.loading&&!policy.error&&<p role="alert">Chức năng này chưa được cấp cho vai trò đang chọn. Liên hệ quản trị viên để kiểm tra quyền và phạm vi sử dụng.</p>}</WorkflowFrame>;
   if(activeTab==='parent-link-reviews')return <ParentLinkReviews workspace={workspace} onNavigate={onNavigate}/>;
   if(activeTab==='homeroom-notices')return <HomeroomNotices workspace={workspace||scope} onNavigate={onNavigate}/>;
   if(activeTab==='results')return <SchoolReportsPage onNavigate={onNavigate}/>;
   if(activeTab==='homeroom-students')return <HomeroomWorkspace activeTab={activeTab} onNavigate={onNavigate} features={rights}/>;
-  // Only the start page uses the workspace-specific dashboard.
-  if (['dashboard','today','home','hom-nay'].includes(activeTab)&&workspace === 'HOMEROOM_TEACHER') {
-    return <HomeroomWorkspace activeTab={activeTab} onNavigate={onNavigate} features={rights} />;
-  }
-
   // Hồ sơ & Trợ lý cá nhân
   if(activeTab==='live-rooms')return <LiveRoomsPage onNavigate={onNavigate}/>;
   if (activeTab === 'profile') {
@@ -184,13 +176,12 @@ export default function TeacherApp(props: Partial<RemoteAppProps>) {
     'ket-qua': 'results',
   };
 
-  const staff=props.workspace==='HOMEROOM_TEACHER';
-  const tab=props.activeTab==='campaign-editor'?'materials':props.activeTab==='timetable'?(staff?'dashboard':'today'):staff?(props.activeTab||'dashboard'):(aliases[props.activeTab||'']||props.activeTab||'today');
+  const tab=props.activeTab==='campaign-editor'?'materials':props.activeTab==='timetable'?'today':(aliases[props.activeTab||'']||props.activeTab||'today');
 
   return (
     <HistoryRouteContext.Provider value={tab}>
       <div className="teacher-ui" data-active-tab={tab}>
-        <Suspense fallback={<WorkflowFrame role={props.workspace==='HOMEROOM_TEACHER'?props.workspace:props.role||'TEACHER'} title="Đang tải nội dung" onNavigate={props.onNavigate}><p role="status">Đang tải nội dung…</p></WorkflowFrame>}><TeacherRoutes {...props} activeTab={tab} /></Suspense>
+        <Suspense fallback={<WorkflowFrame role={props.role||'TEACHER'} title="Đang tải nội dung" onNavigate={props.onNavigate}><p role="status">Đang tải nội dung…</p></WorkflowFrame>}><TeacherRoutes {...props} activeTab={tab} /></Suspense>
       </div>
     </HistoryRouteContext.Provider>
   );

@@ -24,7 +24,6 @@ from src.services.document_studio import DraftQuestion, validate_sources
 
 router=APIRouter(tags=['School workspaces'])
 admin=require_role('ADMIN')
-homeroom=workspace('HOMEROOM_TEACHER')
 parent=feature_user('family')
 subject=workspace('SUBJECT_TEACHER')
 def now():return datetime.now(timezone.utc)
@@ -45,8 +44,9 @@ async def my_roles(user=Depends(get_current_user),db=Depends(get_db)):
         scopes={g['feature']:[s for s in valid_scopes(g['scopes'],g['feature']) if s['kind']!='CLASS' or years.get(UUID(s['classroom_id']))==s['academic_year']]
                 for g in grants if g['workspace']==role['code'] and g['feature'] in DELEGATED_FEATURES and feature_allowed(role['code'],g['feature'])}
         flags={key:feature_enabled(policy['rules'],role['code'],key) for key in FEATURES}
+        has_homeroom=any('HOMEROOM_TEACHER' in room.get('duties',()) for room in role['classrooms'])
         result.append({**role,'feature_policy':flags,'scopes':scopes,
-            'features':{**{key:bool(flags[key] and (role['code'] in FEATURES[key][1] or scopes.get(key))) for key in FEATURES},
+            'features':{**flags,'homeroom':flags['homeroom'] and has_homeroom,
                 'assignments_manage':bool(flags.get('assignments') and (role['code'] in ('SUBJECT_TEACHER','ADMIN') or scopes.get('assignments')))}})
     return {'available_roles':result,'policy_version':policy['version'],'experimental_model':True}
 

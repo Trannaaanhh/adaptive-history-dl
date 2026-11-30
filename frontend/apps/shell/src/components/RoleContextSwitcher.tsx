@@ -2,11 +2,15 @@ import {useEffect,useState} from 'react';
 import {apiFetch,tokenStorage} from '@adaptive-history/shared-types';
 import {requestNavigation} from '../navigationGuard';
 export type WorkspaceCode='STUDENT'|'SUBJECT_TEACHER'|'HOMEROOM_TEACHER'|'HEAD_OF_DEPARTMENT'|'PARENT'|'ADMIN';
-export type WorkspaceRole={code:WorkspaceCode;label:string;features?:Record<string,boolean>;feature_policy?:Record<string,boolean>;classrooms:{id:string;name:string}[]};
+export type WorkspaceRole={code:WorkspaceCode;label:string;features?:Record<string,boolean>;classrooms:{id:string;name:string}[]};
 export const workspaceKey=()=>`ah_workspace:${tokenStorage.getUser()?.id||''}`;
 export function selectedWorkspace():WorkspaceCode {
  const key=workspaceKey();
  const saved=localStorage.getItem(key);
+ if(saved==='HOMEROOM_TEACHER'){
+   localStorage.setItem(key,'SUBJECT_TEACHER');
+   return 'SUBJECT_TEACHER';
+ }
  if(saved&&saved!=='HEAD_OF_DEPARTMENT')return saved as WorkspaceCode;
  if(saved==='HEAD_OF_DEPARTMENT')localStorage.removeItem(key);
  const role=tokenStorage.getUser()?.role;

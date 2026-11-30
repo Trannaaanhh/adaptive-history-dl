@@ -61,7 +61,7 @@ export function HistoryNavigation({role,onNavigate,activeTab,onFeatures}:{role:k
  const activeRole=workspaceRoles.find(r=>r.code===scope);
  const features=activeRole?.features;
  useEffect(()=>{onFeatures?.(features);},[features,onFeatures]);
- const groups=navigationGroups(role,features,activeRole?.feature_policy);
+ const groups=navigationGroups(role,features);
  const entry=navigationItem(role,raw);
  const activeGroup=groups.find(g=>g.items.some(i=>i===entry||i.tab===entry?.tab));
  useEffect(()=>{const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){setOpen(false);document.querySelectorAll<HTMLDetailsElement>('.history-workspace-nav details[open],.workspace-account-menu[open],.workspace-role-tools[open]').forEach(el=>el.open=false);}};addEventListener('keydown',escape);return()=>removeEventListener('keydown',escape);},[]);
