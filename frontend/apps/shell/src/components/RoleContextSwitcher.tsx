@@ -2,9 +2,16 @@ import {useEffect,useState} from 'react';
 import {apiFetch,tokenStorage} from '@adaptive-history/shared-types';
 import {requestNavigation} from '../navigationGuard';
 export type WorkspaceCode='STUDENT'|'SUBJECT_TEACHER'|'HOMEROOM_TEACHER'|'HEAD_OF_DEPARTMENT'|'PARENT'|'ADMIN';
-export type WorkspaceRole={code:WorkspaceCode;label:string;features?:Record<string,boolean>;classrooms:{id:string;name:string}[]};
+export type WorkspaceRole={code:WorkspaceCode;label:string;features?:Record<string,boolean>;feature_policy?:Record<string,boolean>;classrooms:{id:string;name:string}[]};
 export const workspaceKey=()=>`ah_workspace:${tokenStorage.getUser()?.id||''}`;
-export function selectedWorkspace():WorkspaceCode{return (localStorage.getItem(workspaceKey())||({TEACHER:'SUBJECT_TEACHER'}[tokenStorage.getUser()?.role as string]||tokenStorage.getUser()?.role)||'STUDENT') as WorkspaceCode;}
+export function selectedWorkspace():WorkspaceCode {
+ const key=workspaceKey();
+ const saved=localStorage.getItem(key);
+ if(saved&&saved!=='HEAD_OF_DEPARTMENT')return saved as WorkspaceCode;
+ if(saved==='HEAD_OF_DEPARTMENT')localStorage.removeItem(key);
+ const role=tokenStorage.getUser()?.role;
+ return (role==='TEACHER'?'SUBJECT_TEACHER':role)||'STUDENT';
+}
 export default function RoleContextSwitcher({onRoles}:{onRoles?:(roles:WorkspaceRole[])=>void}){
  const[roles,setRoles]=useState<WorkspaceRole[]>([]),[active,setActive]=useState(selectedWorkspace),[error,setError]=useState(''),[busy,setBusy]=useState(false),[version,setVersion]=useState(0);
  useEffect(()=>{let live=true;apiFetch<{available_roles:WorkspaceRole[]}>('/api/v1/auth/my-roles').then(data=>{if(!live)return;setRoles(data.available_roles);onRoles?.(data.available_roles);const current=selectedWorkspace();if(data.available_roles.length&&!data.available_roles.some(r=>r.code===current)){localStorage.setItem(workspaceKey(),data.available_roles[0].code);dispatchEvent(new Event('ah-workspace-changed'));setActive(data.available_roles[0].code);}setError('');}).catch(e=>{if(live)setError(e.message);});return()=>{live=false;};},[version,onRoles]);

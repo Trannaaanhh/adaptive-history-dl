@@ -6,14 +6,14 @@ from sqlalchemy import text
 TAB_FEATURES = {
  'STUDENT':{'dashboard':'student','assignments':'assignments','library':'student'},
  'SUBJECT_TEACHER':{'classes':'reports','assignments':'assignments','ai-assistant':'documents','shared-drafts':'shared_drafts','parent-link-reviews':'parent_link_review'},
- 'ADMIN':{'users':'users','staff-duties':'classrooms','role-permissions':None,'content-review':'publication','operations':'operations'},
- 'HOMEROOM_TEACHER':{'dashboard':'homeroom','parent-link-reviews':'parent_link_review'},'HEAD_OF_DEPARTMENT':{'dashboard':'peer_review'},'PARENT':{'dashboard':'family','parent-notices':'family'}}
+ 'ADMIN':{'users':'users','staff-duties':'classrooms','role-permissions':None,'content-review':'publication','content-review-shared':'publication','operations':'operations'},
+ 'HOMEROOM_TEACHER':{'dashboard':'homeroom','parent-link-reviews':'parent_link_review'},'PARENT':{'dashboard':'family','parent-notices':'family'}}
 for _workspace in TAB_FEATURES:
     TAB_FEATURES[_workspace].setdefault('parent-link-reviews','parent_link_review')
 
 async def projection(db,user,scope=None):
     # Policy and effective duties are resolved in the same SQL snapshot as counts.
-    roles={'SUBJECT_TEACHER','HOMEROOM_TEACHER','HEAD_OF_DEPARTMENT','PARENT'} if user.role=='TEACHER' else {user.role}
+    roles={'SUBJECT_TEACHER','HOMEROOM_TEACHER','PARENT'} if user.role=='TEACHER' else {user.role}
     if user.role=='ADMIN':roles.add('PARENT')
     if scope is not None:roles={scope}
     tabs=[(scope,tab,feature) for scope in sorted(roles) for tab,feature in TAB_FEATURES.get(scope,{}).items()]
@@ -33,14 +33,13 @@ async def projection(db,user,scope=None):
         add('ADMIN','users','teacher_request',"SELECT id FROM teacher_role_requests WHERE status='PENDING'")
         add('ADMIN','content-review','document',"SELECT id FROM teaching_documents WHERE status='PENDING'")
         add('ADMIN','content-review','question',"SELECT id FROM questions WHERE is_active AND review_status IN ('PENDING','TEACHER_APPROVED')")
-    if 'HEAD_OF_DEPARTMENT' in roles:
-        add('HEAD_OF_DEPARTMENT','dashboard','peer_review',"SELECT id FROM question_peer_reviews WHERE status='PENDING' AND owner_id<>:user AND classroom_id IN (SELECT classroom_id FROM duties WHERE role_scope='HEAD_OF_DEPARTMENT')")
+        add('ADMIN','content-review-shared','peer_review',"SELECT id FROM question_peer_reviews WHERE status='PENDING' AND owner_id<>:user")
     params={'user':user.id,'teacher':user.role=='TEACHER','student':'STUDENT' in roles,'tabs':json.dumps(tabs),'base':'SUBJECT_TEACHER' if user.role=='TEACHER' else user.role,'adult':user.role in ('TEACHER','ADMIN'),'active_scope':scope}
     sql="""WITH
     policy AS (SELECT rules FROM role_feature_policy WHERE id=1),
     member_rooms AS (SELECT classroom_id id FROM classroom_students WHERE :student AND student_id=:user AND is_active),
     duties AS (SELECT s.* FROM staff_assignments s JOIN classrooms c ON c.id=s.classroom_id WHERE :teacher AND s.user_id=:user AND s.is_active AND s.academic_year=c.school_year),
-    all_roles AS (SELECT CAST(:base AS text) scope UNION SELECT role_scope FROM duties UNION SELECT 'PARENT' WHERE :adult),
+    all_roles AS (SELECT CAST(:base AS text) scope UNION SELECT role_scope FROM duties WHERE role_scope IN ('SUBJECT_TEACHER','HOMEROOM_TEACHER') UNION SELECT 'PARENT' WHERE :adult),
     roles AS (SELECT scope FROM all_roles WHERE CAST(:active_scope AS text) IS NULL OR scope=:active_scope),
     tabs AS (SELECT value->>0 scope,value->>1 tab FROM jsonb_array_elements(CAST(:tabs AS jsonb)) CROSS JOIN policy WHERE value->>0 IN (SELECT scope FROM roles) AND COALESCE((rules->(value->>0)->>(value->>2))::boolean,CASE WHEN value->>2='parent_link_review' THEN CASE WHEN value->>0='HOMEROOM_TEACHER' THEN COALESCE((rules->'HOMEROOM_TEACHER'->>'homeroom')::boolean,true) WHEN value->>0='ADMIN' THEN true ELSE false END ELSE true END)),
     own_rooms AS (SELECT classroom_id id FROM duties WHERE role_scope='SUBJECT_TEACHER'),
@@ -62,7 +61,7 @@ async def projection(db,user,scope=None):
        WHEN workspace='SUBJECT_TEACHER' AND entity_type='shared_draft' AND EXISTS(SELECT 1 FROM tasks t WHERE t.scope='SUBJECT_TEACHER' AND t.entity='peer_review' AND t.entity_id=n.entity_id) THEN 'shared-drafts'
        WHEN workspace='ADMIN' AND entity_type IN ('document','question') AND kind='REVIEW_REQUESTED' THEN 'content-review'
        WHEN workspace='ADMIN' AND entity_type='teacher_request' AND kind='ADMIN_REQUEST' THEN 'users'
-       WHEN workspace='HEAD_OF_DEPARTMENT' AND entity_type='peer_review' AND kind='REVIEW_REQUESTED' THEN 'dashboard'
+       WHEN workspace='ADMIN' AND entity_type='peer_review' AND kind='REVIEW_REQUESTED' THEN 'content-review-shared'
        WHEN entity_type='parent_link' AND kind IN ('REVIEW_REQUESTED','ADMIN_REQUEST') THEN 'parent-link-reviews'
       END task_tab,
       CASE WHEN read_at IS NOT NULL THEN NULL
@@ -79,7 +78,7 @@ async def projection(db,user,scope=None):
         WHEN entity_type='shared_draft' AND EXISTS(SELECT 1 FROM quiz_drafts d WHERE d.id=n.entity_id AND d.owner_id=:user) THEN 'shared-drafts'
         WHEN entity_type='staff_assignment' AND entity_id IN (SELECT id FROM duties) THEN 'classes' END
        WHEN workspace='ADMIN' THEN CASE entity_type WHEN 'admin_account' THEN 'users' WHEN 'admin_staff' THEN 'staff-duties' WHEN 'admin_policy' THEN 'role-permissions' WHEN 'audit' THEN 'operations' END
-       WHEN workspace IN ('HOMEROOM_TEACHER','HEAD_OF_DEPARTMENT') AND entity_type='staff_assignment' AND entity_id IN (SELECT id FROM duties) THEN 'dashboard'
+       WHEN workspace='HOMEROOM_TEACHER' AND entity_type='staff_assignment' AND entity_id IN (SELECT id FROM duties) THEN 'dashboard'
        WHEN workspace='PARENT' AND entity_type='family_notice' AND EXISTS(
         SELECT 1 FROM school_notices x JOIN parent_student_links p ON p.classroom_id=x.classroom_id
         JOIN classroom_students m ON m.student_id=p.student_id AND m.classroom_id=p.classroom_id AND m.is_active

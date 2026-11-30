@@ -65,9 +65,10 @@ async def account_changed(db, account, actor, event_id=None):
 
 async def peer_requested(db,row):
     await db.flush()
-    from src.models.school import StaffAssignment
-    recipients=(await db.scalars(select(StaffAssignment.user_id).join(Classroom,Classroom.id==StaffAssignment.classroom_id).where(StaffAssignment.classroom_id==row.classroom_id,StaffAssignment.role_scope=='HEAD_OF_DEPARTMENT',StaffAssignment.is_active.is_(True),StaffAssignment.academic_year==Classroom.school_year,StaffAssignment.user_id!=row.owner_id))).all()
-    await notify(db,recipients,event_key=f'shared-review:{row.id}',kind='REVIEW_REQUESTED',title='Đề dùng chung đang chờ thẩm định',body='Giáo viên đã gửi phiên bản đề để đối chiếu nguồn.',entity_type='peer_review',entity_id=row.id,workspace='HEAD_OF_DEPARTMENT')
+    from src.services.notifications import notify_admins
+    await notify_admins(db,event_key=f'shared-review:{row.id}',kind='REVIEW_REQUESTED',
+        title='Đề dùng chung đang chờ thẩm định',body='Giáo viên đã gửi phiên bản đề để đối chiếu nguồn.',
+        entity_type='peer_review',entity_id=row.id)
 
 async def peer_decided(db,row):
     await notify(db,[row.owner_id],event_key=f'shared-reviewed:{row.id}',kind='PEER_REVIEWED',title='Đề dùng chung đã có kết quả thẩm định',body=row.review_note or row.status,entity_type='shared_draft',entity_id=row.draft_id,workspace='SUBJECT_TEACHER')

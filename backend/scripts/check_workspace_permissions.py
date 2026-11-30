@@ -227,23 +227,44 @@ class CurriculumMutationSafetyTests(unittest.IsolatedAsyncioTestCase):
 class PeerReviewOwnershipTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         from src.api.v1 import workspaces as api
-        self.api=api;self.user=SimpleNamespace(id=uuid4(),role='STUDENT');self.room=uuid4()
-        self.actor=g.FeatureActor(self.user,'STUDENT','peer_review',({'kind':'CLASS','classroom_id':str(self.room),'academic_year':'2026-2027'},),False)
-        self.row=SimpleNamespace(id=uuid4(),draft_id=uuid4(),classroom_id=self.room,owner_id=self.user.id,status='PENDING')
-        self.db=MagicMock();self.db.get=AsyncMock(return_value=self.row);self.db.scalar=AsyncMock(side_effect=[SimpleNamespace(id=self.row.draft_id),self.row]);self.db.commit=AsyncMock()
+        self.api=api
+        self.user=SimpleNamespace(id=uuid4(),role='ADMIN')
+        self.row=SimpleNamespace(id=uuid4(),draft_id=uuid4(),owner_id=self.user.id,status='PENDING')
+        self.db=MagicMock()
+        self.db.get=AsyncMock(return_value=self.row)
+        self.db.scalar=AsyncMock(side_effect=[SimpleNamespace(id=self.row.draft_id),self.row])
+        self.db.commit=AsyncMock()
+
     async def test_author_cannot_approve_own_draft(self):
-        with patch.object(self.api,'feature_room',AsyncMock()):
-            with self.assertRaises(HTTPException) as error:await self.api.peer_decision(self.row.id,self.api.PeerDecision(decision='APPROVED',note='TEST ONLY',historical_fact_verified=True),self.actor,self.db)
-        self.assertEqual(error.exception.status_code,403);self.assertEqual(self.row.status,'PENDING');self.db.commit.assert_not_awaited()
-    async def test_outside_scope_cannot_make_decision(self):
-        with patch.object(self.api,'feature_room',AsyncMock(side_effect=HTTPException(404,'outside scope'))):
-            with self.assertRaises(HTTPException) as error:await self.api.peer_decision(self.row.id,self.api.PeerDecision(decision='REJECTED',note='TEST ONLY'),self.actor,self.db)
-        self.assertEqual(error.exception.status_code,404);self.assertEqual(self.row.status,'PENDING');self.db.commit.assert_not_awaited()
-    def test_peer_scope_query_has_only_granted_class(self):
-        sql=str(g.feature_class_query(self.actor).compile(compile_kwargs={'literal_binds':True}));self.assertIn(self.room.hex,sql.replace('-',''));self.assertNotIn('staff_assignments',sql)
-    def test_shared_drafts_class_scope_has_no_admin_promotion(self):
-        actor=g.FeatureActor(self.user,'STUDENT','shared_drafts',self.actor.scopes,False)
-        self.assertIn('CLASS',g.scope_types('shared_drafts'));self.assertIn(self.room.hex,str(g.feature_class_query(actor).compile(compile_kwargs={'literal_binds':True})).replace('-',''));self.assertFalse(g.native_admin(actor))
+        with self.assertRaises(HTTPException) as error:
+            await self.api.peer_decision(self.row.id,self.api.PeerDecision(decision='APPROVED',note='TEST ONLY',historical_fact_verified=True),self.user,self.db)
+        self.assertEqual(error.exception.status_code,403)
+        self.assertEqual(self.row.status,'PENDING')
+        self.db.commit.assert_not_awaited()
+
+    async def test_admin_cannot_approve_old_version(self):
+        self.row.owner_id=uuid4()
+        self.row.fingerprint='old'
+        with patch.object(self.api,'fingerprint',return_value='new'),self.assertRaises(HTTPException) as error:
+            await self.api.peer_decision(self.row.id,self.api.PeerDecision(decision='APPROVED',note='TEST ONLY',historical_fact_verified=True),self.user,self.db)
+        self.assertEqual(error.exception.status_code,409)
+        self.db.commit.assert_not_awaited()
+
+    async def test_admin_can_approve_matching_version(self):
+        self.row.owner_id=uuid4()
+        self.row.fingerprint='same'
+        with patch.object(self.api,'fingerprint',return_value='same'),patch.object(self.api,'audit'),patch('src.services.notification_events.peer_decided',AsyncMock()):
+            result=await self.api.peer_decision(self.row.id,self.api.PeerDecision(decision='APPROVED',note='TEST ONLY',historical_fact_verified=True),self.user,self.db)
+        self.assertEqual(result['status'],'APPROVED')
+        self.assertEqual(self.row.reviewer_id,self.user.id)
+        self.db.commit.assert_awaited_once()
+
+    def test_review_endpoints_share_admin_publication_guard(self):
+        from src.services.feature_access import feature_for,eligible_roles
+        for path,method in [('/api/v1/admin/shared-reviews','GET'),('/api/v1/admin/shared-reviews/example','POST')]:
+            self.assertEqual(feature_for(path,method),'publication')
+        self.assertEqual(eligible_roles('publication'),['ADMIN'])
+        self.assertNotIn('HEAD_OF_DEPARTMENT',ROLES)
 
 
 class ClassPickerScopeTests(unittest.IsolatedAsyncioTestCase):
@@ -251,12 +272,12 @@ class ClassPickerScopeTests(unittest.IsolatedAsyncioTestCase):
         room=uuid4();user=SimpleNamespace(id=uuid4(),role='TEACHER');scope={'kind':kind}
         if kind=='CLASS':scope.update(classroom_id=str(room),academic_year='2026-2027')
         if expiry:scope['expires_at']=expiry
-        with patch('src.services.workspaces.validate_workspace',AsyncMock()),patch('src.services.feature_access.config',AsyncMock(return_value={'rules':{'HEAD_OF_DEPARTMENT':{feature:enabled}}})),patch.object(g,'grants_for',AsyncMock(return_value=[{'feature':feature,'scopes':[scope]}])) as read:
-            native,query=await g.picker_class_queries(MagicMock(),user,'HEAD_OF_DEPARTMENT')
-        self.assertEqual(read.call_args.args[1],user.id);self.assertEqual(read.call_args.args[2],'HEAD_OF_DEPARTMENT')
+        with patch('src.services.workspaces.validate_workspace',AsyncMock()),patch('src.services.feature_access.config',AsyncMock(return_value={'rules':{'HOMEROOM_TEACHER':{feature:enabled}}})),patch.object(g,'grants_for',AsyncMock(return_value=[{'feature':feature,'scopes':[scope]}])) as read:
+            native,query=await g.picker_class_queries(MagicMock(),user,'HOMEROOM_TEACHER')
+        self.assertEqual(read.call_args.args[1],user.id);self.assertEqual(read.call_args.args[2],'HOMEROOM_TEACHER')
         return room,str(query.compile(compile_kwargs={'literal_binds':True})),str(native.compile(compile_kwargs={'literal_binds':True}))
     async def test_picker_only_adds_current_year_class_from_enabled_feature(self):
-        room,sql,native=await self.query();self.assertIn(room.hex,sql.replace('-',''));self.assertIn('2026-2027',sql);self.assertIn('HEAD_OF_DEPARTMENT',native)
+        room,sql,native=await self.query();self.assertIn(room.hex,sql.replace('-',''));self.assertIn('2026-2027',sql);self.assertIn('HOMEROOM_TEACHER',native)
     async def test_disabled_expired_and_unintegrated_feature_do_not_add_class(self):
         for options in ({'enabled':False},{'expiry':'2020-01-01T00:00:00Z'},{'feature':'lesson_plans'}):
             room,sql,_=await self.query(**options);self.assertNotIn(room.hex,sql.replace('-',''))
@@ -332,15 +353,14 @@ class ProtectedAdminBoundaryTests(unittest.IsolatedAsyncioTestCase):
 
 class BusinessMatrixTests(unittest.IsolatedAsyncioTestCase):
     cross={
-        'documents':{'HOMEROOM_TEACHER','HEAD_OF_DEPARTMENT'},
-        'questions':{'HOMEROOM_TEACHER','HEAD_OF_DEPARTMENT'},
-        'reports':{'HOMEROOM_TEACHER','HEAD_OF_DEPARTMENT'},
-        'parent_link_review':{'HEAD_OF_DEPARTMENT'},
-        'notices':{'SUBJECT_TEACHER','HEAD_OF_DEPARTMENT','ADMIN'},
+        'documents':{'HOMEROOM_TEACHER'},
+        'questions':{'HOMEROOM_TEACHER'},
+        'reports':{'HOMEROOM_TEACHER'},
+        'notices':{'SUBJECT_TEACHER','ADMIN'},
     }
-    def test_all_120_active_matrix_cells_follow_business_allowlist(self):
+    def test_all_active_matrix_cells_follow_business_allowlist(self):
         from src.services.feature_access import feature_allowed,feature_enabled,eligible_roles
-        active=set(FEATURES)-{'lesson_plans','slides','timetable'};self.assertEqual(len(active),20)
+        active=set(FEATURES)-{'lesson_plans','slides','timetable'};self.assertEqual(len(active),19)
         legacy={r:{f:True for f in FEATURES} for r in ROLES}
         for f in active:
             expected=set(FEATURES[f][1])|self.cross.get(f,set())
@@ -350,7 +370,7 @@ class BusinessMatrixTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(feature_allowed(role,f),role in expected)
                     self.assertEqual(feature_enabled(legacy,role,f),role in expected)
                     self.assertFalse(feature_enabled({role:{f:False}},role,f))
-        self.assertEqual(set(g.DELEGATED_FEATURES),set(self.cross))
+        self.assertEqual(set(g.DELEGATED_FEATURES),set(self.cross)|{'parent_link_review'})
     async def test_policy_metadata_and_checked_values_ignore_unsupported_legacy_flags(self):
         from src.api.v1 import role_permissions as api
         legacy={r:{f:True for f in FEATURES} for r in ROLES}
@@ -425,7 +445,7 @@ class NoticeDelegationTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(error.exception.status_code,403)
     async def test_all_workspaces_with_class_scope_are_restricted_to_that_class(self):
         for role in ['STUDENT','SUBJECT_TEACHER','HOMEROOM_TEACHER','HEAD_OF_DEPARTMENT','PARENT','ADMIN']:
-            if role in ('STUDENT','PARENT'):
+            if role in ('STUDENT','PARENT','HEAD_OF_DEPARTMENT'):
                 with self.subTest(role=role),self.assertRaises(HTTPException) as error:
                     await self.classes(role,[{'kind':'CLASS','classroom_id':str(self.room),'academic_year':'2026-2027'}])
                 self.assertEqual(error.exception.status_code,403)

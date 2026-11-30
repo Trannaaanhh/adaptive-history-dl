@@ -12,7 +12,7 @@ from sqlalchemy import select, text
 SELF_FEATURES = frozenset({'scanner', 'student', 'cat', 'family', 'assistant'})
 # Scope vocabulary only; runtime delegation is activated separately below.
 CLASS_FEATURES = frozenset({'parent_link_review', 'homeroom', 'notices', 'reports',
-                            'lesson_plans', 'slides', 'live_classes', 'timetable', 'assignments', 'peer_review', 'shared_drafts'})
+                            'lesson_plans', 'slides', 'live_classes', 'timetable', 'assignments', 'shared_drafts'})
 # Enable delegation only after the feature's object-level reads and writes are
 # integrated. Policy configuration remains available for every matrix cell.
 DELEGATED_FEATURES = frozenset({'documents','questions','reports','parent_link_review','notices'})

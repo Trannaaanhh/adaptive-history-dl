@@ -33,6 +33,7 @@ def backfill_test12(db,apply=False):
         event(recipients,'STUDENT','assignment',a.id,f'assignment:{a.id}','ASSIGNMENT_CREATED','Bạn có bài tập mới',a.title)
         family(recipients,f'assignment:{a.id}','Con có bài tập mới',a.title)
     for s in staff:
+        if s.role_scope not in ('SUBJECT_TEACHER','HOMEROOM_TEACHER'):continue
         event([s.user_id],s.role_scope,'staff_assignment',s.id,f'staff:{s.id}','STAFF_ASSIGNED','Bạn được phân công lớp học',room.name+' · '+room.school_year)
     for n in db.scalars(select(SchoolNotice).where(SchoolNotice.classroom_id==room.id)):
         targets=members if not n.student_id else members&{n.student_id}
@@ -43,9 +44,8 @@ def backfill_test12(db,apply=False):
         event(admins,'ADMIN','document',d.id,f'test12-document-submitted:{d.id}','REVIEW_REQUESTED','Tài liệu TEST đang chờ duyệt',d.title)
     for q in db.scalars(select(Question).where(Question.created_by.in_(owners),Question.content.like('[TEST%'),Question.is_active.is_(True),Question.review_status.in_(['PENDING','TEACHER_APPROVED']))):
         event(admins,'ADMIN','question',q.id,f'question-submitted:{q.id}','REVIEW_REQUESTED','Câu hỏi TEST đang chờ duyệt',q.content[:200])
-    heads={s.user_id for s in staff if s.role_scope=='HEAD_OF_DEPARTMENT'}
     for r in db.scalars(select(PeerReview).where(PeerReview.classroom_id==room.id,PeerReview.status=='PENDING')):
-        event(heads-{r.owner_id},'HEAD_OF_DEPARTMENT','peer_review',r.id,f'shared-review:{r.id}','REVIEW_REQUESTED','Đề dùng chung đang chờ thẩm định',room.name)
+        event(admins,'ADMIN','peer_review',r.id,f'shared-review:{r.id}','REVIEW_REQUESTED','Đề dùng chung đang chờ thẩm định',room.name)
     homeroom={s.user_id for s in staff if s.role_scope=='HOMEROOM_TEACHER'}
     for link in db.scalars(select(ParentLink).where(ParentLink.classroom_id==room.id,ParentLink.status=='PENDING')):
         event(homeroom,'HOMEROOM_TEACHER','parent_link',link.id,f'parent-link-request:{link.id}','REVIEW_REQUESTED','Liên kết phụ huynh đang chờ xác minh',room.name)

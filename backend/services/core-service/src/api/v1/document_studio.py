@@ -352,7 +352,7 @@ async def save_draft(draft_id:UUID,user:User=Depends(teacher),db:AsyncSession=De
         from src.models.school import PeerReview
         shared_review_id=await db.scalar(select(PeerReview.id).where(PeerReview.draft_id==draft.id,
             PeerReview.classroom_id==UUID(draft.configuration['review_classroom_id']),PeerReview.fingerprint==fingerprint(draft),PeerReview.status=='APPROVED'))
-        if shared_review_id is None:raise HTTPException(409,'Đề dùng chung cần được tổ trưởng duyệt đúng phiên bản trước khi lưu ngân hàng')
+        if shared_review_id is None:raise HTTPException(409,'Đề dùng chung cần được quản trị viên duyệt đúng phiên bản trước khi lưu ngân hàng')
     docs=await owned_documents(db,user,[UUID(x) for x in draft.document_ids]);by_id={str(d.id):d for d in docs}
     questions=[DraftQuestion.model_validate(q) for q in draft.questions];validate_sources(questions,docs)
     ids=[]

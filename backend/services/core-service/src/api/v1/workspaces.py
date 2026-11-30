@@ -1,4 +1,3 @@
-from src.services.workspace_grants import feature_user
 from src.services.workspace_grants import feature_user, feature_room, feature_class_query
 """Phase two: scoped staff duties, family consent, notices and peer reviews."""
 from datetime import datetime, timezone, timedelta
@@ -26,7 +25,6 @@ from src.services.document_studio import DraftQuestion, validate_sources
 router=APIRouter(tags=['School workspaces'])
 admin=require_role('ADMIN')
 homeroom=workspace('HOMEROOM_TEACHER')
-department=workspace('HEAD_OF_DEPARTMENT')
 parent=feature_user('family')
 subject=workspace('SUBJECT_TEACHER')
 def now():return datetime.now(timezone.utc)
@@ -62,12 +60,12 @@ async def switch(payload:Switch,user=Depends(get_current_user),db=Depends(get_db
 class Duty(Input):
     user_id:UUID
     classroom_id:UUID
-    role_scope:Literal['SUBJECT_TEACHER','HOMEROOM_TEACHER','HEAD_OF_DEPARTMENT']
+    role_scope:Literal['SUBJECT_TEACHER','HOMEROOM_TEACHER']
     academic_year:str=Field(min_length=4,max_length=20)
 
 @router.get('/admin/staff-assignments')
 async def duties(user=Depends(feature_user('classrooms')),db=Depends(get_db)):
-    rows=(await db.execute(select(StaffAssignment,User.full_name,Classroom.name).join(User,User.id==StaffAssignment.user_id).join(Classroom,Classroom.id==StaffAssignment.classroom_id).order_by(StaffAssignment.created_at.desc()))).all()
+    rows=(await db.execute(select(StaffAssignment,User.full_name,Classroom.name).join(User,User.id==StaffAssignment.user_id).join(Classroom,Classroom.id==StaffAssignment.classroom_id).where(StaffAssignment.role_scope.in_(('SUBJECT_TEACHER','HOMEROOM_TEACHER'))).order_by(StaffAssignment.created_at.desc()))).all()
     return [{**{k:getattr(a,k) for k in ('id','user_id','classroom_id','role_scope','academic_year','is_active')},'full_name':name,'classroom_name':room} for a,name,room in rows]
 
 @router.post('/admin/staff-assignments')
@@ -430,8 +428,6 @@ async def submit_shared(draft_id:UUID,payload:SubmitReview,user=Depends(feature_
     docs=(await db.execute(select(TeachingDocument).where(TeachingDocument.id.in_([UUID(x) for x in draft.document_ids]),TeachingDocument.owner_id==user.id))).scalars().all()
     if len(docs)!=len(set(draft.document_ids)) or not docs or any(d.grade!=room.grade or d.textbook!=room.textbook for d in docs):raise HTTPException(422,'Nguồn phải thuộc bạn và cùng khối, bộ sách với lớp thẩm định')
     validate_sources([DraftQuestion.model_validate(q) for q in draft.questions],docs)
-    head=await db.scalar(select(StaffAssignment.id).where(StaffAssignment.classroom_id==room.id,StaffAssignment.role_scope=='HEAD_OF_DEPARTMENT',StaffAssignment.is_active.is_(True),StaffAssignment.academic_year==room.school_year,StaffAssignment.user_id!=user.id))
-    if not head:raise HTTPException(409,'Chưa có tổ trưởng khác người soạn được phân công cho lớp này')
     digest=fingerprint(draft)
     row=await db.scalar(select(PeerReview).where(PeerReview.draft_id==draft.id,PeerReview.classroom_id==room.id,PeerReview.fingerprint==digest))
     if row:return {'id':row.id,'status':row.status,'reused':True}
@@ -450,22 +446,28 @@ async def submit_shared(draft_id:UUID,payload:SubmitReview,user=Depends(feature_
 async def own_reviews(user=Depends(feature_user('shared_drafts')),db=Depends(get_db)):
     return (await db.execute(select(PeerReview).where(PeerReview.owner_id==user.id).order_by(PeerReview.created_at.desc()))).scalars().all()
 
-@router.get('/department/review-queue')
-async def queue(user=Depends(feature_user('peer_review')),db=Depends(get_db)):
-    return (await db.execute(select(PeerReview).where(PeerReview.classroom_id.in_(feature_class_query(user))).order_by(PeerReview.created_at.desc()))).scalars().all()
+admin_shared_review=feature_user('publication',('ADMIN',))
+
+@router.get('/admin/shared-reviews')
+async def queue(user=Depends(admin_shared_review),db=Depends(get_db)):
+    rows=(await db.execute(select(PeerReview,Classroom.name,User.full_name)
+        .join(Classroom,Classroom.id==PeerReview.classroom_id)
+        .join(User,User.id==PeerReview.owner_id)
+        .order_by(PeerReview.created_at.desc(),PeerReview.id))).all()
+    return [{**{column.key:getattr(review,column.key) for column in PeerReview.__table__.columns},
+        'classroom_name':name,'owner_name':owner} for review,name,owner in rows]
 
 class PeerDecision(Input):
     decision:Literal['APPROVED','NEEDS_REVISION','REJECTED']
     note:str=Field(min_length=5,max_length=2000)
     historical_fact_verified:bool=False
-@router.post('/department/review/{review_id}')
-async def peer_decision(review_id:UUID,payload:PeerDecision,user=Depends(feature_user('peer_review')),db=Depends(get_db)):
+@router.post('/admin/shared-reviews/{review_id}')
+async def peer_decision(review_id:UUID,payload:PeerDecision,user=Depends(admin_shared_review),db=Depends(get_db)):
     # Lock draft first: same order as submit/save/edit to serialize approval and edits.
     existing=await db.get(PeerReview,review_id)
     if not existing:raise HTTPException(404,'Không tìm thấy đề thẩm định')
     draft=await db.scalar(select(QuizDraft).where(QuizDraft.id==existing.draft_id).with_for_update())
     row=await db.scalar(select(PeerReview).where(PeerReview.id==review_id).with_for_update().execution_options(populate_existing=True))
-    await feature_room(db,user,row.classroom_id)
     if row.owner_id==user.id:raise HTTPException(403,'Người soạn không được tự thẩm định')
     if row.status!='PENDING':raise HTTPException(409,'Phiên bản này đã có kết luận')
     if fingerprint(draft)!=row.fingerprint:raise HTTPException(409,'Bản thảo đã sửa. Yêu cầu người soạn gửi phiên bản mới.')
@@ -475,14 +477,3 @@ async def peer_decision(review_id:UUID,payload:PeerDecision,user=Depends(feature
     await peer_decided(db,row)
     audit(db,user,'SCHOOL_PEER_'+payload.decision,row.id);await db.commit()
     return {'status':row.status,'note':'Thẩm định chuyên môn không thay thế duyệt xuất bản nguồn.'}
-
-@router.get('/department/cross-class-benchmark')
-async def benchmark(user=Depends(feature_user('peer_review')),db=Depends(get_db)):
-    rooms=(await db.execute(select(Classroom).where(Classroom.id.in_(feature_class_query(user))).order_by(Classroom.code))).scalars().all()
-    result=[]
-    for room in rooms:
-        ids=select(ClassroomStudent.student_id).where(ClassroomStudent.classroom_id==room.id,ClassroomStudent.is_active.is_(True))
-        rows=(await db.execute(select(HistoricalTopic.id,HistoricalTopic.title,func.avg(StudentTopicMastery.mastery_score),func.count(StudentTopicMastery.id)).outerjoin(StudentTopicMastery,(StudentTopicMastery.topic_id==HistoricalTopic.id)&StudentTopicMastery.student_id.in_(ids)).group_by(HistoricalTopic.id).order_by(HistoricalTopic.code))).all()
-        total=await db.scalar(select(func.count()).select_from(ClassroomStudent).where(ClassroomStudent.classroom_id==room.id,ClassroomStudent.is_active.is_(True)))
-        result.append({'classroom_id':room.id,'name':room.name,'students':total,'topics':[{'id':id,'title':title,'mean_score':score,'assessed_students':count} for id,title,score,count in rows]})
-    return {'classes':result,'experimental_model':True,'note':'Trung bình chỉ tính học sinh có điểm. Các lớp có mẫu khác nhau; không dùng làm xếp hạng.'}

@@ -36,9 +36,10 @@ const portals: Record<UserRole, { path: string; defaultTab: string; tabs: string
 /** Preserve supported deep links; match the subject-teacher remote's fallback. */
 export function resolveWorkspaceTab(role: UserRole, tab: string, workspace?: WorkspaceCode): string {
   if (role === 'STUDENT' && tab === 'battle') return 'dashboard';
+  if (['department-review','department-history','department-report'].includes(tab)) return role==='ADMIN'?'content-review-shared':'dashboard';
   if (tab === 'campaign') return 'library';
   if (tab === 'campaign-editor') return 'materials';
-  if (role !== 'TEACHER' || workspace === 'HOMEROOM_TEACHER' || workspace === 'HEAD_OF_DEPARTMENT' || workspace === 'PARENT' || tab === 'notifications') return tab;
+  if (role !== 'TEACHER' || workspace === 'HOMEROOM_TEACHER' || workspace === 'PARENT' || tab === 'notifications') return tab;
   if(remoteForTab(tab,workspace||role))return tab;
   const config = portals.TEACHER;
   const normalized = config.aliases[tab] ?? tab;

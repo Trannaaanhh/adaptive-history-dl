@@ -19,23 +19,19 @@ export const workspaceNavigation:Record<NavigationRole,NavGroup[]>={
  {label:'Chuẩn bị bài',items:[item('Tài liệu và câu hỏi','materials','Đưa tài liệu vào để đọc lại và soạn câu hỏi; theo dõi xét duyệt trước khi sử dụng.','documents',['ai-assistant','media','library','tu-lieu','hoc-lieu']),item('Ngân hàng câu hỏi','bank','Tìm, rà soát và tái sử dụng câu hỏi đã có để tạo bài cho lớp.','questions',['questions','question-bank','cau-hoi']),item('Thiết kế học liệu','library-design','Sắp xếp chủ đề, bài học và câu hỏi ôn tập.','documents'),item('Kho ảnh tư liệu','visual-assets','Nạp và quản lý ảnh tư liệu.','documents')]},
  {label:'Giao và chấm bài',items:[item('Giao và chấm bài','assignments','Chọn lớp và câu hỏi, xem lại trước khi giao, theo dõi kết quả nộp.','assignments',['assign','assignment'])]},
  {label:'Kết quả lớp',items:[item('Kết quả lớp','results','Xem học sinh cần hỗ trợ; heatmap là chế độ đối chiếu theo chủ đề.','reports',['reports','report','overview','heatmap','bao-cao','tong-quan','ket-qua'])]},
- {label:'Thêm',items:[item('Đề dùng chung','shared-drafts','Gửi tổ trưởng thẩm định trước khi dùng chung.','shared_drafts'),item('Quản lý chủ đề','dag','Xem, thêm và chỉnh sửa thời kỳ, chủ đề và nội dung bài học.','curriculum',['drag','editor','curriculum','knowledge-graph','cay-su-kien']),item('Phòng học tương tác','live-rooms','Tổ chức hoạt động cho lớp được phân công.','live_classes'),item('Trợ lý công việc','assistant-chat','Hỗ trợ các tác vụ được phép; xác nhận khi cần.','assistant',['voice-assistant']),item('Duyệt liên kết phụ huynh','parent-link-reviews','Chỉ xét duyệt trong phạm vi riêng đã được cấp.','parent_link_review'),item('Công cụ giảng dạy','advanced','Các lối mở công cụ hiện có, không thay đổi quyền.')]}],
+ {label:'Thêm',items:[item('Đề dùng chung','shared-drafts','Gửi quản trị viên thẩm định trước khi dùng chung.','shared_drafts'),item('Quản lý chủ đề','dag','Xem, thêm và chỉnh sửa thời kỳ, chủ đề và nội dung bài học.','curriculum',['drag','editor','curriculum','knowledge-graph','cay-su-kien']),item('Phòng học tương tác','live-rooms','Tổ chức hoạt động cho lớp được phân công.','live_classes'),item('Trợ lý công việc','assistant-chat','Hỗ trợ các tác vụ được phép; xác nhận khi cần.','assistant',['voice-assistant']),item('Duyệt liên kết phụ huynh','parent-link-reviews','Chỉ xét duyệt trong phạm vi riêng đã được cấp.','parent_link_review'),item('Công cụ giảng dạy','advanced','Các lối mở công cụ hiện có, không thay đổi quyền.')]}],
  HOMEROOM_TEACHER:[
  {label:'Việc chủ nhiệm',items:[item('Việc chủ nhiệm','dashboard','Kiểm tra liên kết phụ huynh chờ xác minh, theo dõi học sinh và gửi thông báo cho gia đình.','homeroom')]},
  {label:'Học sinh và phụ huynh',items:[item('Học sinh và gia đình','homeroom-students','Danh sách, tiến độ và mã liên kết trong lớp chủ nhiệm.','homeroom'),item('Liên kết chờ xác minh','parent-link-reviews','Đối chiếu quan hệ trước khi cho phép xem dữ liệu con.','parent_link_review')]},
  {label:'Thông báo',items:[item('Thông báo phụ huynh','homeroom-notices','Chọn người nhận → soạn → xem lại → gửi → theo dõi kết quả.','notices')]},
  {label:'Theo dõi lớp',items:[item('Theo dõi lớp','results','Kết quả môn Lịch sử trong phạm vi được cấp.','reports')]},
  {label:'Thêm',items:[]}],
- HEAD_OF_DEPARTMENT:[
- {label:'Việc cần duyệt',items:[item('Việc cần duyệt','dashboard','Chọn đề chờ thẩm định, xem câu hỏi, ma trận và nguồn; chấp thuận hoặc trả lại để chỉnh sửa.','peer_review')]},
- {label:'Đề dùng chung',items:[item('Lịch sử thẩm định','department-history','Xem các đề đã có kết luận, tách khỏi hàng đợi.','peer_review')]},
- {label:'Báo cáo tổ',items:[item('Báo cáo tổ','department-report','Đối chiếu các lớp được phân công, không xếp hạng từ dữ liệu thiếu.','peer_review')]},
- {label:'Thêm',items:[item('Kết quả lớp được cấp','results','Chỉ xem nếu có quyền báo cáo và phạm vi hợp lệ.','reports')]}],
+ HEAD_OF_DEPARTMENT:[],
  ADMIN:[
  {label:'Việc cần xử lý',items:[item('Việc cần xử lý','dashboard','Chuẩn bị lớp, phân công và xử lý các yêu cầu đang chờ.')]},
  {label:'Trường và lớp',items:[item('Trường và lớp','classrooms','Quản lý lớp và năm học hiện có.','classrooms')]},
- {label:'Nhân sự và quyền',items:[item('Tài khoản','users','Vai trò tài khoản và trạng thái truy cập.','users',['rbac','tai-khoan']),item('Phân công nhiệm vụ','staff-duties','Bộ môn, chủ nhiệm và tổ trưởng theo lớp/năm học.','classrooms'),item('Phân quyền chức năng','role-permissions','Xem lại quyền chức năng và phạm vi trước khi lưu.')]},
- {label:'Duyệt học liệu',items:[item('Tài liệu giáo viên gửi','content-review','Rà soát và duyệt nguồn do giáo viên gửi.','publication'),item('Câu hỏi kiểm tra','content-review-questions','Rà soát và duyệt câu hỏi.','publication'),item('Duyệt ảnh tư liệu','content-review-images','Kiểm tra ảnh trước khi đưa vào kho tư liệu.','publication')]},
+ {label:'Nhân sự và quyền',items:[item('Tài khoản','users','Vai trò tài khoản và trạng thái truy cập.','users',['rbac','tai-khoan']),item('Phân công nhiệm vụ','staff-duties','Bộ môn và chủ nhiệm theo lớp/năm học.','classrooms'),item('Phân quyền chức năng','role-permissions','Xem lại quyền chức năng và phạm vi trước khi lưu.')]},
+ {label:'Duyệt học liệu',items:[item('Tài liệu giáo viên gửi','content-review','Rà soát và duyệt nguồn do giáo viên gửi.','publication'),item('Câu hỏi kiểm tra','content-review-questions','Rà soát và duyệt câu hỏi.','publication'),item('Duyệt ảnh tư liệu','content-review-images','Kiểm tra ảnh trước khi đưa vào kho tư liệu.','publication'),item('Đề dùng chung','content-review-shared','Thẩm định bản thảo giáo viên gửi và xem kết luận theo phiên bản.','publication')]},
  {label:'Thêm',items:[item('Vận hành','operations','Giám sát, nhật ký và quy tắc tham chiếu.','operations'),item('Nhật ký','audit','Theo dõi thao tác và quyết định xử lý.','operations',['logs','nhat-ky']),item('Giám sát dịch vụ','monitor','Kiểm tra kết nối và cấu hình dịch vụ.','operations',['system','giam-sat','health']) ]}],
  PARENT:[
  {label:'Thông tin của con',items:[item('Thông tin của con','dashboard','Chọn con được xác minh trước khi xem dữ liệu.','family'),item('Liên kết con','parent-links','Nhập mã, theo dõi xác minh hoặc thu hồi.','family')]},
@@ -55,9 +51,6 @@ const delegatedPages:NavItem[]=[
  item('Duyệt liên kết phụ huynh','parent-link-reviews','Chỉ xử lý liên kết trong phạm vi đã được cấp.','parent_link_review'),
  item('Thông báo gia đình','homeroom-notices','Gửi thông báo trong phạm vi lớp được cấp.','notices'),
  item('Báo cáo lớp được cấp','results','Xem báo cáo lớp, khác kết quả học tập của bản thân.','reports'),
- item('Thẩm định đề','department-review','Xem đề cần thẩm định trong phạm vi được cấp.','peer_review'),
- item('Lịch sử thẩm định','department-history','Xem kết luận chuyên môn đã lưu.','peer_review'),
- item('Báo cáo tổ','department-report','Đối chiếu các lớp thuộc phạm vi chuyên môn.','peer_review'),
  item('Đề dùng chung','shared-drafts','Gửi bản thảo của bạn để thẩm định.','shared_drafts'),
  item('Tự học','library','Đọc học liệu đã xuất bản và lưu tiến độ của bản thân.','student'),
  item('Thẻ ghi nhớ','review','Tạo bộ thẻ và ôn bằng thẻ của bản thân.','student'),
@@ -77,21 +70,25 @@ const delegatedPages:NavItem[]=[
  item('Giám sát dịch vụ','monitor','Xem trạng thái dịch vụ đã được làm sạch.','operations'),
 ];
 for(const [role,groups] of Object.entries(workspaceNavigation)){
+ if(!groups.length)continue;
  const more=groups[groups.length-1];
  for(const entry of delegatedPages){
   if(entry.tab==='manage-assignments'&&role==='TEACHER')continue;
   if(entry.feature==='assistant'&&groups.some(g=>g.items.some(i=>i.feature==='assistant')))continue;
-  if(entry.tab==='department-review'&&role==='HEAD_OF_DEPARTMENT')continue;
   if(!groups.some(g=>g.items.some(i=>i.tab===entry.tab)))more.items.push(entry.tab==='library'&&role==='TEACHER'?{...entry,tab:'self-library'}:entry);
  }
 }
 export function remoteForTab(tab:string,workspace?:string):'teacher'|'portal'|'admin'|undefined{
  if(tab==='library'&&(workspace==='TEACHER'||workspace==='SUBJECT_TEACHER'))return 'teacher';
  if(tab==='classrooms'&&(workspace==='TEACHER'||workspace==='SUBJECT_TEACHER'))return 'teacher';
- if(['materials','library-design','visual-assets','ai-assistant','bank','questions','dag','manage-assignments','live-rooms','homeroom-students','homeroom-notices','parent-link-reviews','results','department-review','department-history','department-report','shared-drafts','assistant-chat'].includes(tab))return 'teacher';
- if(['users','classrooms','staff-duties','teacher-requests','role-permissions','content-review','content-review-questions','content-review-images','operations','audit','monitor','guardrails'].includes(tab))return 'admin';
+ if(['materials','library-design','visual-assets','ai-assistant','bank','questions','dag','manage-assignments','live-rooms','homeroom-students','homeroom-notices','parent-link-reviews','results','shared-drafts','assistant-chat'].includes(tab))return 'teacher';
+ if(['users','classrooms','staff-duties','teacher-requests','role-permissions','content-review','content-review-questions','content-review-images','content-review-shared','operations','audit','monitor','guardrails'].includes(tab))return 'admin';
  if(tab.startsWith('parent-')||['self-library','library','review','notebook','map','cat','cat-result','scanner','chat','my-classes','class-join','lessons','review-3min'].includes(tab))return 'portal';
  if(tab==='assignments')return workspace==='STUDENT'?'portal':'teacher';
 }
 export function navigationItem(role:NavigationRole,tab:string){return workspaceNavigation[role].flatMap(g=>g.items).find(i=>i.tab===tab||i.aliases?.includes(tab));}
-export function navigationGroups(role:NavigationRole,features?:Record<string,boolean>){return workspaceNavigation[role].map(g=>({...g,items:g.items.filter(i=>!i.feature||features?.[i.feature]===true)})).filter(g=>g.items.length||g.label==='Thêm');}
+export function navigationGroups(role:NavigationRole,features?:Record<string,boolean>,policy?:Record<string,boolean>){
+ return workspaceNavigation[role].map(group=>({...group,items:group.items.filter(item=>
+   !item.feature||features?.[item.feature]===true||(role==='TEACHER'&&item.tab==='homeroom-notices'&&policy?.notices===true)
+ )})).filter(group=>group.items.length||group.label==='Thêm');
+}

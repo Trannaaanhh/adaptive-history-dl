@@ -6,6 +6,7 @@ import {HistoryRouteContext} from '../../shell/src/components/HistoryChrome';
 import type {RemoteAppProps} from '@adaptive-history/shared-types';
 
 const ProfilePage=lazy(()=>import('../../mfe-portal/src/LiveProfilePage'));
+const SharedReviewsPage=lazy(()=>import('./SharedReviewsPage'));
 const ContentReviewPage=lazy(()=>import('./ContentReviewPage'));
 const LiveClassesPage=lazy(()=>import('./SchoolClassesPage'));
 const LiveAdminPage=lazy(()=>import('./LiveAdminPage'));
@@ -18,14 +19,15 @@ function AdminRoutes({role='ADMIN',workspace,activeTab='dashboard',onNavigate}:P
  useEffect(()=>{const refresh=()=>policy.refresh();addEventListener('ah-permissions-changed',refresh);addEventListener('focus',refresh);return()=>{removeEventListener('ah-permissions-changed',refresh);removeEventListener('focus',refresh);};},[]);
  const rights=policy.data?.available_roles.find(r=>r.code===scope)?.features;
  const nativeAdmin=role==='ADMIN'&&scope==='ADMIN';
- const feature=({'users':'users',classrooms:'classrooms','staff-duties':'classrooms','content-review':'publication','content-review-questions':'publication','content-review-images':'publication',audit:'operations',logs:'operations','nhat-ky':'operations',monitor:'operations',system:'operations','giam-sat':'operations',health:'operations',operations:'operations'} as Record<string,string>)[activeTab];
- const rootOnly=activeTab==='role-permissions';
+ const feature=({'users':'users',classrooms:'classrooms','staff-duties':'classrooms','content-review':'publication','content-review-questions':'publication','content-review-images':'publication','content-review-shared':'publication',audit:'operations',logs:'operations','nhat-ky':'operations',monitor:'operations',system:'operations','giam-sat':'operations',health:'operations',operations:'operations'} as Record<string,string>)[activeTab];
+ const rootOnly=activeTab==='role-permissions'||activeTab==='content-review-shared';
  if((rootOnly&&!nativeAdmin)||(feature?rights?.[feature]!==true:!nativeAdmin))return <WorkflowFrame role={role} title="Quyền truy cập chức năng" onNavigate={onNavigate}><Load {...policy}/>{!policy.loading&&!policy.error&&<p role="alert">Chức năng này chưa được cấp cho vai trò đang chọn. Thay đổi vai trò và bảng phân quyền chỉ dành cho quản trị viên.</p>}</WorkflowFrame>;
  if(activeTab==='role-permissions')return <RolePermissionsPage onNavigate={onNavigate}/>;
  if(activeTab==='staff-duties')return <StaffDutiesPage onNavigate={onNavigate}/>;
  if(activeTab==='dashboard')return <SchoolDashboard role="ADMIN" onNavigate={onNavigate}/>;
  if(activeTab==='operations')return <ExplorePage role="ADMIN" onNavigate={onNavigate}/>;
  if(activeTab==='profile')return <ProfilePage role="ADMIN" onNavigate={onNavigate}/>;
+ if(activeTab==='content-review-shared')return <SharedReviewsPage onNavigate={onNavigate}/>;
  if(activeTab==='content-review')return <ContentReviewPage key={activeTab} onNavigate={onNavigate}/>;
  if(activeTab==='content-review-questions')return <ContentReviewPage key={activeTab} view="questions" onNavigate={onNavigate}/>;
  if(activeTab==='content-review-images')return <ContentReviewPage key={activeTab} view="images" onNavigate={onNavigate}/>;

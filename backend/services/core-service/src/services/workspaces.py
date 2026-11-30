@@ -7,7 +7,7 @@ from src.models.user import Classroom
 from src.models.school import StaffAssignment
 
 LABELS={'STUDENT':'Học sinh','SUBJECT_TEACHER':'Giáo viên bộ môn','HOMEROOM_TEACHER':'Giáo viên chủ nhiệm',
-        'HEAD_OF_DEPARTMENT':'Tổ trưởng chuyên môn','PARENT':'Phụ huynh','ADMIN':'Quản trị viên'}
+        'PARENT':'Phụ huynh','ADMIN':'Quản trị viên'}
 
 def scoped_classes(user_id,scope):
     return select(StaffAssignment.classroom_id).join(Classroom,Classroom.id==StaffAssignment.classroom_id).where(
@@ -19,7 +19,8 @@ async def roles_for(db,user):
     result=[{'code':base,'label':LABELS[base],'classrooms':[]}]
     if user.role=='TEACHER':
         rows=(await db.execute(select(StaffAssignment.role_scope,Classroom).join(Classroom,Classroom.id==StaffAssignment.classroom_id).where(
-            StaffAssignment.user_id==user.id,StaffAssignment.is_active.is_(True),StaffAssignment.academic_year==Classroom.school_year).order_by(Classroom.code))).all()
+            StaffAssignment.user_id==user.id,StaffAssignment.role_scope.in_(('SUBJECT_TEACHER','HOMEROOM_TEACHER')),
+            StaffAssignment.is_active.is_(True),StaffAssignment.academic_year==Classroom.school_year).order_by(Classroom.code))).all()
         for scope,room in rows:
             item=next((x for x in result if x['code']==scope),None)
             if item is None:item={'code':scope,'label':LABELS[scope],'classrooms':[]};result.append(item)

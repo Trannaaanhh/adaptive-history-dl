@@ -58,9 +58,10 @@ export function HistoryNavigation({role,onNavigate,activeTab,onFeatures}:{role:k
  }
  function go(tab:string){setOpen(false);onNavigate?.(tab);dispatchEvent(new Event('ah-work-items-changed'));}
  async function logout(){if(!requestNavigation())return;setError('');try{await apiFetch('/api/v1/auth/logout',{method:'POST'});tokenStorage.clearSession();if(onNavigate)onNavigate('logout');else location.assign('/');}catch(e){setError(e instanceof Error?e.message:'Không đăng xuất được. Hãy thử lại.');}}
- const features=workspaceRoles.find(r=>r.code===scope)?.features;
+ const activeRole=workspaceRoles.find(r=>r.code===scope);
+ const features=activeRole?.features;
  useEffect(()=>{onFeatures?.(features);},[features,onFeatures]);
- const groups=navigationGroups(role,features);
+ const groups=navigationGroups(role,features,activeRole?.feature_policy);
  const entry=navigationItem(role,raw);
  const activeGroup=groups.find(g=>g.items.some(i=>i===entry||i.tab===entry?.tab));
  useEffect(()=>{const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){setOpen(false);document.querySelectorAll<HTMLDetailsElement>('.history-workspace-nav details[open],.workspace-account-menu[open],.workspace-role-tools[open]').forEach(el=>el.open=false);}};addEventListener('keydown',escape);return()=>removeEventListener('keydown',escape);},[]);

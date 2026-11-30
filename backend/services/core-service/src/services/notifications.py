@@ -233,12 +233,10 @@ async def resolve_target(db, user, notification):
         params={'requestId':str(id),'classroomId':str(obj.classroom_id)}
     elif kind=='peer_review':
         from src.models.school import PeerReview
-        from src.services.workspaces import scoped_room
         obj=await db.get(PeerReview,id)
-        if not obj or scope!='HEAD_OF_DEPARTMENT':raise HTTPException(404,'Không tìm thấy nhiệm vụ')
-        await scoped_room(db,user,scope,obj.classroom_id)
-        tab,feature='dashboard','peer_review'
-        params={'requestId':str(id),'classroomId':str(obj.classroom_id)}
+        if not obj or scope!='ADMIN' or user.role!='ADMIN':raise HTTPException(404,'Không tìm thấy nhiệm vụ')
+        tab,feature='content-review-shared','publication'
+        params={'requestId':str(id)}
     elif kind=='shared_draft':
         from src.models.workflows import QuizDraft
         obj=await db.get(QuizDraft,id)
@@ -254,8 +252,9 @@ async def resolve_target(db, user, notification):
         room = await db.get(Classroom, item.classroom_id) if item else None
         if not item or not room or item.user_id != user.id or not item.is_active or item.academic_year != room.school_year:
             raise HTTPException(404, 'Phân công không còn hiệu lực')
+        if scope not in ('SUBJECT_TEACHER','HOMEROOM_TEACHER'):raise HTTPException(404,'Phân công không còn hiệu lực')
         tab = 'classes' if scope == 'SUBJECT_TEACHER' else 'dashboard'
-        feature = {'SUBJECT_TEACHER': 'reports', 'HOMEROOM_TEACHER': 'homeroom', 'HEAD_OF_DEPARTMENT': 'peer_review'}[scope]
+        feature = {'SUBJECT_TEACHER': 'reports', 'HOMEROOM_TEACHER': 'homeroom'}[scope]
         params = {'classroomId': str(room.id)}
     else:
         raise HTTPException(404, 'Không có đích điều hướng hợp lệ')

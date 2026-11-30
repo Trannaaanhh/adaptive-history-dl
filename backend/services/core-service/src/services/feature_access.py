@@ -7,7 +7,7 @@ FEATURES={
  'lesson_plans':('Giáo án và kế hoạch bài dạy',['SUBJECT_TEACHER','ADMIN']),
  'slides':('Soạn và xuất trình chiếu',['SUBJECT_TEACHER','ADMIN']),
  'live_classes':('Phòng học trực tuyến',['SUBJECT_TEACHER','ADMIN']),
- 'timetable':('Thời khóa biểu',['SUBJECT_TEACHER','HEAD_OF_DEPARTMENT','ADMIN']),
+ 'timetable':('Thời khóa biểu',['SUBJECT_TEACHER','ADMIN']),
  'assistant':('Trợ lý hội thoại',['STUDENT','SUBJECT_TEACHER']),
  'scanner':('Quét ảnh tư liệu',['STUDENT']),
  'documents':('Biên soạn tài liệu và bản thảo',['SUBJECT_TEACHER','ADMIN']),
@@ -19,7 +19,6 @@ FEATURES={
  'parent_link_review':('Duyệt liên kết phụ huynh',['SUBJECT_TEACHER','HOMEROOM_TEACHER','ADMIN']),
  'notices':('Gửi thông báo gia đình',['HOMEROOM_TEACHER']),
  'family':('Liên kết và xem tiến độ con',['PARENT']),
- 'peer_review':('Thẩm định đề và báo cáo tổ',['HEAD_OF_DEPARTMENT']),
  'shared_drafts':('Gửi đề dùng chung',['SUBJECT_TEACHER']),
  'cat':('Kiểm tra thích ứng',['STUDENT']),
  'student':('Tự học, sổ tay và gợi ý học tập',['STUDENT']),
@@ -31,11 +30,10 @@ FEATURES={
 # Business-supported delegation, by actual workspace. A checkbox is never
 # authority for a different role or for personal/family/admin workflows.
 CROSS_WORKSPACES={
- 'documents':('HOMEROOM_TEACHER','HEAD_OF_DEPARTMENT'),
- 'questions':('HOMEROOM_TEACHER','HEAD_OF_DEPARTMENT'),
- 'reports':('HOMEROOM_TEACHER','HEAD_OF_DEPARTMENT'),
- 'parent_link_review':('HEAD_OF_DEPARTMENT',),
- 'notices':('SUBJECT_TEACHER','HEAD_OF_DEPARTMENT','ADMIN'),
+ 'documents':('HOMEROOM_TEACHER',),
+ 'questions':('HOMEROOM_TEACHER',),
+ 'reports':('HOMEROOM_TEACHER',),
+ 'notices':('SUBJECT_TEACHER','ADMIN'),
 }
 CROSS_REASONS={
  'documents':'Biên soạn nguồn chỉ dành cho giáo viên và quản trị viên; học sinh, phụ huynh dùng học liệu đã duyệt.',
@@ -76,7 +74,7 @@ def feature_for(path,method):
  for prefix,key in [
  ('/assistant','student'),('/rag/admin','publication'),('/rag/manage','documents'),('/rag/assets','student'),('/rag/visual-assist','student'),('/rag/visual-explain','student'),('/rag/visual-query','student'),('/library','student'),('/teacher/library','documents'),
  ('/teacher/documents','documents'),('/teacher/lesson-plans','documents'),('/teacher/lesson-plan-ai','documents'),('/teacher/slide-decks','documents'),('/teacher/live-rooms','assignments'),('/teacher/timetable','assignments'),('/admin/timetable','operations'),('/questions','questions'),
- ('/teacher/shared-drafts','shared_drafts'),('/department','peer_review'),
+ ('/teacher/shared-drafts','shared_drafts'),('/admin/shared-reviews','publication'),
  ('/homeroom/broadcast-notice','notices'),('/homeroom/notices','notices'),('/homeroom','homeroom'),('/parent','family'),
  ('/teacher/quiz-assignments','assignments'),('/student/quiz-assignments','assignments'),
  ('/teacher/remedial-assignments','assignments'),('/teacher/exam-matrix','assignments'),('/teacher/assignments','assignments'),('/student/assignments','assignments'),('/learning/library','student'),('/teacher/overview','reports'),('/teacher','reports'),('/cat','cat'),
