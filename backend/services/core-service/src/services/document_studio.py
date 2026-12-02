@@ -85,8 +85,6 @@ def extract_document(filename, raw, *, ocr=False, progress=None, ocr_report=None
                   'Word chưa có văn bản đọc được trong nội dung chính. Nếu chỉ chứa ảnh chụp, cần nhận dạng chữ (OCR) trước khi nhập.'
                   if suffix == '.docx' else 'Tệp TXT không có nội dung văn bản.')
         raise HTTPException(422, detail)
-    if len(text) > 500_000:
-        raise HTTPException(413, 'Văn bản vượt 500.000 ký tự; hãy chia tài liệu.')
     chunks=[]
     offset=0
     while offset < len(text):

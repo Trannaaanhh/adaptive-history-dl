@@ -10,6 +10,7 @@ import NotebookWorkspace from './NotebookWorkspace';
 import LearningJourney from './LearningJourney';
 import SequentialLearning from './SequentialLearning';
 import './LibraryViewer.css';
+const ReaderAssistant=lazy(()=>import('./ReaderAssistant'));
 const WordDocument=lazy(()=>import('./WordDocument'));
 const PdfPage=lazy(()=>import('./PdfPage'));
 
@@ -19,6 +20,8 @@ export default function LibraryViewer(props:{id:string;onClose:()=>void}){
 
 function DocumentReader({id,onClose}:{id:string;onClose:()=>void}){
  const[w,setW]=useState<any>(null),[error,setError]=useState(''),[message,setMessage]=useState(''),[pdf,setPdf]=useState<PDFDocumentProxy|null>(null),[url,setUrl]=useState(''),[mode,setMode]=useState('journey'),[zoom,setZoom]=useState(100),[page,setPage]=useState(1),[panel,setPanel]=useState(''),[expanded,setExpanded]=useState(false),[dirty,setDirty]=useState(false),[quote,setQuote]=useState(''),[note,setNote]=useState(''),[busy,setBusy]=useState(false);
+ const [selection,setSelection]=useState({start:1,end:1,text:''});
+ const [selectionRequest,setSelectionRequest]=useState(0);
  const [fileError,setFileError]=useState(''),[fileLoading,setFileLoading]=useState(false);
  const [readingError,setReadingError]=useState('');
  const [toolsOpen,setToolsOpen]=useState(false),[notebookOpen,setNotebookOpen]=useState(false);
@@ -146,7 +149,7 @@ function DocumentReader({id,onClose}:{id:string;onClose:()=>void}){
    frame.onload=()=>{frame.contentWindow?.focus();frame.contentWindow?.print();setTimeout(()=>frame.remove(),60000);};document.body.appendChild(frame);
   }else window.print();
  }
- const tools=[['cards','Thẻ ghi nhớ','Ôn lại kiến thức'],['notes','Sổ tay','Lưu trích đoạn và ghi chú riêng']];
+ const tools=[['cards','Thẻ ghi nhớ','Ôn lại kiến thức'],['notes','Sổ tay','Lưu trích đoạn và ghi chú riêng'],['assistant','Trợ lý học tập','Hỏi về trang sách hoặc kiến thức chung']];
  return createPortal(
   <div ref={dialog} className="library-reader" role="dialog" aria-modal="true" aria-label="Trình đọc học liệu" onKeyDown={e=>{
    if(e.key==='Escape'){
@@ -208,13 +211,16 @@ function DocumentReader({id,onClose}:{id:string;onClose:()=>void}){
      <div><span>{w.metadata?.learning_path?.enabled?'Tiến độ đọc tài liệu':'Tiến độ học'}</span><progress aria-label="Tiến độ học" max={100} value={w.progress.percent}/><strong>{w.progress.percent}%</strong></div>
      <details><summary>Chi tiết tiến độ</summary><p>{w.progress.required_total?`${w.progress.required_completed}/${w.progress.required_total} hoạt động bắt buộc đã hoàn thành.`:'Tài liệu này chưa có bài luyện tập.'} Tiến độ phản ánh việc đọc và làm hoạt động, không phải điểm kiểm tra hay mức độ nắm bài.</p></details>
     </div>}
-    {quote.trim()&&isReading&&<div className="reader-selection"><span>Đã chọn một đoạn nội dung</span><button disabled={busy} onMouseDown={e=>e.preventDefault()} onClick={()=>void mark()}>Lưu vào Sổ tay</button><button onClick={()=>setQuote('')}>Bỏ chọn</button></div>}
+    {quote.trim()&&isReading&&<div className="reader-selection"><span>Đã chọn một đoạn nội dung</span><button onMouseDown={e=>e.preventDefault()} onClick={()=>{setSelectionRequest(n=>n+1);openTool('assistant');}}>Hỏi trợ lý</button><button disabled={busy} onMouseDown={e=>e.preventDefault()} onClick={()=>void mark()}>Lưu vào Sổ tay</button><button onClick={()=>setQuote('')}>Bỏ chọn</button></div>}
     <div className={'reader-body '+(toolsOpen?'has-drawer':'')+(expanded?' drawer-expanded':'')}>
      <main ref={canvas} tabIndex={0} aria-label="Nội dung tài liệu" onScroll={rememberPosition} className={'reader-canvas '+(mode==='journey'?'reader-canvas--journey':'')} onMouseUp={()=>{
       if(mode==='personal')return;
       const selection=window.getSelection(),selected=selection?.toString()||'';
       if(selected&&selection?.anchorNode&&canvas.current?.contains(selection.anchorNode)){
        setQuote(selected);const node=selection.anchorNode.parentElement?.closest('[data-page]') as HTMLElement|null;if(node)setPage(Number(node.dataset.page));
+       const range=selection.rangeCount?selection.getRangeAt(0):null;
+       const pageOf=(n:Node|undefined)=>Number((n instanceof Element?n:n?.parentElement)?.closest<HTMLElement>('[data-page]')?.dataset.page)||page;
+       setSelection({start:pageOf(range?.startContainer),end:pageOf(range?.endContainer),text:selected});
       }
      }}>
       {mode==='journey'&&w.metadata?.learning_path?.enabled?<SequentialLearning id={id} onRead={target=>target?jump(target):changeMode('source')}/>:mode==='journey'?<LearningJourney workspace={w} onSource={()=>changeMode('source')} onPage={jump} onTool={openTool}/>
@@ -237,6 +243,7 @@ function DocumentReader({id,onClose}:{id:string;onClose:()=>void}){
       </nav>
       {!panel&&<p className="reader-tool-hint">Chọn công cụ để luyện tập hoặc ghi chú mà không rời tài liệu.</p>}
       <div className="reader-tool-content">
+       {panel==='assistant'&&<Suspense fallback={<p>Đang mở trợ lý…</p>}><ReaderAssistant visible={toolsOpen} id={id} title={w.document.title} version={w.version} page={page} count={pageCount} selection={selection} selectionRequest={selectionRequest}/></Suspense>}
        {panel==='cards'&&<>
          <NotebookWorkspace initialTab="cards" personalCards/>
        </>}

@@ -25,8 +25,6 @@ def recognize_pdf(raw, pages, missing, progress=None):
                                         env={**os.environ, 'OMP_THREAD_LIMIT': '1'})
                 pages[index] = result.stdout.decode('utf-8').strip()
                 Path(str(image)+'.png').unlink(missing_ok=True)
-                if sum(len(p) for p in pages) > 500_000:
-                    raise HTTPException(413, 'Văn bản vượt 500.000 ký tự; hãy chia tài liệu.')
                 if progress:
                     progress(index+1, len(pages))
             except (subprocess.SubprocessError, OSError) as exc:

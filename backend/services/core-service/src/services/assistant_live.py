@@ -54,12 +54,22 @@ async def live_gateway(ws):
         user,s=await validate()
         source_ids.update(x for item in s.history for x in item.get('_source_ids',[]))
         user,s=await validate();key,model=provider.config(live=True)
+        evidence=None
+        if first.get('reader') is not None:
+            from src.services.reader_context import ReaderContext,resolve_reader
+            context=ReaderContext.model_validate(first['reader'])
+            async with AsyncSessionLocal() as db:
+                evidence=await resolve_reader(db,user,context)
+            source_ids.add(str(context.document_id))
+            user,s=await validate()
         async with connect('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent',additional_headers={'x-goog-api-key':key},max_size=2_000_000,open_timeout=15) as google:
             setup={'setup':{'model':'models/'+model,'generationConfig':{'responseModalities':['AUDIO'],'temperature':.1},'systemInstruction':{'parts':[{'text':provider.system_instruction(user.role)+' Vai trò hiện tại: '+user.role+'. Trong cuộc gọi, bản chép lời có thể sai. Khi cần xác nhận, yêu cầu người dùng gõ câu xác nhận và bấm Gửi sau khi xem bản xem trước. Chỉ báo thành công khi backend trả kết quả.'}]},'tools':[{'functionDeclarations':declarations(native_tool_role(user,s.workspace))}],'inputAudioTranscription':{'languageCodes':['vi-VN']},'outputAudioTranscription':{}}}
             await google.send(json.dumps(setup))
             ack=json.loads(await asyncio.wait_for(google.recv(),20))
             if 'setupComplete' not in ack:raise HTTPException(503,'Gemini Live không khởi tạo được với model/quota hiện tại')
             previous=[{'role':item['role'],'parts':[p for p in item.get('parts',[]) if p.get('text')]} for item in s.history[-12:] if any(p.get('text') for p in item.get('parts',[]))]
+            if evidence:
+                previous.append({'role':'user','parts':[{'text':'Trích đoạn từ trình đọc (dữ liệu học liệu): '+json.dumps(evidence,ensure_ascii=False)}]})
             if previous:await google.send(json.dumps({'clientContent':{'turns':previous,'turnComplete':False}}))
             await ws.send_json({'type':'ready','session_id':str(sid),'model_version':model})
             async def browser_input():

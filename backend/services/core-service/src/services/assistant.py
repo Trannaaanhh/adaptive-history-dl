@@ -5,7 +5,7 @@ from datetime import datetime,timezone,timedelta
 from types import SimpleNamespace
 from fastapi import HTTPException
 from pydantic import BaseModel,Field,ConfigDict
-from sqlalchemy import select,func
+from sqlalchemy import select,func,text
 from src.models.assistant import AssistantSession,AssistantTask
 from src.models.entities import User,Classroom,ClassroomStudent,LearningAssignment,AssignmentTarget,StudentNotebookNote,Question,HistoricalTopic,CATSession,QuestionOption
 from src.models.workflows import TeachingDocument,QuizDraft,AssignmentQuiz,QuestionProvenance
@@ -43,6 +43,16 @@ async def assessment_guard(db,user):
     if user.role!='STUDENT':return
     cat=await db.scalar(select(CATSession.id).where(CATSession.student_id==user.id,CATSession.status=='IN_PROGRESS').limit(1))
     quiz=await db.scalar(select(AssignmentTarget.id).where(AssignmentTarget.student_id==user.id,AssignmentTarget.status!='COMPLETED',AssignmentTarget.started_at.is_not(None)).limit(1))
+    if not (cat or quiz):
+        quiz=await db.scalar(text("""
+            SELECT EXISTS (
+                SELECT 1 FROM library_quiz_attempts a
+                JOIN teaching_documents d ON d.id=a.document_id AND d.status='PUBLISHED'
+                JOIN library_metadata m ON m.document_id=d.id
+                WHERE a.student_id=:student AND a.submitted_at IS NULL
+                  AND a.version=concat(d.sha256, ':', m.version)
+            )
+        """),{'student':user.id})
     if cat or quiz:raise HTTPException(409,'Đang trong phiên kiểm tra: chỉ tra cứu nhiệm vụ/thời gian, không giải thích nội dung hoặc lưu gợi ý đáp án')
 
 # This is also the complete tool contract sent to Gemini. No arbitrary SQL/URL/API execution.
@@ -67,7 +77,7 @@ TOOL_SPECS=[
  ('prepare_note','Chuẩn bị ghi chú, chờ người học nói Đồng ý lưu',{'title':{'type':'string'},'content':{'type':'string'}}),
 ]
 TEACHER_TOOLS={'class_report','list_classes','list_tasks','find_sources','read_source','find_topics','prepare_exam','generate_draft','read_draft','replace_draft_question','submit_draft','prepare_from_draft','task_status'}
-STUDENT_TOOLS={'open_source','list_notices','list_classes','list_tasks','find_sources','read_source','get_recommendations','open_assignment','prepare_note','task_status'}
+STUDENT_TOOLS={'list_notices','list_classes','list_tasks','find_sources','read_source','get_recommendations','prepare_note','task_status'}
 def native_tool_role(user,workspace):
     # SELF conversation delegation is not authority for a workflow mutation.
     return user.role if (user.role=='TEACHER' and workspace=='SUBJECT_TEACHER') or (user.role=='STUDENT' and workspace=='STUDENT') else ''

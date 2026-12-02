@@ -183,3 +183,28 @@
  .library-reader .learning-journey__content{padding:16px}
 }
 @media print{.library-reader .reader-body{background:#fff!important}.library-reader .reader-body::before{display:none}}
+.reader-assistant { display:grid; gap:12px; min-width:0; color:#382f28; }
+.reader-assistant-context, .reader-assistant label { display:grid; gap:6px; min-width:0; }
+.reader-assistant-range { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.reader-assistant :is(select,input,textarea) { box-sizing:border-box; width:100%; min-width:0; }
+.reader-assistant small { display:block; color:#725e50; font-size:.8rem; overflow-wrap:anywhere; }
+.reader-assistant-context blockquote { margin:0; padding:8px 12px; border-left:3px solid var(--history-red,#c3423f); max-height:8rem; overflow:auto; }
+.reader-assistant-log { max-height:clamp(220px,45vh,550px); overflow:auto; overscroll-behavior:contain; padding:12px 8px; border-block:1px solid #deceba; }
+.reader-assistant-log:empty { display:none; }
+.reader-assistant-turn + .reader-assistant-turn { margin-top:20px; }
+.reader-assistant-question { width:fit-content; max-width:90%; margin:0 0 12px auto; padding:8px 12px; border-radius:6px; background:#f5e7da; }
+.reader-assistant-question p { margin:4px 0 0; white-space:pre-wrap; }
+.reader-assistant-answer > strong, .reader-assistant-question > strong { font-size:.83rem; color:var(--primary-red-hover,#a9312f); }
+.reader-assistant-answer small { margin-top:8px; }
+.reader-assistant-turn, .reader-assistant-prose { overflow-wrap:anywhere; }
+.reader-assistant-prose { line-height:1.55; }
+.reader-assistant-prose :is(p,ol,ul,pre) { margin:6px 0; }
+.reader-assistant-prose :is(ul,ol) { padding-inline-start:1.45em; }
+.reader-assistant-prose li + li { margin-top:4px; }
+.reader-assistant-prose pre { overflow:auto; white-space:pre-wrap; }
+.reader-assistant form { display:grid; gap:6px; }
+.reader-assistant form button { justify-self:end; }
+
+.drawer-expanded .reader-assistant { border:1px solid var(--history-red,#c3423f); border-radius:8px; padding:clamp(12px,2vw,24px); }
+.reader-assistant-actions { display:flex; gap:8px; align-items:center; justify-content:flex-end; flex-wrap:wrap; }
+.reader-assistant-actions button[aria-pressed=true]::before { content:''; display:inline-block; width:8px; height:8px; margin-right:5px; border-radius:50%; background:#61e28c; }

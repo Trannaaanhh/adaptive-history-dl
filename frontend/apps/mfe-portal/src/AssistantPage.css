@@ -1,10 +1,11 @@
 .assistant-page { --session-tint: color-mix(in srgb, var(--history-red) 9%, transparent); --session-selected: color-mix(in srgb, var(--history-red) 17%, transparent); --session-outline: color-mix(in srgb, var(--history-red) 28%, transparent); max-width: 1180px; margin: 22px auto 10px; color: #372b25; }
-.assistant-controls { display:flex; gap:12px; margin:0 0 10px; flex-wrap:wrap; }
-.assistant-page .assistant-controls button, .assistant-page .assistant-conversation form button { background:var(--history-red); color:#fff8ee; }
+.assistant-page .assistant-conversation form button { background:var(--history-red); color:#fff8ee; }
 .assistant-layout { display:grid; grid-template-columns:40px minmax(0,1fr); border:2px solid var(--history-red); border-radius:14px; padding:clamp(10px,1.3vw,20px); }
 .assistant-layout.with-history { grid-template-columns:clamp(190px,24%,275px) minmax(0,1fr); }
 .assistant-sidebar { grid-area:1 / 1; min-width:0; padding-right:14px; border-right:1px solid #bea99a; overflow:auto; max-height:68vh; }
 .assistant-sidebar[hidden] { display:none; }
+.assistant-sidebar button.assistant-new-session { display:inline-flex; align-items:center; gap:5px; max-width:calc(100% - 36px); margin:0 0 12px; padding:7px 9px; background:transparent; color:var(--primary-red-hover); border:0; border-radius:5px; box-shadow:none; text-align:left; }
+.assistant-sidebar button.assistant-new-session:is(:hover,:focus-visible) { background:var(--session-tint); }
 .assistant-sidebar h3 { color:var(--primary-red-hover); font-size:1.05rem; margin:5px 42px 14px 5px; }
 .assistant-page button.assistant-history-toggle { grid-area:1 / 1; place-self:start end; position:relative; z-index:1; display:grid; place-items:center; width:34px; height:34px; min-width:0; padding:0; margin:0 5px 0 0; background:transparent; color:var(--primary-red-hover); border:0; box-shadow:none; }
 .assistant-sidebar button.assistant-session { display:grid; width:100%; gap:4px; margin:0 0 8px; padding:11px 13px; text-align:left; overflow-wrap:anywhere; white-space:normal; border:1px solid var(--session-outline); border-radius:7px; color:#422b28; background:var(--session-tint); box-shadow:none; }

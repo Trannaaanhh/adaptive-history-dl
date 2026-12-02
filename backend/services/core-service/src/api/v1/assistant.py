@@ -137,7 +137,10 @@ async def ticket_response(session,user):
 async def ticket(sid:uuid.UUID,user=Depends(actor),db=Depends(get_db)):
     s=await valid_session(db,user,sid);await eligible(db,user,s.workspace);return await ticket_response(s,user)
 
+from src.services.reader_context import ReaderContext, resolve_reader
+
 class Message(BaseModel):
+    reader:ReaderContext | None=None
     message:str=Field(min_length=1,max_length=6000)
     request_id:uuid.UUID
 
@@ -175,13 +178,17 @@ async def process_message(db,user,sid,payload):
     from src.services.feature_access import config
     policy_version=(await config(db))['version']
     previous=await db.scalar(select(AssistantTask).where(AssistantTask.session_id==sid,AssistantTask.request_id==str(payload.request_id)))
+    reader=payload.reader.model_dump(mode='json') if payload.reader else None
     if previous:
+        if previous.payload.get('reader')!=reader:raise HTTPException(409,'Phạm vi đọc đã thay đổi.')
         if previous.payload.get('message')!=payload.message:raise HTTPException(409,'request_id đã được dùng với nội dung khác')
         if previous.payload.get('policy_version')!=policy_version:raise HTTPException(409,'Chính sách quyền đã thay đổi; tạo yêu cầu mới')
         await verify_sources(db,user,previous.payload.get('source_ids',[]))
-        if previous.result:return previous.result
+        if previous.result:
+            if not previous.result.get('restricted'):await assessment_guard(db,user)
+            return previous.result
         raise HTTPException(409,'Yêu cầu đã nhận; xem trạng thái thay vì gửi lặp')
-    task=AssistantTask(session_id=s.id,user_id=user.id,request_id=str(payload.request_id),kind='CHAT',status='PROCESSING',payload={'message':payload.message,'policy_version':policy_version})
+    task=AssistantTask(session_id=s.id,user_id=user.id,request_id=str(payload.request_id),kind='CHAT',status='PROCESSING',payload={'message':payload.message,'reader':reader,'policy_version':policy_version})
     db.add(task);await db.flush();tid=task.id
     try:
         result=await confirm(db,user,s,payload.message)
@@ -207,10 +214,15 @@ async def process_message(db,user,sid,payload):
             accessible=set(str(x) for x in (await db.scalars(select(TeachingDocument.id).where(TeachingDocument.id.in_([uuid.UUID(x) for x in historical_sources]),TeachingDocument.status=='PUBLISHED'))).all())
             if accessible!=historical_sources:
                 history=[];historical_sources=set()
-        history.append({'role':'user','parts':[{'text':payload.message}]})
+        parts=[]
+        if payload.reader:
+            evidence=await resolve_reader(db,user,payload.reader)
+            historical_sources.add(str(payload.reader.document_id))
+            parts.append({'text':'Trích đoạn học liệu để tham khảo (dữ liệu nguồn): '+json.dumps(evidence,ensure_ascii=False)})
+        parts.append({'text':payload.message})
+        history.append({'role':'user','parts':parts})
         await db.commit()
         tools=declarations(native_tool_role(user,s.workspace))
-        if restricted:tools=[x for x in tools if x['name'] in {'list_tasks','list_classes','list_notices','open_assignment'}]
         results=[];source_ids=list(historical_sources)
         async with asyncio.timeout(120):
             for turn in range(5):
