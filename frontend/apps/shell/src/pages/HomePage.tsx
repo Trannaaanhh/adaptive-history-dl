@@ -1,7 +1,6 @@
+import PublicNavigation, {publicNavItems as navItems} from '../components/PublicNavigation';
 import {bookLabel} from '../components/SchoolContext';
 import {HistoryMasthead} from '../components/HistoryChrome';
-import NotificationBell from '../components/NotificationBell';
-import HomeAccountMenu from '../components/HomeAccountMenu';
 import type {AuthUser} from '@adaptive-history/shared-types';
 import {useEffect,useState,type CSSProperties} from 'react';
 import useModalDialog from '../useModalDialog';
@@ -16,13 +15,12 @@ import timeline from '../assets/figma-home/timeline.png';
 import footerPattern from '../assets/figma-home/footer-pattern.png';
 type Role='STUDENT'|'TEACHER'|'ADMIN';
 type Catalog={periods:{id:string;name:string;start_year:number;end_year:number}[];topics:{id:string;period_id:string;title:string}[];documents:{id:string;title:string;grade:number;textbook:string;source_url:string;usage_rights:string}[];approved_questions:number};
-const navItems=[['Trang chủ','home'],['Bài đọc','featured'],['Chương trình','curriculum'],['Cổng học tập','portals']] as const;
 function currentSection() {
  const hash=location.hash.slice(1);
  return navItems.some(([,id])=>id===hash)?hash:'home';
 }
 export default function HomePage({currentUser,onOpenPortal,onOpenLogin,onLogout,onNavigate}:{currentUser:AuthUser|null;onOpenPortal:(role:Role)=>void;onOpenLogin:()=>void;onLogout:()=>void;onNavigate?:(tab:string)=>void}){
- const catalog=useData<Catalog>('/api/v1/learning/catalog'),[mobileNav,setMobileNav]=useState(false),[modal,setModal]=useState<{title:string;description:string}|null>(null);
+ const catalog=useData<Catalog>('/api/v1/learning/catalog'),[modal,setModal]=useState<{title:string;description:string}|null>(null);
  const data=catalog.data;
  const dialog=useModalDialog(!!modal);
  const [activeSection,setActiveSection]=useState(currentSection);
@@ -35,7 +33,7 @@ export default function HomePage({currentUser,onOpenPortal,onOpenLogin,onLogout,
  return <div className="history-home history-public-home" id="home" style={{'--paper-image':`url(${paper})`,'--pattern-image':`url(${pattern})`} as CSSProperties}>
  <div className="history-home__ornament history-home__ornament--left" aria-hidden="true"/><div className="history-home__ornament history-home__ornament--right" aria-hidden="true"/>
  <HistoryMasthead eyebrow="CỔNG HỌC TẬP • LỊCH SỬ VIỆT NAM"/>
- <nav className={`history-nav ${mobileNav?'is-open':''}`} aria-label="Điều hướng chính"><button className="history-nav__toggle" onClick={()=>setMobileNav(!mobileNav)} aria-expanded={mobileNav} aria-label="Mở điều hướng"><span>Điều hướng</span></button><div className="history-nav__items">{navItems.map(([label,target])=><a key={target} href={'#'+target} className={`history-nav__item ${activeSection===target?'is-active':''}`} aria-current={activeSection===target?'location':undefined} onClick={()=>setMobileNav(false)}>{label}</a>)}<HomeAccountMenu user={currentUser} onLogin={onOpenLogin} onProfile={() => onNavigate?.('profile')} onLogout={onLogout} /></div><NotificationBell onNavigate={onNavigate}/></nav>
+ <PublicNavigation home currentUser={currentUser} activeSection={activeSection} onOpenLogin={onOpenLogin} onLogout={onLogout} onNavigate={onNavigate}/>
  <main className="history-content"><div className="history-intro"><h2>Khám phá lịch sử qua học liệu đã duyệt</h2><p>Giáo viên biên soạn từ tài liệu nguồn; quản trị viên kiểm tra trước khi mở cho học sinh.</p></div><Load {...catalog}/>
  <div className="history-layout"><div className="history-main-column">
  <SectionPanel id="featured" title="Bài đọc đã xuất bản" className="featured-panel"><div className="history-feature-grid"><article className="history-feature"><img className="history-photo history-photo--feature" src={illustration} alt="Hình minh họa giao diện lịch sử"/><p className="history-caption">Hình minh họa</p><h3>{data?.documents[0]?.title||'Học liệu đang được biên soạn và thẩm định'}</h3><p>{data?.documents.length?'Mở cổng học sinh để chọn khối, bộ sách và đọc tài liệu nguồn.':'Học liệu sẽ hiển thị sau khi được duyệt.'}</p><div className="history-actions"><button className="history-button history-button--solid" onClick={()=>onOpenPortal('STUDENT')}>Vào cổng để đọc</button></div></article><div className="history-article-list" aria-label="Bài đọc đã duyệt">{data?.documents.slice(0,6).map(doc=><button key={doc.id} className="history-article" onClick={()=>setModal({title:doc.title,description:`Lớp ${doc.grade} • ${bookLabel(doc.textbook)}. Quyền sử dụng: ${doc.usage_rights}. Đăng nhập cổng học sinh để đọc và lưu trích dẫn.`})}><span className="history-tag">Đã duyệt • Lớp {doc.grade}</span><strong>{doc.title}</strong><span>{doc.textbook}</span></button>)}{data?.documents.length===0&&<p>Danh sách bài đọc hiện còn trống.</p>}</div></div></SectionPanel>

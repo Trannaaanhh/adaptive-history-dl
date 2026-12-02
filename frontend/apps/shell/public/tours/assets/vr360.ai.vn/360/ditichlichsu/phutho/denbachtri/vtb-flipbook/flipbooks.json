@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "runtimeVersion": "FB1.0-S09.1",
+  "flipbooks": [
+    {
+      "id": "flipbook_001",
+      "name": "GIỚI THIỆU",
+      "description": "",
+      "pdfAssetId": "asset_den_bach_tr",
+      "pdfUrl": "assets/library/pdf/den-bach-tr.pdf",
+      "pageMode": "double",
+      "startPage": 1,
+      "appearance": {
+        "background": "#111111",
+        "pageShadow": true,
+        "pageGap": 4,
+        "readerHeight": 760,
+        "animation": "realistic",
+        "curlStrength": 50,
+        "toolbar": "full"
+      },
+      "controls": {
+        "previous": true,
+        "next": true,
+        "pageNumber": true,
+        "zoom": true,
+        "thumbnails": true,
+        "fullscreen": true,
+        "download": false
+      },
+      "behavior": {
+        "keyboard": true,
+        "swipe": true,
+        "rememberPage": false
+      },
+      "scope": {
+        "type": "global",
+        "sceneIds": [],
+        "sceneGroupId": ""
+      },
+      "translations": {}
+    }
+  ],
+  "scopeIndex": {
+    "global": [
+      "flipbook_001"
+    ],
+    "scenes": {},
+    "sceneGroups": {}
+  },
+  "defaultLanguage": "vi"
+}

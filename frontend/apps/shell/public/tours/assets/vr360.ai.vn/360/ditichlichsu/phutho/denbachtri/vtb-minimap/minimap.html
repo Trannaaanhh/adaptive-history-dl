@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Smart Mini Map</title>
+<link rel="stylesheet" href="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/unpkg.com/leaflet%401.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-minimap/minimap.css">
+</head>
+<body>
+<div class="panel">
+  <header>
+    <div>
+      <h1>Smart Mini Map</h1>
+      <p id="scene-title">Connecting to tour…</p>
+    </div>
+    <button id="close" type="button" aria-label="Close">×</button>
+  </header>
+  <div class="destination-bar">
+    <select id="destination-scene" aria-label="Select a project location"></select>
+  </div>
+  <div class="nav-mode">
+    <button id="build-indoor-route" type="button">🧭 Build tour route</button>
+    <button id="auto-walk" type="button" disabled>▶ Auto Walk</button>
+    <button id="stop-walk" type="button" disabled>■ Stop</button>
+  </div>
+  <div id="indoor-progress" class="indoor-progress" hidden>
+    <div class="indoor-head"><strong>Scene route</strong><span id="indoor-count"></span></div>
+    <ol id="indoor-steps"></ol>
+  </div>
+  <div class="toolbar">
+    <button id="route-to-scene" type="button">🧭 Route to selected location</button>
+    <select id="map-type" aria-label="Map type">
+      <option value="street" selected>OpenStreetMap</option>
+      <option value="topo">Topographic</option>
+    </select>
+  </div>
+  <div id="map"><div class="loading">Loading OpenStreetMap…</div></div>
+  <div class="status">
+    <div><span class="dot"></span><span id="position">Panorama location</span></div>
+    <strong id="direction">Direction 0°</strong>
+  </div>
+  
+  <div id="route-summary" class="route-summary" hidden>
+    <div class="route-head">
+      <strong id="route-title">Directions</strong>
+      <button id="clear-route" type="button">Clear route</button>
+    </div>
+    <div id="route-meta" class="route-meta"></div>
+    <ol id="route-steps" class="route-steps"></ol>
+    <button id="center" class="goto-nearest" type="button">Center on panorama</button>
+  </div>
+  <div id="selected" class="selected" hidden></div>
+</div>
+<script src="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/unpkg.com/leaflet%401.9.4/dist/leaflet.js"></script>
+<script src="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-minimap/minimap-data.js"></script>
+<script src="/tours/assets/vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-minimap/minimap.js"></script>
+</body>
+</html>

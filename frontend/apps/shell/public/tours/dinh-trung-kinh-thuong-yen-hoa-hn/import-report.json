@@ -1,0 +1,229 @@
+{
+  "slug": "dinh-trung-kinh-thuong-yen-hoa-hn",
+  "sceneCount": 11,
+  "encrypted": false,
+  "tilesCollected": true,
+  "files": 60,
+  "bytes": 2771386,
+  "errors": [
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/ksp-share-qr.png",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/plugins/dec.css",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/plugins/inc.css",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/plugins/txt.css",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-audio/assets/library/audio/nhacnen.mp3",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-audio/assets/library/audio/thuyetminh.mp3",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-audio/vtb-audio/audio-config.json",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-flipbook/vtb-flipbook/flipbooks.json",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-language/vtb-language/language-config.json",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-language/vtb-language/module-manifests.json",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-language/vtb-language/translations.json",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-language/vtb-menu/menu.json",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/callout-pro/editor/edit_pit_tr.xml",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/callout-pro/lr.css",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-seo/vtb-seo/seo-config.json",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-skin/assets/system-assets/icons/ui/autorotate-active.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-skin/assets/system-assets/icons/ui/autorotate-normal.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-skin/assets/system-assets/icons/ui/background-audio-active.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-skin/assets/system-assets/icons/ui/background-audio-normal.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-skin/assets/system-assets/icons/ui/fullscreen-active.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-skin/assets/system-assets/icons/ui/fullscreen-normal.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-skin/assets/system-assets/icons/ui/scene-voice-active.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-skin/assets/system-assets/icons/ui/scene-voice-normal.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-skin/assets/system-assets/icons/ui/share-active.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-skin/assets/system-assets/icons/ui/share-normal.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-skin/assets/system-assets/icons/ui/vr-active.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-skin/assets/system-assets/icons/ui/vr-normal.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-skin/ksp-share-qr.png",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-skin/vtb-skin/skin-qrcode.js",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-welcome/assets/library/image/huongdan-khongnen.png",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-welcome/vtb-welcome/welcome-config.json",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtourskin.png",
+      "error": "HTTP 404"
+    }
+  ],
+  "browserVerification": {
+    "slug": "dinh-trung-kinh-thuong-yen-hoa-hn",
+    "scenes": 11
+  },
+  "licenseVerification": "localhost runtime checked; deployment domain pending",
+  "sha256": {
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\plugins\\webvr.js": "c2bbde5674d7b9efc13ed7affe8cd5e2c58b71163c66441bf01e5c6faa2b96bc",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\assets\\system-assets\\icons\\ui\\scene-voice-active.svg": "89e95d90949ab2c167c335a5701741ad1dbc9d061277ee85eb6a9e89db3bb655",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\assets\\system-assets\\icons\\ui\\fullscreen-normal.svg": "906dfff2804a7c1e4771060b78942d138c5737fa926718f7e756c19a9eca69ef",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\assets\\system-assets\\icons\\ui\\share-active.svg": "ec531c4aab6d027192a7a2ffe16c1b21dcb26811c14d2cf45f262825e9d344af",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-language\\module-manifests.json": "d233eab76466ecd07cbfcac7b0b1e0e5f78fd5d1c489519c2a437556d08a8f02",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\assets\\system-assets\\icons\\ui\\fullscreen-active.svg": "4dc9745435f8ecb1059bd1c629ac7a4455d66f1720abc2bbcb12fdefdb80528d",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-welcome\\welcome.css": "e87d4cb8c608089850349268ad911e4251cc4227e72a7b927c114473e9d91169",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-runtime\\runtime-core.js": "b3e3450401d5b7615585941c20a032be0f19a68cafa79bb4172bf94ecac1ca35",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-runtime\\popup.css": "cfae3e846d4d2ab161b1cd2cce6c8a08d244c3ed91d63aa4f3790d38babd118b",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-menu\\vtb-menu.css": "b0845e3c146bda0726f6785c2626385085ce7209c3d4889b1723a6664c7ab86d",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-language\\language-config.json": "77309725b6bd984a65bb0e47404cecb00e194acf31181374bae290b8a3ab2302",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-flipbook\\flipbook-runtime.js": "c68a83f571892302e3f07a983cc53cc206e80a8db6badc5860412ed5f4e2829c",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-menu\\menu.json": "50848f90b106e2fd74ee5d241137e9834950eb0eed53e129309430a3f9ff0267",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\index.html": "3c4b7d08e87128836bdeb42ab3177cb5a6277ac59438494bc0702a1f8f8e9ced",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\plugins\\webvr_laser.png": "d9108ef97d4a742e2bf3527deffbb7a05d809c1984a7bd707a68c5733760aea1",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-menu\\vtb-menu.js": "5e81eb94f7f0d213b47112e98b91138fe7f68a783a73c01714c6ea332736bf3e",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-language\\language-runtime.js": "99fc701f080bb1c52e4d820c741797a6fe2c19748b00095575a6649f506a4bb3",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\plugins\\webvr_vrcursor.png": "25c4bdf8313c2e93c3365d1b9b24ce142d430f8b249e898eaa87cf5813e931f3",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\assets\\system-assets\\icons\\ui\\share-normal.svg": "0d66aa6573e1487a342805222c03d0f98dd1a01dc4ae8b848459c265f15e0e29",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-flipbook\\flipbooks.json": "24b20d3ec23c6b9b4364c28634bc65640e9b695767522e6c3d8942fdb6e05e11",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-seo\\seo-config.json": "7c6e75c2bd2ac874349439f301bf1c807c7066a430c0f356eca14c93a67207d3",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-welcome\\welcome-runtime.js": "14c2dc6e177660a998148d7134a5563c878014a6dbc848c239257045bb253881",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\plugins\\webvr_handcursor.png": "8aa658ec600a920bd6866b035a92bcafc231e5eb597844d3db98708752cee8cf",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-search\\search.xml": "af479fee0d7c25b7b1c966e56ddf89f1a309067957a0f5460828442fe0a20c75",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-gallery\\gallery-runtime.css": "eafb6e9c3ce8182cb2c26ed485ea49c890dfafd0f4959a1d4173e82c0f0d9afd",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-scene\\scene-groups.js": "f9addf1f169811af33c047eb6e02e0258d04a511a5860fa933e1019a7293d41b",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-skin\\skin-runtime.css": "8ca94823ffa32f136d6290c6c3b1fa78c1b38dd39c3423e039c47904f62f3616",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\assets\\system-assets\\icons\\ui\\background-audio-active.svg": "92264ced840c69fa8304d484a4d01fb7582f76d988da81f331bf1067b20f33c2",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\assets\\system-assets\\icons\\ui\\scene-voice-normal.svg": "8bb9accc1310bc308899a12b0ba6d0ebce29a9319961efffbc3e788eebe8e3dd",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-flipbook\\flipbook-runtime.css": "29ae922a0baf98b45415781f2e8d83a7f65e2f75b1617bb66c5723fbd7364dfd",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\assets\\system-assets\\icons\\ui\\autorotate-active.svg": "8d697d0d6e4ca2f5a3d78b1b5c22172950dc423f03a365bab4ef2e0322644c26",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-runtime\\callout-pro\\callout_pro.xml": "dfbef0aab164b3252b4951d1ab5f68f8e139def7e5d46514e74a1e4d86d37a31",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-audio\\audio-runtime.css": "a6cfa62cfea775a9ad08a38e7703f9e3c00119fffe7040c9e3a3794a490aee0d",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-audio\\audio-runtime.js": "91186b0a36c15b3aa4e6bf0fad366d7ab2da3537882aadcc3e8c27ab19717ae2",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-language\\translations.json": "cda026aa8b5d7a91700920b0bd2d04a27f95a61932f04d29fbf636ce0663b386",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-floorplan\\floorplan-runtime.css": "bab5dac7f73973fae69c71d4026018cdd2595f9d0c92bc238c87028ef674ede8",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-audio\\audio-config.json": "2d1a090f9e11be1fba0c3ec17db9b54bafcedcc9d6e6e8d927e0ce6310023f80",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\skin\\vtourskin.png": "deaa6ff9853e4a45d5da2ced52f71688eb51e9b02214de93fa1f794c77c9664a",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-seo\\seo-runtime.js": "51d370fc34b42c85ccc0ee83c1524e51fea0263b050bd1337880619763ba18bf",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-minimap\\minimap.xml": "296479ffb7177b3189cb59554ababe0202e328e9cc480f553bfa40c70cbbf7ca",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\tour.xml": "99f7b1142e3fafb0c157a069645bf943084f117830bd482abbfe18021c5cb8cd",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-skin\\skin-runtime.js": "81fb35fb6aa1fcd77d8d2089a2b61b3c5d27a4496dc844643cfc836d216ef896",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-runtime\\popup.js": "d5db3a949426e173a89123aac7030cd816361be5d909af372330acd92b783190",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\assets\\system-assets\\icons\\ui\\background-audio-normal.svg": "aa44b67e5dbb408a4be239912d8d2064932f65f7bcd5dba491189b1d0570b3a7",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\plugins\\webvr_light.png": "12cfa14d92c253008e02d0e65139bdc7486f2eb8ec39c7e294d1744f6373e503",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-menu\\vtb-menu.xml": "370593b1b74dc11aac3695729d0d5e4e8fed74c228b1b339f34a6c32802900ae",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-gallery\\gallery-runtime.js": "8a0caf73397edec30fc36d1376782bc74155a8461e0dd9af48d3a7630b2b0ff7",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-runtime\\sprites\\dithang.png": "439b70b38ab8ead4412892efb812f593696d602a242a1bc9111ce8aa7a1d0132",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\plugins\\webvr.xml": "1de9562eb999f54c0a41f57c38f598d575b62af9bf499cd0170e1cce381d6679",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-floorplan\\floorplan-runtime.js": "91abdb00ac9956babd4a4955c05d86ca1b8f6042786a000673f9d4608844c420",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\assets\\system-assets\\icons\\ui\\vr-normal.svg": "7f8dfd3397162b7a50ff7d9353ed97d1a58937f57580f17f10b9623193af5442",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-skin\\skin-qrcode.js": "cf44ab9e1c037d899603c3eeed2455ca0384c32d5103611abe9daea8f695068c",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-welcome\\welcome-config.json": "4ef84f3f76dca84346b58639f3a038bdc3d7b5659938d7a3b9c064d920d12f44",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\assets\\system-assets\\icons\\ui\\autorotate-normal.svg": "320e918375e77a9e3520012a9c306670bb68a06d8b191e93aba5f20c7461a4c1",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\vtb-language\\language-switcher.css": "cc1b4495b5d872c95adcb5eb825d88693e5c725569a0f4d5247beb3678c85792",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\skin\\vtourskin.xml": "9b4c95713d465e53e26860a36f3318f022349dcca95a112523570ee398bb72e5",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\tour.js": "02a8a267e5ed3a9c477dfeb1239a807338537fbbb920f34371c9b57e7f6561b3",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\assets\\system-assets\\icons\\ui\\vr-active.svg": "160d1a7577e812ae4bce1c1086adcf9407bf89c724cb67714ca60ff7253e5665",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\assets\\library\\audio\\thuyetminh.mp3": "f5c07996ab178fb053a954ebb11c18c0bdcfd7a3f857aeed2b00e819f866fc85",
+    "assets\\hiendaihoa.com\\vr360\\yenhoa\\trungkinhthuong\\assets\\library\\audio\\nhacnen.mp3": "5c9f85db9b061a76c2fbfbfe4be5468521ee98a3219b69791f388052577f3ec1"
+  },
+  "sourceAdaptations": [
+    "Source SEO runtime has a syntax error. Its script tag is omitted; original static metadata is retained."
+  ],
+  "externalDependencies": [
+    "https://b.tile.openstreetmap.org/15/26014/14427.png"
+  ],
+  "runtimeRecovered": [],
+  "sourceFileCountBeforeCloudMigration": 4511,
+  "sourceBytesBeforeCloudMigration": 527290232,
+  "photoStorage": {
+    "provider": "CLOUDINARY",
+    "prefix": "adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e",
+    "cloudName": "dbz0omjn3",
+    "publicDelivery": true,
+    "corsVerified": true,
+    "localPhotosRemoved": true
+  },
+  "runtimeStorage": {
+    "provider": "CLOUDINARY_RAW_AND_VIDEO",
+    "prefix": "adaptive-history/tours-360/runtime-94ed87871e06da2a-media",
+    "htmlAndCore": "SHELL",
+    "verifiedScenes": 56,
+    "localAssetsRemoved": 187
+  }
+}

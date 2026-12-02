@@ -1,0 +1,1420 @@
+<krpano version="1.24" title="Virtual Tour">
+    <action name="do_crop_animation" scope="local" args="framewidth, frameheight, framerate">calc(local.xframes, (caller.imagewidth / framewidth) BOR 0); calc(local.yframes, (caller.imageheight / frameheight) BOR 0); calc(local.frames, local.xframes * local.yframes); if(local.xframes LT 1, set(local.xframes,1); ); if(local.frames LT 1, set(local.frames,1); ); set(caller.vtb_sprite_frame,0); set(caller.vtb_sprite_xframes,get(local.xframes)); set(caller.vtb_sprite_frames,get(local.frames)); set(caller.vtb_sprite_fw,get(framewidth)); set(caller.vtb_sprite_fh,get(frameheight)); calc(caller.crop, '0|0|' + framewidth + '|' + frameheight); calc(local.timerid, 'crop_anim_' + caller.name); clearinterval(get(local.timerid)); calc(local.delay, 1.0 / framerate); calc(local.tickaction, 'vtb_crop_tick(' + caller.name + ');'); setinterval(get(local.timerid), get(local.delay), get(local.tickaction));</action>
+    <action name="vtb_crop_tick" scope="local" args="hs">if(hotspot[get(hs)] !== null, if(hotspot[get(hs)].loaded, inc(hotspot[get(hs)].vtb_sprite_frame); if(hotspot[get(hs)].vtb_sprite_frame GE hotspot[get(hs)].vtb_sprite_frames, set(hotspot[get(hs)].vtb_sprite_frame,0); ); mod(local.xpos, hotspot[get(hs)].vtb_sprite_frame, hotspot[get(hs)].vtb_sprite_xframes); div(local.ypos, hotspot[get(hs)].vtb_sprite_frame, hotspot[get(hs)].vtb_sprite_xframes); Math.floor(local.ypos); mul(local.xpos, hotspot[get(hs)].vtb_sprite_fw); mul(local.ypos, hotspot[get(hs)].vtb_sprite_fh); calc(hotspot[get(hs)].crop, local.xpos + '|' + local.ypos + '|' + hotspot[get(hs)].vtb_sprite_fw + '|' + hotspot[get(hs)].vtb_sprite_fh); ); );</action>
+    <events
+        name="vtb_callout_vr_events"
+        keep="true"
+        webvr_onentervr="vtb_callout_vr_enter();"
+        webvr_onexitvr="vtb_callout_vr_exit();"
+        onnewscene="if(webvr.isenabled, delayedcall(0.05, vtb_callout_vr_enter()));" />
+    <action name="vtb_callout_vr_exit" scope="global">for(set(i,0),i LT hotspot.count,inc(i), copy(h,hotspot[get(i)]); if(h.vtb_kind == 'callout' OR h.vtb_kind == 'callout_pro', set(h.visible,true); ); if(h.vtb_kind == 'callout_vr' OR h.vtb_kind == 'callout_vr_anchor', set(h.visible,false); set(h.enabled,false); ); );</action>
+    <action name="vtb_callout_vr_enter" scope="global">for(set(i,0),i LT hotspot.count,inc(i), copy(h,hotspot[get(i)]); if(h.vtb_kind == 'callout' OR h.vtb_kind == 'callout_pro', set(h.visible,false); ); if(h.vtb_kind == 'callout_vr' OR h.vtb_kind == 'callout_vr_anchor', set(h.visible,true); set(h.enabled,true); ); );</action>
+    <include url="/tours/assets/hiendaihoa.com/vr360/yenhoa/hohoang/skin/vtourskin.xml" />
+    <!-- customize skin settings: maps, gyro, webvr, thumbnails, tooltips, layout, design, ... -->
+    <skin_settings maps="true" maps_type="openstreetmaps" maps_bing_api_key="" maps_google_api_key="" maps_zoombuttons="false" maps_loadonfirstuse="true" gyro="true" gyro_keeplookingdirection="false" webvr="true" webvr_keeplookingdirection="true" webvr_prev_next_hotspots="true" autotour="false" littleplanetintro="false" followmousecontrol="false" title="true" thumbs="true" thumbs_width="120" thumbs_height="80" thumbs_padding="10" thumbs_crop="0|40|240|160" thumbs_opened="false" thumbs_text="false" thumbs_dragging="true" thumbs_onhoverscrolling="false" thumbs_scrollbuttons="false" thumbs_scrollindicator="false" thumbs_loop="false" tooltips_buttons="false" tooltips_thumbs="false" tooltips_hotspots="false" tooltips_mapspots="false" deeplinking="false" loadscene_flags="MERGE" loadscene_blend="OPENBLEND(0.5, 0.0, 0.75, 0.05, linear)" loadscene_blend_prev="SLIDEBLEND(0.5, 180, 0.75, linear)" loadscene_blend_next="SLIDEBLEND(0.5,   0, 0.75, linear)" loadingtext="" layout_width="100%" layout_maxwidth="814" controlbar_width="-24" controlbar_height="40" controlbar_offset="20" controlbar_offset_closed="-40" controlbar_overlap.no-fractionalscaling="10" controlbar_overlap.fractionalscaling="0" design_skin_images="vtourskin.png" design_bgcolor="0x2D3E50" design_bgalpha="0.8" design_bgborder="0" design_bgroundedge="1" design_bgshadow="0 4 10 0x000000 0.3" design_thumbborder_bgborder="3 0xFFFFFF 1.0" design_thumbborder_padding="2" design_thumbborder_bgroundedge="0" design_text_css="color:#FFFFFF; font-family:Arial;" design_text_shadow="1" />
+    <action autorun="onstart">
+		skin_hideskin('instant');set(layer[skin_layer].visible, false);
+	</action>
+
+    <scene
+        name="scene_pano1"
+        title="Toàn cảnh trên cao"
+        onstart=""
+        thumburl="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano1.tiles/thumb.jpg"
+        lat="21.02329445"
+        lng="105.79571112"
+        alt="116.40"
+        heading="0.0" group="scene_group_1">
+        <control bouncinglimits="calc:image.cube ? true : false" />
+        <view
+            hlookat="2.4577"
+            vlookat="83.5781"
+            fovtype="MFOV"
+            fov="31.9423"
+            maxpixelzoom="1.0"
+            fovmin="70"
+            fovmax="140"
+            limitview="auto" />
+        <preview url="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano1.tiles/preview.jpg" />
+        <image>
+            <cube url="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano1.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg" multires="1024,1280,2560,5120" />
+        </image>
+
+        <hotspot
+            name="callout_pro_1"
+            vtb_kind="callout_pro"
+            style="pit_hs_inf"
+            ath="-33.1447"
+            atv="87.4467"
+            title="Cổng nhà"
+            l_1="80"
+            l_2="42"
+            rotate_1="-45"
+            rotate_2="45"
+            rotate_3="0"
+            tox="0"
+            toy="0"
+            l_color="0xFFFFFF"
+            l_thickness="2"
+            pit_color="0xFFD54A"
+            pit_border="1 0xFFFFFF 0.9"
+            pit_bgroundedge="10"
+            pit_width="10"
+            pit_height="10"
+            t_bg="true"
+            t_bgcolor="0xbf0202"
+            t_bgalpha="0.92"
+            t_bgroundedge="10"
+            t_bgborder="1 0xFFFFFF 0.22"
+            t_bgshadow="4 4 14 0x000000 0.35"
+            t_padding="6"
+            t_width="auto"
+            t_height="auto"
+            css="font-family:Arial; font-size:12px; color:#FFFFFF; text-align:center;"
+            writingmode="horizontal"
+            visibilitymode="auto"
+            actiontype="scene"
+            onclick="loadscene(scene_pano2,null,MERGE,BLEND(0.5));"
+            capture="false"
+            vtb_interaction="pan-zoom-click"
+            capturewheel="false"
+            vtb_wheel_passthrough="true"
+            vtb_touch_passthrough="true"
+            targetscene="scene_pano2" />
+
+        <hotspot
+            name="vtb_vr_callout_pro_1"
+            vtb_kind="callout_vr"
+            sourcehotspot="callout_pro_1"
+            type="text"
+            renderer="webgl"
+            ath="-28.906252672718278"
+            atv="85.01425267271829"
+            html="&lt;b&gt;Cổng nhà&lt;/b&gt;"
+            css="font-family:Arial; font-size:15px; color:#FFFFFF; text-align:center;"
+            bg="true"
+            bgcolor="0xbf0202"
+            bgalpha="0.92"
+            bgroundedge="10"
+            bgborder="1 0xFFFFFF 0.22"
+            bgshadow="4 4 14 0x000000 0.35"
+            padding="6"
+            capture="false"
+            capturewheel="false"
+            handcursor="true"
+            visible="false"
+            enabled="false"
+            vr="true"
+            onclick="loadscene(scene_pano2,null,MERGE,BLEND(0.5));" />
+
+        <hotspot
+            name="vtb_vr_anchor_callout_pro_1"
+            vtb_kind="callout_vr_anchor"
+            sourcehotspot="callout_pro_1"
+            type="text"
+            renderer="webgl"
+            ath="-33.1447"
+            atv="87.4467"
+            html="●"
+            css="font-family:Arial; font-size:18px; font-weight:bold; color:#FFFFFF; text-align:center;"
+            bg="true"
+            bgcolor="0xFFD54A"
+            bgalpha="1"
+            bgroundedge="10"
+            bgborder="1 0xFFFFFF 0.9"
+            width="10"
+            height="10"
+            capture="false"
+            capturewheel="false"
+            handcursor="true"
+            visible="false"
+            enabled="false"
+            vr="true"
+            onclick="loadscene(scene_pano2,null,MERGE,BLEND(0.5));" />
+
+        <hotspot
+            name="callout_pro_2"
+            vtb_kind="callout_pro"
+            style="pit_hs_inf"
+            ath="-5.9146"
+            atv="83.1980"
+            title="Sân nhà thờ"
+            l_1="76.20"
+            l_2="77.35"
+            rotate_1="-125.78"
+            rotate_2="-51.53"
+            rotate_3="177.31"
+            tox="0.00"
+            toy="0.00"
+            l_color="0xFFFFFF"
+            l_thickness="2"
+            pit_color="0xFFD54A"
+            pit_border="1 0xFFFFFF 0.9"
+            pit_bgroundedge="10"
+            pit_width="10"
+            pit_height="10"
+            t_bg="true"
+            t_bgcolor="0xbf0202"
+            t_bgalpha="0.92"
+            t_bgroundedge="10"
+            t_bgborder="1 0xFFFFFF 0.22"
+            t_bgshadow="4 4 14 0x000000 0.35"
+            t_padding="6"
+            t_width="auto"
+            t_height="auto"
+            css="font-family:Arial; font-size:12px; color:#FFFFFF; text-align:center;"
+            writingmode="horizontal"
+            visibilitymode="auto"
+            actiontype="scene"
+            onclick="loadscene(scene_pano3,null,MERGE,BLEND(0.5));"
+            capture="false"
+            vtb_interaction="pan-zoom-click"
+            capturewheel="false"
+            vtb_wheel_passthrough="true"
+            vtb_touch_passthrough="true"
+            targetscene="scene_pano3" />
+
+        <hotspot
+            name="vtb_vr_callout_pro_2"
+            vtb_kind="callout_vr"
+            sourcehotspot="callout_pro_2"
+            type="text"
+            renderer="webgl"
+            ath="-11.152729511101526"
+            atv="80.38370086056973"
+            html="&lt;b&gt;Sân nhà thờ&lt;/b&gt;"
+            css="font-family:Arial; font-size:15px; color:#FFFFFF; text-align:center;"
+            bg="true"
+            bgcolor="0xbf0202"
+            bgalpha="0.92"
+            bgroundedge="10"
+            bgborder="1 0xFFFFFF 0.22"
+            bgshadow="4 4 14 0x000000 0.35"
+            padding="6"
+            capture="false"
+            capturewheel="false"
+            handcursor="true"
+            visible="false"
+            enabled="false"
+            vr="true"
+            onclick="loadscene(scene_pano3,null,MERGE,BLEND(0.5));" />
+
+        <hotspot
+            name="vtb_vr_anchor_callout_pro_2"
+            vtb_kind="callout_vr_anchor"
+            sourcehotspot="callout_pro_2"
+            type="text"
+            renderer="webgl"
+            ath="-5.9146"
+            atv="83.1980"
+            html="●"
+            css="font-family:Arial; font-size:18px; font-weight:bold; color:#FFFFFF; text-align:center;"
+            bg="true"
+            bgcolor="0xFFD54A"
+            bgalpha="1"
+            bgroundedge="10"
+            bgborder="1 0xFFFFFF 0.9"
+            width="10"
+            height="10"
+            capture="false"
+            capturewheel="false"
+            handcursor="true"
+            visible="false"
+            enabled="false"
+            vr="true"
+            onclick="loadscene(scene_pano3,null,MERGE,BLEND(0.5));" />
+
+        <hotspot
+            name="callout_pro_3"
+            vtb_kind="callout_pro"
+            style="pit_hs_inf"
+            ath="17.3604"
+            atv="82.8647"
+            title="Nhà thờ"
+            l_1="80.00"
+            l_2="70.71"
+            rotate_1="-45.00"
+            rotate_2="44.43"
+            rotate_3="0.57"
+            tox="0.00"
+            toy="0.00"
+            l_color="0xFFFFFF"
+            l_thickness="2"
+            pit_color="0xFFD54A"
+            pit_border="1 0xFFFFFF 0.9"
+            pit_bgroundedge="10"
+            pit_width="10"
+            pit_height="10"
+            t_bg="true"
+            t_bgcolor="0xbf0202"
+            t_bgalpha="0.92"
+            t_bgroundedge="10"
+            t_bgborder="1 0xFFFFFF 0.22"
+            t_bgshadow="4 4 14 0x000000 0.35"
+            t_padding="6"
+            t_width="auto"
+            t_height="auto"
+            css="font-family:Arial; font-size:12px; color:#FFFFFF; text-align:center;"
+            writingmode="horizontal"
+            visibilitymode="auto"
+            actiontype="scene"
+            onclick="loadscene(scene_pano5,null,MERGE,BLEND(0.5));"
+            capture="false"
+            vtb_interaction="pan-zoom-click"
+            capturewheel="false"
+            vtb_wheel_passthrough="true"
+            vtb_touch_passthrough="true"
+            targetscene="scene_pano5" />
+
+        <hotspot
+            name="vtb_vr_callout_pro_3"
+            vtb_kind="callout_vr"
+            sourcehotspot="callout_pro_3"
+            type="text"
+            renderer="webgl"
+            ath="22.833226867592018"
+            atv="80.40200483374493"
+            html="&lt;b&gt;Nhà thờ&lt;/b&gt;"
+            css="font-family:Arial; font-size:15px; color:#FFFFFF; text-align:center;"
+            bg="true"
+            bgcolor="0xbf0202"
+            bgalpha="0.92"
+            bgroundedge="10"
+            bgborder="1 0xFFFFFF 0.22"
+            bgshadow="4 4 14 0x000000 0.35"
+            padding="6"
+            capture="false"
+            capturewheel="false"
+            handcursor="true"
+            visible="false"
+            enabled="false"
+            vr="true"
+            onclick="loadscene(scene_pano5,null,MERGE,BLEND(0.5));" />
+
+        <hotspot
+            name="vtb_vr_anchor_callout_pro_3"
+            vtb_kind="callout_vr_anchor"
+            sourcehotspot="callout_pro_3"
+            type="text"
+            renderer="webgl"
+            ath="17.3604"
+            atv="82.8647"
+            html="●"
+            css="font-family:Arial; font-size:18px; font-weight:bold; color:#FFFFFF; text-align:center;"
+            bg="true"
+            bgcolor="0xFFD54A"
+            bgalpha="1"
+            bgroundedge="10"
+            bgborder="1 0xFFFFFF 0.9"
+            width="10"
+            height="10"
+            capture="false"
+            capturewheel="false"
+            handcursor="true"
+            visible="false"
+            enabled="false"
+            vr="true"
+            onclick="loadscene(scene_pano5,null,MERGE,BLEND(0.5));" />
+    </scene>
+
+    <scene
+        name="scene_pano2"
+        title="Cổng nhà"
+        onstart=""
+        thumburl="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano2.tiles/thumb.jpg"
+        lat=""
+        lng=""
+        alt=""
+        heading="" group="scene_group_1">
+        <control bouncinglimits="calc:image.cube ? true : false" />
+        <view
+            hlookat="0.0"
+            vlookat="0.0"
+            fovtype="MFOV"
+            fov="120"
+            maxpixelzoom="1.0"
+            fovmin="70"
+            fovmax="140"
+            limitview="auto" />
+        <preview url="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano2.tiles/preview.jpg" />
+        <image>
+            <cube url="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano2.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg" multires="1024,1024,1536,3200,6400" />
+        </image>
+
+        <hotspot
+            name="hs_sprite_1"
+            vtb_hotspot_type="sprite"
+            url="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+            width="86"
+            height="64"
+            framewidth="130"
+            frameheight="130"
+            framerate="30"
+            spriteanimation="true"
+            spritedirection="up"
+            rotate="0"
+            scale="1.0"
+            alpha="1.0"
+            hovereffect="scale"
+            ath="-0.2721"
+            atv="8.2697"
+            title="Lối vào nhà thờ"
+            tooltip="Lối vào nhà thờ"
+            tooltipcss=""
+            actiontype="scene"
+            capture="false"
+            vtb_interaction="pan-zoom-click"
+            enabled="true"
+            handcursor="true"
+            onloaded="do_crop_animation(130,130,30);"
+            onover="tween(scale,1.1500,0.18,easeOutQuad);"
+            onout="tween(scale,1,0.18,easeOutQuad);"
+            onclick="loadscene(scene_pano3,null,MERGE,BLEND(0.5));"
+            targetscene="scene_pano3" />
+
+        <hotspot
+            vtb_kind="hotspot_tooltip"
+            sourcehotspot="hs_sprite_1"
+            name="vtb_tooltip_hs_sprite_1"
+            type="text"
+            html="Lối vào nhà thờ"
+            css="padding:5px 9px; border-radius:6px; background:rgba(16,20,28,0.88); color:#ffffff; font:12px Arial; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.35);; padding:5px 9px; border-radius:6px; background:rgba(153,0,0,0.88); color:#ffffff;"
+            renderer="webgl"
+            bg="true"
+            bgcolor="0x990000"
+            bgalpha="0.88"
+            bgborder="1 0xFFFFFF 0.16"
+            bgroundedge="8"
+            bgshadow="2 3 10 0x000000 0.28"
+            padding="7 10"
+            ath="-0.2721"
+            atv="8.2697"
+            oy="-44"
+            enabled="false"
+            handcursor="false"
+            capture="false"
+            capturewheel="false"
+            zorder="9999"
+            visible="true" />
+    </scene>
+
+    <scene
+        name="scene_pano3"
+        title="Sân"
+        onstart=""
+        thumburl="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano3.tiles/thumb.jpg"
+        lat=""
+        lng=""
+        alt=""
+        heading="" group="scene_group_1">
+        <control bouncinglimits="calc:image.cube ? true : false" />
+        <view
+            hlookat="0.0"
+            vlookat="0.0"
+            fovtype="MFOV"
+            fov="120"
+            maxpixelzoom="1.0"
+            fovmin="70"
+            fovmax="140"
+            limitview="auto" />
+        <preview url="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano3.tiles/preview.jpg" />
+        <image>
+            <cube url="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano3.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg" multires="1024,1024,1536,3200,6400" />
+        </image>
+
+        <hotspot
+            name="hs_sprite_1"
+            vtb_hotspot_type="sprite"
+            url="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+            width="86"
+            height="64"
+            framewidth="130"
+            frameheight="130"
+            framerate="30"
+            spriteanimation="true"
+            spritedirection="up"
+            rotate="0"
+            scale="1.0"
+            alpha="1.0"
+            hovereffect="scale"
+            ath="4.9882"
+            atv="31.0505"
+            title="Tiền bái"
+            tooltip="Tiền bái"
+            tooltipcss=""
+            actiontype="scene"
+            capture="false"
+            vtb_interaction="pan-zoom-click"
+            enabled="true"
+            handcursor="true"
+            onloaded="do_crop_animation(130,130,30);"
+            onover="tween(scale,1.1500,0.18,easeOutQuad);"
+            onout="tween(scale,1,0.18,easeOutQuad);"
+            onclick="loadscene(scene_pano4,null,MERGE,BLEND(0.5));"
+            targetscene="scene_pano4" />
+
+        <hotspot
+            vtb_kind="hotspot_tooltip"
+            sourcehotspot="hs_sprite_1"
+            name="vtb_tooltip_hs_sprite_1"
+            type="text"
+            html="Tiền bái"
+            css="padding:5px 9px; border-radius:6px; background:rgba(16,20,28,0.88); color:#ffffff; font:12px Arial; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.35);; padding:5px 9px; border-radius:6px; background:rgba(153,0,0,0.88); color:#ffffff;"
+            renderer="webgl"
+            bg="true"
+            bgcolor="0x990000"
+            bgalpha="0.88"
+            bgborder="1 0xFFFFFF 0.16"
+            bgroundedge="8"
+            bgshadow="2 3 10 0x000000 0.28"
+            padding="7 10"
+            ath="4.9882"
+            atv="31.0505"
+            oy="-44"
+            enabled="false"
+            handcursor="false"
+            capture="false"
+            capturewheel="false"
+            zorder="9999"
+            visible="true" />
+
+        <hotspot
+            name="hs_sprite_2"
+            vtb_hotspot_type="sprite"
+            url="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+            width="86"
+            height="64"
+            framewidth="130"
+            frameheight="130"
+            framerate="30"
+            spriteanimation="true"
+            spritedirection="up"
+            rotate="0"
+            scale="1.0"
+            alpha="1.0"
+            hovereffect="scale"
+            ath="93.5905"
+            atv="11.5566"
+            title="Lối ra"
+            tooltip="Lối ra"
+            tooltipcss=""
+            actiontype="scene"
+            capture="false"
+            vtb_interaction="pan-zoom-click"
+            enabled="true"
+            handcursor="true"
+            onloaded="do_crop_animation(130,130,30);"
+            onover="tween(scale,1.1500,0.18,easeOutQuad);"
+            onout="tween(scale,1,0.18,easeOutQuad);"
+            onclick="loadscene(scene_pano2,null,MERGE,BLEND(0.5));"
+            targetscene="scene_pano2" />
+
+        <hotspot
+            vtb_kind="hotspot_tooltip"
+            sourcehotspot="hs_sprite_2"
+            name="vtb_tooltip_hs_sprite_2"
+            type="text"
+            html="Lối ra"
+            css="padding:5px 9px; border-radius:6px; background:rgba(16,20,28,0.88); color:#ffffff; font:12px Arial; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.35);; padding:5px 9px; border-radius:6px; background:rgba(153,0,0,0.88); color:#ffffff;"
+            renderer="webgl"
+            bg="true"
+            bgcolor="0x990000"
+            bgalpha="0.88"
+            bgborder="1 0xFFFFFF 0.16"
+            bgroundedge="8"
+            bgshadow="2 3 10 0x000000 0.28"
+            padding="7 10"
+            ath="93.5905"
+            atv="11.5566"
+            oy="-44"
+            enabled="false"
+            handcursor="false"
+            capture="false"
+            capturewheel="false"
+            zorder="9999"
+            visible="true" />
+    </scene>
+
+    <scene
+        name="scene_pano4"
+        title="Tiền bái"
+        onstart=""
+        thumburl="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano4.tiles/thumb.jpg"
+        lat=""
+        lng=""
+        alt=""
+        heading="" group="scene_group_1">
+        <control bouncinglimits="calc:image.cube ? true : false" />
+        <view
+            hlookat="0.0"
+            vlookat="0.0"
+            fovtype="MFOV"
+            fov="120"
+            maxpixelzoom="1.0"
+            fovmin="70"
+            fovmax="140"
+            limitview="auto" />
+        <preview url="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano4.tiles/preview.jpg" />
+        <image>
+            <cube url="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano4.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg" multires="1024,1024,1536,3200,6400" />
+        </image>
+
+        <hotspot
+            name="hs_sprite_1"
+            vtb_hotspot_type="sprite"
+            url="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+            width="86"
+            height="64"
+            framewidth="130"
+            frameheight="130"
+            framerate="30"
+            spriteanimation="true"
+            spritedirection="up"
+            rotate="0"
+            scale="1.0"
+            alpha="1.0"
+            hovereffect="scale"
+            ath="-177.3342"
+            atv="14.1474"
+            tooltip="Sân nhà thờ"
+            tooltipcss=""
+            actiontype="scene"
+            capture="false"
+            vtb_interaction="pan-zoom-click"
+            enabled="true"
+            handcursor="true"
+            onloaded="do_crop_animation(130,130,30);"
+            onover="tween(scale,1.1500,0.18,easeOutQuad);"
+            onout="tween(scale,1,0.18,easeOutQuad);"
+            onclick="loadscene(scene_pano3,null,MERGE,BLEND(0.5));"
+            title="Sân nhà thờ"
+            targetscene="scene_pano3" />
+
+        <hotspot
+            vtb_kind="hotspot_tooltip"
+            sourcehotspot="hs_sprite_1"
+            name="vtb_tooltip_hs_sprite_1"
+            type="text"
+            html="Sân nhà thờ"
+            css="padding:5px 9px; border-radius:6px; background:rgba(16,20,28,0.88); color:#ffffff; font:12px Arial; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.35);; padding:5px 9px; border-radius:6px; background:rgba(153,0,0,0.88); color:#ffffff;"
+            renderer="webgl"
+            bg="true"
+            bgcolor="0x990000"
+            bgalpha="0.88"
+            bgborder="1 0xFFFFFF 0.16"
+            bgroundedge="8"
+            bgshadow="2 3 10 0x000000 0.28"
+            padding="7 10"
+            ath="-177.3342"
+            atv="14.1474"
+            oy="-44"
+            enabled="false"
+            handcursor="false"
+            capture="false"
+            capturewheel="false"
+            zorder="9999"
+            visible="true" />
+
+        <hotspot
+            name="hs_sprite_2"
+            vtb_hotspot_type="sprite"
+            url="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+            width="86"
+            height="64"
+            framewidth="130"
+            frameheight="130"
+            framerate="30"
+            spriteanimation="true"
+            spritedirection="left"
+            rotate="-90"
+            scale="1.0"
+            alpha="1.0"
+            hovereffect="scale"
+            ath="64.2871"
+            atv="4.2457"
+            tooltip="Lối vào gian nhà trái"
+            tooltipcss=""
+            actiontype="scene"
+            capture="false"
+            vtb_interaction="pan-zoom-click"
+            enabled="true"
+            handcursor="true"
+            onloaded="do_crop_animation(130,130,30);"
+            onover="tween(scale,1.1500,0.18,easeOutQuad);"
+            onout="tween(scale,1,0.18,easeOutQuad);"
+            onclick="loadscene(scene_pano6,null,MERGE,BLEND(0.5));"
+            targetscene="scene_pano6"
+            title="Lối vào gian nhà trái" />
+
+        <hotspot
+            vtb_kind="hotspot_tooltip"
+            sourcehotspot="hs_sprite_2"
+            name="vtb_tooltip_hs_sprite_2"
+            type="text"
+            html="Lối vào gian nhà trái"
+            css="padding:5px 9px; border-radius:6px; background:rgba(16,20,28,0.88); color:#ffffff; font:12px Arial; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.35);; padding:5px 9px; border-radius:6px; background:rgba(153,0,0,0.88); color:#ffffff;"
+            renderer="webgl"
+            bg="true"
+            bgcolor="0x990000"
+            bgalpha="0.88"
+            bgborder="1 0xFFFFFF 0.16"
+            bgroundedge="8"
+            bgshadow="2 3 10 0x000000 0.28"
+            padding="7 10"
+            ath="64.2871"
+            atv="4.2457"
+            oy="-44"
+            enabled="false"
+            handcursor="false"
+            capture="false"
+            capturewheel="false"
+            zorder="9999"
+            visible="true" />
+
+        <hotspot
+            name="hs_sprite_3"
+            vtb_hotspot_type="sprite"
+            url="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+            width="86"
+            height="64"
+            framewidth="130"
+            frameheight="130"
+            framerate="30"
+            spriteanimation="true"
+            spritedirection="right"
+            rotate="90"
+            scale="1.0"
+            alpha="1.0"
+            hovereffect="scale"
+            ath="-66.2628"
+            atv="4.0403"
+            title="Lối vào gian nhà phải"
+            tooltip="Lối vào gian nhà phải"
+            tooltipcss=""
+            actiontype="scene"
+            capture="false"
+            vtb_interaction="pan-zoom-click"
+            enabled="true"
+            handcursor="true"
+            onloaded="do_crop_animation(130,130,30);"
+            onover="tween(scale,1.1500,0.18,easeOutQuad);"
+            onout="tween(scale,1,0.18,easeOutQuad);"
+            onclick="loadscene(scene_pano7,null,MERGE,BLEND(0.5));"
+            targetscene="scene_pano7" />
+
+        <hotspot
+            vtb_kind="hotspot_tooltip"
+            sourcehotspot="hs_sprite_3"
+            name="vtb_tooltip_hs_sprite_3"
+            type="text"
+            html="Lối vào gian nhà phải"
+            css="padding:5px 9px; border-radius:6px; background:rgba(16,20,28,0.88); color:#ffffff; font:12px Arial; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.35);; padding:5px 9px; border-radius:6px; background:rgba(153,0,0,0.88); color:#ffffff;"
+            renderer="webgl"
+            bg="true"
+            bgcolor="0x990000"
+            bgalpha="0.88"
+            bgborder="1 0xFFFFFF 0.16"
+            bgroundedge="8"
+            bgshadow="2 3 10 0x000000 0.28"
+            padding="7 10"
+            ath="-66.2628"
+            atv="4.0403"
+            oy="-44"
+            enabled="false"
+            handcursor="false"
+            capture="false"
+            capturewheel="false"
+            zorder="9999"
+            visible="true" />
+    </scene>
+
+    <scene
+        name="scene_pano5"
+        title="Ban thờ chính"
+        onstart=""
+        thumburl="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano5.tiles/thumb.jpg"
+        lat=""
+        lng=""
+        alt=""
+        heading="" group="scene_group_1">
+        <control bouncinglimits="calc:image.cube ? true : false" />
+        <view
+            hlookat="4.5187"
+            vlookat="-4.5601"
+            fovtype="MFOV"
+            fov="140.0000"
+            maxpixelzoom="1.0"
+            fovmin="70"
+            fovmax="140"
+            limitview="auto" />
+        <preview url="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano5.tiles/preview.jpg" />
+        <image>
+            <cube url="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano5.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg" multires="1024,1024,1536,3200,6400" />
+        </image>
+
+        <hotspot
+            name="hs_sprite_1"
+            vtb_hotspot_type="sprite"
+            url="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+            width="86"
+            height="64"
+            framewidth="130"
+            frameheight="130"
+            framerate="30"
+            spriteanimation="true"
+            spritedirection="up"
+            rotate="0"
+            scale="1.0"
+            alpha="1.0"
+            hovereffect="scale"
+            ath="77.0392"
+            atv="11.5149"
+            tooltip="Gian thờ bên trái"
+            tooltipcss=""
+            actiontype="scene"
+            capture="false"
+            vtb_interaction="pan-zoom-click"
+            enabled="true"
+            handcursor="true"
+            onloaded="do_crop_animation(130,130,30);"
+            onover="tween(scale,1.1500,0.18,easeOutQuad);"
+            onout="tween(scale,1,0.18,easeOutQuad);"
+            onclick="loadscene(scene_pano6,null,MERGE,BLEND(0.5));"
+            title="Gian thờ bên trái"
+            targetscene="scene_pano6" />
+
+        <hotspot
+            vtb_kind="hotspot_tooltip"
+            sourcehotspot="hs_sprite_1"
+            name="vtb_tooltip_hs_sprite_1"
+            type="text"
+            html="Gian thờ bên trái"
+            css="padding:5px 9px; border-radius:6px; background:rgba(16,20,28,0.88); color:#ffffff; font:12px Arial; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.35);; padding:5px 9px; border-radius:6px; background:rgba(153,0,0,0.88); color:#ffffff;"
+            renderer="webgl"
+            bg="true"
+            bgcolor="0x990000"
+            bgalpha="0.88"
+            bgborder="1 0xFFFFFF 0.16"
+            bgroundedge="8"
+            bgshadow="2 3 10 0x000000 0.28"
+            padding="7 10"
+            ath="77.0392"
+            atv="11.5149"
+            oy="-44"
+            enabled="false"
+            handcursor="false"
+            capture="false"
+            capturewheel="false"
+            zorder="9999"
+            visible="true" />
+
+        <hotspot
+            name="hs_sprite_2"
+            vtb_hotspot_type="sprite"
+            url="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+            width="86"
+            height="64"
+            framewidth="130"
+            frameheight="130"
+            framerate="30"
+            spriteanimation="true"
+            spritedirection="up"
+            rotate="0"
+            scale="1.0"
+            alpha="1.0"
+            hovereffect="scale"
+            ath="-77.1012"
+            atv="11.9456"
+            title="Gian thờ bên phải"
+            tooltip="Gian thờ bên phải"
+            tooltipcss=""
+            actiontype="scene"
+            capture="false"
+            vtb_interaction="pan-zoom-click"
+            enabled="true"
+            handcursor="true"
+            onloaded="do_crop_animation(130,130,30);"
+            onover="tween(scale,1.1500,0.18,easeOutQuad);"
+            onout="tween(scale,1,0.18,easeOutQuad);"
+            onclick="loadscene(scene_pano9,null,MERGE,BLEND(0.5));"
+            targetscene="scene_pano9" />
+
+        <hotspot
+            vtb_kind="hotspot_tooltip"
+            sourcehotspot="hs_sprite_2"
+            name="vtb_tooltip_hs_sprite_2"
+            type="text"
+            html="Gian thờ bên phải"
+            css="padding:5px 9px; border-radius:6px; background:rgba(16,20,28,0.88); color:#ffffff; font:12px Arial; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.35);; padding:5px 9px; border-radius:6px; background:rgba(153,0,0,0.88); color:#ffffff;"
+            renderer="webgl"
+            bg="true"
+            bgcolor="0x990000"
+            bgalpha="0.88"
+            bgborder="1 0xFFFFFF 0.16"
+            bgroundedge="8"
+            bgshadow="2 3 10 0x000000 0.28"
+            padding="7 10"
+            ath="-77.1012"
+            atv="11.9456"
+            oy="-44"
+            enabled="false"
+            handcursor="false"
+            capture="false"
+            capturewheel="false"
+            zorder="9999"
+            visible="true" />
+    </scene>
+
+    <scene
+        name="scene_pano6"
+        title="Gian nhà trái"
+        onstart=""
+        thumburl="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano6.tiles/thumb.jpg"
+        lat=""
+        lng=""
+        alt=""
+        heading="" group="scene_group_1">
+        <control bouncinglimits="calc:image.cube ? true : false" />
+        <view
+            hlookat="0.0"
+            vlookat="0.0"
+            fovtype="MFOV"
+            fov="120"
+            maxpixelzoom="1.0"
+            fovmin="70"
+            fovmax="140"
+            limitview="auto" />
+        <preview url="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano6.tiles/preview.jpg" />
+        <image>
+            <cube url="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano6.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg" multires="1024,1024,1536,3200,6400" />
+        </image>
+
+        <hotspot
+            name="hs_sprite_1"
+            vtb_hotspot_type="sprite"
+            url="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+            width="86"
+            height="64"
+            framewidth="130"
+            frameheight="130"
+            framerate="30"
+            spriteanimation="true"
+            spritedirection="up"
+            rotate="0"
+            scale="1.0"
+            alpha="1.0"
+            hovereffect="scale"
+            ath="-33.9140"
+            atv="22.4337"
+            title="Ban thờ chính"
+            tooltip="Ban thờ chính"
+            tooltipcss=""
+            actiontype="scene"
+            capture="false"
+            vtb_interaction="pan-zoom-click"
+            enabled="true"
+            handcursor="true"
+            onloaded="do_crop_animation(130,130,30);"
+            onover="tween(scale,1.1500,0.18,easeOutQuad);"
+            onout="tween(scale,1,0.18,easeOutQuad);"
+            onclick="loadscene(scene_pano5,null,MERGE,BLEND(0.5));"
+            targetscene="scene_pano5" />
+
+        <hotspot
+            vtb_kind="hotspot_tooltip"
+            sourcehotspot="hs_sprite_1"
+            name="vtb_tooltip_hs_sprite_1"
+            type="text"
+            html="Ban thờ chính"
+            css="padding:5px 9px; border-radius:6px; background:rgba(16,20,28,0.88); color:#ffffff; font:12px Arial; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.35);; padding:5px 9px; border-radius:6px; background:rgba(153,0,0,0.88); color:#ffffff;"
+            renderer="webgl"
+            bg="true"
+            bgcolor="0x990000"
+            bgalpha="0.88"
+            bgborder="1 0xFFFFFF 0.16"
+            bgroundedge="8"
+            bgshadow="2 3 10 0x000000 0.28"
+            padding="7 10"
+            ath="-33.9140"
+            atv="22.4337"
+            oy="-44"
+            enabled="false"
+            handcursor="false"
+            capture="false"
+            capturewheel="false"
+            zorder="9999"
+            visible="true" />
+
+        <hotspot
+            name="hs_sprite_2"
+            vtb_hotspot_type="sprite"
+            url="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+            width="86"
+            height="64"
+            framewidth="130"
+            frameheight="130"
+            framerate="30"
+            spriteanimation="true"
+            spritedirection="up"
+            rotate="0"
+            scale="1.0"
+            alpha="1.0"
+            hovereffect="scale"
+            ath="55.6173"
+            atv="31.5767"
+            title="Lối vào ban thờ"
+            tooltip="Lối vào ban thờ"
+            tooltipcss=""
+            actiontype="scene"
+            capture="false"
+            vtb_interaction="pan-zoom-click"
+            enabled="true"
+            handcursor="true"
+            onloaded="do_crop_animation(130,130,30);"
+            onover="tween(scale,1.1500,0.18,easeOutQuad);"
+            onout="tween(scale,1,0.18,easeOutQuad);"
+            onclick="loadscene(scene_pano8,null,MERGE,BLEND(0.5));"
+            targetscene="scene_pano8" />
+
+        <hotspot
+            vtb_kind="hotspot_tooltip"
+            sourcehotspot="hs_sprite_2"
+            name="vtb_tooltip_hs_sprite_2"
+            type="text"
+            html="Lối vào ban thờ"
+            css="padding:5px 9px; border-radius:6px; background:rgba(16,20,28,0.88); color:#ffffff; font:12px Arial; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.35);; padding:5px 9px; border-radius:6px; background:rgba(153,0,0,0.88); color:#ffffff;"
+            renderer="webgl"
+            bg="true"
+            bgcolor="0x990000"
+            bgalpha="0.88"
+            bgborder="1 0xFFFFFF 0.16"
+            bgroundedge="8"
+            bgshadow="2 3 10 0x000000 0.28"
+            padding="7 10"
+            ath="55.6173"
+            atv="31.5767"
+            oy="-44"
+            enabled="false"
+            handcursor="false"
+            capture="false"
+            capturewheel="false"
+            zorder="9999"
+            visible="true" />
+
+        <hotspot
+            name="hs_sprite_3"
+            vtb_hotspot_type="sprite"
+            url="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+            width="86"
+            height="64"
+            framewidth="130"
+            frameheight="130"
+            framerate="30"
+            spriteanimation="true"
+            spritedirection="up"
+            rotate="0"
+            scale="1.0"
+            alpha="1.0"
+            hovereffect="scale"
+            ath="-140.5814"
+            atv="22.3394"
+            title="Lối ra"
+            tooltip="Lối ra"
+            tooltipcss=""
+            actiontype="scene"
+            capture="false"
+            vtb_interaction="pan-zoom-click"
+            enabled="true"
+            handcursor="true"
+            onloaded="do_crop_animation(130,130,30);"
+            onover="tween(scale,1.1500,0.18,easeOutQuad);"
+            onout="tween(scale,1,0.18,easeOutQuad);"
+            onclick="loadscene(scene_pano4,null,MERGE,BLEND(0.5));"
+            targetscene="scene_pano4" />
+
+        <hotspot
+            vtb_kind="hotspot_tooltip"
+            sourcehotspot="hs_sprite_3"
+            name="vtb_tooltip_hs_sprite_3"
+            type="text"
+            html="Lối ra"
+            css="padding:5px 9px; border-radius:6px; background:rgba(16,20,28,0.88); color:#ffffff; font:12px Arial; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.35);; padding:5px 9px; border-radius:6px; background:rgba(153,0,0,0.88); color:#ffffff;"
+            renderer="webgl"
+            bg="true"
+            bgcolor="0x990000"
+            bgalpha="0.88"
+            bgborder="1 0xFFFFFF 0.16"
+            bgroundedge="8"
+            bgshadow="2 3 10 0x000000 0.28"
+            padding="7 10"
+            ath="-140.5814"
+            atv="22.3394"
+            oy="-44"
+            enabled="false"
+            handcursor="false"
+            capture="false"
+            capturewheel="false"
+            zorder="9999"
+            visible="true" />
+    </scene>
+
+    <scene
+        name="scene_pano7"
+        title="Gian nhà phải"
+        onstart=""
+        thumburl="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano7.tiles/thumb.jpg"
+        lat=""
+        lng=""
+        alt=""
+        heading="" group="scene_group_1">
+        <control bouncinglimits="calc:image.cube ? true : false" />
+        <view
+            hlookat="0.0"
+            vlookat="0.0"
+            fovtype="MFOV"
+            fov="120"
+            maxpixelzoom="1.0"
+            fovmin="70"
+            fovmax="140"
+            limitview="auto" />
+        <preview url="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano7.tiles/preview.jpg" />
+        <image>
+            <cube url="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano7.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg" multires="1024,1024,1536,3200,6400" />
+        </image>
+
+        <hotspot
+            name="hs_sprite_1"
+            vtb_hotspot_type="sprite"
+            url="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+            width="86"
+            height="64"
+            framewidth="130"
+            frameheight="130"
+            framerate="30"
+            spriteanimation="true"
+            spritedirection="up"
+            rotate="0"
+            scale="1.0"
+            alpha="1.0"
+            hovereffect="scale"
+            ath="15.9232"
+            atv="23.0769"
+            title="Lối vào ban thờ"
+            tooltip="Lối vào ban thờ"
+            tooltipcss=""
+            actiontype="scene"
+            capture="false"
+            vtb_interaction="pan-zoom-click"
+            enabled="true"
+            handcursor="true"
+            onloaded="do_crop_animation(130,130,30);"
+            onover="tween(scale,1.1500,0.18,easeOutQuad);"
+            onout="tween(scale,1,0.18,easeOutQuad);"
+            onclick="loadscene(scene_pano9,null,MERGE,BLEND(0.5));"
+            targetscene="scene_pano9" />
+
+        <hotspot
+            vtb_kind="hotspot_tooltip"
+            sourcehotspot="hs_sprite_1"
+            name="vtb_tooltip_hs_sprite_1"
+            type="text"
+            html="Lối vào ban thờ"
+            css="padding:5px 9px; border-radius:6px; background:rgba(16,20,28,0.88); color:#ffffff; font:12px Arial; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.35);; padding:5px 9px; border-radius:6px; background:rgba(153,0,0,0.88); color:#ffffff;"
+            renderer="webgl"
+            bg="true"
+            bgcolor="0x990000"
+            bgalpha="0.88"
+            bgborder="1 0xFFFFFF 0.16"
+            bgroundedge="8"
+            bgshadow="2 3 10 0x000000 0.28"
+            padding="7 10"
+            ath="15.9232"
+            atv="23.0769"
+            oy="-44"
+            enabled="false"
+            handcursor="false"
+            capture="false"
+            capturewheel="false"
+            zorder="9999"
+            visible="true" />
+
+        <hotspot
+            name="hs_sprite_2"
+            vtb_hotspot_type="sprite"
+            url="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+            width="86"
+            height="64"
+            framewidth="130"
+            frameheight="130"
+            framerate="30"
+            spriteanimation="true"
+            spritedirection="up"
+            rotate="0"
+            scale="1.0"
+            alpha="1.0"
+            hovereffect="scale"
+            ath="97.3995"
+            atv="14.0739"
+            title="Ban thờ chính"
+            tooltip="Ban thờ chính"
+            tooltipcss=""
+            actiontype="scene"
+            capture="false"
+            vtb_interaction="pan-zoom-click"
+            enabled="true"
+            handcursor="true"
+            onloaded="do_crop_animation(130,130,30);"
+            onover="tween(scale,1.1500,0.18,easeOutQuad);"
+            onout="tween(scale,1,0.18,easeOutQuad);"
+            onclick="loadscene(scene_pano5,null,MERGE,BLEND(0.5));"
+            targetscene="scene_pano5" />
+
+        <hotspot
+            vtb_kind="hotspot_tooltip"
+            sourcehotspot="hs_sprite_2"
+            name="vtb_tooltip_hs_sprite_2"
+            type="text"
+            html="Ban thờ chính"
+            css="padding:5px 9px; border-radius:6px; background:rgba(16,20,28,0.88); color:#ffffff; font:12px Arial; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.35);; padding:5px 9px; border-radius:6px; background:rgba(153,0,0,0.88); color:#ffffff;"
+            renderer="webgl"
+            bg="true"
+            bgcolor="0x990000"
+            bgalpha="0.88"
+            bgborder="1 0xFFFFFF 0.16"
+            bgroundedge="8"
+            bgshadow="2 3 10 0x000000 0.28"
+            padding="7 10"
+            ath="97.3995"
+            atv="14.0739"
+            oy="-44"
+            enabled="false"
+            handcursor="false"
+            capture="false"
+            capturewheel="false"
+            zorder="9999"
+            visible="true" />
+
+        <hotspot
+            name="hs_sprite_3"
+            vtb_hotspot_type="sprite"
+            url="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+            width="86"
+            height="64"
+            framewidth="130"
+            frameheight="130"
+            framerate="30"
+            spriteanimation="true"
+            spritedirection="up"
+            rotate="0"
+            scale="1.0"
+            alpha="1.0"
+            hovereffect="scale"
+            ath="-174.8274"
+            atv="24.5861"
+            title="Lối ra"
+            tooltip="Lối ra"
+            tooltipcss=""
+            actiontype="scene"
+            capture="false"
+            vtb_interaction="pan-zoom-click"
+            enabled="true"
+            handcursor="true"
+            onloaded="do_crop_animation(130,130,30);"
+            onover="tween(scale,1.1500,0.18,easeOutQuad);"
+            onout="tween(scale,1,0.18,easeOutQuad);"
+            onclick="loadscene(scene_pano4,null,MERGE,BLEND(0.5));"
+            targetscene="scene_pano4" />
+
+        <hotspot
+            vtb_kind="hotspot_tooltip"
+            sourcehotspot="hs_sprite_3"
+            name="vtb_tooltip_hs_sprite_3"
+            type="text"
+            html="Lối ra"
+            css="padding:5px 9px; border-radius:6px; background:rgba(16,20,28,0.88); color:#ffffff; font:12px Arial; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.35);; padding:5px 9px; border-radius:6px; background:rgba(153,0,0,0.88); color:#ffffff;"
+            renderer="webgl"
+            bg="true"
+            bgcolor="0x990000"
+            bgalpha="0.88"
+            bgborder="1 0xFFFFFF 0.16"
+            bgroundedge="8"
+            bgshadow="2 3 10 0x000000 0.28"
+            padding="7 10"
+            ath="-174.8274"
+            atv="24.5861"
+            oy="-44"
+            enabled="false"
+            handcursor="false"
+            capture="false"
+            capturewheel="false"
+            zorder="9999"
+            visible="true" />
+    </scene>
+
+    <scene
+        name="scene_pano8"
+        title="Ban thờ bên trái"
+        onstart=""
+        thumburl="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano8.tiles/thumb.jpg"
+        lat=""
+        lng=""
+        alt=""
+        heading="" group="scene_group_1">
+        <control bouncinglimits="calc:image.cube ? true : false" />
+        <view
+            hlookat="0.0"
+            vlookat="0.0"
+            fovtype="MFOV"
+            fov="120"
+            maxpixelzoom="1.0"
+            fovmin="70"
+            fovmax="140"
+            limitview="auto" />
+        <preview url="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano8.tiles/preview.jpg" />
+        <image>
+            <cube url="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano8.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg" multires="1024,1024,1536,3200,6400" />
+        </image>
+
+        <hotspot
+            name="hs_sprite_1"
+            vtb_hotspot_type="sprite"
+            url="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+            width="86"
+            height="64"
+            framewidth="130"
+            frameheight="130"
+            framerate="30"
+            spriteanimation="true"
+            spritedirection="up"
+            rotate="0"
+            scale="1.0"
+            alpha="1.0"
+            hovereffect="scale"
+            ath="178.0969"
+            atv="5.4433"
+            title="Lối ra"
+            tooltip="Lối ra"
+            tooltipcss=""
+            actiontype="scene"
+            capture="false"
+            vtb_interaction="pan-zoom-click"
+            enabled="true"
+            handcursor="true"
+            onloaded="do_crop_animation(130,130,30);"
+            onover="tween(scale,1.1500,0.18,easeOutQuad);"
+            onout="tween(scale,1,0.18,easeOutQuad);"
+            onclick="loadscene(scene_pano6,null,MERGE,BLEND(0.5));"
+            targetscene="scene_pano6" />
+
+        <hotspot
+            vtb_kind="hotspot_tooltip"
+            sourcehotspot="hs_sprite_1"
+            name="vtb_tooltip_hs_sprite_1"
+            type="text"
+            html="Lối ra"
+            css="padding:5px 9px; border-radius:6px; background:rgba(16,20,28,0.88); color:#ffffff; font:12px Arial; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.35);; padding:5px 9px; border-radius:6px; background:rgba(153,0,0,0.88); color:#ffffff;"
+            renderer="webgl"
+            bg="true"
+            bgcolor="0x990000"
+            bgalpha="0.88"
+            bgborder="1 0xFFFFFF 0.16"
+            bgroundedge="8"
+            bgshadow="2 3 10 0x000000 0.28"
+            padding="7 10"
+            ath="178.0969"
+            atv="5.4433"
+            oy="-44"
+            enabled="false"
+            handcursor="false"
+            capture="false"
+            capturewheel="false"
+            zorder="9999"
+            visible="true" />
+    </scene>
+
+    <scene
+        name="scene_pano9"
+        title="Ban thờ bên phải"
+        onstart=""
+        thumburl="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano9.tiles/thumb.jpg"
+        lat=""
+        lng=""
+        alt=""
+        heading="" group="scene_group_1">
+        <control bouncinglimits="calc:image.cube ? true : false" />
+        <view
+            hlookat="0.0"
+            vlookat="0.0"
+            fovtype="MFOV"
+            fov="120"
+            maxpixelzoom="1.0"
+            fovmin="70"
+            fovmax="140"
+            limitview="auto" />
+        <preview url="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano9.tiles/preview.jpg" />
+        <image>
+            <cube url="https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano9.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg" multires="1024,1024,1536,3200,6400" />
+        </image>
+
+        <hotspot
+            name="hs_sprite_1"
+            vtb_hotspot_type="sprite"
+            url="https://res.cloudinary.com/dbz0omjn3/raw/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+            width="86"
+            height="64"
+            framewidth="130"
+            frameheight="130"
+            framerate="30"
+            spriteanimation="true"
+            spritedirection="up"
+            rotate="0"
+            scale="1.0"
+            alpha="1.0"
+            hovereffect="scale"
+            ath="-170.0428"
+            atv="7.9238"
+            title="Lối ra"
+            tooltip="Lối ra"
+            tooltipcss=""
+            actiontype="scene"
+            capture="false"
+            vtb_interaction="pan-zoom-click"
+            enabled="true"
+            handcursor="true"
+            onloaded="do_crop_animation(130,130,30);"
+            onover="tween(scale,1.1500,0.18,easeOutQuad);"
+            onout="tween(scale,1,0.18,easeOutQuad);"
+            onclick="loadscene(scene_pano7,null,MERGE,BLEND(0.5));"
+            targetscene="scene_pano7" />
+
+        <hotspot
+            vtb_kind="hotspot_tooltip"
+            sourcehotspot="hs_sprite_1"
+            name="vtb_tooltip_hs_sprite_1"
+            type="text"
+            html="Lối ra"
+            css="padding:5px 9px; border-radius:6px; background:rgba(16,20,28,0.88); color:#ffffff; font:12px Arial; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.35);; padding:5px 9px; border-radius:6px; background:rgba(153,0,0,0.88); color:#ffffff;"
+            renderer="webgl"
+            bg="true"
+            bgcolor="0x990000"
+            bgalpha="0.88"
+            bgborder="1 0xFFFFFF 0.16"
+            bgroundedge="8"
+            bgshadow="2 3 10 0x000000 0.28"
+            padding="7 10"
+            ath="-170.0428"
+            atv="7.9238"
+            oy="-44"
+            enabled="false"
+            handcursor="false"
+            capture="false"
+            capturewheel="false"
+            zorder="9999"
+            visible="true" />
+    </scene>
+
+    <include url="vtb-runtime/callout-pro/callout_pro.xml?v=1.0.4" />
+  <include url="vtb-menu/vtb-menu.xml?v=1.3.6" />
+  <include url="vtb-search/search.xml?v=2.0.3.7" />
+  <include url="vtb-minimap/minimap.xml?v=2.0.3.7" />
+</krpano>

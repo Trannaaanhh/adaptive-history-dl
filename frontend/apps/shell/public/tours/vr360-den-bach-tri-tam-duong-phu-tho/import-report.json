@@ -1,0 +1,285 @@
+{
+  "slug": "vr360-den-bach-tri-tam-duong-phu-tho",
+  "sceneCount": 31,
+  "encrypted": false,
+  "tilesCollected": true,
+  "files": 72,
+  "bytes": 38826948,
+  "errors": [
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/ksp-share-qr.png",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/mc1-play.webp",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/mc1-stop.png",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/plugins/dec.css",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/plugins/inc.css",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/plugins/txt.css",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-audio/assets/library/audio/nhacnen.MP3",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-audio/assets/library/audio/thuyet-minh-en.mp3",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-audio/assets/library/audio/thuyet-minh.mp3",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-audio/vtb-audio/audio-config.json",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-flipbook/vtb-flipbook/flipbooks.json",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-language/vtb-language/language-config.json",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-language/vtb-language/module-manifests.json",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-language/vtb-language/translations.json",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-language/vtb-menu/menu.json",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-seo/vtb-seo/seo-config.json",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/assets/library/image/mc1-play.webp",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/assets/library/image/mc1-stop.png",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/assets/system-assets/icons/ui/autorotate-active.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/assets/system-assets/icons/ui/autorotate-normal.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/assets/system-assets/icons/ui/background-audio-active.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/assets/system-assets/icons/ui/background-audio-normal.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/assets/system-assets/icons/ui/fullscreen-active.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/assets/system-assets/icons/ui/fullscreen-normal.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/assets/system-assets/icons/ui/info-active.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/assets/system-assets/icons/ui/info-normal.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/assets/system-assets/icons/ui/mini-map-active.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/assets/system-assets/icons/ui/mini-map-normal.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/assets/system-assets/icons/ui/scene-voice-active.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/assets/system-assets/icons/ui/scene-voice-normal.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/assets/system-assets/icons/ui/share-active.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/assets/system-assets/icons/ui/share-normal.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/assets/system-assets/icons/ui/vr-active.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/assets/system-assets/icons/ui/vr-normal.svg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/ksp-share-qr.png",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/mc1-play.webp",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/mc1-stop.png",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/vtb-skin/skin-qrcode.js",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-welcome/assets/library/image/welcome-en.png",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-welcome/assets/library/image/wellcome.jpg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-welcome/vtb-welcome/welcome-config.json",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtourskin.png",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-seo/assets/library/image/wellcome.jpg",
+      "error": "HTTP 404"
+    }
+  ],
+  "browserVerification": {
+    "slug": "vr360-den-bach-tri-tam-duong-phu-tho",
+    "scenes": 31
+  },
+  "licenseVerification": "localhost runtime checked; deployment domain pending",
+  "sha256": {
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\skin\\vtourskin.png": "deaa6ff9853e4a45d5da2ced52f71688eb51e9b02214de93fa1f794c77c9664a",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\assets\\system-assets\\icons\\ui\\info-active.svg": "308be295c1940cc0389acafd9eff9f0bada530ada7fa58c99988057b3752b893",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-skin\\skin-qrcode.js": "cf44ab9e1c037d899603c3eeed2455ca0384c32d5103611abe9daea8f695068c",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-runtime\\runtime-core.js": "b3e3450401d5b7615585941c20a032be0f19a68cafa79bb4172bf94ecac1ca35",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\skin\\vtourskin_design_black.xml": "bb47eb9c4fa8f64a28b8d5abc5e5febf33626223232ff3555e1df2d4a9f07bbc",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\plugins\\webvr_laser.png": "d9108ef97d4a742e2bf3527deffbb7a05d809c1984a7bd707a68c5733760aea1",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-menu\\vtb-menu.js": "94c0b905a795b1ba4676b7cd2715117ae6be601e176404b9484c271d379587f0",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\plugins\\webvr.js": "c2bbde5674d7b9efc13ed7affe8cd5e2c58b71163c66441bf01e5c6faa2b96bc",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\tour.xml": "ce7e4ee0661055f8652d03ebd55d20c6dca1da1913d4c7b2b15c976aa5378e67",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\skin\\vtourskin.xml": "7ee1583fe3e93694101abad31fa0c74fec88bec46edb89c5c935904668131825",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-welcome\\welcome-runtime.js": "14c2dc6e177660a998148d7134a5563c878014a6dbc848c239257045bb253881",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\skin\\vtourskin_design_ultra_light.xml": "8b6b66848061e6bf0f7437a1f6b21a0c300d3bb9635a00b2cb060c83d4688c4b",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\assets\\system-assets\\icons\\ui\\mini-map-active.svg": "73fd8a3085d3b51c1f5d452990f96f05200d9fc804371ea0bc6cfcf14a60ce31",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-flipbook\\flipbooks.json": "c47522455920a2698a92cfcc3d21c75259e145c018124ab8682354d8269496be",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\assets\\library\\audio\\thuyet-minh.mp3": "efc2b2226817af140c7d32e3c795948588eda023ac41c3f05000c6c05a92d06c",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-language\\language-switcher.css": "cc1b4495b5d872c95adcb5eb825d88693e5c725569a0f4d5247beb3678c85792",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-skin\\skin-runtime.js": "e0f01a2c8d083afeebfe318d6eb028d559ec68a16f3991afed9f9356423e6502",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\assets\\system-assets\\icons\\ui\\autorotate-active.svg": "8d697d0d6e4ca2f5a3d78b1b5c22172950dc423f03a365bab4ef2e0322644c26",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\assets\\system-assets\\icons\\ui\\mini-map-normal.svg": "6c48060ca15a41a34bf66ada27c77b35fd267350b3d8f04347e05c52a76ad4e9",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-scene\\scene-groups.js": "74533265209e9181c2bdf779606dc663fec0f133c364a2e764a85f990bdc8abd",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\index.html": "fe540f2a5334a4e205610f7e847d5fcc2b48333e52243e399535c170b7e77073",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\assets\\library\\audio\\thuyet-minh-en.mp3": "67b03b6dbc9a3581bdd743f63d830302dce4a75a6ae286010926dc599ed8b39d",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-flipbook\\flipbook-runtime.js": "c68a83f571892302e3f07a983cc53cc206e80a8db6badc5860412ed5f4e2829c",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-language\\language-config.json": "8f5ddffdf48c356daef0635970913e95d1f3bbad27e560a241f72c9cbc13fb6a",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-skin\\skin-runtime.css": "8ca94823ffa32f136d6290c6c3b1fa78c1b38dd39c3423e039c47904f62f3616",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\skin\\vtourskin_light.png": "c3b1adf5f039f19aa2054b6eb6b6a40012801975f551af18f17bbe653da22f75",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-gallery\\gallery-runtime.css": "eafb6e9c3ce8182cb2c26ed485ea49c890dfafd0f4959a1d4173e82c0f0d9afd",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-menu\\menu.json": "8dea5fe3d51b01508083b46280b45f7b7e506fa54c1470966b8757b439ec5c41",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-welcome\\welcome-config.json": "6fd6791c7deaedc81dd3cb7ca5b55d25dbc84ae12d6fbc31b778906f973d4505",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\assets\\system-assets\\icons\\ui\\info-normal.svg": "a9f72cb0412ea417a3d1c8ce2310ed831fcdeb9535f1f73af097ce51910e3b26",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-audio\\audio-runtime.css": "a6cfa62cfea775a9ad08a38e7703f9e3c00119fffe7040c9e3a3794a490aee0d",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-search\\search.xml": "343a196a2a6f09c700059b2fe58e8f614f82ee60e86c5b2c4d23f25268b2678e",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\skin\\vtourskin_design_glass.xml": "4f142ef9e4e567a267522edccc343c2bd61f2bc12f438488b9bd11e77acf2bcd",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\assets\\system-assets\\icons\\ui\\fullscreen-active.svg": "4dc9745435f8ecb1059bd1c629ac7a4455d66f1720abc2bbcb12fdefdb80528d",
+    "assets\\vr360.ai.vn\\wp-content\\uploads\\2026\\11\\VR360-den-Bach-Tri-Tam-Duong-Phu-Tho.webp": "efe39ecc04e845414edc056abbcb1c1d018a9a3a436b8d88c2ef33cb047a27f1",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\skin\\vtourskin_design_flat_light.xml": "c536d85969e12c419c20434189e3df0fe64687d06657c3576917663ef915a5be",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-language\\translations.json": "a9c4587069f870ecafd66748486b3d5ed830425804ea7b6f97f3e25690cedb5a",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\assets\\system-assets\\icons\\ui\\background-audio-normal.svg": "aa44b67e5dbb408a4be239912d8d2064932f65f7bcd5dba491189b1d0570b3a7",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-audio\\audio-config.json": "b8902aa44691b67c0a984e529d5aab26cde1d23a5e8d5aebcba5992874710f83",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-runtime\\popup.css": "cfae3e846d4d2ab161b1cd2cce6c8a08d244c3ed91d63aa4f3790d38babd118b",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-floorplan\\floorplan-runtime.css": "bab5dac7f73973fae69c71d4026018cdd2595f9d0c92bc238c87028ef674ede8",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\plugins\\webvr.xml": "1de9562eb999f54c0a41f57c38f598d575b62af9bf499cd0170e1cce381d6679",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-runtime\\sprites\\dithang.png": "439b70b38ab8ead4412892efb812f593696d602a242a1bc9111ce8aa7a1d0132",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-menu\\vtb-menu.css": "0729f6c1019cf0a3bc977062203f29dec9d6987672878715321e126bcaed4733",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\skin\\vtourskin_design_117.xml": "66d30de798015d1e340cb2b1c5303a7970cbfd36682167baa90e33718cff8e30",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\tour.js": "da316971d104ffe6c9434bc90728c8c09f117ac64e5586638ce7c0ceff3b344a",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\assets\\system-assets\\icons\\ui\\scene-voice-normal.svg": "8bb9accc1310bc308899a12b0ba6d0ebce29a9319961efffbc3e788eebe8e3dd",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\assets\\system-assets\\icons\\ui\\share-active.svg": "ec531c4aab6d027192a7a2ffe16c1b21dcb26811c14d2cf45f262825e9d344af",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-menu\\vtb-menu.xml": "370593b1b74dc11aac3695729d0d5e4e8fed74c228b1b339f34a6c32802900ae",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\plugins\\webvr_vrcursor.png": "25c4bdf8313c2e93c3365d1b9b24ce142d430f8b249e898eaa87cf5813e931f3",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\assets\\system-assets\\icons\\ui\\background-audio-active.svg": "92264ced840c69fa8304d484a4d01fb7582f76d988da81f331bf1067b20f33c2",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\skin\\vtourskin_design_117round.xml": "aa8dbd8db65c13902bc153d33bc89c2e3cd5684b68c64d339613d13bbba13335",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\assets\\system-assets\\icons\\ui\\scene-voice-active.svg": "89e95d90949ab2c167c335a5701741ad1dbc9d061277ee85eb6a9e89db3bb655",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-language\\language-runtime.js": "99fc701f080bb1c52e4d820c741797a6fe2c19748b00095575a6649f506a4bb3",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-seo\\seo-runtime.js": "51d370fc34b42c85ccc0ee83c1524e51fea0263b050bd1337880619763ba18bf",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-welcome\\welcome.css": "287eba7334d0912a6d0eec8700264fec9b4552f2ab1f11d0d60dd65cd9b3210b",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\assets\\system-assets\\icons\\ui\\share-normal.svg": "0d66aa6573e1487a342805222c03d0f98dd1a01dc4ae8b848459c265f15e0e29",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-language\\module-manifests.json": "d233eab76466ecd07cbfcac7b0b1e0e5f78fd5d1c489519c2a437556d08a8f02",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-seo\\seo-config.json": "eb85fafc9a10de236548678c5750f10c9427f1947bfa7ccbb73d8aa8639ab5c7",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\assets\\system-assets\\icons\\ui\\fullscreen-normal.svg": "906dfff2804a7c1e4771060b78942d138c5737fa926718f7e756c19a9eca69ef",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-audio\\audio-runtime.js": "91186b0a36c15b3aa4e6bf0fad366d7ab2da3537882aadcc3e8c27ab19717ae2",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\plugins\\webvr_handcursor.png": "8aa658ec600a920bd6866b035a92bcafc231e5eb597844d3db98708752cee8cf",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-floorplan\\floorplan-runtime.js": "1bbfd83efe782dbafee1c66bea6919db310b61014436e1b7b77f926fa6245ee2",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\assets\\system-assets\\icons\\ui\\vr-normal.svg": "7f8dfd3397162b7a50ff7d9353ed97d1a58937f57580f17f10b9623193af5442",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\assets\\library\\audio\\nhacnen.MP3": "57468cd9d6d9c01f9be8943bd97e77dd326cf1381a1d237981323b56693f7726",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-runtime\\popup.js": "d5db3a949426e173a89123aac7030cd816361be5d909af372330acd92b783190",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-gallery\\gallery-runtime.js": "9fb96fd23b366f9525a3ac285a8ff641eee6e0b58f8093a03de30b2cd94a0806",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-flipbook\\flipbook-runtime.css": "29ae922a0baf98b45415781f2e8d83a7f65e2f75b1617bb66c5723fbd7364dfd",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\assets\\system-assets\\icons\\ui\\autorotate-normal.svg": "320e918375e77a9e3520012a9c306670bb68a06d8b191e93aba5f20c7461a4c1",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\assets\\system-assets\\icons\\ui\\vr-active.svg": "160d1a7577e812ae4bce1c1086adcf9407bf89c724cb67714ca60ff7253e5665",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\plugins\\webvr_light.png": "12cfa14d92c253008e02d0e65139bdc7486f2eb8ec39c7e294d1744f6373e503",
+    "assets\\vr360.ai.vn\\360\\ditichlichsu\\phutho\\denbachtri\\vtb-minimap\\minimap.xml": "d9e6caa5c6b9bb08e3e0bf06bb6407689a310e47ef3b811d3491b5a9811f5617"
+  },
+  "sourceAdaptations": [
+    "Source SEO runtime has a syntax error. Its script tag is omitted; original static metadata is retained."
+  ],
+  "externalDependencies": [
+    "https://c.tile.openstreetmap.org/15/25990/14392.png"
+  ],
+  "runtimeRecovered": [],
+  "sourceFileCountBeforeCloudMigration": 13057,
+  "sourceBytesBeforeCloudMigration": 2280783084,
+  "photoStorage": {
+    "provider": "CLOUDINARY",
+    "prefix": "adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e",
+    "cloudName": "dbz0omjn3",
+    "publicDelivery": true,
+    "corsVerified": true,
+    "localPhotosRemoved": true
+  },
+  "runtimeStorage": {
+    "provider": "CLOUDINARY_RAW_AND_VIDEO",
+    "prefix": "adaptive-history/tours-360/runtime-94ed87871e06da2a-media",
+    "htmlAndCore": "SHELL",
+    "verifiedScenes": 56,
+    "localAssetsRemoved": 187
+  }
+}

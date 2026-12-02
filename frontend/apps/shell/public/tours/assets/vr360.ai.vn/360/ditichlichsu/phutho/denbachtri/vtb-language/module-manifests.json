@@ -1,0 +1,730 @@
+[
+  {
+    "id": "callout",
+    "displayName": "Callout",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": true,
+      "minimap": true,
+      "story": true,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "title",
+      "subtitle",
+      "description",
+      "tooltip"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "calloutpro",
+    "displayName": "Callout Pro",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": true,
+      "minimap": true,
+      "story": true,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "title",
+      "subtitle",
+      "description",
+      "tooltip"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "compass",
+    "displayName": "Compass",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": false,
+      "minimap": false,
+      "story": false,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "north",
+      "east",
+      "south",
+      "west",
+      "label"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "flipbook",
+    "displayName": "Flipbook Builder",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": true,
+      "minimap": false,
+      "story": true,
+      "voice": true,
+      "seo": false
+    },
+    "translatableFields": [
+      "name",
+      "description"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "floorplan",
+    "displayName": "Floor Plan",
+    "version": 2,
+    "capabilities": {
+      "translatable": true,
+      "searchable": true,
+      "minimap": false,
+      "story": false,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "title",
+      "subtitle",
+      "description",
+      "tooltip",
+      "name",
+      "moduleTitle",
+      "workspaceSubtitle",
+      "workspaceClosedSubtitle",
+      "editMode",
+      "livePreview",
+      "saveProject",
+      "close",
+      "openWorkspace",
+      "addFloorPlan",
+      "planFloor",
+      "noFloorPlan",
+      "displayScope",
+      "globalScope",
+      "sceneGroupScope",
+      "sceneGroup",
+      "selectSceneGroup",
+      "appliesTo",
+      "sceneUnit",
+      "scopeGlobalHint",
+      "scopeGroupHint",
+      "scopeDuplicate",
+      "delete",
+      "floors",
+      "addFloor",
+      "noFloor",
+      "floorUnit",
+      "markerUnit",
+      "hideFloor",
+      "showFloor",
+      "unlock",
+      "lock",
+      "noImageSelected",
+      "noSceneAssigned",
+      "x",
+      "y",
+      "breadcrumbLabel",
+      "currentPlan",
+      "currentFloor",
+      "orientation",
+      "orientationMode",
+      "apply",
+      "cancel",
+      "editCalibration",
+      "startCalibration",
+      "startCalibrationHint",
+      "floorOrientation",
+      "floorOrientationHint",
+      "liveModeStatus",
+      "createFirstPlan",
+      "createFirstFloor",
+      "floorCanvas",
+      "zoomOut",
+      "fit",
+      "fitToViewport",
+      "actualSize",
+      "zoomIn",
+      "addMarker",
+      "imageLoadError",
+      "selectFloorImage",
+      "dividerHint",
+      "previewProperties",
+      "duplicate",
+      "floorName",
+      "floorImage",
+      "startScene",
+      "noneSelected",
+      "width",
+      "height",
+      "selectMarkerProperties",
+      "selectFloorProperties",
+      "workspaceClosedHint",
+      "marker",
+      "deleteMarker",
+      "heading",
+      "scene",
+      "appearance",
+      "assetLibrary",
+      "markerIcon",
+      "defaultDot",
+      "size",
+      "opacity",
+      "appearanceHint",
+      "mode",
+      "currentView",
+      "radar",
+      "fov",
+      "calibratingStatus",
+      "projectNotSaved",
+      "liveReadOnly",
+      "readyCalibrate",
+      "assignedScene",
+      "markerNoScene",
+      "openScene",
+      "headingHint",
+      "liveScenePreview",
+      "sceneNotAssigned",
+      "openingScene",
+      "assignSceneForPreview",
+      "orientationOverlay",
+      "projectSaved",
+      "headingAppliedNotSaved",
+      "alertFinishCalibration",
+      "alertFinishOrientation",
+      "alertOrientationBeforeCalibration",
+      "alertCalibrationBeforeOrientation",
+      "alertPreviewHeadingInvalid",
+      "alertOrientationAngleInvalid",
+      "deletePlanConfirm",
+      "deleteFloorConfirm",
+      "deleteFloorNote",
+      "deleteMarkerConfirm",
+      "floorLocked",
+      "planNameAria",
+      "floorPlanDefaultName",
+      "floorDefaultName",
+      "markerDefaultName"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "hotspot",
+    "displayName": "Hotspot",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": true,
+      "minimap": true,
+      "story": true,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "title",
+      "subtitle",
+      "description",
+      "tooltip"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "menu",
+    "displayName": "Menu Builder",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": true,
+      "minimap": false,
+      "story": false,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "label",
+      "title",
+      "subtitle",
+      "description",
+      "tooltip",
+      "searchPlaceholder",
+      "hamburgerLabel",
+      "closeLabel",
+      "footerHtml"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "openstreetmap",
+    "displayName": "OpenStreetMap Builder",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": true,
+      "minimap": true,
+      "story": true,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "title",
+      "subtitle",
+      "description",
+      "tooltip",
+      "category",
+      "layerLabel"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "photogallery",
+    "displayName": "Photo Gallery",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": true,
+      "minimap": false,
+      "story": false,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "title",
+      "caption",
+      "description",
+      "alt"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "gallery",
+    "displayName": "Photo Gallery Builder",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": true,
+      "minimap": false,
+      "story": true,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "title",
+      "subtitle",
+      "description",
+      "caption",
+      "category",
+      "tooltip"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "polygon",
+    "displayName": "Polygon",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": true,
+      "minimap": true,
+      "story": true,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "title",
+      "subtitle",
+      "description",
+      "tooltip"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "popup",
+    "displayName": "Popup Builder",
+    "version": 3,
+    "capabilities": {
+      "translatable": true,
+      "searchable": true,
+      "minimap": false,
+      "story": true,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "title",
+      "content",
+      "alt",
+      "caption"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "projectai",
+    "displayName": "Project AI",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": true,
+      "minimap": false,
+      "story": false,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "projectLabel"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "common",
+    "displayName": "Runtime Common",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": false,
+      "minimap": false,
+      "story": false,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "name",
+      "opened",
+      "alreadyOpen",
+      "closed",
+      "alreadyClosed",
+      "failedOpen",
+      "failedClose"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "scene",
+    "displayName": "Scene",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": true,
+      "minimap": true,
+      "story": true,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "title",
+      "subtitle",
+      "description"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "scene-group",
+    "displayName": "Scene Groups",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": true,
+      "minimap": false,
+      "story": false,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "name",
+      "description"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "password",
+    "displayName": "Scene Password",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": false,
+      "minimap": false,
+      "story": false,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "title",
+      "message",
+      "placeholder",
+      "submitLabel",
+      "errorText"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "seo",
+    "displayName": "SEO Platform",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": false,
+      "minimap": false,
+      "story": false,
+      "voice": false,
+      "seo": true
+    },
+    "translatableFields": [
+      "title",
+      "description",
+      "organizationName",
+      "ogTitle",
+      "ogDescription",
+      "contentHtml",
+      "imageAlt",
+      "slug"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "share",
+    "displayName": "Share Popup",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": false,
+      "minimap": false,
+      "story": false,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "titleUrl",
+      "titleScene",
+      "copyQr",
+      "downloadQr",
+      "copyLink",
+      "social",
+      "copied",
+      "copyFallback",
+      "close"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "skinbuilder",
+    "displayName": "Skin Builder",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": true,
+      "minimap": false,
+      "story": false,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "label",
+      "tooltip",
+      "title",
+      "newTemplate",
+      "duplicate",
+      "setActive",
+      "active",
+      "addGroup",
+      "addButton",
+      "structure",
+      "preview",
+      "properties",
+      "name",
+      "stableId",
+      "enabled",
+      "save",
+      "delete",
+      "template",
+      "group",
+      "button",
+      "defaultTemplate",
+      "defaultGroup",
+      "defaultButton",
+      "anchor",
+      "direction",
+      "horizontal",
+      "vertical",
+      "offsetX",
+      "offsetY",
+      "gap",
+      "padding",
+      "safeArea",
+      "top",
+      "right",
+      "bottom",
+      "left",
+      "up",
+      "down",
+      "previewNote",
+      "action",
+      "actionId",
+      "customAction",
+      "unavailable",
+      "hide",
+      "disable",
+      "keep",
+      "globalStyle",
+      "groupStyle",
+      "buttonStyle",
+      "icon",
+      "state",
+      "normal",
+      "hover",
+      "activeState",
+      "disabled",
+      "background",
+      "opacity",
+      "radius",
+      "borderWidth",
+      "borderColor",
+      "shadowBlur",
+      "shadowOpacity",
+      "width",
+      "height",
+      "iconSource",
+      "builtin",
+      "asset",
+      "url",
+      "iconSize",
+      "iconColor",
+      "resetOverride",
+      "inherit",
+      "collapse",
+      "defaultState",
+      "expanded",
+      "collapsed",
+      "collapseDirection",
+      "animation",
+      "duration",
+      "handleStyle",
+      "slide",
+      "fade",
+      "none",
+      "responsive",
+      "desktop",
+      "mobile",
+      "overrideDevice",
+      "visible",
+      "resetBase"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "minimap",
+    "displayName": "Smart Minimap",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": true,
+      "minimap": true,
+      "story": false,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "title",
+      "routeToScene",
+      "clearRoute",
+      "buildIndoorRoute",
+      "autoWalk",
+      "stopWalk",
+      "center",
+      "streetMap",
+      "topographicMap",
+      "destination",
+      "currentLocation",
+      "panoramaLocation",
+      "direction",
+      "minutes",
+      "hours",
+      "loadingKrpano",
+      "notConnected",
+      "sceneNoCoordinates",
+      "routeNotFound",
+      "gpsDenied",
+      "gpsUnavailable",
+      "gpsTimeout"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "search",
+    "displayName": "Smart Search",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": false,
+      "minimap": false,
+      "story": false,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "title",
+      "placeholder",
+      "hint",
+      "results",
+      "noResult",
+      "noResultDetail",
+      "openScene",
+      "openPanorama",
+      "panorama",
+      "availableSuffix",
+      "points",
+      "krpanoDisconnected",
+      "categoryScene",
+      "categoryHotspot",
+      "categoryPolygon",
+      "categoryCallout",
+      "categoryCalloutPro"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "story",
+    "displayName": "Story Builder",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": true,
+      "minimap": false,
+      "story": true,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "title",
+      "subtitle",
+      "description",
+      "narration"
+    ],
+    "runtimeTarget": null
+  },
+  {
+    "id": "welcome",
+    "displayName": "Welcome Builder",
+    "version": 1,
+    "capabilities": {
+      "translatable": true,
+      "searchable": false,
+      "minimap": false,
+      "story": false,
+      "voice": false,
+      "seo": false
+    },
+    "translatableFields": [
+      "title",
+      "subtitle",
+      "audioOn",
+      "audioOff"
+    ],
+    "runtimeTarget": null
+  }
+]

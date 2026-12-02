@@ -1,0 +1,2715 @@
+[
+  {
+    "title": "VR360 đền Bạch Trì, Tam Dương, Phú Thọ",
+    "page": "https://vr360.ai.vn/vr360-den-bach-tri-tam-duong-phu-tho/",
+    "frames": [
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/"
+    ],
+    "error": "",
+    "tour": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/",
+    "resources": [
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/popup.css",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-menu/vtb-menu.css?v=1.3.6",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-floorplan/floorplan-runtime.css?v=1.0.14-fc4.2",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-flipbook/flipbook-runtime.css?v=1.0.0-s091",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-gallery/gallery-runtime.css?v=1.0.0-s085",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/skin-runtime.css?v=1.0.0-sa1052",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-language/language-switcher.css?v=2.0.3.7",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-welcome/welcome.css?v=2.0.3.7",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-audio/audio-runtime.css?v=2.0.3.7",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/tour.js",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/tour.xml",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/popup.js",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-scene/scene-groups.js?v=1.0.0",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-floorplan/floorplan-runtime.js?v=1.0.14-fc4.2",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-flipbook/flipbook-runtime.js?v=1.0.0-s091",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-gallery/gallery-runtime.js?v=1.0.0-s085",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-skin/skin-runtime.js?v=1.0.0-sa1052",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/runtime-core.js?v=2.0.3.7",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-language/language-runtime.js?v=2.0.3.6",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-welcome/welcome-runtime.js?v=2.0.3.6",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-audio/audio-runtime.js?v=2.0.3.6",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-seo/seo-runtime.js?v=1.3.6"
+    ],
+    "xml_candidates": [
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/tour.xml"
+    ],
+    "tour_error": "",
+    "configs": [
+      {
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/tour.xml",
+        "status": "parsed",
+        "file": "vr360-den-bach-tri-tam-duong-phu-tho-config0.xml",
+        "version": "1.24"
+      }
+    ],
+    "scenes": [
+      {
+        "name": "scene_pano1",
+        "title": "TOÀN CẢNH TRÊN CAO",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano1.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3072,5632",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano1.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 6
+      },
+      {
+        "name": "scene_pano2",
+        "title": "LỐI VÀO ĐỀN",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano2.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano2.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 2
+      },
+      {
+        "name": "scene_pano3",
+        "title": "LỐI VÀO ĐỀN THÁNH - ĐỀN MẪU",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano3.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano3.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 6
+      },
+      {
+        "name": "scene_pano4",
+        "title": "LỐI VÀO ĐỀN MẪU",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano4.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano4.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 4
+      },
+      {
+        "name": "scene_pano5",
+        "title": "SÂN ĐỀN MẪU",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano5.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano5.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 8
+      },
+      {
+        "name": "scene_pano6",
+        "title": "CỬA CHÍNH ĐỀN MẪU",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano6.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano6.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 6
+      },
+      {
+        "name": "scene_pano7",
+        "title": "TAM BẢO THÁNH MẪU",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano7.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano7.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 8
+      },
+      {
+        "name": "scene_pano8",
+        "title": "BAN BÊN PHẢI",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano8.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano8.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 4
+      },
+      {
+        "name": "scene_pano9",
+        "title": "BAN BÊN TRÁI",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano9.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano9.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 4
+      },
+      {
+        "name": "scene_pano10",
+        "title": "NƠI SẮM LỄ",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano10.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano10.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 6
+      },
+      {
+        "name": "scene_pano11",
+        "title": "LỐI VÀO BAN QUẢN LÝ",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano11.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano11.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 4
+      },
+      {
+        "name": "scene_pano12",
+        "title": "BAN QUẢN LÝ",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano12.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano12.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 2
+      },
+      {
+        "name": "scene_pano13",
+        "title": "SÂN TIỀN TẾ - PHẢI",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano13.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano13.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 6
+      },
+      {
+        "name": "scene_pano14",
+        "title": "SÂN TIỀN TẾ",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano14.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano14.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 16
+      },
+      {
+        "name": "scene_pano15",
+        "title": "SÂN TIỀN TẾ - TRÁI",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano15.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano15.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 4
+      },
+      {
+        "name": "scene_pano16",
+        "title": "TÒA TIỀN TẾ",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano16.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano16.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 10
+      },
+      {
+        "name": "scene_pano17",
+        "title": "TRONG TÒA TIỀN TẾ",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano17.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano17.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 12
+      },
+      {
+        "name": "scene_pano18",
+        "title": "KHU PHẦN MỘ",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano18.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano18.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 10
+      },
+      {
+        "name": "scene_pano19",
+        "title": "LỐI VÀO ĐỀN CHÍNH - TRÁI",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano19.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano19.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 6
+      },
+      {
+        "name": "scene_pano20",
+        "title": "LỐI VÀO ĐỀN CHÍNH - PHẢI",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano20.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano20.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 6
+      },
+      {
+        "name": "scene_pano21",
+        "title": "SÂN TRƯỚC ĐỀN CHÍNH - PHẢI",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano21.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano21.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 6
+      },
+      {
+        "name": "scene_pano22",
+        "title": "SÂN GIỮA ĐỀN CHÍNH - PHẢI",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano22.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano22.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 6
+      },
+      {
+        "name": "scene_pano23",
+        "title": "SÂN SAU ĐỀN CHÍNH - PHẢI",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano23.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano23.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 4
+      },
+      {
+        "name": "scene_pano24",
+        "title": "SÂN GIỮA ĐỀN CHÍNH",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano24.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano24.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 10
+      },
+      {
+        "name": "scene_pano25",
+        "title": "SÂN ĐỀN CHÍNH - TRÁI",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano25.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano25.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 8
+      },
+      {
+        "name": "scene_pano26",
+        "title": "BIA ĐÁ CỔ",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano26.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano26.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 4
+      },
+      {
+        "name": "scene_pano27",
+        "title": "SÂN ĐỀN CHÍNH SAU - TRÁI",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano27.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano27.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 6
+      },
+      {
+        "name": "scene_pano28",
+        "title": "SẢNH ĐỀN CHÍNH",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano28.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano28.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 6
+      },
+      {
+        "name": "scene_pano29",
+        "title": "TRONG ĐỀN CHÍNH",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano29.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano29.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 10
+      },
+      {
+        "name": "scene_pano30",
+        "title": "LỐI VÀO CUNG CẤM",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano30.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano30.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 4
+      },
+      {
+        "name": "scene_pano31",
+        "title": "CUNG CẤM",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano31.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano31.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 4
+      }
+    ],
+    "includes": [
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/skin/vtourskin.xml",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-menu/vtb-menu.xml?v=1.3.6",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-search/search.xml?v=2.0.3.7",
+      "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-minimap/minimap.xml?v=2.0.3.7"
+    ],
+    "assets": [
+      {
+        "kind": "include",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/skin/vtourskin.xml"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano1.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano1.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano1.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano2.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano2.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano2.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano3.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano3.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano3.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano4.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano4.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano4.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano5.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano5.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano5.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano6.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano6.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano6.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano7.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano7.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano7.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano8.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano8.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano8.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano9.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano9.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano9.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano10.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano10.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano10.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano11.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano11.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano11.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano12.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano12.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano12.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano13.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano13.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano13.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano14.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano14.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano14.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano15.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano15.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano15.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano16.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano16.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano16.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano17.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano17.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano17.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano18.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano18.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano18.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano19.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano19.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano19.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano20.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano20.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano20.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano21.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano21.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano21.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano22.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano22.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano22.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano23.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano23.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano23.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano24.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano24.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano24.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano25.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano25.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano25.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano26.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano26.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano26.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano27.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano27.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano27.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano28.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano28.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano28.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano29.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano29.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano29.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano30.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano30.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano30.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano31.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano31.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano31.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "include",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-menu/vtb-menu.xml?v=1.3.6"
+      },
+      {
+        "kind": "include",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-search/search.xml?v=2.0.3.7"
+      },
+      {
+        "kind": "include",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-minimap/minimap.xml?v=2.0.3.7"
+      },
+      {
+        "kind": "plugin",
+        "attribute": "url",
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-menu/vtb-menu.js?v=1.3.6"
+      }
+    ],
+    "samples": [
+      {
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano1.tiles/thumb.jpg",
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes_sample": 27745
+      },
+      {
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano1.tiles/preview.jpg",
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes_sample": 81407
+      },
+      {
+        "url": "https://hiendaihoa.com/vr360/phutho/denbachtri/panos/pano1.tiles/f/l1/1/l1_f_1_1.jpg",
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes_sample": 289402
+      }
+    ],
+    "include_checks": [
+      {
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/skin/vtourskin.xml",
+        "file": "include-12f36b9a12e61d.xml",
+        "status": 200
+      },
+      {
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-menu/vtb-menu.xml?v=1.3.6",
+        "file": "include-96f30994329e10.xml",
+        "status": 200
+      },
+      {
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-search/search.xml?v=2.0.3.7",
+        "file": "include-3234f7cb049598.xml",
+        "status": 200
+      },
+      {
+        "url": "https://vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/vtb-minimap/minimap.xml?v=2.0.3.7",
+        "file": "include-139afd89cccbea.xml",
+        "status": 200
+      }
+    ],
+    "xml_encrypted": false,
+    "image_domains": [
+      "hiendaihoa.com"
+    ],
+    "runtime_images": []
+  },
+  {
+    "title": "Đình Trung Kính Thượng, Yên Hòa, HN",
+    "page": "https://vr360.ai.vn/dinh-trung-kinh-thuong-yen-hoa-hn/",
+    "frames": [
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/"
+    ],
+    "error": "",
+    "tour": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/",
+    "resources": [
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/popup.css",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-menu/vtb-menu.css?v=1.3.6",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-floorplan/floorplan-runtime.css?v=1.0.14-fc4.2",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-flipbook/flipbook-runtime.css?v=1.0.0-s091",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-gallery/gallery-runtime.css?v=1.0.0-s085",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-skin/skin-runtime.css?v=1.0.0-sa1052",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-language/language-switcher.css?v=2.0.3.7",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-welcome/welcome.css?v=2.0.3.7",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-audio/audio-runtime.css?v=2.0.3.7",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/tour.js",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/tour.xml",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/popup.js",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-scene/scene-groups.js?v=1.0.0",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-floorplan/floorplan-runtime.js?v=1.0.14-fc4.2",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-flipbook/flipbook-runtime.js?v=1.0.0-s091",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-gallery/gallery-runtime.js?v=1.0.0-s085",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-skin/skin-runtime.js?v=1.0.0-sa1052",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/runtime-core.js?v=2.0.3.7",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-language/language-runtime.js?v=2.0.3.6",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-welcome/welcome-runtime.js?v=2.0.3.6",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-audio/audio-runtime.js?v=2.0.3.6",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-seo/seo-runtime.js?v=1.3.6"
+    ],
+    "xml_candidates": [
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/tour.xml"
+    ],
+    "tour_error": "",
+    "configs": [
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/tour.xml",
+        "status": "parsed",
+        "file": "dinh-trung-kinh-thuong-yen-hoa-hn-config0.xml",
+        "version": "1.24"
+      }
+    ],
+    "scenes": [
+      {
+        "name": "scene_pano1",
+        "title": "Toàn cảnh trên cao",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano1.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1280,2560,5120",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano1.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 18
+      },
+      {
+        "name": "scene_pano2",
+        "title": "Cổng đình",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano2.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano2.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 4
+      },
+      {
+        "name": "scene_pano3",
+        "title": "Cuốn thư",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano3.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano3.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 2
+      },
+      {
+        "name": "scene_pano4",
+        "title": "Sân đình - cổng",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano4.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano4.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 4
+      },
+      {
+        "name": "scene_pano5",
+        "title": "Giữa sân đình",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano5.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano5.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 10
+      },
+      {
+        "name": "scene_pano6",
+        "title": "Tiền bái",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano6.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano6.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 6
+      },
+      {
+        "name": "scene_pano7",
+        "title": "Đại bái",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano7.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano7.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 8
+      },
+      {
+        "name": "scene_pano8",
+        "title": "Trung đường bên trái",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano8.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano8.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 6
+      },
+      {
+        "name": "scene_pano9",
+        "title": "Trung đường bên phải",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano9.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano9.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 6
+      },
+      {
+        "name": "scene_pano10",
+        "title": "Hậu cung",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano10.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano10.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 4
+      },
+      {
+        "name": "scene_pano11",
+        "title": "Ban hậu thần - Nữ chúa",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano11.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano11.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 2
+      }
+    ],
+    "includes": [
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/skin/vtourskin.xml",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-menu/vtb-menu.xml?v=1.3.6",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/callout-pro/callout_pro.xml?v=1.0.4",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-search/search.xml?v=2.0.3.7",
+      "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-minimap/minimap.xml?v=2.0.3.7"
+    ],
+    "assets": [
+      {
+        "kind": "include",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/skin/vtourskin.xml"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano1.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano1.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano1.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano2.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano2.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano2.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano3.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano3.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano3.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano4.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano4.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano4.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano5.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano5.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano5.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano6.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano6.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano6.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano7.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano7.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano7.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano8.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano8.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano8.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano9.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano9.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano9.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano10.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano10.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano10.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano11.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano11.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano11.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "include",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-menu/vtb-menu.xml?v=1.3.6"
+      },
+      {
+        "kind": "include",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/callout-pro/callout_pro.xml?v=1.0.4"
+      },
+      {
+        "kind": "include",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-search/search.xml?v=2.0.3.7"
+      },
+      {
+        "kind": "include",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-minimap/minimap.xml?v=2.0.3.7"
+      },
+      {
+        "kind": "plugin",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-menu/vtb-menu.js?v=1.3.6"
+      }
+    ],
+    "samples": [
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano1.tiles/thumb.jpg",
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes_sample": 20251
+      },
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano1.tiles/preview.jpg",
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes_sample": 90472
+      },
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/panos/pano1.tiles/f/l1/1/l1_f_1_1.jpg",
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes_sample": 215897
+      }
+    ],
+    "include_checks": [
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/skin/vtourskin.xml",
+        "file": "include-874e1acdcb2761.xml",
+        "status": 200
+      },
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-menu/vtb-menu.xml?v=1.3.6",
+        "file": "include-d901c8c556c8f0.xml",
+        "status": 200
+      },
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-runtime/callout-pro/callout_pro.xml?v=1.0.4",
+        "file": "include-6d3e6e40384485.xml",
+        "status": 200
+      },
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-search/search.xml?v=2.0.3.7",
+        "file": "include-3268c3378ef17a.xml",
+        "status": 200
+      },
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/trungkinhthuong/vtb-minimap/minimap.xml?v=2.0.3.7",
+        "file": "include-5329a2216b9076.xml",
+        "status": 200
+      }
+    ],
+    "xml_encrypted": false,
+    "image_domains": [
+      "hiendaihoa.com"
+    ],
+    "runtime_images": []
+  },
+  {
+    "title": "VR360 Miếu Chợ, Yên Hòa, HN",
+    "page": "https://vr360.ai.vn/vr360-mieu-cho-yen-hoa-hn/",
+    "frames": [
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/"
+    ],
+    "error": "",
+    "tour": "https://hiendaihoa.com/vr360/yenhoa/mieucho/",
+    "resources": [
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-runtime/popup.css",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-floorplan/floorplan-runtime.css?v=1.0.14-fc4.2",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-flipbook/flipbook-runtime.css?v=1.0.0-s091",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-gallery/gallery-runtime.css?v=1.0.0-s085",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-skin/skin-runtime.css?v=1.0.0-sa1052",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-language/language-switcher.css?v=2.0.3.7",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-welcome/welcome.css?v=2.0.3.7",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-audio/audio-runtime.css?v=2.0.3.7",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-menu/vtb-menu.css?v=1.3.6",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/tour.js",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/tour.xml",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-runtime/popup.js",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-scene/scene-groups.js?v=1.0.0",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-floorplan/floorplan-runtime.js?v=1.0.14-fc4.2",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-flipbook/flipbook-runtime.js?v=1.0.0-s091",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-gallery/gallery-runtime.js?v=1.0.0-s085",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-skin/skin-runtime.js?v=1.0.0-sa1052",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-runtime/runtime-core.js?v=2.0.3.7",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-language/language-runtime.js?v=2.0.3.6",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-welcome/welcome-runtime.js?v=2.0.3.6",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-audio/audio-runtime.js?v=2.0.3.6",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-seo/seo-runtime.js?v=1.3.6"
+    ],
+    "xml_candidates": [
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/tour.xml"
+    ],
+    "tour_error": "",
+    "configs": [
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/tour.xml",
+        "status": "parsed",
+        "file": "vr360-mieu-cho-yen-hoa-hn-config0.xml",
+        "version": "1.24"
+      }
+    ],
+    "scenes": [
+      {
+        "name": "scene_s1",
+        "title": "Toàn cảnh trên cao",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/s1.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1280,2560,5120",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s1.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 2
+      },
+      {
+        "name": "scene_s2",
+        "title": "Cửa Miếu",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/s2.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s2.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 2
+      },
+      {
+        "name": "scene_s3",
+        "title": "Trong Miếu",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/s3.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s3.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 4
+      },
+      {
+        "name": "scene_s4",
+        "title": "Ban thờ",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/s4.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s4.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 2
+      },
+      {
+        "name": "scene_s6",
+        "title": "Tiền Bái",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/s6.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s6.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 6
+      }
+    ],
+    "includes": [
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/skin/vtourskin.xml",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-runtime/callout-pro/callout_pro.xml?v=1.0.4",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-search/search.xml?v=2.0.3.7",
+      "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-menu/vtb-menu.xml?v=1.3.6"
+    ],
+    "assets": [
+      {
+        "kind": "include",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/skin/vtourskin.xml"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s1.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s1.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s1.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s2.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s2.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s2.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s3.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s3.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s3.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s4.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s4.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s4.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s6.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s6.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s6.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "include",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-runtime/callout-pro/callout_pro.xml?v=1.0.4"
+      },
+      {
+        "kind": "include",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-search/search.xml?v=2.0.3.7"
+      },
+      {
+        "kind": "include",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-menu/vtb-menu.xml?v=1.3.6"
+      },
+      {
+        "kind": "plugin",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-menu/vtb-menu.js?v=1.3.6"
+      }
+    ],
+    "samples": [
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s1.tiles/thumb.jpg",
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes_sample": 13388
+      },
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s1.tiles/preview.jpg",
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes_sample": 66259
+      },
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/panos/s1.tiles/f/l1/1/l1_f_1_1.jpg",
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes_sample": 174742
+      }
+    ],
+    "include_checks": [
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/skin/vtourskin.xml",
+        "file": "include-610feb55eeccf6.xml",
+        "status": 200
+      },
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-runtime/callout-pro/callout_pro.xml?v=1.0.4",
+        "file": "include-127ce7c449757d.xml",
+        "status": 200
+      },
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-search/search.xml?v=2.0.3.7",
+        "file": "include-91e4563d1b0fec.xml",
+        "status": 200
+      },
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/mieucho/vtb-menu/vtb-menu.xml?v=1.3.6",
+        "file": "include-99ff0d818d3244.xml",
+        "status": 200
+      }
+    ],
+    "xml_encrypted": false,
+    "image_domains": [
+      "hiendaihoa.com"
+    ],
+    "runtime_images": []
+  },
+  {
+    "title": "Nhà thờ họ Hoàng, Yên Hòa, HN",
+    "page": "https://vr360.ai.vn/nha-tho-ho-hoang-yen-hoa-hn/",
+    "frames": [
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/"
+    ],
+    "error": "",
+    "tour": "https://hiendaihoa.com/vr360/yenhoa/hohoang/",
+    "resources": [
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/popup.css",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-menu/vtb-menu.css?v=1.3.6",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-floorplan/floorplan-runtime.css?v=1.0.14-fc4.2",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-flipbook/flipbook-runtime.css?v=1.0.0-s091",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-gallery/gallery-runtime.css?v=1.0.0-s085",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-skin/skin-runtime.css?v=1.0.0-sa1052",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-language/language-switcher.css?v=2.0.3.7",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-welcome/welcome.css?v=2.0.3.7",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-audio/audio-runtime.css?v=2.0.3.7",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/tour.js",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/tour.xml",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/popup.js",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-scene/scene-groups.js?v=1.0.0",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-floorplan/floorplan-runtime.js?v=1.0.14-fc4.2",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-flipbook/flipbook-runtime.js?v=1.0.0-s091",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-gallery/gallery-runtime.js?v=1.0.0-s085",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-skin/skin-runtime.js?v=1.0.0-sa1052",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/runtime-core.js?v=2.0.3.7",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-language/language-runtime.js?v=2.0.3.6",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-welcome/welcome-runtime.js?v=2.0.3.6",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-audio/audio-runtime.js?v=2.0.3.6",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-seo/seo-runtime.js?v=1.3.6"
+    ],
+    "xml_candidates": [
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/tour.xml"
+    ],
+    "tour_error": "",
+    "configs": [
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/tour.xml",
+        "status": "parsed",
+        "file": "nha-tho-ho-hoang-yen-hoa-hn-config0.xml",
+        "version": "1.24"
+      }
+    ],
+    "scenes": [
+      {
+        "name": "scene_pano1",
+        "title": "Toàn cảnh trên cao",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano1.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1280,2560,5120",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano1.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 9
+      },
+      {
+        "name": "scene_pano2",
+        "title": "Cổng nhà",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano2.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano2.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 2
+      },
+      {
+        "name": "scene_pano3",
+        "title": "Sân",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano3.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano3.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 4
+      },
+      {
+        "name": "scene_pano4",
+        "title": "Tiền bái",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano4.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano4.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 6
+      },
+      {
+        "name": "scene_pano5",
+        "title": "Ban thờ chính",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano5.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano5.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 4
+      },
+      {
+        "name": "scene_pano6",
+        "title": "Gian nhà trái",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano6.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano6.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 6
+      },
+      {
+        "name": "scene_pano7",
+        "title": "Gian nhà phải",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano7.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano7.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 6
+      },
+      {
+        "name": "scene_pano8",
+        "title": "Ban thờ bên trái",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano8.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano8.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 2
+      },
+      {
+        "name": "scene_pano9",
+        "title": "Ban thờ bên phải",
+        "images": [
+          {
+            "kind": "cube",
+            "url": "panos/pano9.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg",
+            "multires": "1024,1024,1536,3200,6400",
+            "resolved_url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano9.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+          }
+        ],
+        "hotspots": 2
+      }
+    ],
+    "includes": [
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/skin/vtourskin.xml",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/callout-pro/callout_pro.xml?v=1.0.4",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-menu/vtb-menu.xml?v=1.3.6",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-search/search.xml?v=2.0.3.7",
+      "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-minimap/minimap.xml?v=2.0.3.7"
+    ],
+    "assets": [
+      {
+        "kind": "include",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/skin/vtourskin.xml"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano1.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano1.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano1.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano2.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano2.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano2.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano3.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano3.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano3.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano4.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano4.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano4.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano5.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano5.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano5.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano6.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano6.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano6.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano7.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano7.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano7.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano8.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano8.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano8.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "scene",
+        "attribute": "thumburl",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano9.tiles/thumb.jpg"
+      },
+      {
+        "kind": "preview",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano9.tiles/preview.jpg"
+      },
+      {
+        "kind": "cube",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano9.tiles/%s/l%l/%v/l%l_%s_%v_%h.jpg"
+      },
+      {
+        "kind": "hotspot",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/sprites/dithang.png"
+      },
+      {
+        "kind": "include",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/callout-pro/callout_pro.xml?v=1.0.4"
+      },
+      {
+        "kind": "include",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-menu/vtb-menu.xml?v=1.3.6"
+      },
+      {
+        "kind": "include",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-search/search.xml?v=2.0.3.7"
+      },
+      {
+        "kind": "include",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-minimap/minimap.xml?v=2.0.3.7"
+      },
+      {
+        "kind": "plugin",
+        "attribute": "url",
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-menu/vtb-menu.js?v=1.3.6"
+      }
+    ],
+    "samples": [
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano1.tiles/thumb.jpg",
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes_sample": 19015
+      },
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano1.tiles/preview.jpg",
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes_sample": 88133
+      },
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/panos/pano1.tiles/f/l1/1/l1_f_1_1.jpg",
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes_sample": 211433
+      }
+    ],
+    "include_checks": [
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/skin/vtourskin.xml",
+        "file": "include-5dffca44da1aba.xml",
+        "status": 200
+      },
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-runtime/callout-pro/callout_pro.xml?v=1.0.4",
+        "file": "include-77057303b840ee.xml",
+        "status": 200
+      },
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-menu/vtb-menu.xml?v=1.3.6",
+        "file": "include-4c58faf20f1894.xml",
+        "status": 200
+      },
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-search/search.xml?v=2.0.3.7",
+        "file": "include-95564b9139e1f2.xml",
+        "status": 200
+      },
+      {
+        "url": "https://hiendaihoa.com/vr360/yenhoa/hohoang/vtb-minimap/minimap.xml?v=2.0.3.7",
+        "file": "include-295128b164287a.xml",
+        "status": 200
+      }
+    ],
+    "xml_encrypted": false,
+    "image_domains": [
+      "hiendaihoa.com"
+    ],
+    "runtime_images": []
+  }
+]

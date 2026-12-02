@@ -1,0 +1,50 @@
+{
+  "version": "2.0.3",
+  "masterVolume": 0.7,
+  "global": {
+    "enabled": true,
+    "assetId": "asset_nhacnen",
+    "volume": 0.7,
+    "loop": false,
+    "fade": 1.5,
+    "autoplay": true,
+    "url": "https://res.cloudinary.com/dbz0omjn3/video/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/hiendaihoa.com/vr360/yenhoa/mieucho/assets/library/audio/nhacnen.mp3"
+  },
+  "guided": {
+    "enabled": false,
+    "duckVolume": 0.5,
+    "sceneDuckVolume": 0.5,
+    "voiceVolume": 1,
+    "autoAdvance": false,
+    "defaultDelay": 0.8,
+    "defaultAutoNextDuration": 60
+  },
+  "scenes": {},
+  "languageAssets": {
+    "vi": {
+      "globalAssetId": "",
+      "globalUrl": "",
+      "scenes": {},
+      "groups": {
+        "scene_group_1": {
+          "voiceAssetId": "asset_thuyetminh",
+          "voiceUrl": "https://res.cloudinary.com/dbz0omjn3/video/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/hiendaihoa.com/vr360/yenhoa/mieucho/assets/library/audio/thuyetminh.mp3"
+        }
+      }
+    },
+    "en": {
+      "globalAssetId": "",
+      "globalUrl": "",
+      "scenes": {},
+      "groups": {}
+    }
+  },
+  "sceneToGroup": {
+    "scene_s1": "scene_group_1",
+    "scene_s3": "scene_group_1",
+    "scene_s6": "scene_group_1",
+    "scene_s4": "scene_group_1",
+    "scene_s2": "scene_group_1"
+  },
+  "defaultLanguage": "vi"
+}

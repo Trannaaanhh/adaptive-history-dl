@@ -1,0 +1,191 @@
+{
+  "vi": {
+    "welcome.title": "CHÀO MỪNG QUÝ KHÁCH ĐẾN VỚI MIẾU CHỢ",
+    "welcome.subtitle": "Trải nghiệm tham quan với âm thanh hoặc không có âm thanh",
+    "welcome.audioOn": "Bật âm thanh",
+    "welcome.audioOff": "Tắt âm thanh",
+    "share.ui.titleUrl": "Chia sẻ Tour",
+    "share.ui.titleScene": "Chia sẻ Cảnh này",
+    "share.ui.copyQr": "Sao chép mã QR",
+    "share.ui.downloadQr": "Tải mã QR",
+    "share.ui.copyLink": "Sao chép link",
+    "share.ui.social": "Trên mạng xã hội",
+    "share.ui.copied": "Đã sao chép",
+    "share.ui.copyFallback": "Đã sao chép link",
+    "share.ui.close": "Đóng",
+    "minimap.ui.streetMap": "Bản đồ đường phố",
+    "minimap.ui.topographicMap": "Bản đồ địa hình",
+    "minimap.status.movingTo": "Đang chuyển tới:",
+    "minimap.ui.minutes": "phút",
+    "minimap.ui.hours": "giờ",
+    "minimap.ui.destination": "Điểm đến",
+    "minimap.ui.currentLocation": "Vị trí hiện tại của bạn",
+    "minimap.gps.unavailable": "Không lấy được vị trí hiện tại.",
+    "minimap.ui.gpsDenied": "Bạn chưa cấp quyền truy cập vị trí cho trình duyệt.",
+    "minimap.ui.gpsUnavailable": "Không xác định được vị trí hiện tại.",
+    "minimap.ui.gpsTimeout": "Yêu cầu định vị đã hết thời gian.",
+    "minimap.status.opening": "Đang mở:",
+    "minimap.group.multiple": "Các điểm tại vị trí này",
+    "minimap.group.single": "Điểm trong dự án",
+    "minimap.ui.panoramaLocation": "Vị trí panorama",
+    "minimap.ui.direction": "Hướng",
+    "minimap.ui.loadingKrpano": "Đang tìm KRPano…",
+    "minimap.ui.notConnected": "Chưa kết nối được với tour",
+    "minimap.ui.sceneNoCoordinates": "Scene hiện tại chưa có tọa độ bản đồ.",
+    "minimap.error.leaflet": "Không tải được thư viện bản đồ Leaflet.",
+    "minimap.error.mapElement": "Không tìm thấy phần tử bản đồ #map.",
+    "minimap.error.init": "Không thể khởi tạo OpenStreetMap.",
+    "minimap.ui.routeTitle": "Chỉ đường",
+    "minimap.ui.destinationSelector": "Chọn địa điểm trong dự án",
+    "minimap.ui.mapType": "Kiểu bản đồ",
+    "minimap.ui.close": "Đóng",
+    "minimap.ui.indoorRoute": "Lộ trình scene",
+    "minimap.ui.loadingMap": "Đang tải OpenStreetMap…",
+    "minimap.ui.approx": "khoảng",
+    "minimap.route.onto": " vào ",
+    "minimap.route.depart": "Bắt đầu",
+    "minimap.route.arrive": "Đến điểm đích",
+    "minimap.route.turn": "Rẽ",
+    "minimap.route.continue": "Tiếp tục",
+    "minimap.route.merge": "Nhập làn",
+    "minimap.route.onRamp": "Đi vào đường dẫn",
+    "minimap.route.offRamp": "Ra khỏi đường",
+    "minimap.route.fork": "Đi theo nhánh",
+    "minimap.route.endOfRoad": "Tới cuối đường rồi rẽ",
+    "minimap.route.roundabout": "Vào vòng xuyến",
+    "minimap.route.left": " trái",
+    "minimap.route.right": " phải",
+    "minimap.route.slightLeft": " chếch trái",
+    "minimap.route.slightRight": " chếch phải",
+    "minimap.route.sharpLeft": " ngoặt trái",
+    "minimap.route.sharpRight": " ngoặt phải",
+    "minimap.route.straight": " thẳng",
+    "minimap.route.uturn": " quay đầu",
+    "minimap.route.moreSteps": "… và {count} bước tiếp theo",
+    "minimap.route.sceneNoCoordinates": "Scene đã chọn chưa có tọa độ lat/lng để chỉ đường.",
+    "minimap.gps.notSupported": "Trình duyệt không hỗ trợ định vị GPS.",
+    "minimap.gps.locating": "Đang lấy vị trí hiện tại của bạn…",
+    "minimap.route.finding": "Đang tìm tuyến đường đến {name}…",
+    "minimap.route.notFound": "Không tìm thấy tuyến",
+    "minimap.route.createdTo": "Đã tạo tuyến từ vị trí của bạn đến {name}.",
+    "minimap.route.fallbackLine": "Không lấy được tuyến theo đường; đang hiển thị đường thẳng tham chiếu.",
+    "minimap.route.checkConnection": "Kiểm tra kết nối mạng hoặc dịch vụ định tuyến.",
+    "minimap.route.detailsUnavailable": "Không thể tải chỉ đường chi tiết.",
+    "minimap.gps.hint": "Hãy bật GPS và mở tour bằng HTTPS hoặc localhost.",
+    "minimap.ui.sceneNoCoordinatesOpenable": "Scene này chưa có tọa độ bản đồ, nhưng vẫn có thể mở trong tour.",
+    "minimap.indoor.created": "Đã tạo lộ trình {count} scene: {from} → {to}.",
+    "minimap.indoor.autoWalkComplete": "Đã hoàn thành Auto Walk.",
+    "minimap.indoor.createFirst": "Hãy tạo lộ trình trong tour trước.",
+    "minimap.status.connectedReading": "Đã kết nối, đang đọc scene…",
+    "minimap.status.sceneMissingCoordinates": "Đã kết nối với tour. Scene “{name}” chưa được cấu hình lat/lng.",
+    "minimap.status.connectedScene": "Đã kết nối · scene: {name}",
+    "minimap.status.sceneUnknown": "Scene chưa được nhận diện",
+    "minimap.status.waitingScene": "Đã kết nối, đang chờ tour tải scene…",
+    "contact.ui.title": "Liên hệ",
+    "contact.ui.name": "Họ và tên",
+    "contact.ui.phone": "Số điện thoại",
+    "contact.ui.email": "Email",
+    "contact.ui.message": "Nội dung liên hệ",
+    "contact.ui.submit": "Gửi liên hệ",
+    "contact.ui.close": "Đóng",
+    "contact.ui.required": "Vui lòng nhập họ tên và số điện thoại hoặc email.",
+    "contact.ui.ready": "Thông tin đã sẵn sàng để gửi.",
+    "contact.ui.sending": "Đang gửi...",
+    "contact.ui.success": "Gửi liên hệ thành công.",
+    "contact.ui.error": "Không thể gửi. Vui lòng thử lại.",
+    "contact.ui.recipientMissing": "Chưa cấu hình email nhận liên hệ.",
+    "contact.ui.invalidEmail": "Email không hợp lệ."
+  },
+  "en": {
+    "share.ui.titleUrl": "Share Tour",
+    "share.ui.titleScene": "Share This Scene",
+    "share.ui.copyQr": "Copy QR code",
+    "share.ui.downloadQr": "Download QR code",
+    "share.ui.copyLink": "Copy link",
+    "share.ui.social": "On social networks",
+    "share.ui.copied": "Copied",
+    "share.ui.copyFallback": "Link copied",
+    "share.ui.close": "Close",
+    "minimap.ui.streetMap": "Street map",
+    "minimap.ui.topographicMap": "Topographic map",
+    "minimap.ui.destinationSelector": "Select a project location",
+    "minimap.ui.mapType": "Map type",
+    "minimap.ui.close": "Close",
+    "minimap.ui.indoorRoute": "Scene route",
+    "minimap.ui.loadingMap": "Loading OpenStreetMap…",
+    "minimap.status.movingTo": "Moving to:",
+    "minimap.ui.minutes": "min",
+    "minimap.ui.hours": "hr",
+    "minimap.route.onto": " onto ",
+    "minimap.route.depart": "Start",
+    "minimap.route.arrive": "Arrive at destination",
+    "minimap.route.turn": "Turn",
+    "minimap.route.continue": "Continue",
+    "minimap.route.merge": "Merge",
+    "minimap.route.onRamp": "Take the ramp",
+    "minimap.route.offRamp": "Exit the ramp",
+    "minimap.route.fork": "Take the fork",
+    "minimap.route.endOfRoad": "At the end of the road, turn",
+    "minimap.route.roundabout": "Enter the roundabout",
+    "minimap.route.left": " left",
+    "minimap.route.right": " right",
+    "minimap.route.slightLeft": " slight left",
+    "minimap.route.slightRight": " slight right",
+    "minimap.route.sharpLeft": " sharp left",
+    "minimap.route.sharpRight": " sharp right",
+    "minimap.route.straight": " straight",
+    "minimap.route.uturn": " U-turn",
+    "minimap.ui.destination": "Destination",
+    "minimap.ui.currentLocation": "Your current location",
+    "minimap.ui.approx": "about",
+    "minimap.route.moreSteps": "… and {count} more steps",
+    "minimap.route.sceneNoCoordinates": "The selected Scene has no lat/lng coordinates for routing.",
+    "minimap.gps.notSupported": "This browser does not support GPS geolocation.",
+    "minimap.gps.locating": "Getting your current location…",
+    "minimap.route.finding": "Finding a route to {name}…",
+    "minimap.route.notFound": "No route found",
+    "minimap.route.createdTo": "Route created from your location to {name}.",
+    "minimap.route.fallbackLine": "Road route unavailable; showing a reference straight line.",
+    "minimap.route.checkConnection": "Check your network connection or routing service.",
+    "minimap.route.detailsUnavailable": "Detailed directions could not be loaded.",
+    "minimap.gps.unavailable": "Current location unavailable.",
+    "minimap.ui.gpsDenied": "Location permission was not granted.",
+    "minimap.ui.gpsUnavailable": "Current location could not be determined.",
+    "minimap.ui.gpsTimeout": "Location request timed out.",
+    "minimap.gps.hint": "Enable GPS and open the tour over HTTPS or localhost.",
+    "minimap.status.opening": "Opening:",
+    "minimap.ui.sceneNoCoordinatesOpenable": "This Scene has no map coordinates, but it can still be opened in the tour.",
+    "minimap.group.multiple": "Locations at this position",
+    "minimap.group.single": "Project location",
+    "minimap.indoor.created": "Created a {count}-scene route: {from} → {to}.",
+    "minimap.indoor.autoWalkComplete": "Auto Walk completed.",
+    "minimap.indoor.createFirst": "Create a tour route first.",
+    "minimap.ui.panoramaLocation": "Panorama location",
+    "minimap.ui.direction": "Direction",
+    "minimap.ui.loadingKrpano": "Looking for KRPano…",
+    "minimap.ui.notConnected": "Not connected to the tour",
+    "minimap.status.connectedReading": "Connected, reading Scene…",
+    "minimap.ui.sceneNoCoordinates": "The current Scene has no map coordinates.",
+    "minimap.status.sceneMissingCoordinates": "Connected to the tour. Scene “{name}” has no lat/lng configuration.",
+    "minimap.status.connectedScene": "Connected · Scene: {name}",
+    "minimap.status.sceneUnknown": "Scene not recognized",
+    "minimap.status.waitingScene": "Connected, waiting for the tour to load a Scene…",
+    "minimap.error.leaflet": "Leaflet map library could not be loaded.",
+    "minimap.error.mapElement": "Map element #map was not found.",
+    "minimap.error.init": "OpenStreetMap could not be initialized.",
+    "contact.ui.title": "Contact",
+    "contact.ui.name": "Name",
+    "contact.ui.phone": "Phone",
+    "contact.ui.email": "Email",
+    "contact.ui.message": "Message",
+    "contact.ui.submit": "Submit",
+    "contact.ui.close": "Close",
+    "contact.ui.required": "Please enter your name and a phone number or email.",
+    "contact.ui.ready": "Contact information is ready to submit.",
+    "contact.ui.sending": "Sending...",
+    "contact.ui.success": "Message sent successfully.",
+    "contact.ui.error": "Unable to send. Please try again.",
+    "contact.ui.recipientMissing": "Recipient email is not configured.",
+    "contact.ui.invalidEmail": "Invalid email address."
+  }
+}

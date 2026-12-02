@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "enabled": true,
+  "site": {
+    "title": "VR360 Nhà thờ dòng họ Hoàng",
+    "description": "Nhà thờ dòng họ Hoàng tại số 69 phố Yên Hòa (quận Cầu Giấy, Hà Nội) không chỉ là một không gian tín ngưỡng thiêng liêng để con cháu đời đời tri ân, tưởng nhớ tổ tiên, mà còn là cột mốc văn hóa bền bỉ lưu giữ hồn cốt truyền thống của một dòng tộc giữa lòng đô thị hiện đại.",
+    "canonicalBase": "",
+    "defaultLanguage": "vi",
+    "ogImageAssetId": "",
+    "schemaType": "Place",
+    "organizationName": "",
+    "robots": "index,follow",
+    "ogImageUrl": ""
+  },
+  "publish": {
+    "generateStaticHtml": true,
+    "generateSitemap": true,
+    "generateRobots": true,
+    "updateUrlOnScene": true,
+    "indexScenes": true
+  },
+  "injection": {
+    "beforeHeadClose": "",
+    "afterBodyClose": ""
+  },
+  "scenes": {
+    "scene_pano1": {
+      "id": "scene_pano1",
+      "title": "pano1",
+      "slug": "pano1",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano2": {
+      "id": "scene_pano2",
+      "title": "pano2",
+      "slug": "pano2",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano3": {
+      "id": "scene_pano3",
+      "title": "pano3",
+      "slug": "pano3",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano4": {
+      "id": "scene_pano4",
+      "title": "pano4",
+      "slug": "pano4",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano5": {
+      "id": "scene_pano5",
+      "title": "pano5",
+      "slug": "pano5",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano6": {
+      "id": "scene_pano6",
+      "title": "pano6",
+      "slug": "pano6",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano7": {
+      "id": "scene_pano7",
+      "title": "pano7",
+      "slug": "pano7",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano8": {
+      "id": "scene_pano8",
+      "title": "pano8",
+      "slug": "pano8",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano9": {
+      "id": "scene_pano9",
+      "title": "pano9",
+      "slug": "pano9",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    }
+  },
+  "audit": {
+    "lastRun": "2026-10-10T13:18:07.131Z",
+    "issues": [
+      {
+        "level": "warning",
+        "code": "DESCRIPTION_LENGTH",
+        "message": "Meta Description dài hơn 170 ký tự"
+      },
+      {
+        "level": "warning",
+        "code": "CANONICAL",
+        "message": "Chưa đặt Canonical Base URL"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano1",
+        "message": "Scene pano1 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano2",
+        "message": "Scene pano2 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano3",
+        "message": "Scene pano3 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano4",
+        "message": "Scene pano4 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano5",
+        "message": "Scene pano5 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano6",
+        "message": "Scene pano6 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano7",
+        "message": "Scene pano7 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano8",
+        "message": "Scene pano8 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano9",
+        "message": "Scene pano9 thiếu mô tả"
+      }
+    ]
+  },
+  "i18n": {
+    "defaultLanguage": "vi",
+    "languages": [
+      {
+        "uuid": "lang-vi",
+        "code": "vi",
+        "locale": "vi",
+        "nativeName": "Tiếng Việt",
+        "displayName": "Tiếng Việt",
+        "name": "Tiếng Việt",
+        "direction": "ltr",
+        "flag": "",
+        "flagEmoji": "",
+        "flagAssetId": "",
+        "flagAssetUrl": "",
+        "fontFamily": "",
+        "voiceLocale": "vi",
+        "enabled": true,
+        "default": true,
+        "fallback": "",
+        "metadata": {}
+      },
+      {
+        "uuid": "lang-en",
+        "code": "en",
+        "locale": "en",
+        "nativeName": "English",
+        "displayName": "English",
+        "name": "English",
+        "direction": "ltr",
+        "flag": "",
+        "flagEmoji": "",
+        "flagAssetId": "",
+        "flagAssetUrl": "",
+        "fontFamily": "",
+        "voiceLocale": "en",
+        "enabled": true,
+        "default": false,
+        "fallback": "",
+        "metadata": {}
+      }
+    ]
+  }
+}

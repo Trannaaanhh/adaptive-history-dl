@@ -1,0 +1,72 @@
+HUONG DAN VAN HANH 4 TOUR 360 - ANH TREN CLOUDINARY
+
+1. Cấu trúc đã chuyển
+Ảnh panorama, toàn bộ ô ảnh đa độ phân giải, thumbnail, preview, ảnh đại diện
+và ảnh thư viện được phát công khai từ Cloudinary. Trình xem krpano, XML,
+plugin, biểu tượng và âm thanh được phục vụ cùng frontend Shell.
+Không cần đưa khóa Cloudinary vào Vercel hoặc trình duyệt để xem tour.
+
+2. Kiểm tra trên máy hiện tại
+Mở http://localhost:3000/?view=tours, chọn từng địa điểm, chuyển cảnh,
+xoay và phóng to. Trong Network của trình duyệt, ảnh panorama phải tải từ
+res.cloudinary.com. Bốn tour có tổng cộng 56 cảnh.
+
+3. Khi đưa lên Vercel
+- Commit mã giao diện, danh mục tours.json và thư mục public/tours còn lại.
+- Deploy Shell theo cấu hình Vercel hiện có.
+- Mở /?view=tours trên tên miền công khai. Kiểm tra đủ bốn ảnh đại diện.
+- Mở từng tour, thử chuyển cảnh, phóng to, âm thanh và toàn màn hình.
+- Trình xem vẫn ở cùng tên miền Shell nên cơ chế postMessage giữ nguyên.
+- CORS ảnh Cloudinary đã được kiểm tra với Origin của localhost. Kiểm tra
+  lại trên tên miền triển khai nếu tài khoản Cloudinary đổi chính sách.
+- Nếu xuất hiện lỗi domain/license, cần dùng công cụ/giấy phép krpano và
+  plugin của chủ sở hữu để cấp đúng tên miền rồi xuất lại bộ trình xem.
+  Kiểm thử local không xác nhận giấy phép trên tên miền công khai.
+
+4. Những thao tác trên Cloudinary Console
+- Mở Product Environment đang dùng trong deploy/.env.cloudinary.local.
+- Trong Media Library, tìm public ID bắt đầu bằng adaptive-history/tours-360/.
+  Chế độ Dynamic Folders có thể hiển thị asset ở vị trí khác public ID.
+- Theo dõi Usage để biết mức lưu trữ và băng thông thực tế của tài khoản.
+- Giữ nguyên public ID ảnh đã dùng trong cấu hình tour.
+- Không thay ảnh ô panorama bằng ảnh đã crop, đổi kích thước hoặc nén lại.
+  Các ô ảnh cần khớp nhau để tránh đường nối và sai lệch hình.
+
+5. Công cụ chuyển và lưu tiến độ
+Chạy từ thư mục D:/HUNG/adaptive-history-dl bằng Python.
+scripts/migrate-vr360-cloudinary.py là công cụ chuyển.
+scripts/verify-vr360-cloudinary.py chứa kiểm thử hồi quy.
+.cache/vr360-cloudinary.json và .jsonl chứa tiến độ, public ID và checksum.
+.cache/vr360-cloudinary-originals giữ cấu hình trước khi đổi URL.
+Các tệp .cache đã nằm trong quy tắc bỏ qua Git hiện có.
+Khóa bí mật được đọc từ biến môi trường hoặc tham số --credentials-file.
+Không gửi khóa bí mật qua chat, không commit tệp môi trường.
+
+Các lệnh kiểm tra (không tải lại ảnh đã có tiến độ)
+python scripts/verify-vr360-cloudinary.py
+python scripts/migrate-vr360-cloudinary.py verify --workers 16
+
+Khi cần chuyển lại từ bộ nguồn mới, dùng một snapshot riêng và giữ bản
+nguồn cho đến khi kiểm tra trình duyệt xong. Không chạy lại công cụ
+import-vr360.py để thu thập ảnh cũ sau khi đã chuyển Cloudinary.
+
+6. Phụ thuộc còn lại
+Các bản đồ nền OpenStreetMap vẫn cần Internet. Liên kết chỉ đường ngoài
+tour vẫn mở dịch vụ bản đồ tương ứng. Cấu hình Cloudinary này phục vụ
+các ảnh tour công khai; cơ chế học liệu riêng tư của backend giữ riêng.
+
+
+7. Bổ sung chuyển runtime sang Cloudinary
+Đã chuyển thêm 187 tệp runtime sau khi kiểm tra trên 4 tour / 56 cảnh.
+Cloudinary raw phục vụ JavaScript giao diện, CSS, biểu tượng và các tài nguyên
+đã kiểm tra tương thích. Âm thanh được tải bằng resource_type=video.
+HTML và lõi krpano/XML cần cùng nguồn được giữ trên Shell. Bản thử đặt toàn
+bộ XML lên CDN đã báo External Access Denied nên cấu hình đó không áp dụng.
+Bộ local còn khoảng 110 tệp / 2,9 MB. Không cần cấu hình R2 hoặc Pages để
+chạy cấu hình kết hợp này. Khi commit vẫn cần public/tours còn lại.
+
+scripts/migrate-vr360-runtime.py chứa công cụ chuyển runtime.
+scripts/verify-vr360-runtime.py chứa kiểm thử biến đổi cấu hình.
+.cache/vr360-runtime-cloudinary chứa bản gốc, bản staging và tiến độ.
+Không chạy lại apply sau prune nếu không chủ định phục hồi các tệp staging.
+Khi triển khai mới, kiểm tra đủ bốn tour trên đúng tên miền cuối cùng.

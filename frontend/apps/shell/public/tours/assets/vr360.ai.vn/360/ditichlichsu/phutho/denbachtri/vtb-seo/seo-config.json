@@ -1,0 +1,613 @@
+{
+  "version": 1,
+  "enabled": true,
+  "site": {
+    "title": "Tham quan Đền Bạch Trì, Tam Dương, Phú Thọ",
+    "description": "Đền Bạch Trì, tên Nôm là Đền Dạ Bạch, tên thường gọi là Đền Long Trì, nơi lưu giữ dấu ấn lịch sử hào hùng từ thuở dựng nước và giữ nước, truyền thống thờ Thành hoàng làng cùng những nét đẹp văn hóa tâm linh đặc trưng của vùng đất trung du Bắc Bộ.\n",
+    "canonicalBase": "",
+    "defaultLanguage": "vi",
+    "ogImageAssetId": "asset_wellcome",
+    "schemaType": "Place",
+    "organizationName": "",
+    "robots": "index,follow",
+    "ogImageUrl": "https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/assets/library/image/wellcome.jpg"
+  },
+  "publish": {
+    "generateStaticHtml": true,
+    "generateSitemap": true,
+    "generateRobots": true,
+    "updateUrlOnScene": true,
+    "indexScenes": true
+  },
+  "injection": {
+    "beforeHeadClose": "",
+    "afterBodyClose": ""
+  },
+  "scenes": {
+    "scene_pano1": {
+      "id": "scene_pano1",
+      "title": "pano1",
+      "slug": "pano1",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano2": {
+      "id": "scene_pano2",
+      "title": "pano2",
+      "slug": "pano2",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano3": {
+      "id": "scene_pano3",
+      "title": "pano3",
+      "slug": "pano3",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano4": {
+      "id": "scene_pano4",
+      "title": "pano4",
+      "slug": "pano4",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano5": {
+      "id": "scene_pano5",
+      "title": "pano5",
+      "slug": "pano5",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano6": {
+      "id": "scene_pano6",
+      "title": "pano6",
+      "slug": "pano6",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano7": {
+      "id": "scene_pano7",
+      "title": "pano7",
+      "slug": "pano7",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano8": {
+      "id": "scene_pano8",
+      "title": "pano8",
+      "slug": "pano8",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano9": {
+      "id": "scene_pano9",
+      "title": "pano9",
+      "slug": "pano9",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano10": {
+      "id": "scene_pano10",
+      "title": "pano10",
+      "slug": "pano10",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano11": {
+      "id": "scene_pano11",
+      "title": "pano11",
+      "slug": "pano11",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano12": {
+      "id": "scene_pano12",
+      "title": "pano12",
+      "slug": "pano12",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano13": {
+      "id": "scene_pano13",
+      "title": "pano13",
+      "slug": "pano13",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano14": {
+      "id": "scene_pano14",
+      "title": "pano14",
+      "slug": "pano14",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano15": {
+      "id": "scene_pano15",
+      "title": "pano15",
+      "slug": "pano15",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano16": {
+      "id": "scene_pano16",
+      "title": "pano16",
+      "slug": "pano16",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano17": {
+      "id": "scene_pano17",
+      "title": "pano17",
+      "slug": "pano17",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano18": {
+      "id": "scene_pano18",
+      "title": "pano18",
+      "slug": "pano18",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano19": {
+      "id": "scene_pano19",
+      "title": "pano19",
+      "slug": "pano19",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano20": {
+      "id": "scene_pano20",
+      "title": "pano20",
+      "slug": "pano20",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano21": {
+      "id": "scene_pano21",
+      "title": "pano21",
+      "slug": "pano21",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano22": {
+      "id": "scene_pano22",
+      "title": "pano22",
+      "slug": "pano22",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano23": {
+      "id": "scene_pano23",
+      "title": "pano23",
+      "slug": "pano23",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano24": {
+      "id": "scene_pano24",
+      "title": "pano24",
+      "slug": "pano24",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano25": {
+      "id": "scene_pano25",
+      "title": "pano25",
+      "slug": "pano25",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano26": {
+      "id": "scene_pano26",
+      "title": "pano26",
+      "slug": "pano26",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano27": {
+      "id": "scene_pano27",
+      "title": "pano27",
+      "slug": "pano27",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano28": {
+      "id": "scene_pano28",
+      "title": "pano28",
+      "slug": "pano28",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano29": {
+      "id": "scene_pano29",
+      "title": "pano29",
+      "slug": "pano29",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano30": {
+      "id": "scene_pano30",
+      "title": "pano30",
+      "slug": "pano30",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano31": {
+      "id": "scene_pano31",
+      "title": "pano31",
+      "slug": "pano31",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    }
+  },
+  "audit": {
+    "lastRun": "2026-11-20T17:47:53.140Z",
+    "issues": [
+      {
+        "level": "warning",
+        "code": "DESCRIPTION_LENGTH",
+        "message": "Meta Description dài hơn 170 ký tự"
+      },
+      {
+        "level": "warning",
+        "code": "CANONICAL",
+        "message": "Chưa đặt Canonical Base URL"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano1",
+        "message": "Scene pano1 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano2",
+        "message": "Scene pano2 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano3",
+        "message": "Scene pano3 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano4",
+        "message": "Scene pano4 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano5",
+        "message": "Scene pano5 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano6",
+        "message": "Scene pano6 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano7",
+        "message": "Scene pano7 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano8",
+        "message": "Scene pano8 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano9",
+        "message": "Scene pano9 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano10",
+        "message": "Scene pano10 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano11",
+        "message": "Scene pano11 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano12",
+        "message": "Scene pano12 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano13",
+        "message": "Scene pano13 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano14",
+        "message": "Scene pano14 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano15",
+        "message": "Scene pano15 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano16",
+        "message": "Scene pano16 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano17",
+        "message": "Scene pano17 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano18",
+        "message": "Scene pano18 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano19",
+        "message": "Scene pano19 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano20",
+        "message": "Scene pano20 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano21",
+        "message": "Scene pano21 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano22",
+        "message": "Scene pano22 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano23",
+        "message": "Scene pano23 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano24",
+        "message": "Scene pano24 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano25",
+        "message": "Scene pano25 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano26",
+        "message": "Scene pano26 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano27",
+        "message": "Scene pano27 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano28",
+        "message": "Scene pano28 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano29",
+        "message": "Scene pano29 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano30",
+        "message": "Scene pano30 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano31",
+        "message": "Scene pano31 thiếu mô tả"
+      }
+    ]
+  },
+  "i18n": {
+    "defaultLanguage": "vi",
+    "languages": [
+      {
+        "uuid": "lang-vi",
+        "code": "vi",
+        "locale": "vi",
+        "nativeName": "Tiếng Việt",
+        "displayName": "Tiếng Việt",
+        "name": "Tiếng Việt",
+        "direction": "ltr",
+        "flag": "",
+        "flagEmoji": "",
+        "flagAssetId": "",
+        "flagAssetUrl": "",
+        "fontFamily": "",
+        "voiceLocale": "vi",
+        "enabled": true,
+        "default": true,
+        "fallback": "",
+        "metadata": {}
+      },
+      {
+        "uuid": "lang-en",
+        "code": "en",
+        "locale": "en",
+        "nativeName": "English",
+        "displayName": "English",
+        "name": "English",
+        "direction": "ltr",
+        "flag": "",
+        "flagEmoji": "",
+        "flagAssetId": "",
+        "flagAssetUrl": "",
+        "fontFamily": "",
+        "voiceLocale": "en",
+        "enabled": true,
+        "default": false,
+        "fallback": "",
+        "metadata": {}
+      }
+    ]
+  }
+}

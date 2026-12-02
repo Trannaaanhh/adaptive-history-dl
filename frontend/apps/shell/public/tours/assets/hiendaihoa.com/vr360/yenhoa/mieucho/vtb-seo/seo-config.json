@@ -1,0 +1,324 @@
+{
+  "version": 1,
+  "enabled": true,
+  "site": {
+    "title": "VR360 Miếu Chợ, Hạ Yên Quyết, Yên Hòa, Hà Nội",
+    "description": "Miếu Chợ (hay còn gọi là Đông Miếu) không chỉ đơn thuần là một ngôi miếu cổ thờ tự thần linh, mà còn là một chứng nhân lịch sử bền bỉ, lưu giữ những ký ức sâu đậm về đời sống tâm linh và văn hóa truyền thống của cộng đồng dân cư làng cổ Hạ Yên Quyết thuở trước.",
+    "canonicalBase": "",
+    "defaultLanguage": "vi",
+    "ogImageAssetId": "",
+    "schemaType": "Place",
+    "organizationName": "",
+    "robots": "index,follow",
+    "ogImageUrl": ""
+  },
+  "publish": {
+    "generateStaticHtml": true,
+    "generateSitemap": true,
+    "generateRobots": true,
+    "updateUrlOnScene": true,
+    "indexScenes": true
+  },
+  "injection": {
+    "beforeHeadClose": "",
+    "afterBodyClose": ""
+  },
+  "scenes": {
+    "scene_pano1": {
+      "id": "scene_pano1",
+      "title": "Toàn cảnh trên cao",
+      "slug": "toan-canh-tren-cao",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano2": {
+      "id": "scene_pano2",
+      "title": "Cổng chính",
+      "slug": "cong-chinh",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano3": {
+      "id": "scene_pano3",
+      "title": "Sân sau đình",
+      "slug": "san-sau-dinh",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano4": {
+      "id": "scene_pano4",
+      "title": "Dãy nhà Giải Vũ",
+      "slug": "day-nha-giai-vu",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano5": {
+      "id": "scene_pano5",
+      "title": "Lối đi nhà Giải Vũ",
+      "slug": "loi-di-nha-giai-vu",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano6": {
+      "id": "scene_pano6",
+      "title": "Nghi môn ngoại",
+      "slug": "nghi-mon-ngoai",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano7": {
+      "id": "scene_pano7",
+      "title": "Nghi môn nội",
+      "slug": "nghi-mon-noi",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano8": {
+      "id": "scene_pano8",
+      "title": "Tiền bái",
+      "slug": "tien-bai",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano9": {
+      "id": "scene_pano9",
+      "title": "Đại bái",
+      "slug": "dai-bai",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano10": {
+      "id": "scene_pano10",
+      "title": "Đại bái trái",
+      "slug": "dai-bai-trai",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano11": {
+      "id": "scene_pano11",
+      "title": "Đại bái phải",
+      "slug": "dai-bai-phai",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano12": {
+      "id": "scene_pano12",
+      "title": "Trung đường phải",
+      "slug": "trung-duong-phai",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano13": {
+      "id": "scene_pano13",
+      "title": "Trung đường trái",
+      "slug": "trung-duong-trai",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano14": {
+      "id": "scene_pano14",
+      "title": "Hậu cung",
+      "slug": "hau-cung",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    }
+  },
+  "audit": {
+    "lastRun": "2026-10-10T13:11:55.666Z",
+    "issues": [
+      {
+        "level": "warning",
+        "code": "DESCRIPTION_LENGTH",
+        "message": "Meta Description dài hơn 170 ký tự"
+      },
+      {
+        "level": "warning",
+        "code": "CANONICAL",
+        "message": "Chưa đặt Canonical Base URL"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano1",
+        "message": "Scene Toàn cảnh trên cao thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano2",
+        "message": "Scene Cổng chính thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano3",
+        "message": "Scene Sân sau đình thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano4",
+        "message": "Scene Dãy nhà Giải Vũ thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano5",
+        "message": "Scene Lối đi nhà Giải Vũ thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano6",
+        "message": "Scene Nghi môn ngoại thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano7",
+        "message": "Scene Nghi môn nội thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano8",
+        "message": "Scene Tiền bái thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano9",
+        "message": "Scene Đại bái thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano10",
+        "message": "Scene Đại bái trái thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano11",
+        "message": "Scene Đại bái phải thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano12",
+        "message": "Scene Trung đường phải thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano13",
+        "message": "Scene Trung đường trái thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano14",
+        "message": "Scene Hậu cung thiếu mô tả"
+      }
+    ]
+  },
+  "i18n": {
+    "defaultLanguage": "vi",
+    "languages": [
+      {
+        "uuid": "lang-vi",
+        "code": "vi",
+        "locale": "vi",
+        "nativeName": "Tiếng Việt",
+        "displayName": "Tiếng Việt",
+        "name": "Tiếng Việt",
+        "direction": "ltr",
+        "flag": "",
+        "flagEmoji": "",
+        "flagAssetId": "",
+        "flagAssetUrl": "",
+        "fontFamily": "",
+        "voiceLocale": "vi",
+        "enabled": true,
+        "default": true,
+        "fallback": "",
+        "metadata": {}
+      },
+      {
+        "uuid": "lang-en",
+        "code": "en",
+        "locale": "en",
+        "nativeName": "English",
+        "displayName": "English",
+        "name": "English",
+        "direction": "ltr",
+        "flag": "",
+        "flagEmoji": "",
+        "flagAssetId": "",
+        "flagAssetUrl": "",
+        "fontFamily": "",
+        "voiceLocale": "en",
+        "enabled": true,
+        "default": false,
+        "fallback": "",
+        "metadata": {}
+      }
+    ]
+  }
+}
