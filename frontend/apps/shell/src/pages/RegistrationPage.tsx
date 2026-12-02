@@ -194,7 +194,7 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
           <div className="history-main-column registration-page__main">
             <SectionPanel title="Thông tin đăng ký" className="registration-panel">
               <form className="registration-form" onSubmit={handleRegister}>
-                <label>Bạn đăng ký để<select name="requested_role" value={requestedRole} onChange={e=>setRequestedRole(e.target.value as "STUDENT"|"TEACHER"|"PARENT")}><option value="STUDENT">Học sinh — tham gia lớp và tự học</option><option value="TEACHER">Giáo viên — gửi yêu cầu nhà trường cấp quyền</option><option value="PARENT">Phụ huynh — theo dõi con sau khi GVCN xác minh</option></select></label>{requestedRole==="TEACHER"&&<><label>Trường công tác (khai báo sau cũng được)<input name="school_name" minLength={2} maxLength={200}/></label><label>Thông tin để nhà trường xác minh<textarea name="introduction" maxLength={2000}/></label><p>Xác thực email xong, bạn vẫn cần chờ quản trị viên duyệt quyền giáo viên.</p></>}<div className="registration-form__fields">
+                <label>Bạn đăng ký để<select name="requested_role" value={requestedRole} onChange={e=>setRequestedRole(e.target.value as "STUDENT"|"TEACHER"|"PARENT")}><option value="STUDENT">Học sinh — tham gia lớp và tự học</option><option value="TEACHER">Giáo viên — gửi yêu cầu nhà trường cấp quyền</option><option value="PARENT">Phụ huynh — theo dõi con sau khi giáo viên phụ trách lớp xác minh</option></select></label>{requestedRole==="TEACHER"&&<><label>Trường công tác (khai báo sau cũng được)<input name="school_name" minLength={2} maxLength={200}/></label><label>Thông tin để nhà trường xác minh<textarea name="introduction" maxLength={2000}/></label><p>Xác thực email xong, bạn vẫn cần chờ quản trị viên duyệt quyền giáo viên.</p></>}<div className="registration-form__fields">
                   <label>
                     Họ và tên*
                     <input name="fullName" placeholder="Nhập họ và tên của bạn" required />
@@ -206,9 +206,9 @@ export default function RegistrationPage({ onHome, onLogin, onOpenPortal, onNavi
                     <small>Mã xác thực được gửi đến địa chỉ email này.</small>
                   </label>
                   <div className="registration-class-hint">
-                    <strong>{requestedRole==='STUDENT'?'Vào lớp bằng mã do giáo viên cung cấp':requestedRole==='PARENT'?'Liên kết với con bằng mã riêng từ GVCN':'Quyền giáo viên cần được nhà trường xác minh'}</strong>
+                    <strong>{requestedRole==='STUDENT'?'Vào lớp bằng mã do giáo viên cung cấp':requestedRole==='PARENT'?'Liên kết với con bằng mã riêng từ giáo viên phụ trách lớp':'Quyền giáo viên cần được nhà trường xác minh'}</strong>
                     <b>{requestedRole==='STUDENT'?'Vai trò: Học sinh':requestedRole==='PARENT'?'Vai trò: Phụ huynh — chưa được xem dữ liệu con':'Sau xác thực: Chờ xét duyệt quyền giáo viên'}</b>
-                    <span>{requestedRole==='STUDENT'?'Sau xác thực email, gửi yêu cầu vào lớp và chờ được chấp nhận. Em vẫn có thể tự học từ học liệu đã duyệt.':requestedRole==='PARENT'?'Sau xác thực email, nhập mã liên kết do GVCN gửi riêng và chờ xác minh.':'Xác thực email không tự cấp quyền giáo viên. Quản trị viên cần kiểm tra thông tin, cấp quyền rồi phân công lớp.'}</span>
+                    <span>{requestedRole==='STUDENT'?'Sau xác thực email, gửi yêu cầu vào lớp và chờ được chấp nhận. Em vẫn có thể tự học từ học liệu đã duyệt.':requestedRole==='PARENT'?'Sau xác thực email, nhập mã liên kết do giáo viên phụ trách lớp gửi riêng và chờ xác minh.':'Xác thực email không tự cấp quyền giáo viên. Quản trị viên cần kiểm tra thông tin, cấp quyền rồi phân công lớp.'}</span>
                   </div>
                   <label>
                     Mật khẩu*

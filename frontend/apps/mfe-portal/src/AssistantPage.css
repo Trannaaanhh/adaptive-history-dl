@@ -1,1 +1,48 @@
-.assistant-page{max-width:1100px;margin:auto}.assistant-controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.assistant-privacy{font-size:.9rem;color:#665a48;line-height:1.6}.assistant-log{min-height:220px;max-height:65vh;overflow:auto;padding:12px;border:1px solid #cabfa9;border-radius:18px}.assistant-message{margin:12px 0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;border-left:4px solid #bc423d;background:#fff9ed}.assistant-message.user{background:#f2ebdc;border-color:#ba986b;margin-left:32px}.assistant-result{margin-top:12px;border:1px solid #c9bca2;padding:12px;border-radius:12px}.assistant-result article{padding:8px 0;border-bottom:1px solid #ddd1bc}.assistant-result a{display:block}.assistant-error{padding:12px;background:#ffebe4;color:#912c25}.assistant-page textarea{width:100%;min-height:90px;box-sizing:border-box}.assistant-page form{margin-top:16px}@media(max-width:600px){.assistant-message{padding:10px}.assistant-message.user{margin-left:12px}.assistant-controls button{flex:1}.assistant-log{max-height:55vh}}
+.assistant-page { --session-tint: color-mix(in srgb, var(--history-red) 9%, transparent); --session-selected: color-mix(in srgb, var(--history-red) 17%, transparent); --session-outline: color-mix(in srgb, var(--history-red) 28%, transparent); max-width: 1180px; margin: 22px auto 10px; color: #372b25; }
+.assistant-controls { display:flex; gap:12px; margin:0 0 10px; flex-wrap:wrap; }
+.assistant-page .assistant-controls button, .assistant-page .assistant-conversation form button { background:var(--history-red); color:#fff8ee; }
+.assistant-layout { display:grid; grid-template-columns:40px minmax(0,1fr); border:2px solid var(--history-red); border-radius:14px; padding:clamp(10px,1.3vw,20px); }
+.assistant-layout.with-history { grid-template-columns:clamp(190px,24%,275px) minmax(0,1fr); }
+.assistant-sidebar { grid-area:1 / 1; min-width:0; padding-right:14px; border-right:1px solid #bea99a; overflow:auto; max-height:68vh; }
+.assistant-sidebar[hidden] { display:none; }
+.assistant-sidebar h3 { color:var(--primary-red-hover); font-size:1.05rem; margin:5px 42px 14px 5px; }
+.assistant-page button.assistant-history-toggle { grid-area:1 / 1; place-self:start end; position:relative; z-index:1; display:grid; place-items:center; width:34px; height:34px; min-width:0; padding:0; margin:0 5px 0 0; background:transparent; color:var(--primary-red-hover); border:0; box-shadow:none; }
+.assistant-sidebar button.assistant-session { display:grid; width:100%; gap:4px; margin:0 0 8px; padding:11px 13px; text-align:left; overflow-wrap:anywhere; white-space:normal; border:1px solid var(--session-outline); border-radius:7px; color:#422b28; background:var(--session-tint); box-shadow:none; }
+.assistant-session small, .assistant-byline time { color:#755f57; font-size:.78rem; font-weight:400; }
+.assistant-sidebar button.assistant-session:is(:hover,[aria-current="true"]) { border-color:var(--history-red); background:var(--session-selected); }
+.assistant-conversation { grid-area:1 / 2; display:flex; flex-direction:column; gap:10px; min-width:0; padding-left:clamp(8px,2.5vw,38px); }
+.assistant-log { flex:1; height:clamp(310px,48vh,570px); flex-basis:auto; overflow:auto; padding:8px clamp(6px,1.6vw,22px) 20px 0; }
+.assistant-message { max-width:76ch; margin:0 auto 30px 0; padding:0; overflow-wrap:anywhere; background:none; border:0; }
+.assistant-message:is(.user,.microphone) { width:fit-content; max-width:85%; margin-left:auto; margin-right:0; }
+.assistant-byline { display:flex; gap:9px; align-items:center; color:var(--primary-red-hover); font-size:.88rem; }
+.assistant-message:is(.user,.microphone) .assistant-byline { justify-content:flex-end; }
+.assistant-message p { margin:5px 0; line-height:1.55; white-space:pre-wrap; }
+.assistant-result { margin-top:10px; }
+.assistant-result a { display:block; }
+.assistant-error { color:#8a252c; }
+.assistant-conversation form { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:stretch; gap:8px; margin:0; }
+.assistant-conversation form input { min-width:0; width:100%; box-sizing:border-box; margin:0; padding:0 14px; border:1px solid #a38779; border-radius:8px; background:#fffcf6; font:inherit; }
+.assistant-conversation form button, .assistant-conversation form input { height:46px; }
+.assistant-conversation form button { margin:0; border:0; min-width:46px; border-radius:6px; padding:0 12px; }
+.assistant-conversation form button.assistant-mic { display:flex; align-items:center; justify-content:center; gap:7px; border-radius:24px; }
+.assistant-mic i { display:block; width:9px; height:9px; border-radius:50%; background:#d6beb6; }
+.assistant-mic i[data-active="true"] { background:#57dc70; }
+.workflow-content:has(.assistant-page) .workspace-help { box-sizing:border-box; width:100%; border:1px solid var(--history-red); border-radius:6px; }
+@media(max-width:700px) {
+ .assistant-layout { grid-template-columns:30px minmax(0,1fr); padding:8px; }
+ .assistant-layout.with-history { grid-template-columns:minmax(0,1fr); }
+ .assistant-layout.with-history .assistant-conversation { grid-area:2 / 1; padding:14px 0 0; }
+ .assistant-sidebar { border:0; border-bottom:1px solid #bea99a; max-height:31vh; }
+ .assistant-conversation form { gap:4px; }
+ .assistant-conversation form button { min-width:40px; padding:0 8px; }
+ .assistant-log { height:44vh; }
+}
+
+.assistant-session-row { position:relative; }
+.assistant-session-row button.assistant-session { padding-right:38px; }
+.assistant-sidebar .assistant-session-more { position:absolute; top:6px; right:4px; display:grid; place-items:center; opacity:0; width:32px; min-width:0; height:32px; padding:0; border:0; background:transparent; color:var(--primary-red-hover); box-shadow:none; font-size:21px; }
+.assistant-session-row:hover .assistant-session-more, .assistant-session-row:focus-within .assistant-session-more, .assistant-session-more[aria-expanded="true"] { opacity:1; }
+.assistant-session-actions { display:grid; gap:2px; margin:-4px 0 8px 12px; padding:4px; border:1px solid var(--session-outline); border-radius:6px; background:#fff7eb; }
+.assistant-session-actions button { text-align:left; padding:6px 10px; background:transparent; color:var(--primary-red-hover); border:0; border-radius:4px; box-shadow:none; }
+.assistant-session-actions button:is(:hover,:focus-visible) { background:var(--session-selected); }
+@media (hover:none) { .assistant-sidebar .assistant-session-more { opacity:1; } }

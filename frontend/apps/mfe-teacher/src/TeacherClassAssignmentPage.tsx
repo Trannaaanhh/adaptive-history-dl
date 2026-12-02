@@ -192,7 +192,7 @@ export default function TeacherClassAssignmentPage({ onNavigate }: ClassAssignme
                     />
                   </div>
                   <div className="class-assign-field">
-                    <label className="class-assign-label" htmlFor="cls-teacher">Giáo viên chủ nhiệm</label>
+                    <label className="class-assign-label" htmlFor="cls-teacher">Giáo viên phụ trách lớp</label>
                     <input
                       id="cls-teacher"
                       className="class-assign-input"

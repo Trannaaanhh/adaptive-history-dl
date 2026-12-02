@@ -3,10 +3,11 @@ from src.services.workspace_grants import feature_user, FeatureActor, authorize_
 import os,json,uuid,secrets,asyncio,time,base64,hashlib
 from datetime import timedelta
 from types import SimpleNamespace
-from fastapi import APIRouter,Depends,HTTPException,WebSocket,WebSocketDisconnect
+from fastapi import APIRouter,Query,Depends,HTTPException,WebSocket,WebSocketDisconnect
 from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel,Field
-from sqlalchemy import select,delete
+from sqlalchemy import select,delete,func,or_,cast,Text,ARRAY
+from sqlalchemy.dialects.postgresql import JSONPATH
 from redis.asyncio import Redis
 from src.core.config import settings
 from src.core.database import get_db,AsyncSessionLocal
@@ -42,6 +43,89 @@ async def create(payload:SessionInput,user=Depends(actor),db=Depends(get_db)):
     session=AssistantSession(user_id=user.id,workspace=payload.workspace,token_version=user.token_version,expires_at=now()+timedelta(minutes=15))
     db.add(session);await db.commit()
     return await ticket_response(session,user)
+
+@router.get('/sessions')
+async def session_history(offset:int=Query(0,ge=0),user=Depends(actor),db=Depends(get_db)):
+    await eligible(db,user,user.workspace)
+    first_message=(select(AssistantTask.payload['message'].astext).where(
+        AssistantTask.session_id==AssistantSession.id, AssistantTask.user_id==user.id,
+        or_(AssistantTask.kind=='CHAT',
+            (AssistantTask.kind=='TRANSCRIPT') & AssistantTask.payload['speaker'].astext.in_(['user','microphone'])),
+        func.btrim(AssistantTask.payload['message'].astext)!=''
+    ).order_by(AssistantTask.created_at,AssistantTask.id).limit(1).scalar_subquery())
+    # Older voice sessions only have Gemini conversation history.
+    legacy_text=func.jsonb_path_query_first(
+        AssistantSession.history, cast('$[*] ? (@.role == "user").parts[*].text',JSONPATH)
+    ).op('#>>')(cast([],ARRAY(Text)))
+    title=func.left(func.coalesce(AssistantSession.custom_title,first_message,legacy_text,''),96).label('title')
+    q=select(AssistantSession.id,AssistantSession.created_at,AssistantSession.pinned,title).where(
+        AssistantSession.user_id==user.id, AssistantSession.workspace==user.workspace,
+        AssistantSession.token_version==user.token_version
+    ).order_by(AssistantSession.pinned.desc(),AssistantSession.created_at.desc(),AssistantSession.id.desc()).offset(offset).limit(21)
+    rows=(await db.execute(q)).all()
+    return {'items':[{'id':r.id,'created_at':r.created_at,'pinned':r.pinned,'title':' '.join(r.title.split()) or 'Hội thoại chưa có tin nhắn'} for r in rows[:20]],'more':len(rows)>20}
+
+class SessionPreferences(BaseModel):
+    title: str | None = Field(default=None,max_length=96)
+    pinned: bool | None = None
+
+@router.patch('/sessions/{sid}')
+async def change_session(sid:uuid.UUID,payload:SessionPreferences,user=Depends(actor),db=Depends(get_db)):
+    session=await valid_session(db,user,sid,lock=True,allow_expired=True)
+    await eligible(db,user,session.workspace)
+    if payload.title is not None:
+        title=' '.join(payload.title.split())
+        if not title:
+            raise HTTPException(422,'Tên hội thoại không được để trống')
+        session.custom_title=title
+    if payload.pinned is not None:
+        session.pinned=payload.pinned
+    await db.commit()
+    return {'updated':True}
+
+@router.delete('/sessions/{sid}/history')
+async def delete_conversation(sid:uuid.UUID,user=Depends(actor),db=Depends(get_db)):
+    session=await valid_session(db,user,sid,lock=True,allow_expired=True)
+    await eligible(db,user,session.workspace)
+    await db.delete(session)
+    await db.commit()
+    return {'deleted':True}
+
+@router.get('/sessions/{sid}/history')
+async def conversation_history(sid:uuid.UUID,user=Depends(actor),db=Depends(get_db)):
+    session=await valid_session(db,user,sid,allow_expired=True)
+    await eligible(db,user,session.workspace)
+    await assessment_guard(db,user)
+    from src.services.feature_access import config
+    version=(await config(db))['version']
+    turns=(await db.scalars(select(AssistantTask).where(
+        AssistantTask.session_id==sid,AssistantTask.user_id==user.id,
+        AssistantTask.kind.in_(['CHAT','TRANSCRIPT']),AssistantTask.status=='COMPLETED'
+    ).order_by(AssistantTask.created_at,AssistantTask.id))).all()
+    entries=[]
+    sources=set()
+    for turn in turns:
+        data=turn.payload
+        if data.get('policy_version')!=version:
+            continue
+        sources.update(data.get('source_ids',[]))
+        if turn.kind=='CHAT':
+            entries.append({'speaker':'user','text':data['message'],'created_at':turn.created_at})
+            if (turn.result or {}).get('message'):
+                entries.append({'speaker':'assistant','text':turn.result['message'],'created_at':turn.updated_at})
+        else:
+            entries.append({'speaker':data['speaker'],'text':data['message'],'created_at':turn.created_at})
+    if not turns:
+        # Earlier voice-only sessions kept a rolling conversation window.
+        for item in session.history or []:
+            if item.get('_policy_version')!=version:
+                continue
+            sources.update(item.get('_source_ids',[]))
+            text=''.join(p['text'] for p in item.get('parts',[]) if p.get('text') and not p.get('thought'))
+            if text:
+                entries.append({'speaker':'microphone' if item['role']=='user' else 'assistant','text':text})
+    await verify_sources(db,user,sources)
+    return {'entries':entries,'expired':session.expires_at<=now()}
 
 async def ticket_response(session,user):
     ticket=secrets.token_urlsafe(32)
@@ -130,7 +214,7 @@ async def process_message(db,user,sid,payload):
         results=[];source_ids=list(historical_sources)
         async with asyncio.timeout(120):
             for turn in range(5):
-                content,version=await provider.generate(history,tools)
+                content,version=await provider.generate(history,tools,user.role)
                 calls=[x['functionCall'] for x in content.get('parts',[]) if x.get('functionCall')]
                 history.append(content)
                 if not calls:break
@@ -180,7 +264,7 @@ async def task_status(tid:uuid.UUID,user=Depends(actor),db=Depends(get_db)):
 @router.get('/sessions/{sid}/tasks')
 async def session_tasks(sid:uuid.UUID,user=Depends(actor),db=Depends(get_db)):
     s=await valid_session(db,user,sid,allow_expired=True);await eligible(db,user,s.workspace)
-    tasks=(await db.scalars(select(AssistantTask).where(AssistantTask.session_id==sid,AssistantTask.user_id==user.id,AssistantTask.kind!='CHAT').order_by(AssistantTask.created_at.desc()).limit(50))).all()
+    tasks=(await db.scalars(select(AssistantTask).where(AssistantTask.session_id==sid,AssistantTask.user_id==user.id,AssistantTask.kind.notin_(['CHAT','TRANSCRIPT'])).order_by(AssistantTask.created_at.desc()).limit(50))).all()
     result=[]
     for t in tasks:
         try:

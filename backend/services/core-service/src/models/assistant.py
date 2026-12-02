@@ -1,7 +1,7 @@
 """Persistent assistant orchestration; raw audio is never stored."""
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import Column, String, Text, ForeignKey, DateTime, Integer, UniqueConstraint
+from sqlalchemy import Column, Boolean, String, Text, ForeignKey, DateTime, Integer, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from src.core.database import Base
 
@@ -15,6 +15,8 @@ class AssistantSession(Base):
     created_at=Column(DateTime(timezone=True),nullable=False,default=now)
     expires_at=Column(DateTime(timezone=True),nullable=False)
     history=Column(JSONB,nullable=False,default=list)
+    custom_title=Column(String(96))
+    pinned=Column(Boolean,nullable=False,default=False)
     confirmation=Column(JSONB,nullable=True)
     pending_id=Column(UUID(as_uuid=True),nullable=True)
 class AssistantTask(Base):

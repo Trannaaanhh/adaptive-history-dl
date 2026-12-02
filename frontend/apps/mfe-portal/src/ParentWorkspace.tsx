@@ -12,12 +12,12 @@ type Teacher = {id: string; full_name: string; contact_phone: string | null} | n
 type TeacherDirectory = {classroom: {id: string; name: string; school_year: string}; homeroom_teacher: Teacher; history_teacher: Teacher};
 
 const sections: {tab: ParentTab; number: string; title: string; description: string}[] = [
-  {tab: 'parent-links', number: '01', title: 'Liên kết con', description: 'Nhập mã từ giáo viên chủ nhiệm và theo dõi yêu cầu xác minh.'},
-  {tab: 'parent-teachers', number: '02', title: 'Giáo viên của con', description: 'Xem giáo viên chủ nhiệm, giáo viên Lịch sử và số điện thoại liên hệ.'},
+  {tab: 'parent-links', number: '01', title: 'Liên kết con', description: 'Nhập mã từ giáo viên phụ trách lớp và theo dõi yêu cầu xác minh.'},
+  {tab: 'parent-teachers', number: '02', title: 'Giáo viên của con', description: 'Xem giáo viên phụ trách lớp, giáo viên Lịch sử và số điện thoại liên hệ.'},
   {tab: 'parent-progress', number: '03', title: 'Tiến độ học tập', description: 'Xem chủ đề đã đánh giá và nội dung con cần hỗ trợ.'},
   {tab: 'parent-assignments', number: '04', title: 'Bài tập của lớp', description: 'Theo dõi bài được giao, trạng thái nộp và điểm bài tập.'},
   {tab: 'parent-tests', number: '05', title: 'Lần kiểm tra', description: 'Xem lịch sử các lần kiểm tra đã hoàn thành.'},
-  {tab: 'parent-notices', number: '06', title: 'Thông báo lớp', description: 'Đọc thông báo do giáo viên chủ nhiệm gửi trong ứng dụng.'},
+  {tab: 'parent-notices', number: '06', title: 'Thông báo lớp', description: 'Đọc thông báo của lớp trong ứng dụng.'},
 ];
 
 export default function ParentWorkspace({activeTab = 'dashboard', onNavigate}: Partial<RemoteAppProps>) {
@@ -67,28 +67,28 @@ export default function ParentWorkspace({activeTab = 'dashboard', onNavigate}: P
 
       {tab === 'dashboard' && <>
         {child&&<label>Con đang xem<select value={child.student_id} onChange={e=>chooseChild(e.target.value)}>{approved.map(link=><option key={link.id} value={link.student_id}>{link.full_name} · {link.classroom_name}</option>)}</select></label>}
-        <TaskOverview priority={<>{!children.loading&&!children.error&&(child?<><h3>Thông báo của {child.full_name}</h3><Load {...notices}/>{notices.data&&!notices.error&&<p>{notices.data[0]?.title||'Chưa có thông báo cho con đang xem.'}</p>}<WorkspaceAction tab="parent-notices" onNavigate={onNavigate}>Đọc thông báo lớp</WorkspaceAction></>:pending.length?<><h3>Liên kết đang chờ xác minh</h3><p>Nhà trường/người có quyền cần kiểm tra thông tin gia đình trước khi cho xem dữ liệu của con.</p><WorkspaceAction tab="parent-links" onNavigate={onNavigate}>Theo dõi yêu cầu liên kết</WorkspaceAction></>:<><h3>{links.some(l=>l.status==='REVOKED')?'Liên kết đã bị thu hồi':'Liên kết với con để bắt đầu'}</h3><p>{links.some(l=>l.status==='REVOKED')?'Bạn chưa được xem dữ liệu học tập qua liên kết đã thu hồi. Liên hệ giáo viên để xác minh lại.':'Nhập mã do giáo viên chủ nhiệm cung cấp rồi chờ xác minh; không gửi công khai mã liên kết.'}</p><WorkspaceAction tab="parent-links" onNavigate={onNavigate}>Xem và gửi yêu cầu liên kết</WorkspaceAction></>)}</>}
+        <TaskOverview priority={<>{!children.loading&&!children.error&&(child?<><h3>Thông báo của {child.full_name}</h3><Load {...notices}/>{notices.data&&!notices.error&&<p>{notices.data[0]?.title||'Chưa có thông báo cho con đang xem.'}</p>}<WorkspaceAction tab="parent-notices" onNavigate={onNavigate}>Đọc thông báo lớp</WorkspaceAction></>:pending.length?<><h3>Liên kết đang chờ xác minh</h3><p>Nhà trường/người có quyền cần kiểm tra thông tin gia đình trước khi cho xem dữ liệu của con.</p><WorkspaceAction tab="parent-links" onNavigate={onNavigate}>Theo dõi yêu cầu liên kết</WorkspaceAction></>:<><h3>{links.some(l=>l.status==='REVOKED')?'Liên kết đã bị thu hồi':'Liên kết với con để bắt đầu'}</h3><p>{links.some(l=>l.status==='REVOKED')?'Bạn chưa được xem dữ liệu học tập qua liên kết đã thu hồi. Liên hệ giáo viên để xác minh lại.':'Nhập mã do giáo viên phụ trách lớp cung cấp rồi chờ xác minh; không gửi công khai mã liên kết.'}</p><WorkspaceAction tab="parent-links" onNavigate={onNavigate}>Xem và gửi yêu cầu liên kết</WorkspaceAction></>)}</>}
         ongoing={<><h3>Việc học cần đồng hành</h3><p>Điểm bài tập, tiến độ hoạt động đọc và mức độ nắm bài là ba chỉ số khác nhau. Chỉ xem dữ liệu của con đã được xác minh.</p>{child&&<WorkspaceAction tab="parent-assignments" onNavigate={onNavigate}>Xem bài tập của con</WorkspaceAction>}</>}
         other={child?<><WorkspaceAction tab="parent-progress" onNavigate={onNavigate}>Xem kết quả học tập</WorkspaceAction><WorkspaceAction tab="parent-teachers" onNavigate={onNavigate}>Liên hệ giáo viên của con</WorkspaceAction></>:undefined}/>
         <GettingStarted onNavigate={onNavigate} steps={[{label:'Gửi yêu cầu liên kết con',done:children.loading||children.error?null:links.length>0,tab:'parent-links'},{label:'Chờ nhà trường xác minh',done:children.loading||children.error?null:approved.length>0,tab:'parent-links'},{label:'Xem thông báo và việc học',done:null,tab:'parent-notices'}]}/>
       </>}
 
       {tab === 'parent-links' && <>
-        <div className="parent-workspace__section-intro"><p>Nhận mã mời dùng một lần từ giáo viên chủ nhiệm. Sau khi gửi yêu cầu, giáo viên cần xác minh quan hệ trước khi bạn xem báo cáo của học sinh.</p></div>
+        <div className="parent-workspace__section-intro"><p>Nhận mã mời dùng một lần từ giáo viên phụ trách lớp. Sau khi gửi yêu cầu, giáo viên cần xác minh quan hệ trước khi bạn xem báo cáo của học sinh.</p></div>
         <section className="parent-workspace__panel">
           <h3>Gửi yêu cầu liên kết</h3>
-          <p>Nếu chưa có mã, hãy xin giáo viên chủ nhiệm gửi riêng. Sau khi gửi, bạn sẽ thấy trạng thái yêu cầu ở mục bên dưới.</p>
+          <p>Nếu chưa có mã, hãy xin giáo viên phụ trách lớp gửi riêng. Sau khi gửi, bạn sẽ thấy trạng thái yêu cầu ở mục bên dưới.</p>
           <form className="parent-workspace__form" onSubmit={event => {
             const form = fields(event);
             void action.run(async () => {
               const parts = form.invitation.trim().split('.');
-              if (parts.length !== 3) throw Error('Mã mời không đúng định dạng. Hãy sao chép đầy đủ mã từ giáo viên chủ nhiệm.');
+              if (parts.length !== 3) throw Error('Mã mời không đúng định dạng. Hãy sao chép đầy đủ mã từ giáo viên phụ trách lớp.');
               await apiFetch('/api/v1/parent/link-student', {method: 'POST', body: JSON.stringify({student_code: parts[0], classroom_id: parts[1], link_pin: parts[2], relationship: form.relationship})});
-              action.setMessage('Đã gửi yêu cầu. Vui lòng chờ giáo viên chủ nhiệm xác minh.');
+              action.setMessage('Đã gửi yêu cầu. Vui lòng chờ giáo viên phụ trách lớp xác minh.');
               children.refresh();
             });
           }}>
-            <label>Mã mời từ giáo viên chủ nhiệm
+            <label>Mã mời từ giáo viên phụ trách lớp
               <span className="parent-workspace__invitation"><input name="invitation" type={showInvitation ? 'text' : 'password'} autoComplete="off" required maxLength={200} placeholder="Dán đầy đủ mã mời được gửi riêng" /><button type="button" onClick={() => setShowInvitation(value => !value)}>{showInvitation ? 'Ẩn mã' : 'Hiện mã'}</button></span>
             </label>
             <label>Quan hệ với học sinh<select name="relationship"><option value="FATHER">Cha</option><option value="MOTHER">Mẹ</option><option value="GUARDIAN">Người giám hộ</option></select></label>
@@ -115,8 +115,8 @@ export default function ParentWorkspace({activeTab = 'dashboard', onNavigate}: P
             <p>Thông tin giáo viên đang được phân công cho lớp của con. Số điện thoại liên hệ do giáo viên cập nhật trong hồ sơ.</p>
             <Load {...teachers} />
             {teachers.data && <div className="parent-workspace__teachers">
-              <TeacherCard title="Giáo viên chủ nhiệm" teacher={teachers.data.homeroom_teacher} classroom={teachers.data.classroom} />
-              <TeacherCard title="Giáo viên bộ môn Lịch sử" teacher={teachers.data.history_teacher} classroom={teachers.data.classroom} />
+              <TeacherCard title="Giáo viên phụ trách lớp" teacher={teachers.data.homeroom_teacher} classroom={teachers.data.classroom} />
+              <TeacherCard title="Giáo viên dạy Lịch sử" teacher={teachers.data.history_teacher} classroom={teachers.data.classroom} />
             </div>}
           </section>}
           {reportTab && <Load {...report} />}
@@ -124,7 +124,7 @@ export default function ParentWorkspace({activeTab = 'dashboard', onNavigate}: P
           {tab === 'parent-assignments' && report.data && <AssignmentsView report={report.data} />}
           {tab === 'parent-tests' && report.data && <TestsView report={report.data} />}
           {tab === 'parent-notices' && <section className="parent-workspace__panel">
-            <h3>Thông báo từ giáo viên chủ nhiệm</h3>
+            <h3>Thông báo của lớp</h3>
             <p>Thông báo được gửi trong ứng dụng cho phụ huynh của lớp hoặc riêng học sinh này.</p>
             <Load {...notices} />
             <div className="parent-workspace__table-wrap" role="region" aria-label="Thông báo của lớp" tabIndex={0}><table><thead><tr><th scope="col">Tiêu đề</th><th scope="col">Thời gian</th><th scope="col">Thao tác</th></tr></thead><tbody>
@@ -133,7 +133,7 @@ export default function ParentWorkspace({activeTab = 'dashboard', onNavigate}: P
             </tbody></table></div>
             {notices.data?.filter(notice => notice.id === openNoticeId).map(notice => <article key={notice.id} className="parent-workspace__notice-detail"><h4>{notice.title}</h4><p>{notice.body}</p><small>{new Date(notice.created_at).toLocaleString('vi-VN')}</small></article>)}
           </section>}
-        </> : !children.loading&&!children.error && <div className="parent-workspace__empty"><h3>Chưa có học sinh được xác minh</h3><p>Bạn cần gửi mã mời liên kết và chờ giáo viên chủ nhiệm duyệt trước khi xem thông tin học tập.</p><button className="parent-workspace__primary" type="button" onClick={() => go('parent-links')}>Liên kết với con</button></div>}
+        </> : !children.loading&&!children.error && <div className="parent-workspace__empty"><h3>Chưa có học sinh được xác minh</h3><p>Bạn cần gửi mã mời liên kết và chờ giáo viên phụ trách lớp duyệt trước khi xem thông tin học tập.</p><button className="parent-workspace__primary" type="button" onClick={() => go('parent-links')}>Liên kết với con</button></div>}
       </>}
     </div>
   </WorkflowFrame>;

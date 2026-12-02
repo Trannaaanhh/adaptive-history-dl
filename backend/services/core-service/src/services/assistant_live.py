@@ -4,6 +4,7 @@ from fastapi import HTTPException,WebSocketDisconnect
 from sqlalchemy import select
 from src.core.database import AsyncSessionLocal
 from src.core.config import settings
+from src.models.assistant import AssistantTask
 from src.models.entities import User
 from src.models.workflows import TeachingDocument
 from src.services.assistant import valid_session,confirm,declarations,native_tool_role,assessment_guard,now
@@ -15,7 +16,7 @@ async def live_gateway(ws):
     if ws.headers.get('origin') not in settings.BACKEND_CORS_ORIGINS:
         await ws.close(code=1008);return
     await ws.accept();marker=secrets.token_hex(16);lock=None;uid=None;sid=None;calls=set();source_ids=set();pending_jobs=set()
-    last_activity=time.monotonic();last_frame=0.;audio_transcript='';completed_input='';assistant_transcript='';voice_turn_started=None;live_policy_version=None
+    last_activity=time.monotonic();last_frame=0.;audio_transcript='';completed_input='';assistant_transcript='';live_policy_version=None
     async def release_lock():
         if lock:
             async with redis() as c:
@@ -38,7 +39,9 @@ async def live_gateway(ws):
         if not text.strip():return
         async with AsyncSessionLocal() as db:
             u=await db.get(User,uid);ss=await valid_session(db,u,sid,True)
-            ss.history=[*ss.history[-22:],{'role':'user' if speaker=='user' else 'model','parts':[{'text':text[:12000]}],'_source_ids':list(source_ids),'_policy_version':live_policy_version}];await db.commit()
+            ss.history=[*ss.history[-22:],{'role':'user' if speaker in ('user','microphone') else 'model','parts':[{'text':text[:12000]}],'_source_ids':list(source_ids),'_policy_version':live_policy_version}]
+            db.add(AssistantTask(session_id=sid,user_id=uid,request_id=str(uuid.uuid4()),kind='TRANSCRIPT',status='COMPLETED',payload={'speaker':speaker,'message':text[:12000],'source_ids':list(source_ids),'policy_version':live_policy_version}))
+            await db.commit()
     try:
         first=await asyncio.wait_for(ws.receive_json(),10)
         ticket=str(first.get('ticket',''))
@@ -52,7 +55,7 @@ async def live_gateway(ws):
         source_ids.update(x for item in s.history for x in item.get('_source_ids',[]))
         user,s=await validate();key,model=provider.config(live=True)
         async with connect('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent',additional_headers={'x-goog-api-key':key},max_size=2_000_000,open_timeout=15) as google:
-            setup={'setup':{'model':'models/'+model,'generationConfig':{'responseModalities':['AUDIO'],'temperature':.1},'systemInstruction':{'parts':[{'text':provider.system_instruction()+' Vai trò hiện tại: '+user.role}]},'tools':[{'functionDeclarations':declarations(native_tool_role(user,s.workspace))}],'inputAudioTranscription':{'languageCodes':['vi-VN'],'customVocabulary':['Đồng ý giao','Đồng ý lưu','Đồng ý gửi duyệt','Hủy']},'outputAudioTranscription':{}}}
+            setup={'setup':{'model':'models/'+model,'generationConfig':{'responseModalities':['AUDIO'],'temperature':.1},'systemInstruction':{'parts':[{'text':provider.system_instruction(user.role)+' Vai trò hiện tại: '+user.role+'. Trong cuộc gọi, bản chép lời có thể sai. Khi cần xác nhận, yêu cầu người dùng gõ câu xác nhận và bấm Gửi sau khi xem bản xem trước. Chỉ báo thành công khi backend trả kết quả.'}]},'tools':[{'functionDeclarations':declarations(native_tool_role(user,s.workspace))}],'inputAudioTranscription':{'languageCodes':['vi-VN']},'outputAudioTranscription':{}}}
             await google.send(json.dumps(setup))
             ack=json.loads(await asyncio.wait_for(google.recv(),20))
             if 'setupComplete' not in ack:raise HTTPException(503,'Gemini Live không khởi tạo được với model/quota hiện tại')
@@ -60,7 +63,7 @@ async def live_gateway(ws):
             if previous:await google.send(json.dumps({'clientContent':{'turns':previous,'turnComplete':False}}))
             await ws.send_json({'type':'ready','session_id':str(sid),'model_version':model})
             async def browser_input():
-                nonlocal last_activity,last_frame,completed_input,voice_turn_started
+                nonlocal last_activity,last_frame,completed_input
                 while True:
                     packet=await asyncio.wait_for(ws.receive_json(),90)
                     if len(json.dumps(packet))>180000:raise HTTPException(413,'Khung âm thanh quá lớn')
@@ -76,13 +79,13 @@ async def live_gateway(ws):
                         samples=array.array('h',raw)
                         if samples and max(abs(x) for x in samples)>400:
                             last_activity=current
-                            if voice_turn_started is None:voice_turn_started=now()
                         await google.send(json.dumps({'realtimeInput':{'audio':{'mimeType':'audio/pcm;rate=16000','data':packet['data']}}}))
                     elif packet.get('type')=='text':
                         text=str(packet.get('text',''))[:6000];last_activity=time.monotonic();completed_input=text
+                        await remember('user',text)
                         await handle_confirmation(text)
                         await google.send(json.dumps({'clientContent':{'turns':[{'role':'user','parts':[{'text':text}]}],'turnComplete':True}}))
-            async def handle_confirmation(text,started_at=None):
+            async def handle_confirmation(text):
                 async with AsyncSessionLocal() as db:
                     u=await db.get(User,uid);ss=await valid_session(db,u,sid,True);await eligible(db,u,ss.workspace)
                     try:
@@ -90,7 +93,7 @@ async def live_gateway(ws):
                         if result is None and ss.pending_id:
                             from src.models.assistant import AssistantTask
                             old=await db.get(AssistantTask,ss.pending_id)
-                            if old and old.status=='AWAITING_CONFIRMATION' and (started_at is None or old.created_at<started_at):
+                            if old and old.status=='AWAITING_CONFIRMATION':
                                 old.status='CANCELLED';ss.pending_id=None;ss.confirmation=None
                         await db.commit()
                     except HTTPException as e:await db.rollback();result={'status':'BLOCKED','message':e.detail}
@@ -107,7 +110,7 @@ async def live_gateway(ws):
                     await ws.send_json({'type':'result','result':result})
                     await google.send(json.dumps({'toolResponse':{'functionResponses':[{'id':cid,'name':name,'response':{'result':result}}]}}))
             async def provider_output():
-                nonlocal audio_transcript,completed_input,last_activity,assistant_transcript,voice_turn_started
+                nonlocal audio_transcript,completed_input,last_activity,assistant_transcript
                 while True:
                     packet=json.loads(await google.recv())
                     if packet.get('error'):raise HTTPException(503,'Gemini Live lỗi hoặc hết hạn mức')
@@ -134,9 +137,8 @@ async def live_gateway(ws):
                     if content.get('turnComplete'):
                         if audio_transcript.strip():
                             completed_input=audio_transcript;audio_transcript='';last_activity=time.monotonic()
-                            await remember('user',completed_input)
-                            await handle_confirmation(completed_input,voice_turn_started)
-                            voice_turn_started=None
+                            await remember('microphone',completed_input)
+                            # Transcription is display context only, never consent.
                         await remember('assistant',assistant_transcript);assistant_transcript=''
                         await ws.send_json({'type':'turn_complete'})
                     if packet.get('goAway'):await ws.send_json({'type':'notice','message':'Phiên nhà cung cấp sắp kết thúc; kết quả đã lưu không bị mất. Mở lại mic để tiếp tục.'});return

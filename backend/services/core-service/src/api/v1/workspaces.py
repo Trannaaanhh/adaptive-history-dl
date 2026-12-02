@@ -94,7 +94,7 @@ async def revoke_duty(assignment_id:UUID,user=Depends(feature_user('classrooms')
     if not item:raise HTTPException(404,'Không tìm thấy phân công')
     # Serialize with assignments for this room.
     await db.scalar(select(Classroom).where(Classroom.id==item.classroom_id).with_for_update())
-    if item.role_scope=='SUBJECT_TEACHER':raise HTTPException(409,'Đổi giáo viên bộ môn bằng thao tác phân công thay thế')
+    if item.role_scope=='SUBJECT_TEACHER':raise HTTPException(409,'Để đổi người dạy Lịch sử, hãy phân công giáo viên thay thế')
     changed=item.is_active
     item.is_active=False;audit(db,user,'SCHOOL_REVOKE_DUTY',item.id)
     if changed:

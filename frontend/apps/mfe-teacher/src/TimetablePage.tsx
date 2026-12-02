@@ -11,7 +11,7 @@ const shift=(value:string,n:number)=>{const d=new Date(value+'T12:00:00');d.setD
 const monday=(value:string)=>shift(value,-((new Date(value+'T12:00:00').getDay()+6)%7));
 const dateLabel=(value:string)=>new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit'}).format(new Date(value+'T12:00:00'));
 const dayNames=['Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy','Chủ nhật'];
-const labels:Record<string,string>={REGISTER:'Đăng ký tiết',MOVE:'Đổi tiết',MAKEUP:'Dạy bù',CANCEL:'Hủy tiết',PENDING:'Chờ duyệt',APPROVED:'Đã duyệt',REJECTED:'Từ chối',WITHDRAWN:'Đã rút',ADMIN:'Quản trị viên',HEAD_OF_DEPARTMENT:'Tổ trưởng'};
+const labels:Record<string,string>={REGISTER:'Đăng ký tiết',MOVE:'Đổi tiết',MAKEUP:'Dạy bù',CANCEL:'Hủy tiết',PENDING:'Chờ duyệt',APPROVED:'Đã duyệt',REJECTED:'Từ chối',WITHDRAWN:'Đã rút',ADMIN:'Quản trị viên',HEAD_OF_DEPARTMENT:'Nhiệm vụ đã ngừng sử dụng'};
 export default function TimetablePage({scope='SUBJECT_TEACHER',onNavigate}:{scope?:Scope;onNavigate?:(s:string)=>void}){
  const prefix='/api/v1/'+(scope==='ADMIN'?'admin':scope==='HEAD_OF_DEPARTMENT'?'department':'teacher')+'/timetable';
  const [start,setStart]=useState(()=>monday(today())),[classes,setClasses]=useState<any[]>([]),[slots,setSlots]=useState<any[]>([]),[series,setSeries]=useState<any[]>([]),[requests,setRequests]=useState<any[]>([]),[total,setTotal]=useState(0),[page,setPage]=useState(0),[holidays,setHolidays]=useState<any[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[message,setMessage]=useState(''),[dirty,setDirty]=useState(false);

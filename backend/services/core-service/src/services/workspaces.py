@@ -6,7 +6,7 @@ from src.core.security import get_current_user
 from src.models.user import Classroom
 from src.models.school import StaffAssignment
 
-LABELS={'STUDENT':'Học sinh','SUBJECT_TEACHER':'Giáo viên','HOMEROOM_TEACHER':'Giáo viên chủ nhiệm',
+LABELS={'STUDENT':'Học sinh','SUBJECT_TEACHER':'Giáo viên','HOMEROOM_TEACHER':'Giáo viên',
         'PARENT':'Phụ huynh','ADMIN':'Quản trị viên'}
 
 def scoped_classes(user_id,scope):

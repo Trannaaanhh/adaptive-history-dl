@@ -3,7 +3,7 @@ export type NavigationRole='STUDENT'|'TEACHER'|'ADMIN'|'PARENT'|'HOMEROOM_TEACHE
 export type NavItem={label:string;tab:string;feature?:string;description:string;aliases?:string[]};
 export type NavGroup={label:string;items:NavItem[]};
 const item=(label:string,tab:string,description:string,feature?:string,aliases?:string[]):NavItem=>({label,tab,description,feature,aliases});
-export const workspaceLabels:Record<NavigationRole,string>={STUDENT:'Học sinh',TEACHER:'Giáo viên',ADMIN:'Quản trị viên',PARENT:'Phụ huynh',HOMEROOM_TEACHER:'Giáo viên chủ nhiệm',HEAD_OF_DEPARTMENT:'Tổ trưởng chuyên môn'};
+export const workspaceLabels:Record<NavigationRole,string>={STUDENT:'Học sinh',TEACHER:'Giáo viên',ADMIN:'Quản trị viên',PARENT:'Phụ huynh',HOMEROOM_TEACHER:'Giáo viên',HEAD_OF_DEPARTMENT:'Nhiệm vụ đã ngừng sử dụng'};
 export const workspaceNavigation:Record<NavigationRole,NavGroup[]>={
  STUDENT:[
  {label:'Việc cần làm',items:[item('Việc cần làm','dashboard','Bắt đầu từ bài được giao; tự học và ôn thêm khi sẵn sàng.')]},
@@ -25,7 +25,7 @@ export const workspaceNavigation:Record<NavigationRole,NavGroup[]>={
  ADMIN:[
  {label:'Việc cần xử lý',items:[item('Việc cần xử lý','dashboard','Chuẩn bị lớp, phân công và xử lý các yêu cầu đang chờ.')]},
  {label:'Trường và lớp',items:[item('Trường và lớp','classrooms','Quản lý lớp và năm học hiện có.','classrooms')]},
- {label:'Nhân sự và quyền',items:[item('Tài khoản','users','Vai trò tài khoản và trạng thái truy cập.','users',['rbac','tai-khoan']),item('Phân công nhiệm vụ','staff-duties','Bộ môn và chủ nhiệm theo lớp/năm học.','classrooms'),item('Phân quyền chức năng','role-permissions','Xem lại quyền chức năng và phạm vi trước khi lưu.')]},
+ {label:'Nhân sự và quyền',items:[item('Tài khoản','users','Vai trò tài khoản và trạng thái truy cập.','users',['rbac','tai-khoan']),item('Phân công nhiệm vụ','staff-duties','Phân công dạy Lịch sử và phụ trách lớp theo năm học.','classrooms'),item('Phân quyền chức năng','role-permissions','Xem lại quyền chức năng và phạm vi trước khi lưu.')]},
  {label:'Duyệt học liệu',items:[item('Tài liệu giáo viên gửi','content-review','Rà soát và duyệt nguồn do giáo viên gửi.','publication'),item('Câu hỏi kiểm tra','content-review-questions','Rà soát và duyệt câu hỏi.','publication'),item('Duyệt ảnh tư liệu','content-review-images','Kiểm tra ảnh trước khi đưa vào kho tư liệu.','publication'),item('Đề dùng chung','content-review-shared','Thẩm định bản thảo giáo viên gửi và xem kết luận theo phiên bản.','publication')]},
  {label:'Thêm',items:[item('Vận hành','operations','Giám sát, nhật ký và quy tắc tham chiếu.','operations'),item('Nhật ký','audit','Theo dõi thao tác và quyết định xử lý.','operations',['logs','nhat-ky']),item('Giám sát dịch vụ','monitor','Kiểm tra kết nối và cấu hình dịch vụ.','operations',['system','giam-sat','health']) ]}],
  PARENT:[

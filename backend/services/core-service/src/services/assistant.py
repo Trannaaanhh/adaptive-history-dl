@@ -244,7 +244,7 @@ async def confirm(db,user,s,utterance):
     if not s.confirmation or s.confirmation.get('task_id')!=str(task.id):raise HTTPException(409,'Cần đọc bản xem trước trước khi xác nhận')
     if task.kind=='ASSIGN':
         await policy(db,user,s,'/teacher/quiz-assignments','POST')
-        if user.role!='TEACHER' or s.workspace!='SUBJECT_TEACHER':raise HTTPException(403,'Chỉ giáo viên bộ môn giao bài')
+        if user.role!='TEACHER' or s.workspace!='SUBJECT_TEACHER':raise HTTPException(403,'Chỉ giáo viên được phân công dạy lớp này mới có thể giao bài')
         from src.services.quiz_assignments import snapshot_questions,create_assignment
         from src.api.v1.quiz_assignments import QuizAssignmentInput
         p=QuizAssignmentInput.model_validate(task.payload);room=await owned_class(db,user,p.classroom_id,lock=True)
