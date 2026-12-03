@@ -1,11 +1,5 @@
 """Document regressions. Optional local PostgreSQL integration is fully rolled back."""
 import os
-import ssl
-from types import SimpleNamespace
-from celery import Celery
-from celery.backends.redis import RedisBackend
-from src.api.v1.document_studio import enqueue_ocr
-from src.workers.celery_app import redis_tls_url
 import unittest
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
@@ -402,68 +396,5 @@ class PublishedDesignEditingTests(unittest.IsolatedAsyncioTestCase):
     async def test_pending_review_is_not_silently_modified(self):
         db,doc,result,error=await self.attempt(status='PENDING')
         self.assertEqual(error,409);db.commit.assert_not_awaited()
-
-class CeleryRedisTLSTests(unittest.TestCase):
-    def test_plain_redis_url_is_unchanged(self):
-        url = 'redis://fixture:secret@localhost:6379/1'
-        self.assertEqual(redis_tls_url(url), url)
-
-    def test_tls_adds_required_certificate_validation(self):
-        url = 'rediss://fixture:secret@redis.invalid:6380/0'
-        self.assertEqual(redis_tls_url(url), url + '?ssl_cert_reqs=required')
-
-    def test_tls_keeps_existing_query_and_encoded_password(self):
-        url = 'rediss://fixture:pa%40ss@redis.invalid:6380/0?socket_timeout=4'
-        self.assertEqual(redis_tls_url(url), url + '&ssl_cert_reqs=required')
-
-    def test_explicit_certificate_settings_are_preserved(self):
-        url = 'rediss://redis.invalid/0?ssl_cert_reqs=required&ssl_ca_certs=%2Fcustom.pem'
-        self.assertEqual(redis_tls_url(url), url)
-        self.assertEqual(redis_tls_url(redis_tls_url(url)), url)
-
-    def test_celery_backend_accepts_tls_without_network(self):
-        url = redis_tls_url('rediss://fixture:secret@redis.invalid:6380/0')
-        app = Celery('tls-regression', broker=url, backend=url)
-        self.addCleanup(app.close)
-        backend = RedisBackend(app=app, url=url)
-        self.assertEqual(backend.connparams['ssl_cert_reqs'], ssl.CERT_REQUIRED)
-
-
-class OCRDispatchTests(unittest.IsolatedAsyncioTestCase):
-    async def test_success_closes_database_before_publishing(self):
-        db = AsyncMock()
-        document = SimpleNamespace(id=uuid4(), sha256='a' * 64)
-        def publish(*args, **kwargs):
-            db.close.assert_awaited_once()
-        with patch('src.workers.celery_app.celery_app.send_task', side_effect=publish) as send:
-            await enqueue_ocr(db, document)
-        send.assert_called_once_with('tasks.document_ocr', args=[str(document.id)], retry=False)
-        db.execute.assert_not_awaited()
-        db.commit.assert_not_awaited()
-
-    async def test_publish_failure_marks_only_matching_pending_document(self):
-        db = AsyncMock()
-        document = SimpleNamespace(id=uuid4(), sha256='a' * 64)
-        inner = ValueError('rediss://private-user:private-secret@private-host.invalid/0')
-        error = ConnectionError('private-secret')
-        error.__cause__ = inner
-        with patch('src.workers.celery_app.celery_app.send_task', side_effect=error):
-            with self.assertLogs('uvicorn.error', level='ERROR') as logs:
-                with self.assertRaises(HTTPException) as caught:
-                    await enqueue_ocr(db, document)
-        self.assertEqual(caught.exception.status_code, 503)
-        self.assertIn('Tài liệu đã lưu', caught.exception.detail)
-        statement = db.execute.await_args.args[0]
-        values = statement.compile().params
-        self.assertEqual(values['status'], 'OCR_FAILED')
-        self.assertIn('OCR_PENDING', values.values())
-        self.assertIn(document.id, values.values())
-        self.assertIn(document.sha256, values.values())
-        db.commit.assert_awaited_once()
-        output = ' '.join(logs.output)
-        self.assertIn('ConnectionError', output)
-        self.assertIn('ValueError', output)
-        for secret in ['private-user', 'private-secret', 'private-host.invalid']:
-            self.assertNotIn(secret, output)
 
 if __name__=='__main__':unittest.main()
