@@ -1,10 +1,19 @@
-import os
+from urllib.parse import parse_qs, urlsplit
 from celery import Celery
 from src.core.config import settings
 from src.services.interaction_batches import build_student_batches
 
-REDIS_BROKER = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/1")
-REDIS_BACKEND = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:6379/2")
+def redis_tls_url(url):
+    """Celery requires an explicit certificate policy for Redis over TLS."""
+    parsed = urlsplit(url)
+    if parsed.scheme == 'rediss' and 'ssl_cert_reqs' not in parse_qs(parsed.query, keep_blank_values=True):
+        separator = '&' if parsed.query else '?'
+        return url + separator + 'ssl_cert_reqs=required'
+    return url
+
+
+REDIS_BROKER = redis_tls_url(settings.CELERY_BROKER_URL)
+REDIS_BACKEND = redis_tls_url(settings.CELERY_RESULT_BACKEND)
 
 celery_app = Celery(
     "adaptive_history_tasks",
@@ -24,7 +33,10 @@ celery_app.conf.update(
     task_reject_on_worker_lost=True,
     worker_prefetch_multiplier=1,
     broker_connection_retry_on_startup=True,
-    broker_transport_options={'visibility_timeout': 300},
+    broker_connection_timeout=5,
+    broker_transport_options={'visibility_timeout': 300, 'socket_connect_timeout': 5, 'socket_timeout': 5},
+    redis_socket_connect_timeout=5,
+    redis_socket_timeout=5,
     result_expires=86400,
     beat_schedule={
         'notification-outbox-delivery': {'task':'tasks.deliver_pending_notifications','schedule':10.0},

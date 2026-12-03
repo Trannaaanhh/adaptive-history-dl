@@ -2,6 +2,7 @@ from src.services.workspace_grants import feature_user
 from uuid import UUID
 from pathlib import Path
 import hashlib,json
+import logging
 import asyncio
 import httpx
 from urllib.parse import urlparse
@@ -38,12 +39,21 @@ def document_view(d,full=False):
     return result
 
 async def enqueue_ocr(db,doc):
-    from src.workers.celery_app import celery_app
     identifier,checksum=doc.id,doc.sha256
     await db.close()
     try:
+        from src.workers.celery_app import celery_app
         await asyncio.to_thread(celery_app.send_task,'tasks.document_ocr',args=[str(identifier)],retry=False)
-    except Exception:
+    except Exception as exc:
+        # Log types only: Redis URLs and exceptions can contain credentials.
+        cause = exc.__cause__ or exc.__context__
+        logging.getLogger('uvicorn.error').error(
+            'OCR dispatch failed: document_id=%s error_type=%s cause_type=%s '
+            'broker_transport=%s backend_transport=%s',
+            identifier, type(exc).__name__, type(cause).__name__ if cause else '-',
+            urlparse(settings.CELERY_BROKER_URL).scheme,
+            urlparse(settings.CELERY_RESULT_BACKEND).scheme,
+        )
         # A lost broker response can follow successful delivery. Do not overwrite
         # a result already committed by the worker.
         await db.execute(update(TeachingDocument).where(
