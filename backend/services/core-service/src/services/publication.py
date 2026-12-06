@@ -13,7 +13,6 @@ def available_question(owner_id=None):
         QuestionProvenance.question_id == Question.id,
         TeachingDocument.status == 'PUBLISHED',
         TeachingDocument.source_url.is_not(None), TeachingDocument.source_url != '',
-        TeachingDocument.usage_rights.is_not(None), TeachingDocument.usage_rights != '',
         or_(QuestionProvenance.shared_review_id.is_(None),exists(select(PeerReview.id).where(PeerReview.id==QuestionProvenance.shared_review_id,PeerReview.status=='APPROVED'))),
     ).correlate(Question))
     approved_shared = exists(select(QuestionProvenance.question_id).join(PeerReview,PeerReview.id==QuestionProvenance.shared_review_id).where(

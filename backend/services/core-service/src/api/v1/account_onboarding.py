@@ -2,26 +2,29 @@
 import asyncio,hashlib,hmac,json,secrets
 from datetime import datetime,timedelta,timezone,date
 from typing import Literal
+from urllib.parse import urlsplit
 from fastapi import APIRouter,Depends,HTTPException
 from pydantic import BaseModel,Field,model_validator,ConfigDict
 from sqlalchemy import select,text,update
 from src.core.database import get_db
-from src.core.security import get_current_user,get_password_hash
+from src.core.security import get_current_user,get_password_hash,validate_new_password
 from src.core.config import settings
 from src.models.entities import User,UserRefreshToken
 from src.services.otp_delivery import deliver
 router=APIRouter(prefix='/auth',tags=['Account onboarding'])
 class Input(BaseModel):
-    model_config=ConfigDict(extra='forbid')
+    model_config=ConfigDict(extra='forbid',str_strip_whitespace=True)
 class Identifier(Input):
     identifier:str=Field(min_length=3,max_length=100)
 class Reset(Identifier):
+    model_config=ConfigDict(extra="forbid",str_strip_whitespace=False)
     otp_code:str=Field(pattern=r'^\d{6}$')
     new_password:str=Field(min_length=8,max_length=72)
     confirm_password:str
     @model_validator(mode='after')
     def passwords(self):
         if self.new_password!=self.confirm_password or len(self.new_password.encode())>72:raise ValueError('Mật khẩu không khớp hoặc vượt 72 byte')
+        validate_new_password(self.new_password)
         return self
 def digest(user_id,code):
     return hmac.new(settings.JWT_SECRET_KEY.encode(),(str(user_id)+':RESET_PASSWORD:'+code).encode(),hashlib.sha256).hexdigest()
@@ -70,6 +73,25 @@ class Profile(Input):
     teacher_id_code:str=Field(default='',max_length=100)
     bio:str=Field(default='',max_length=2000)
     social_links:dict[str,str]=Field(default_factory=dict,max_length=5)
+    @model_validator(mode='after')
+    def validate_links(self):
+        if self.date_of_birth and not date(1900,1,1)<=self.date_of_birth<=date.today():
+            raise ValueError('Ngày sinh phải từ năm 1900 đến ngày hiện tại')
+        clean={}
+        for key,value in self.social_links.items():
+            value=value.strip()
+            if not value:continue
+            try:
+                url=urlsplit(value)
+                valid=url.scheme in ('http','https') and bool(url.hostname) and not url.username and not url.password
+                _=url.port
+            except ValueError:
+                valid=False
+            if len(key)>50 or len(value)>2000 or not valid:
+                raise ValueError('Liên kết mạng xã hội phải là URL http:// hoặc https:// hợp lệ')
+            clean[key]=value
+        self.social_links=clean
+        return self
 @router.get('/onboarding')
 async def get_profile(user=Depends(get_current_user),db=Depends(get_db)):
     data=await db.scalar(text('SELECT data FROM user_profiles WHERE user_id=:id'),{'id':user.id})

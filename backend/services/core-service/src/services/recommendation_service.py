@@ -75,8 +75,7 @@ async def load_learning_data(db, student_id):
     rows = (await db.execute(select(StudentTopicMastery).where(
         StudentTopicMastery.student_id == student_id))).scalars().all()
     published_topics=set((await db.execute(select(TeachingDocument.topic_id).where(
-        TeachingDocument.status=='PUBLISHED',TeachingDocument.source_url.is_not(None),
-        TeachingDocument.usage_rights.is_not(None)))).scalars())
+        TeachingDocument.status=='PUBLISHED',TeachingDocument.source_url.is_not(None)))).scalars())
     question_topics=set((await db.execute(select(Question.topic_id).where(available_question()))).scalars())
     topic_data = [{'id': str(t.id), 'code': t.code, 'title': t.title,
                    'importance_weight': t.importance_weight,

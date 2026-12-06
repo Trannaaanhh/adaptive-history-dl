@@ -6,7 +6,7 @@ import {useState,useEffect} from 'react';
 import {apiFetch,type RemoteAppProps} from '@adaptive-history/shared-types';
 import {WorkflowFrame,useData,Load,useAction,Feedback,Scope} from '../../shell/src/components/WorkflowUI';
 import {readLearningScope} from './learningScope';
-type Doc={id:string;title:string;text?:string;source_url?:string;usage_rights?:string};
+type Doc={id:string;title:string;text?:string;source_url?:string};
 type Quiz={answers?:Record<string,number>|null;status:string;score:number|null;questions:{id:string;content:string;options:string[];correct_index?:number;explanation?:string}[]};
 export default function LiveLearningPage({onNavigate,view='library'}:Pick<RemoteAppProps,'onNavigate'>&{view?:string}){return <WorkflowFrame role="STUDENT" title={view==='notebook'?'Sổ tay học tập':view==='assignments'?'Bài được giao':'Thư viện học liệu đã duyệt'} onNavigate={onNavigate}>{view==='notebook'?<NotebookWorkspace/>:view==='assignments'?<TimedAssignments/>:<ResourceLibrary/>}</WorkflowFrame>;}
 function Assignments(){const school=useSchoolClasses();const assignments=useData<{id:string;classroom_id:string;title:string;description:string|null;status:string;score:number|null}[]>('/api/v1/student/assignments'),action=useAction();const[confirming,setConfirming]=useState(false);const[id,setId]=useState(''),[answers,setAnswers]=useState<Record<string,number>>({});const quiz=useData<Quiz>(id?'/api/v1/student/quiz-assignments/'+id:null);useEffect(()=>{setId('');setAnswers({});setConfirming(false);},[school.activeClassId]);

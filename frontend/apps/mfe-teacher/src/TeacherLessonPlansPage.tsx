@@ -1,3 +1,4 @@
+import ListPagination from '../../shell/src/components/ListPagination';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { RemoteAppProps } from '@adaptive-history/shared-types';
 import { WorkflowFrame, useData } from '../../shell/src/components/WorkflowUI';
@@ -10,7 +11,7 @@ import {
   type LessonPlanVersionSummary,
 } from './api/lessonPlansApi';
 import './css/TeacherLessonPlans.css';
-import {useDocumentPage,DocumentPageControls} from './DocumentPageControls';
+import {useDocumentPage,DocumentPageControls,DocumentPagination} from './DocumentPageControls';
 import {requestNavigation} from '../../shell/src/navigationGuard';
 import useUnsavedLessonPlan from './useUnsavedLessonPlan';
 import LessonPlanAiPanel from './components/LessonPlanAiPanel';
@@ -527,7 +528,7 @@ export default function TeacherLessonPlansPage({ onNavigate }: Pick<RemoteAppPro
                 </table>
               </div>
             )}
-            <div className="plan-actions" aria-label="Phân trang giáo án"><button disabled={loadingPlans || page===0} onClick={()=>setPage(page-1)}>Trang trước</button><span>Trang {page+1}/{Math.max(1,Math.ceil(total/20))} · {total} giáo án</span><button disabled={loadingPlans || (page+1)*20>=total} onClick={()=>setPage(page+1)}>Trang sau</button></div>
+            <ListPagination page={page+1} pages={Math.ceil(total/20)} total={total} label="giáo án" disabled={loadingPlans} onChange={next=>setPage(next-1)}/>
           </div>
         )}
 
@@ -695,7 +696,7 @@ export default function TeacherLessonPlansPage({ onNavigate }: Pick<RemoteAppPro
                   Chọn tài liệu để tham khảo khi soạn.
                 </p>
 
-                <DocumentPageControls source={docsData}/><p>Đã chọn {selectedDocIds.length} tài liệu. {docsData.selected.map(d=>d.title).join(", ")}</p>
+                <DocumentPageControls source={docsData} pagination={false}/><p>Đã chọn {selectedDocIds.length} tài liệu. {docsData.selected.map(d=>d.title).join(", ")}</p>
 
                 {docsData.data && docsData.data.length > 0 ? (
                   <div className="plans-table-wrap">
@@ -743,6 +744,7 @@ export default function TeacherLessonPlansPage({ onNavigate }: Pick<RemoteAppPro
                 ) : (
                   <p>{docsData.loading?'Đang tải tài liệu…':docsData.error?'Chưa cập nhật được danh sách tài liệu.':'Không có tài liệu phù hợp. Bạn vẫn có thể soạn giáo án.'}</p>
                 )}
+                <DocumentPagination source={docsData}/>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '10px' }}>
                   <button

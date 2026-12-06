@@ -11,7 +11,7 @@ type Review = {
   created_at: string;
   review_note: string | null;
   snapshot: {
-    sources: {title: string; source_url?: string; usage_rights?: string}[];
+    sources: {title: string; source_url?: string}[];
     questions: {content: string; options: string[]; correct_index: number; cognitive_level: string; explanation: string; source_quote: string}[];
   };
 };
@@ -65,7 +65,7 @@ export default function SharedReviewsPage({onNavigate}: Pick<RemoteAppProps, 'on
         <h3>Ma trận đề</h3>
         <ul>{[...matrix].map(([level,count]) => <li key={level}>{level} · {count} câu</li>)}</ul>
         <h3>Nguồn</h3>
-        <ul>{review.snapshot.sources.map((source,index) => <li key={index}>{source.title} · {source.usage_rights || 'Chưa khai báo quyền sử dụng'} {source.source_url && <a href={source.source_url} target="_blank" rel="noreferrer">Mở nguồn</a>}</li>)}</ul>
+        <ul>{review.snapshot.sources.map((source,index) => <li key={index}>{source.title} {source.source_url && <a href={source.source_url} target="_blank" rel="noreferrer">Mở nguồn</a>}</li>)}</ul>
         <h3>Câu hỏi và đáp án</h3>
         <ol>{review.snapshot.questions.map((question,index) => <li key={index}>
           <strong>{question.content}</strong>

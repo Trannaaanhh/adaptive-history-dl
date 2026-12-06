@@ -32,7 +32,7 @@ async def owned_documents(db,user,ids,lock=False,allow_processing=False):
 def document_view(d,full=False):
     result={'id':str(d.id),'title':d.title,'grade':d.grade,'textbook':d.textbook,'topic_id':str(d.topic_id),
             'filename':d.filename,'sha256':d.sha256,'status':d.status,'review_note':d.review_note,
-            'source_url':d.source_url,'usage_rights':d.usage_rights,
+            'source_url':d.source_url,
             'characters':len(d.text),'created_at':d.created_at}
     if full:result.update(text=d.text,chunks=d.chunks)
     return result
@@ -55,7 +55,7 @@ async def enqueue_ocr(db,doc):
 
 @router.post('/upload')
 async def upload(title:str=Form(min_length=1,max_length=200),grade:int=Form(ge=6,le=12),textbook:Book=Form(),
-                 topic_id:UUID=Form(),source_url:str|None=Form(default=None,max_length=2000),usage_rights:str|None=Form(default=None,max_length=200),
+                 topic_id:UUID=Form(),source_url:str|None=Form(default=None,max_length=2000),
                  stage:str=Form(default='',max_length=120),kind:str=Form(default='',max_length=60),
                  file:UploadFile=File(),user:User=Depends(teacher),db:AsyncSession=Depends(get_db)):
     from src.services.library_workspace import validate_classification
@@ -100,7 +100,7 @@ async def upload(title:str=Form(min_length=1,max_length=200),grade:int=Form(ge=6
         await file.close()
     doc=TeachingDocument(owner_id=owner_id,topic_id=topic_id,title=title.strip(),grade=grade,textbook=textbook,
                          filename=filename,sha256=checksum,file_bytes=legacy_bytes,storage_metadata=storage,text=text,chunks=chunks,
-                         source_url=(source_url or '').strip() or None,usage_rights=(usage_rights or '').strip() or None)
+                         source_url=(source_url or '').strip() or None)
     if pending:doc.status='OCR_PENDING';doc.review_note='Đang nhận dạng chữ từ PDF. Tài liệu dài có thể mất vài phút.'
     db.add(doc)
     await db.flush()
@@ -120,7 +120,7 @@ async def upload(title:str=Form(min_length=1,max_length=200),grade:int=Form(ge=6
 DOCUMENT_SUMMARY=(TeachingDocument.id,TeachingDocument.owner_id,TeachingDocument.topic_id,
                   TeachingDocument.title,TeachingDocument.grade,TeachingDocument.textbook,
                   TeachingDocument.filename,TeachingDocument.sha256,TeachingDocument.status,
-                  TeachingDocument.review_note,TeachingDocument.source_url,TeachingDocument.usage_rights,
+                  TeachingDocument.review_note,TeachingDocument.source_url,
                   TeachingDocument.created_at)
 
 @router.get('')
@@ -128,9 +128,13 @@ async def documents(user:User=Depends(teacher),db:AsyncSession=Depends(get_db),
                     page:int|None=None,page_size:int=6,q:str='',status:str='',grade:int|None=None,textbook:str='',ids:str=''):
     if (page is not None and page<1) or not 1<=page_size<=50 or len(q)>200 or len(textbook)>120 or (grade is not None and grade not in range(6,13)):
         raise HTTPException(422,'Bộ lọc không hợp lệ')
-    if status and status not in ('PRIVATE','PENDING','PUBLISHED','CLASS_PUBLISHED','REJECTED'):raise HTTPException(422,'Trạng thái không hợp lệ')
+    if status and status not in ('PRIVATE','PENDING','PUBLISHED','CLASS_PUBLISHED','REJECTED','OCR_PENDING','OCR_FAILED'):raise HTTPException(422,'Trạng thái không hợp lệ')
     criteria=[TeachingDocument.owner_id==user.id]
-    if q:criteria.append(func.strpos(func.lower(TeachingDocument.title),q.lower())>0)
+    if q.strip():
+        import re
+        term=re.sub(r'[-_\s]+',' ',q.strip()).lower()
+        title=func.regexp_replace(func.lower(TeachingDocument.title),r'[-_\s]+',' ','g')
+        criteria.append(func.strpos(title,term)>0)
     if status:criteria.append(TeachingDocument.status==status)
     if grade is not None:criteria.append(TeachingDocument.grade==grade)
     if textbook:criteria.append(TeachingDocument.textbook==textbook)
@@ -174,8 +178,8 @@ async def retry_ocr(document_id:UUID,user:User=Depends(teacher),db:AsyncSession=
 @router.post('/{document_id}/request-publication')
 async def request_publication(document_id:UUID,user:User=Depends(teacher),db:AsyncSession=Depends(get_db)):
     doc=(await owned_documents(db,user,[document_id],lock=True))[0]
-    if len((doc.usage_rights or '').strip())<5 or not doc.source_url:
-        raise HTTPException(422,'Cần ghi URL nguồn và quyền sử dụng trước khi gửi duyệt')
+    if not doc.source_url:
+        raise HTTPException(422,'Cần ghi URL nguồn trước khi gửi duyệt')
     if doc.status == 'PUBLISHED':
         raise HTTPException(409,'Tài liệu đã xuất bản')
     if doc.status=='PENDING':return {'status':doc.status}
@@ -201,8 +205,8 @@ async def fast_track_publish(document_id:UUID,user:User=Depends(teacher),db:Asyn
         raise HTTPException(409,'Chỉ tài liệu riêng tư mới có thể chuyển sang dùng cho lớp.')
     if not (doc.text or '').strip() or not doc.chunks:
         raise HTTPException(422,'Tài liệu chưa có nội dung đọc được.')
-    if not source_valid(doc.source_url) or len((doc.usage_rights or '').strip()) < 5:
-        raise HTTPException(422,'Bổ sung đường dẫn nguồn và quyền sử dụng trước khi dùng cho lớp.')
+    if not source_valid(doc.source_url):
+        raise HTTPException(422,'Bổ sung đường dẫn nguồn trước khi dùng cho lớp.')
     doc.status='CLASS_PUBLISHED'
     doc.review_note='Tài liệu lớp học nội bộ (Tự xuất bản - Chờ hậu kiểm)'
     linked=(await db.execute(select(Question).join(QuestionProvenance,QuestionProvenance.question_id==Question.id).where(
@@ -223,17 +227,14 @@ async def fast_track_publish(document_id:UUID,user:User=Depends(teacher),db:Asyn
 
 class SourceInput(BaseModel):
     source_url:HttpUrl
-    usage_rights:str=Field(min_length=5,max_length=200)
 
 
 @router.put('/{document_id}/source')
 async def update_source(document_id:UUID,payload:SourceInput,user:User=Depends(teacher),db:AsyncSession=Depends(get_db)):
     doc=(await owned_documents(db,user,[document_id],lock=True))[0]
-    if len(payload.usage_rights.strip())<5:
-        raise HTTPException(422,'Cần ghi rõ căn cứ quyền sử dụng')
     if doc.status in ('PUBLISHED','PENDING'):
         raise HTTPException(409,'Nguồn đang duyệt hoặc đã xuất bản; quản trị viên cần thu hồi trước khi sửa')
-    doc.source_url=str(payload.source_url);doc.usage_rights=payload.usage_rights.strip()
+    doc.source_url=str(payload.source_url)
     await db.commit()
     return document_view(doc)
 
@@ -358,7 +359,7 @@ async def save_draft(draft_id:UUID,user:User=Depends(teacher),db:AsyncSession=De
     ids=[]
     for item in questions:
         doc=by_id[str(item.document_id)]
-        officially_published=doc.status=='PUBLISHED' and bool(doc.source_url and doc.usage_rights)
+        officially_published=doc.status=='PUBLISHED' and bool(doc.source_url)
         approved=officially_published or (shared_review_id is None and doc.status=='CLASS_PUBLISHED')
         q=Question(usage_scope='DEPARTMENT' if shared_review_id else 'CLASS_PRIVATE',topic_id=doc.topic_id,content=item.content,difficulty_level=DIFFICULTY[item.cognitive_level],explanation=item.explanation,
                    source_reference=f'document:{doc.id}#chunk={item.chunk_id}',irt_parameter_status='ASSUMED',

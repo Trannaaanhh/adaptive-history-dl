@@ -1,3 +1,4 @@
+import ListPagination from './ListPagination';
 import {useEffect,useState,useSyncExternalStore,useRef} from 'react';
 import {tokenStorage,notificationKindLabels,notificationTaskPresentation,type AuthUser,type NotificationItem,type NotificationPage} from '@adaptive-history/shared-types';
 import {notificationsApi,navigateNotification,notificationCountStore,activeNotificationWorkspace} from '@adaptive-history/shared-api';
@@ -66,7 +67,7 @@ export default function NotificationHistoryPage({role,onNavigate}:{role:keyof ty
       {loading&&<p role="status">Đang tải thông báo…</p>}{error&&<p role="alert">{error} <button onClick={()=>setVersion(v=>v+1)}>Thử lại</button></p>}
       {visibleSelected&&itemView(visibleSelected)}{visibleData?.items.filter(item=>item.id!==visibleSelected?.id).map(itemView)}
       {!loading&&!error&&visibleData?.total===0&&<p>Bạn chưa có thông báo phù hợp.</p>}
-      {visibleData&&visibleData.total>visibleData.page_size&&<nav className="notification-pagination" aria-label="Phân trang lịch sử"><button disabled={loading||page<=1} onClick={()=>setPage(page-1)}>Trang trước</button><span>Trang {page}/{Math.max(1,Math.ceil(visibleData.total/visibleData.page_size))} · {visibleData.total} thông báo</span><button disabled={loading||page*visibleData.page_size>=visibleData.total} onClick={()=>setPage(page+1)}>Trang sau</button></nav>}
+      {visibleData&&visibleData.total>visibleData.page_size&&<ListPagination page={page} pages={Math.ceil(visibleData.total/visibleData.page_size)} total={visibleData.total} label="thông báo" disabled={loading||busy} onChange={setPage}/>}
     </section>
   </WorkflowFrame>;
 }

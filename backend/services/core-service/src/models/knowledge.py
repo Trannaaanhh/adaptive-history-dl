@@ -32,6 +32,7 @@ class HistoricalTopic(Base):
     title = Column(String(200), nullable=False)
     summary = Column(Text, nullable=True)
     content_markdown = Column(Text, nullable=True)
+    source_reference = Column(String(2000), nullable=True)
     historical_date = Column(String(100), nullable=True) # "1954-05-07"
     event_date = Column(String(50), nullable=True)
     location = Column(String(150), nullable=True)

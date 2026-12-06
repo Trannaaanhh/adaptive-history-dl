@@ -19,7 +19,7 @@ router=APIRouter(prefix='/admin',tags=['Bulk content review']);admin=require_rol
 async def listing(kind:Literal['documents','questions'],q:str=Query(default='',max_length=200),status:str='ALL',page:int=Query(default=1,ge=1),page_size:int=Query(default=6,ge=1,le=100),entity_id:UUID|None=None,user=Depends(admin),db=Depends(get_db)):
     docs=(await db.execute(select(TeachingDocument).order_by(TeachingDocument.created_at.desc(),TeachingDocument.id))).scalars().all();parents={d.id:d for d in docs};items=[]
     if kind=='documents':
-        for d in docs:items.append({'id':d.id,'title':d.title,'status':d.status,'source_url':d.source_url,'usage_rights':d.usage_rights,'text':d.text,'review_note':d.review_note,'reason':document_reason(d)})
+        for d in docs:items.append({'id':d.id,'title':d.title,'status':d.status,'source_url':d.source_url,'text':d.text,'review_note':d.review_note,'reason':document_reason(d)})
     else:
         provenance=(await db.execute(select(QuestionProvenance))).scalars().all()
         prov={p.question_id:p.document_id for p in provenance}

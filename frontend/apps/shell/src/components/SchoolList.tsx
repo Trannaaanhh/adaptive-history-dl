@@ -1,9 +1,11 @@
+import ListPagination from './ListPagination';
 import {useState, type ReactNode} from 'react';
 import './SchoolList.css';
 
 type Column<T> = {heading: string; cell: (item: T) => ReactNode; className?: string};
 
-export default function SchoolList<T>({items, label, render, text, status, columns}: {
+export default function SchoolList<T>({items, label, render, text, status, columns, pagination=true}: {
+  pagination?: boolean;
   items: T[];
   label: string;
   render: (item: T) => ReactNode;
@@ -52,11 +54,7 @@ export default function SchoolList<T>({items, label, render, text, status, colum
         </tbody>
       </table>
     </div>
-    <div className="school-data-list__pagination">
-      <button type="button" disabled={current === 0} onClick={() => {setPage(current - 1); setExpanded(null);}}>Trang trước</button>
-      <span>Trang {current + 1}/{pages}</span>
-      <button type="button" disabled={current + 1 >= pages} onClick={() => {setPage(current + 1); setExpanded(null);}}>Trang sau</button>
-    </div>
+    {pagination&&<ListPagination page={current+1} pages={pages} total={rows.length} label={label.toLowerCase()} onChange={next=>{setPage(next-1);setExpanded(null);}}/>}
   </div>;
 }
 

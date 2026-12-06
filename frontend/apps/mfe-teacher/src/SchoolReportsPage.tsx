@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {useSchoolClasses} from '../../shell/src/components/SchoolContext';
 import type {RemoteAppProps} from '@adaptive-history/shared-types';
 import {WorkflowFrame,useData,Load,WorkspaceAction} from '../../shell/src/components/WorkflowUI';
 import './SchoolReports.css';
@@ -11,7 +12,7 @@ const studentName=(name:string)=>name.replace(/\s*\(Học sinh\)\s*$/u,'');
 const level=(score:number|null|undefined)=>score==null?'unmeasured':score<60?'low':score<80?'review':'strong';
 
 export default function SchoolReportsPage({onNavigate}:Pick<RemoteAppProps,'onNavigate'>) {
-  const [classId,setClassId]=useState(()=>new URLSearchParams(location.search).get('classroomId')||''),[supportOnly,setSupportOnly]=useState(false);
+  const school=useSchoolClasses();const classId=school.activeClassId;const setClassId=school.selectClass;const[supportOnly,setSupportOnly]=useState(false);
   const overview=useData<Overview>('/api/v1/teacher/overview'+(classId?'?class_id='+classId:''));
   const data=overview.data;
   const rows=data?.heatmap.filter(student=>!supportOnly||data.support_students.some(s=>s.id===student.id))||[];

@@ -62,15 +62,17 @@ def question_query(doc,authoring=False):
         # The current source will be reviewed atomically with these owner-authored questions.
         eligible=or_(eligible,and_(Question.created_by==doc.owner_id,QuestionProvenance.document_id==doc.id,
                                   Question.review_status.in_(['APPROVED','TEACHER_APPROVED'])))
+    from src.services.quiz_assignments import valid_question_options
+    eligible=eligible & valid_question_options()
     return select(Question).join(QuestionProvenance,QuestionProvenance.question_id==Question.id).join(TeachingDocument,TeachingDocument.id==QuestionProvenance.document_id).where(
         QuestionProvenance.grade==doc.grade,QuestionProvenance.textbook==doc.textbook,
         or_(TeachingDocument.status=='PUBLISHED',and_(authoring,TeachingDocument.id==doc.id)),
-        TeachingDocument.source_url.is_not(None),TeachingDocument.usage_rights.is_not(None),eligible).options(selectinload(Question.options))
+        TeachingDocument.source_url.is_not(None),eligible).options(selectinload(Question.options))
 
 async def snapshots(db,doc,ids,authoring=False):
     try:uuids=[UUID(x) for x in ids]
     except (ValueError,TypeError):raise HTTPException(422,'Mã câu hỏi không hợp lệ')
-    found=(await db.scalars(question_query(doc,authoring).where(Question.id.in_(uuids)))).all()
+    found=(await db.scalars(question_query(doc,authoring).where(Question.id.in_(uuids)).with_for_update(read=True,of=Question))).all()
     by_id={str(q.id):q for q in found}
     if len(by_id)!=len(ids):raise HTTPException(409,'Có câu hỏi chưa được duyệt, bị thu hồi hoặc ngoài phạm vi tài liệu')
     result=[]

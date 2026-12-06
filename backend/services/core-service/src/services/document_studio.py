@@ -133,6 +133,19 @@ def source_sections(document):
         result.append({'start':match.start(), 'end':end, 'kind':kind, 'number':match['number'].upper(),
                        'title':' '.join(text[match.start():text.find('\n',match.end()) if text.find('\n',match.end())>=0 else len(text)].split())[:200],
                        'preview':text[match.end():end].strip()[:300], 'characters':end-match.start()})
+    if not result and len(text)>20000:
+        # Some PDFs/OCR have no structural headings. Expose honest text ranges,
+        # never label arbitrary fragments as verified chapters.
+        start=0
+        while start<len(text):
+            end=min(start+16000,len(text))
+            if end<len(text):
+                boundary=text.rfind('\n',start+8000,end)
+                if boundary>start:end=boundary+1
+            result.append({'start':start,'end':end,'kind':'segment','number':str(len(result)+1),
+                           'title':f'Phần văn bản {len(result)+1}',
+                           'preview':text[start:end].strip()[:300],'characters':end-start})
+            start=end
     return {'text_sha':hashlib.sha256(text.encode()).hexdigest(), 'characters':len(text), 'sections':result}
 
 

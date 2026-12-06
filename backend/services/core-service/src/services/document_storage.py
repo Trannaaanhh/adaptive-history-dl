@@ -101,10 +101,16 @@ async def source_bytes(db,doc):
     import asyncio
     from sqlalchemy import select
     from src.models.workflows import TeachingDocument
-    reference=(doc.storage_metadata or {}).get('original')
+    checksum = doc.sha256
+    reference = (doc.storage_metadata or {}).get('original')
+    raw = await db.scalar(select(TeachingDocument.file_bytes).where(
+        TeachingDocument.id == doc.id, TeachingDocument.sha256 == checksum))
+    await db.close()
+    if raw and hashlib.sha256(raw).hexdigest() == checksum:
+        return bytes(raw)
     if reference:
-        checksum=doc.sha256
-        await db.close()
-        try:return await asyncio.to_thread(download,reference,checksum)
-        except StorageError:raise HTTPException(503,'Chưa tải được bản gốc từ kho lưu trữ. Hãy thử lại.') from None
-    return await db.scalar(select(TeachingDocument.file_bytes).where(TeachingDocument.id==doc.id))
+        try:
+            return await asyncio.to_thread(download, reference, checksum)
+        except StorageError:
+            raise HTTPException(503, 'Chưa tải được bản gốc từ kho lưu trữ. Hãy thử lại.') from None
+    raise HTTPException(503, 'Thiếu bản gốc hợp lệ của tài liệu.')

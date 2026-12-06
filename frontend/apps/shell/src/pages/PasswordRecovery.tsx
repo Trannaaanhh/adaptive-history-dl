@@ -1,3 +1,4 @@
+import {newPasswordError} from '@adaptive-history/shared-types';
 import {useState, type FormEvent} from 'react';
 import {createPortal} from 'react-dom';
 import {CheckCircle2,KeyRound,Mail,ShieldCheck} from 'lucide-react';
@@ -27,6 +28,8 @@ export function PasswordRecovery({onClose}: {onClose: () => void}) {
         });
         setStep('verify');
       } else if (step === 'verify') {
+        const passwordError=newPasswordError(String(data.get('password')||''));if(passwordError)throw new Error(passwordError);
+        if (data.get('password') !== data.get('confirm')) throw new Error('Mật khẩu xác nhận chưa khớp.');
         await apiFetch('/api/v1/auth/reset-password', {
           method: 'POST',
           body: JSON.stringify({

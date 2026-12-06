@@ -111,7 +111,7 @@ async function fetchFromCore(endpoint: string, options: RequestInit): Promise<Re
 }
 
 export async function authorizedFetch(endpoint:string,options:RequestInit={}):Promise<Response>{
- const headers=new Headers(options.headers);const original=tokenStorage.getAccessToken();if(original&&!headers.has('Authorization'))headers.set('Authorization','Bearer '+original);
+ const headers=new Headers(options.headers);const workspace=localStorage.getItem('ah_workspace:'+tokenStorage.getUser()?.id);if(workspace&&!headers.has('X-Active-Role'))headers.set('X-Active-Role',workspace);const original=tokenStorage.getAccessToken();if(original&&!headers.has('Authorization'))headers.set('Authorization','Bearer '+original);
  let response=await fetchFromCore(endpoint,{...options,headers});
  if(response.status!==401||!original||headers.get('Authorization')!=='Bearer '+original||endpoint.startsWith('/api/v1/auth/')&&endpoint!=='/api/v1/auth/me')return response;
  let next=tokenStorage.getAccessToken();
@@ -148,7 +148,7 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
     throw Object.assign(new Error(apiErrorMessage(response.status, detail)), {status: response.status});
   }
 
-  const data = await response.json() as T;
+  const data = response.status === 204 ? undefined as T : await response.json() as T;
   // Navigation tasks follow successful business changes, including automatic
   // grading on GET. The shared store coalesces refreshes across all remotes.
   if (typeof window !== 'undefined' && (!['GET','HEAD'].includes((options.method || 'GET').toUpperCase())
@@ -254,3 +254,11 @@ export const api = {
   getGuardrails: () => apiFetch<any[]>('/api/v1/admin/guardrails'),
   getSystemStats: () => apiFetch<any>('/api/v1/admin/system-stats')
 };
+
+
+export function newPasswordError(password:string):string {
+  if(password.length<8||new TextEncoder().encode(password).length>72)return 'Mật khẩu cần từ 8 ký tự và tối đa 72 byte UTF-8.';
+  const value=password.toLowerCase();
+  if(new Set(value).size<3||['12345678','123456789','1234567890','abcdefgh','qwertyui','qwerty123','password','password123'].includes(value))return 'Mật khẩu quá dễ đoán; không dùng chuỗi lặp, dãy số hoặc mật khẩu phổ biến.';
+  return '';
+}

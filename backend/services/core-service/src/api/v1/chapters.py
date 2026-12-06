@@ -10,8 +10,8 @@ from src.schemas.curriculum import ChapterCreate, ChapterUpdate, ChapterResponse
 from src.services.chapter_service import ChapterService
 
 router = APIRouter(prefix="/chapters", tags=["Chapters"])
-reader = require_role("STUDENT", "TEACHER")
-teacher = require_role("TEACHER")
+reader = require_role("STUDENT", "TEACHER", "ADMIN")
+teacher = require_role("TEACHER", "ADMIN")
 
 
 @router.get("", response_model=list[ChapterResponse])

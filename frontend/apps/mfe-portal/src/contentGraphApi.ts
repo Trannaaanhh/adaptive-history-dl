@@ -1,4 +1,4 @@
-import {API_BASE_URL,apiErrorMessage} from '@adaptive-history/shared-types';
+import {apiFetch} from '@adaptive-history/shared-types';
 
 export type PeriodDto = {
   id: string;
@@ -17,6 +17,7 @@ export type TopicDto = {
   title: string;
   summary: string;
   content_markdown?: string | null;
+  source_reference?: string | null;
   event_date: string | null;
   location: string | null;
   coordinate_x: number;
@@ -43,36 +44,8 @@ export type RelationDto = {
   description: string | null;
 };
 
-const apiBase = API_BASE_URL;
-
-function bearerToken() {
-  return localStorage.getItem('ah_access_token')
-    || localStorage.getItem('access_token')
-    || localStorage.getItem('adaptive-history-access-token')
-    || localStorage.getItem('token');
-}
-
 export async function contentGraphRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const token = bearerToken();
-  const headers = new Headers(init.headers);
-  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
-  if (token) headers.set('Authorization', `Bearer ${token}`);
-
-  let response: Response;
-  try {
-    response = await fetch(`${apiBase}/api/v1${path}`, { ...init, headers });
-  } catch {
-    throw new Error('Không kết nối được máy chủ. Hãy kiểm tra kết nối và thử lại.');
-  }
-
-  if (!response.ok) {
-    const body = await response.json().catch(() => null) as { detail?: string } | null;
-    if (response.status === 401) throw new Error('API yêu cầu phiên đăng nhập hợp lệ.');
-    if (response.status === 403) throw new Error('Tài khoản hiện tại không có quyền thực hiện thao tác này.');
-    throw new Error(apiErrorMessage(response.status, body?.detail));
-  }
-  if (response.status === 204) return undefined as T;
-  return response.json() as Promise<T>;
+  return apiFetch<T>(`/api/v1${path}`, init);
 }
 
 export const contentGraphApi = {

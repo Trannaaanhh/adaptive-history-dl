@@ -10,8 +10,8 @@ from src.schemas.curriculum import LessonCreate, LessonUpdate, LessonResponse, L
 from src.services.lesson_service import LessonService
 
 router = APIRouter(prefix="/lessons", tags=["Lessons"])
-reader = require_role("STUDENT", "TEACHER")
-teacher = require_role("TEACHER")
+reader = require_role("STUDENT", "TEACHER", "ADMIN")
+teacher = require_role("TEACHER", "ADMIN")
 
 
 @router.get("", response_model=list[LessonResponse])

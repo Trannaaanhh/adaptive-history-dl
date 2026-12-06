@@ -77,7 +77,7 @@ async def projection(db,user,scope=None):
         WHEN entity_type='school_notice' AND EXISTS(SELECT 1 FROM school_notices x WHERE x.id=n.entity_id AND x.classroom_id IN (SELECT id FROM member_rooms) AND ((x.target_student_ids IS NOT NULL AND x.target_student_ids @> jsonb_build_array(CAST(:user AS text))) OR (x.target_student_ids IS NULL AND (x.student_id IS NULL OR x.student_id=:user)))) THEN 'dashboard'
         WHEN entity_type='classroom' AND entity_id IN (SELECT id FROM member_rooms) THEN 'dashboard'
         WHEN entity_type='join_request' AND EXISTS(SELECT 1 FROM class_join_requests x WHERE x.id=n.entity_id AND x.student_id=:user) THEN 'dashboard'
-        WHEN entity_type='student_document' AND EXISTS(SELECT 1 FROM teaching_documents d JOIN classrooms c ON c.grade=d.grade AND c.textbook=d.textbook WHERE d.id=n.entity_id AND c.id IN (SELECT id FROM member_rooms) AND d.status='PUBLISHED' AND COALESCE(d.source_url,'')<>'' AND COALESCE(d.usage_rights,'')<>'') THEN 'library'
+        WHEN entity_type='student_document' AND EXISTS(SELECT 1 FROM teaching_documents d JOIN classrooms c ON c.grade=d.grade AND c.textbook=d.textbook WHERE d.id=n.entity_id AND c.id IN (SELECT id FROM member_rooms) AND d.status='PUBLISHED' AND COALESCE(d.source_url,'')<>'') THEN 'library'
         WHEN entity_type='library_attempt' AND EXISTS(SELECT 1 FROM library_attempts a JOIN teaching_documents d ON d.id=a.document_id WHERE a.id=n.entity_id AND a.student_id=:user AND d.status='PUBLISHED') THEN 'library' END
        WHEN workspace='SUBJECT_TEACHER' THEN CASE
         WHEN entity_type='assignment' AND EXISTS(SELECT 1 FROM learning_assignments a WHERE a.id=n.entity_id AND a.classroom_id IN (SELECT id FROM own_rooms)) THEN 'assignments'

@@ -151,7 +151,7 @@ async def resolve_target(db, user, notification):
         member = await db.scalar(select(ClassroomStudent.id).join(Classroom).where(
             ClassroomStudent.student_id == user.id, ClassroomStudent.is_active.is_(True),
             Classroom.grade == doc.grade, Classroom.textbook == doc.textbook)) if doc else None
-        if scope != 'STUDENT' or not member or doc.status != 'PUBLISHED' or not doc.source_url or not doc.usage_rights:
+        if scope != 'STUDENT' or not member or doc.status != 'PUBLISHED' or not doc.source_url:
             raise HTTPException(404, 'Học liệu không còn thuộc phạm vi truy cập')
         tab, feature = 'library', 'student'
         params = {'document': str(id), 'grade': str(doc.grade), 'textbook': doc.textbook}

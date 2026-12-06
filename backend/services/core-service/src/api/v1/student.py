@@ -177,7 +177,7 @@ async def get_review_pack(topic_id: Optional[UUID] = None, current_user: User = 
     from src.models.workflows import TeachingDocument
     source=(await db.execute(select(TeachingDocument).where(
         TeachingDocument.topic_id==topic_id,TeachingDocument.status=='PUBLISHED',
-        TeachingDocument.source_url.is_not(None),TeachingDocument.usage_rights.is_not(None)
+        TeachingDocument.source_url.is_not(None)
     ).order_by(TeachingDocument.created_at.desc()).limit(1))).scalar_one_or_none()
     questions = (await db.execute(select(Question).options(selectinload(Question.options)).where(
         Question.topic_id == topic_id, available_question()

@@ -1,3 +1,4 @@
+from src.services.crud import literal_search
 from src.services.workspace_grants import feature_user
 """Student sequential learning endpoints; all operations recheck publication/version."""
 import json,time,uuid
@@ -42,7 +43,7 @@ async def choices(document_id:uuid.UUID,q:str='',page:int=1,source:str='availabl
     query=question_query(doc,authoring=True)
     if source=='document':query=query.where(QuestionProvenance.document_id==doc.id)
     elif source=='published':query=query.where(TeachingDocument.status=='PUBLISHED',available_question(doc.owner_id))
-    found=(await db.scalars(query.where(Question.content.ilike('%'+q+'%')).order_by(Question.id).offset((page-1)*20).limit(21))).all()
+    found=(await db.scalars(query.where(Question.content.ilike(literal_search(q))).order_by(Question.id).offset((page-1)*20).limit(21))).all()
     return {'items':[{'id':str(x.id),'content':x.content} for x in found[:20]],'more':len(found)>20}
 @router.get('/library/{document_id}/path')
 async def path(document_id:uuid.UUID,user=Depends(student),db=Depends(get_db)):

@@ -2,35 +2,32 @@ import {useEffect,useState,type FormEvent} from 'react';
 import {apiFetch,type RemoteAppProps} from '@adaptive-history/shared-types';
 import {WorkflowFrame,useData,Load,useAction,Feedback,TaskOverview,GettingStarted,WorkspaceAction} from '../../shell/src/components/WorkflowUI';
 import SchoolList from '../../shell/src/components/SchoolList';
+import {useSchoolClasses} from '../../shell/src/components/SchoolContext';
 import type {SchoolClass} from '../../shell/src/components/SchoolContext';
 import HomeroomClassTable from './HomeroomClassTable';
 import {statusLabel} from '../../shell/src/components/SchoolContext';
 import '../../shell/src/components/SchoolRolesWorkspace.css';
 import LearningReport,{fields,relationship,type Room,type Report} from '../../mfe-portal/src/FamilyLearningReport';
 export function HomeroomWorkspace({onNavigate,activeTab,features}:Partial<RemoteAppProps>&{features?:Record<string,boolean>}){
- const rooms=useData<Room[]>('/api/v1/homeroom/classes'),[id,setId]=useState(()=>new URLSearchParams(location.search).get('classroomId')||''),[pin,setPin]=useState<any>(null),[detail,setDetail]=useState(''),a=useAction();const room=rooms.data?.find(r=>r.id===id)||rooms.data?.[0];
+ const {activeClassId,selectClass}=useSchoolClasses();
+ const rooms=useData<Room[]>('/api/v1/homeroom/classes'),[pin,setPin]=useState<any>(null),[detail,setDetail]=useState(''),a=useAction();const room=rooms.data?.find(r=>r.id===activeClassId)||rooms.data?.[0];
  const review=useData<{total:number}>(features?.parent_link_review&&room&&activeTab!=='homeroom-students'?'/api/v1/school/parent-link-reviews?status=PENDING&classroom_id='+room.id:null);
  function openRoom(tab:string){if(room){const url=new URL(location.href);url.searchParams.set('classroomId',room.id);history.replaceState(history.state,'',url);}onNavigate?.(tab);}
  const roster=useData<Report[]>(room&&activeTab==='homeroom-students'?`/api/v1/homeroom/class-roster?classroom_id=${room.id}`:null);
- useEffect(()=>{
-   const sync=()=>setId(new URLSearchParams(location.search).get('classroomId')||'');
-   addEventListener('ah-class-changed',sync);
-   return ()=>removeEventListener('ah-class-changed',sync);
- },[]);
  useEffect(()=>{setPin(null);setDetail('');},[room?.id]);
- return <WorkflowFrame role="TEACHER" title="Đồng hành cùng lớp chủ nhiệm" onNavigate={onNavigate}><Load {...rooms}/><Feedback {...a}/>{room?<>
- <HomeroomClassTable rooms={rooms.data||[]} selectedId={room.id} onSelect={setId}/>
+ return <WorkflowFrame role="TEACHER" title="Học sinh và gia đình" onNavigate={onNavigate}><Load {...rooms}/><Feedback {...a}/>{room?<>
+ <HomeroomClassTable rooms={rooms.data||[]} selectedId={room.id} onSelect={selectClass}/>
  {activeTab!=='homeroom-students'?<><TaskOverview priority={<><h3>Liên kết gia đình cần xác minh</h3>{features?.parent_link_review?<><Load {...review}/>{review.data&&!review.error&&<p>{review.data.total} yêu cầu chờ xác minh trong {room.name}.</p>}<WorkspaceAction tab="parent-link-reviews" onClick={()=>openRoom('parent-link-reviews')}>Xem liên kết chờ xác minh</WorkspaceAction></>:<p>Chức năng xác minh chưa được cấp trong vai trò này. Bạn vẫn xem được thông tin gia đình đã lưu trong danh sách học sinh nếu có quyền.</p>}</>}
  ongoing={<><h3>Đồng hành cùng lớp {room.name}</h3><p>Xem danh sách học sinh, liên kết được duyệt và kết quả môn Lịch sử trong phạm vi được phân công.</p><WorkspaceAction tab="homeroom-students" onClick={()=>openRoom('homeroom-students')}>Xem học sinh và gia đình</WorkspaceAction></>}
  other={<WorkspaceAction tab="homeroom-notices" onClick={()=>openRoom('homeroom-notices')}>Soạn thông báo phụ huynh</WorkspaceAction>}/>
- <GettingStarted onNavigate={onNavigate} steps={[{label:'Chọn lớp chủ nhiệm',done:rooms.loading||rooms.error?null:!!room,tab:'dashboard'},{label:'Xem học sinh và gia đình',done:null,tab:'homeroom-students'},{label:'Xác minh hoặc gửi thông báo',done:null,tab:'parent-link-reviews'}]}/></>:<>
-<label>Lớp chủ nhiệm<select value={room.id} onChange={e=>setId(e.target.value)}>{rooms.data?.map(r=><option key={r.id} value={r.id}>{r.name} · {r.school_year}</option>)}</select></label><p>Chỉ xem lớp được phân công chủ nhiệm. Kết quả dưới đây thuộc môn Lịch sử.</p><button onClick={()=>roster.refresh()}>Cập nhật danh sách lớp</button><Load {...roster}/>
+ <GettingStarted onNavigate={onNavigate} steps={[{label:'Chọn lớp phụ trách',done:rooms.loading||rooms.error?null:!!room,tab:'dashboard'},{label:'Xem học sinh và gia đình',done:null,tab:'homeroom-students'},{label:'Xác minh hoặc gửi thông báo',done:null,tab:'parent-link-reviews'}]}/></>:<>
+<p>Lớp đang xem: <strong>{room.name} · {room.school_year}</strong>. Kết quả dưới đây thuộc môn Lịch sử.</p><button onClick={()=>roster.refresh()}>Cập nhật danh sách lớp</button><Load {...roster}/>
  {pin&&<section role="status"><h3>Mã liên kết — chỉ hiển thị lần này</h3><p>Sao chép toàn bộ mã mời và gửi riêng:</p><p><code>{pin.invitation}</code></p><p>Hết hạn: {new Date(pin.expires_at).toLocaleString('vi-VN')}. Dùng một lần; gửi riêng cho phụ huynh.</p><button onClick={()=>setPin(null)}>Ẩn mã</button></section>}
  {roster.data&&!roster.error&&<SchoolList items={roster.data||[]} label="kết quả" text={s=>s.full_name} columns={[{heading:'Học sinh',cell:s=><strong>{s.full_name}</strong>},{heading:'Bài đã nộp',cell:s=>`${s.assignments.filter(x=>x.status==='COMPLETED').length}/${s.assignments.length}`},{heading:'Chủ đề cần hỗ trợ',cell:s=>s.gaps.length},{heading:'Liên kết phụ huynh',cell:s=>s.parent_links?.length||0}]} render={s=><article key={s.student_id}><h3>{s.full_name}</h3><p>{s.assignments.filter(x=>x.status==='COMPLETED').length}/{s.assignments.length} bài đã nộp · {s.gaps.length} chủ đề cần hỗ trợ</p><div className="workflow-row"><button disabled={a.busy} onClick={()=>void a.run(async()=>{setPin(await apiFetch('/api/v1/homeroom/generate-student-pin',{method:'POST',body:JSON.stringify({classroom_id:room.id,student_id:s.student_id})}));})}>Cấp mã liên kết phụ huynh</button><button onClick={()=>setDetail(detail===s.student_id?'':s.student_id)}>Xem tiến độ Lịch sử</button></div>
  {s.parent_links?.map(l=><div key={l.id}><p>{l.parent_name} · {relationship(l.relationship)} · {statusLabel(l.status)}</p></div>)}{detail===s.student_id&&<LearningReport report={s}/>}</article>}/>}
 
  </>}
- </>:!rooms.loading&&!rooms.error&&<p>Chưa có lớp chủ nhiệm. Liên hệ quản trị viên phân công.</p>}</WorkflowFrame>;
+ </>:!rooms.loading&&!rooms.error&&<p>Chưa có lớp được phân công. Liên hệ quản trị viên phân công.</p>}</WorkflowFrame>;
 }
 export function SharedDraftSubmissions({onNavigate}:Partial<RemoteAppProps>){
  const drafts=useData<any[]>('/api/v1/teacher/documents/drafts'),rooms=useData<SchoolClass[]>('/api/v1/school/classes'),reviews=useData<any[]>('/api/v1/teacher/shared-drafts'),a=useAction();

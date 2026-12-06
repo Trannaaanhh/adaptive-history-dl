@@ -25,18 +25,18 @@ async def catalog(db:AsyncSession=Depends(get_db)):
     periods=(await db.execute(select(HistoricalPeriod).order_by(HistoricalPeriod.order_index))).scalars().all()
     topics=(await db.execute(select(HistoricalTopic).order_by(HistoricalTopic.code))).scalars().all()
     docs=(await db.execute(select(TeachingDocument).options(defer(TeachingDocument.file_bytes)).where(TeachingDocument.status=='PUBLISHED',
-        TeachingDocument.source_url.is_not(None),TeachingDocument.usage_rights.is_not(None))
+        TeachingDocument.source_url.is_not(None))
         .order_by(TeachingDocument.created_at.desc()))).scalars().all()
     count=await db.scalar(select(func.count()).select_from(Question).where(available_question()))
     return {'periods':[{'id':str(p.id),'name':p.name,'start_year':p.start_year,'end_year':p.end_year} for p in periods],
         'topics':[{'id':str(t.id),'period_id':str(t.period_id),'title':t.title} for t in topics],
         'documents':[{'id':str(d.id),'topic_id':str(d.topic_id),'title':d.title,'grade':d.grade,'textbook':d.textbook,
-            'source_url':d.source_url,'usage_rights':d.usage_rights} for d in docs],
+            'source_url':d.source_url} for d in docs],
         'approved_questions':count,'experimental_model':True}
 
 @router.get('/learning/library')
 async def library(grade:int=Query(ge=6,le=12),textbook:Book=Query(),topic_id:UUID|None=None,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
-    query=select(TeachingDocument).options(defer(TeachingDocument.file_bytes)).where(TeachingDocument.status=='PUBLISHED',TeachingDocument.source_url.is_not(None),TeachingDocument.usage_rights.is_not(None),TeachingDocument.grade==grade,TeachingDocument.textbook==textbook)
+    query=select(TeachingDocument).options(defer(TeachingDocument.file_bytes)).where(TeachingDocument.status=='PUBLISHED',TeachingDocument.source_url.is_not(None),TeachingDocument.grade==grade,TeachingDocument.textbook==textbook)
     if topic_id:query=query.where(TeachingDocument.topic_id==topic_id)
     docs=(await db.execute(query.order_by(TeachingDocument.title))).scalars().all()
     return [document_view(d) for d in docs]
@@ -46,7 +46,7 @@ async def published(db,document_id,summary=False,lock=False):
     if summary:statement=statement.options(defer(TeachingDocument.text),defer(TeachingDocument.chunks),defer(TeachingDocument.storage_metadata))
     if lock:statement=statement.with_for_update(read=True)
     doc=await db.scalar(statement)
-    if not doc or doc.status!='PUBLISHED' or not doc.source_url or not doc.usage_rights:raise HTTPException(404,'Tài liệu chưa được duyệt nguồn và xuất bản')
+    if not doc or doc.status!='PUBLISHED' or not doc.source_url:raise HTTPException(404,'Tài liệu chưa được duyệt nguồn và xuất bản')
     return doc
 
 @router.get('/learning/library/{document_id}')
@@ -58,7 +58,7 @@ async def source_preview(db,document_id,page,background_tasks=None):
     from src.services.document_cover import cover,cached,store,document_lock
     row=(await db.execute(select(TeachingDocument.sha256,TeachingDocument.filename,TeachingDocument.storage_metadata).where(
         TeachingDocument.id==document_id,TeachingDocument.status=='PUBLISHED',
-        TeachingDocument.source_url.is_not(None),TeachingDocument.usage_rights.is_not(None)))).first()
+        TeachingDocument.source_url.is_not(None)))).first()
     if not row:raise HTTPException(404,'Tài liệu chưa được duyệt nguồn và xuất bản')
     checksum,filename,storage=row
     await db.close()  # Never retain a DB connection while waiting for another renderer.
@@ -77,7 +77,7 @@ async def source_preview(db,document_id,page,background_tasks=None):
         image=await asyncio.to_thread(cached,checksum,part)
         if image is not None:return queue_copy(image)
         from src.services import cloudinary_storage
-        from src.services.document_storage import download as download_original
+        from src.services.document_storage import source_bytes
         reference=(storage or {}).get('pages',{}).get(str(page))
         if reference:
             try:
@@ -87,18 +87,11 @@ async def source_preview(db,document_id,page,background_tasks=None):
             except cloudinary_storage.StorageError:
                 pass  # Rebuild from protected original if a derived asset is unavailable.
         raw=await asyncio.to_thread(cached,checksum,'source')
-        if raw is None and (storage or {}).get('original'):
-            try:raw=await asyncio.to_thread(download_original,storage['original'],checksum)
-            except cloudinary_storage.StorageError:raise HTTPException(503,'Chưa tải được bản gốc từ Cloudinary. Hãy thử lại.') from None
-            await asyncio.to_thread(store,checksum,'source',raw)
         if raw is None:
-            raw=await db.scalar(select(TeachingDocument.file_bytes).where(
-                TeachingDocument.id==document_id,TeachingDocument.sha256==checksum,
-                TeachingDocument.status=='PUBLISHED',TeachingDocument.source_url.is_not(None),
-                TeachingDocument.usage_rights.is_not(None)))
-            await db.close()
-            if raw is None:raise HTTPException(404,'Tài liệu đã thay đổi hoặc bị thu hồi')
-            raw=bytes(raw)
+            doc = await published(db, document_id)
+            if doc.sha256 != checksum:
+                raise HTTPException(409, 'Tài liệu đã thay đổi. Hãy tải lại trang.')
+            raw = await source_bytes(db, doc)
             await asyncio.to_thread(store,checksum,'source',raw)
         # CPU work and disk I/O run without a checked-out DB connection.
         image=await asyncio.to_thread(cover,checksum,filename,raw,page)

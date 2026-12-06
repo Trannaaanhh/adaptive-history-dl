@@ -29,6 +29,8 @@ def review_reason(row):
     source=(row['source_url'] or '').strip()
     url=urlparse(source)
     if not row['title'].strip() or not row['description'].strip():return 'Cần tên và mô tả đã đối chiếu'
+    if not source:return 'Cần nhập URL nguồn tư liệu'
+    if not (row.get('usage_rights') or '').strip():return 'Cần khai báo quyền sử dụng ảnh'
     if source and (url.scheme not in ('http','https') or not url.netloc):return 'URL nguồn cần bắt đầu bằng http:// hoặc https://'
     if not row['metadata_verified']:return 'Cần xác nhận đã kiểm tra metadata'
     return None
@@ -65,3 +67,31 @@ async def image_bytes(row):
         return await asyncio.to_thread(cloudinary_storage.download,row.get('storage_metadata'),row['sha256'])
     except cloudinary_storage.StorageError:
         raise HTTPException(503,'Ảnh online tạm thời chưa truy cập được. Hãy thử lại sau.') from None
+
+
+async def index_asset(db,row):
+    """Index with the existing internal SigLIP image-embedding service, not Gemini."""
+    import httpx
+    from src.core.config import settings
+    if not settings.STUDIO_INTERNAL_TOKEN:
+        raise HTTPException(503,'Chưa cấu hình mô hình ảnh; tư liệu vẫn chờ duyệt')
+    raw=await image_bytes(row)
+    try:
+        async with httpx.AsyncClient(timeout=15) as client:
+            response=await client.post(settings.AI_ENGINE_URL.rstrip('/')+'/rag/image-embedding',
+                headers={'X-Studio-Token':settings.STUDIO_INTERNAL_TOKEN},
+                files={'image':('reference.jpg',raw,'image/jpeg')})
+            response.raise_for_status()
+            payload=response.json()
+        vector=[float(value) for value in payload['embedding']]
+        model,index=payload['model_version'],payload['index_version']
+        if len(vector)!=768 or not all(math.isfinite(value) for value in vector) or abs(sum(value**2 for value in vector)-1)>0.02:
+            raise ValueError('Invalid embedding')
+        if not isinstance(model,str) or not model or not isinstance(index,str) or not index:
+            raise ValueError('Missing model version')
+    except (httpx.HTTPError,ValueError,KeyError,TypeError):
+        raise HTTPException(503,'Chưa tạo được chỉ mục ảnh. Tư liệu vẫn chờ duyệt; hãy thử lại.') from None
+    await db.execute(text("""INSERT INTO visual_asset_embeddings(asset_id,model_version,index_version,embedding)
+        VALUES(:id,:model,:index,CAST(:embedding AS vector))
+        ON CONFLICT(asset_id,model_version,index_version) DO UPDATE SET embedding=EXCLUDED.embedding,created_at=now()"""),
+        {'id':row['id'],'model':model,'index':index,'embedding':json.dumps(vector)})

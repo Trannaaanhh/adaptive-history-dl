@@ -1,3 +1,4 @@
+import ListPagination from './ListPagination';
 import {useEffect, useId, useRef, useState, useSyncExternalStore} from 'react';
 import type {KeyboardEvent,CSSProperties} from 'react';
 import {Bell} from 'lucide-react';
@@ -42,11 +43,7 @@ export function NotificationDropdown(props: DropdownProps) {
       </button>
       {!item.read_at && <button type="button" className="notification-item__read" disabled={busy} onClick={() => props.onRead(item)}>Đánh dấu đã đọc</button>}
     </li>)}</ul>
-    {data && data.total > data.page_size && <div className="notification-pagination" aria-label="Phân trang thông báo">
-      <button type="button" disabled={busy || loading || data.page === 1} onClick={() => props.onPage(data.page - 1)}>Trước</button>
-      <span>Trang {data.page}/{Math.ceil(data.total / data.page_size)}</span>
-      <button type="button" disabled={busy || loading || data.page * data.page_size >= data.total} onClick={() => props.onPage(data.page + 1)}>Sau</button>
-    </div>}
+    {data && data.total > data.page_size && <ListPagination page={data.page} pages={Math.ceil(data.total/data.page_size)} label="thông báo" disabled={busy||loading} onChange={props.onPage}/>}
     <footer className="notification-dropdown__footer"><p>Đã đọc không đồng nghĩa hoàn thành nhiệm vụ.</p><button type="button" onClick={props.onViewAll}>Xem tất cả thông báo</button></footer>
   </section>;
 }

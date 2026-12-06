@@ -65,10 +65,11 @@ function TeacherRoutes({
     activeTab === 'home' ||
     activeTab === 'hom-nay'
   ) {
-    return <TeacherTodayPage onNavigate={onNavigate} />;
+    return <TeacherTodayPage onNavigate={onNavigate} features={rights} />;
   }
 
-  if(activeTab==='library-design'||(activeTab==='materials'&&new URLSearchParams(window.location.search).has('attemptId')))return <WorkflowFrame role={role} title="Thiết kế học liệu" onNavigate={onNavigate}><LibraryTeaching initialOpen embedded/></WorkflowFrame>;
+  if(activeTab==='materials'&&new URLSearchParams(window.location.search).has('attemptId'))return <WorkflowFrame role={role} title="Chức năng đã ngừng sử dụng" onNavigate={onNavigate}><p>Chấm bài tự luận đã được bỏ. Xem bài trắc nghiệm và kết quả tại Giao bài.</p><button onClick={()=>onNavigate?.('assignments')}>Mở giao bài và kết quả</button></WorkflowFrame>;
+  if(activeTab==='library-design')return <WorkflowFrame role={role} title="Thiết kế học liệu" onNavigate={onNavigate}><LibraryTeaching initialOpen embedded/></WorkflowFrame>;
   if(activeTab==='visual-assets')return <WorkflowFrame role={role} title="Kho ảnh tư liệu" onNavigate={onNavigate}><VisualAssetManager embedded/></WorkflowFrame>;
 
   // 3. HỌC LIỆU (Mục 3/5 - Nạp tài liệu nguồn, ngân hàng câu hỏi, đề dùng chung, cây tri thức, chiến dịch)
@@ -129,7 +130,7 @@ function TeacherRoutes({
     return <SchoolReportsPage onNavigate={onNavigate} />;
   }
 
-  return <TeacherTodayPage onNavigate={onNavigate} />;
+  return <WorkflowFrame role={role} title="Không tìm thấy chức năng" onNavigate={onNavigate}><p>Đường dẫn này không còn được sử dụng.</p><button onClick={()=>onNavigate?.('today')}>Về việc cần làm</button></WorkflowFrame>;
 }
 
 export default function TeacherApp(props: Partial<RemoteAppProps>) {

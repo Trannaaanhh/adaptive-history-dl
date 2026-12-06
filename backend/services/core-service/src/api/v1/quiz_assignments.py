@@ -3,7 +3,7 @@ from uuid import UUID
 from datetime import datetime, timezone
 import asyncio
 from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,8 +18,10 @@ teacher=require_role(['TEACHER','ADMIN']);student=require_role(['STUDENT'])
 
 from src.services.school import owned_class
 
-from src.services.quiz_assignments import snapshot_questions,create_assignment,start_attempt,expire_attempt,finish_attempt,validate_answers
+from src.services.quiz_assignments import assignable_question,snapshot_questions,create_assignment,start_attempt,expire_attempt,finish_attempt,validate_answers
 class QuizAssignmentInput(BaseModel):
+    model_config=ConfigDict(str_strip_whitespace=True)
+    request_id:UUID|None=None
     classroom_id:UUID
     title:str=Field(min_length=1,max_length=200)
     question_ids:list[UUID]=Field(min_length=1,max_length=100)
@@ -108,10 +110,11 @@ async def submit(assignment_id:UUID,payload:Answers,user:User=Depends(student),d
     return {'score':target.score,'reused':False}
 
 class MatrixInput(BaseModel):
+    model_config=ConfigDict(str_strip_whitespace=True)
     grade:int=Field(ge=6,le=12)
     textbook:Book
     matrix:dict[Level,int]
-    title:str=Field(default='Đề kiểm tra',max_length=200)
+    title:str=Field(default='Đề kiểm tra',min_length=1,max_length=200)
 
 @router.post('/teacher/exam-matrix/export')
 async def matrix_export(payload:MatrixInput,user:User=Depends(feature_user('assignments',('SUBJECT_TEACHER','ADMIN'))),db:AsyncSession=Depends(get_db)):
@@ -119,7 +122,7 @@ async def matrix_export(payload:MatrixInput,user:User=Depends(feature_user('assi
     ids=[]
     for level,count in payload.matrix.items():
         rows=(await db.execute(select(Question.id).join(QuestionProvenance).where(QuestionProvenance.grade==payload.grade,QuestionProvenance.textbook==payload.textbook,
-            QuestionProvenance.cognitive_level==level,available_question(user.id)).order_by(func.random()).limit(count))).scalars().all()
+            QuestionProvenance.cognitive_level==level,assignable_question(user.id)).order_by(func.random()).limit(count))).scalars().all()
         if len(rows)!=count:raise HTTPException(422,f'Ngân hàng thiếu câu ở nhóm {LEVEL_LABELS[level]}: cần {count}, có {len(rows)}')
         ids.extend(rows)
     questions=await snapshot_questions(db,ids,user.id)
@@ -140,7 +143,7 @@ async def remedial(payload:RemedialInput,user:User=Depends(feature_user('assignm
         existing=(await db.execute(select(AssignmentTarget.id).join(LearningAssignment).where(LearningAssignment.classroom_id==payload.classroom_id,LearningAssignment.title==title,
               AssignmentTarget.student_id==gap.student_id,AssignmentTarget.status=='PENDING'))).first()
         if existing:continue
-        ids=(await db.execute(select(Question.id).where(Question.topic_id==gap.topic_id,available_question(user.id)).order_by(Question.irt_b).limit(3))).scalars().all()
+        ids=(await db.execute(select(Question.id).where(Question.topic_id==gap.topic_id,assignable_question(user.id)).order_by(Question.irt_b).limit(3))).scalars().all()
         if not ids:missing.append(str(gap.topic_id));continue
         snapshots=await snapshot_questions(db,ids,user.id)
         a=LearningAssignment(teacher_id=user.id,classroom_id=payload.classroom_id,title=title,target_type='SELECTED',description=f'Ôn bài học topic_id={gap.topic_id}; củng cố nội dung dưới 60%.')

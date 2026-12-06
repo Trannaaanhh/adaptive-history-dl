@@ -29,7 +29,7 @@ async def assignment_results(db, user, assignment_id):
         'students': [{
             'id': u.id, 'name': u.full_name,
             'status': 'COMPLETED' if t.status in ('SUBMITTED', 'COMPLETED', 'GRADED') else t.status,
-            'score': t.score, 'score_max': 10 if t.status in ('SUBMITTED', 'GRADED') else 100,
+            'score': t.score, 'score_max': 100 if a or (quiz and t.status not in ('SUBMITTED','GRADED')) else 10,
             'submitted_at': t.submitted_at, 'answers': a.answers if quiz and a else None,
         } for t, u, a in rows],
     }

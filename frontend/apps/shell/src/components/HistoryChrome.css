@@ -138,3 +138,20 @@
  .history-home .history-workspace-nav.history-nav {padding-inline:16px;}
  .history-home .history-workspace-nav .history-nav__item {height:54px;min-height:54px;padding-inline:16px;}
 }
+
+/* Cap the artwork/text canvas so viewport growth cannot cancel browser zoom. */
+.history-home .history-masthead.history-masthead--heritage {height:auto;min-height:0;display:block;background:#c3423f;color:#fff1d3;}
+.history-home .history-masthead--heritage .history-masthead__layout {position:relative;width:100%;max-width:100rem;margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;}
+.history-home .history-masthead--heritage::before {content:'';position:absolute;inset:0;pointer-events:none;background:var(--paper-image) center / cover;opacity:.12;mix-blend-mode:multiply;}
+.history-home .history-masthead--heritage::after {display:none;}
+.history-home .history-masthead--heritage .history-masthead__artwork {position:relative;z-index:1;display:block;width:100%;height:auto;min-width:0;max-width:none;aspect-ratio:3/1;object-fit:contain;-webkit-mask-image:linear-gradient(to right,#000 0%,#000 68%,transparent 100%);mask-image:linear-gradient(to right,#000 0%,#000 68%,transparent 100%);}
+.history-home .history-masthead--heritage .history-masthead__inner {display:flex;flex-direction:column;justify-content:center;width:100%;height:auto;min-width:0;max-width:none;margin:0;padding:1.5rem 2rem;}
+.history-home .history-masthead--heritage .history-masthead__eyebrow {max-width:none;margin:0 0 .5em;font-size:.875rem;line-height:1.4;font-weight:600;}
+.history-home .history-masthead--heritage h1 {max-width:none;margin:0;font-size:2.25rem;line-height:1.2;font-weight:900;text-wrap:balance;}
+.history-home .history-masthead--heritage .history-masthead__tagline {max-width:none;margin:.65em 0 0;font-size:.875rem;line-height:1.5;}
+@media(max-width:600px){
+ .history-home .history-masthead--heritage .history-masthead__layout {grid-template-columns:minmax(0,1fr);}
+ .history-home .history-masthead--heritage .history-masthead__artwork {-webkit-mask-image:linear-gradient(to bottom,#000 65%,transparent 100%);mask-image:linear-gradient(to bottom,#000 65%,transparent 100%);}
+ .history-home .history-masthead--heritage .history-masthead__inner {padding:12px 18px 22px;}
+ .history-home .history-masthead--heritage h1 {font-size:1.5rem;}
+}

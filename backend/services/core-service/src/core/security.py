@@ -29,6 +29,16 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
         except Exception:
             return False
 
+def validate_new_password(password: str) -> str:
+    if len(password)<8 or len(password.encode('utf-8'))>72:
+        raise ValueError('Mật khẩu cần từ 8 ký tự và tối đa 72 byte UTF-8')
+    if len(set(password.casefold()))<3 or password.casefold() in {
+        '12345678','123456789','1234567890','abcdefgh','qwertyui','qwerty123','password','password123',
+    }:
+        raise ValueError('Mật khẩu quá dễ đoán; không dùng chuỗi lặp, dãy số hoặc mật khẩu phổ biến')
+    return password
+
+
 def get_password_hash(password: str) -> str:
     """Băm mật khẩu sử dụng bcrypt"""
     try:
@@ -91,7 +101,7 @@ async def get_current_user(
 
     try:
         user_uuid = UUID(user_id_str)
-    except ValueError:
+    except (ValueError, TypeError, AttributeError):
         raise credentials_exception
 
     result = await db.execute(select(User).where(User.id == user_uuid))
@@ -118,9 +128,10 @@ def require_role(allowed_roles: Union[List[str], str, tuple]):
     """RBAC Guard: Chỉ cho phép các vai trò được chỉ định."""
     async def role_checker(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db), active: Optional[str] = Header(None,alias='X-Active-Role')) -> User:
         user_role = (current_user.role or "").upper()
+        from src.services.workspaces import validate_workspace
+        workspace=active or ('SUBJECT_TEACHER' if user_role=='TEACHER' else user_role)
+        await validate_workspace(db,current_user,workspace)
         if active:
-            from src.services.workspaces import validate_workspace
-            await validate_workspace(db,current_user,active)
             user_role='TEACHER' if active=='SUBJECT_TEACHER' else active
         allowed = [r.upper() for r in roles_list]
         if user_role not in allowed:

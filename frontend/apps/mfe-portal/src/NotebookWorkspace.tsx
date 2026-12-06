@@ -1,3 +1,4 @@
+import ListPagination from '../../shell/src/components/ListPagination';
 import {useState} from 'react';
 import {apiFetch} from '@adaptive-history/shared-types';
 import {Feedback, Load, useAction, useData} from '../../shell/src/components/WorkflowUI';
@@ -162,11 +163,7 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
             <span>{note.content}</span>
             <small>{new Date(note.created_at).toLocaleString('vi-VN')}</small>
           </button>)}
-          {notePages > 1 && <div className="student-notebook__pagination">
-            <button type="button" disabled={currentNotePage === 1} onClick={() => {setNotePage(currentNotePage - 1); setSelectedId(null);}}>Trước</button>
-            <span>Trang {currentNotePage}/{notePages}</span>
-            <button type="button" disabled={currentNotePage === notePages} onClick={() => {setNotePage(currentNotePage + 1); setSelectedId(null);}}>Sau</button>
-          </div>}
+          {notePages > 1 && <ListPagination page={currentNotePage} pages={notePages} label="ghi chú" onChange={next=>{setNotePage(next);setSelectedId(null);}}/>}
         </div>
         <div className={'student-notebook__detail'+(selectedNote?' is-selected':'')}>
           {selectedNote ? <>
@@ -284,11 +281,7 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
             </div>
           </div>;
         })}</div>
-        {cardPages > 1 && <div className="student-notebook__pagination">
-          <button type="button" disabled={currentCardPage === 1} onClick={() => setCardPage(currentCardPage - 1)}>Trước</button>
-          <span>Trang {currentCardPage}/{cardPages}</span>
-          <button type="button" disabled={currentCardPage === cardPages} onClick={() => setCardPage(currentCardPage + 1)}>Sau</button>
-        </div>}
+        {cardPages > 1 && <ListPagination page={currentCardPage} pages={cardPages} label="thẻ ghi nhớ" onChange={setCardPage}/>}
       </>}
     </div>}
   </div>;

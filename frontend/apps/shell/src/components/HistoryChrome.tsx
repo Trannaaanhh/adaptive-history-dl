@@ -1,11 +1,9 @@
 import {createContext,useContext,useState,useEffect,useSyncExternalStore,type CSSProperties} from 'react';
 
 import {apiFetch,tokenStorage,navigationBadgePresentation,navigationBadgeForTab} from '@adaptive-history/shared-types';
+import heritageBanner from '../assets/figma-home/heritage-banner.webp';
 import paper from '../assets/figma-home/paper.png';
 import pattern from '../assets/figma-home/pattern.png';
-import motif from '../assets/figma-home/history-motif.png';
-import drum from '../assets/figma-home/drum.png';
-import monument from '../assets/figma-home/monument.png';
 import footerPattern from '../assets/figma-home/footer-pattern.png';
 import {workspaceNavigation,navigationGroups,navigationItem} from './workspaceNavigation';
 import '../pages/HomePage.css';
@@ -19,7 +17,7 @@ import {requestNavigation} from '../navigationGuard';
 
 export const historySurface={'--paper-image':`url(${paper})`,'--pattern-image':`url(${pattern})`,'--footer-pattern':`url(${footerPattern})`} as CSSProperties;
 export const HistoryRouteContext=createContext('');
-export function HistoryMasthead({eyebrow='CỔNG HỌC TẬP THÍCH ỨNG • LỊCH SỬ VIỆT NAM'}:{eyebrow?:string}={}){return <header className="history-masthead"><img className="history-masthead__statue" src={monument} alt="Tượng đài minh họa"/><img className="history-masthead__motif" src={motif} alt=""/><img className="history-masthead__drum" src={drum} alt="Họa tiết trống đồng"/><div className="history-masthead__inner"><p className="history-masthead__eyebrow">{eyebrow}</p><h1>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h1><p className="history-masthead__tagline">Hiểu quá khứ • Kết nối tri thức • Vững bước tương lai</p></div></header>;}
+export function HistoryMasthead({eyebrow='CỔNG HỌC TẬP • LỊCH SỬ VIỆT NAM'}:{eyebrow?:string}={}){return <header className="history-masthead history-masthead--heritage"><div className="history-masthead__layout"><img className="history-masthead__artwork" src={heritageBanner} alt="Minh họa Cột cờ Hà Nội và cổng thành cổ" width="2172" height="724"/><div className="history-masthead__inner"><p className="history-masthead__eyebrow">{eyebrow}</p><h1>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</h1><p className="history-masthead__tagline">Hiểu quá khứ • Kết nối tri thức • Vững bước tương lai</p></div></div></header>;}
 export const roleMenus=Object.fromEntries(Object.entries(workspaceNavigation).map(([role,groups])=>[role,groups.filter(g=>g.items.length).map(g=>[g.label,g.items[0].tab])])) as Record<keyof typeof workspaceNavigation,[string,string][]>;
 export function cleanDisplayName(name?: string, role?: string): string {
   if (!name) return 'Chưa đăng nhập';

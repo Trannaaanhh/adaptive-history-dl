@@ -15,11 +15,11 @@ interface OverviewData {
   support_students: {id: string; name: string}[];
 }
 
-export default function TeacherTodayPage({onNavigate}: Pick<RemoteAppProps, 'onNavigate'>) {
+export default function TeacherTodayPage({onNavigate,features}: Pick<RemoteAppProps, 'onNavigate'>&{features?:Record<string,boolean>}) {
   const school = useSchoolClasses();
-  const assignments = useData<AssignmentItem[]>('/api/v1/teacher/assignments');
+  const assignments = useData<AssignmentItem[]>(features?.assignments_manage?'/api/v1/teacher/assignments':null);
   const overview = useData<OverviewData>(
-    '/api/v1/teacher/overview' + (school.activeClassId ? `?class_id=${school.activeClassId}` : '')
+    features?.reports?'/api/v1/teacher/overview' + (school.activeClassId ? `?class_id=${school.activeClassId}` : ''):null
   );
   const room = school.activeClass;
   const className = room?.name.replace(/^lớp\s+/i, '') || '';

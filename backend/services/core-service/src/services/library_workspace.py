@@ -98,7 +98,7 @@ FROM teaching_documents d
 LEFT JOIN library_metadata m ON m.document_id=d.id
 LEFT JOIN library_manifests f ON f.document_id=d.id AND f.source_sha=d.sha256
 WHERE d.status='PUBLISHED' AND d.source_url IS NOT NULL
-  AND d.usage_rights IS NOT NULL AND d.grade=:grade
+  AND d.grade=:grade
   AND (:book='' OR d.textbook=:book)
 """
 _LEVEL_VALUES="CASE WHEN jsonb_typeof(metadata->'levels')='array' THEN metadata->'levels' ELSE '[]'::jsonb END"

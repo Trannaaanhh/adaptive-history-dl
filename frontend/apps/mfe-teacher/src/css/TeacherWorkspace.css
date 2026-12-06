@@ -184,3 +184,12 @@ body:has(.teacher-workspace) { margin: 0; }
 .event-studio .event-note{font-size:13px}
 @media(max-width:1000px){.event-studio .event-columns{grid-template-columns:1fr}.event-studio .event-sidebar{margin-top:0}.event-studio .event-table{min-width:540px}}
 @media(max-width:600px){.event-studio .event-panel-body{padding:14px}.event-studio .event-panel>h3{padding:14px;font-size:17px}.event-studio .event-actions{gap:6px}.event-studio .event-actions button{padding:9px 12px}}
+
+@media (max-width: 640px) {
+  .teacher-workspace .event-field input,
+  .teacher-workspace .event-field select,
+  .teacher-workspace .event-field textarea { min-width: 0; width: 100%; font-size: 16px; }
+  .teacher-workspace .event-button,
+  .teacher-workspace .event-chip { min-height: 44px; }
+  .teacher-workspace .event-field { min-width: 0; overflow-wrap: anywhere; }
+}

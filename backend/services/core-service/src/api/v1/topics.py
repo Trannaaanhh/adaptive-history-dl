@@ -39,7 +39,7 @@ from src.services.content_graph import (
 )
 
 logger = logging.getLogger(__name__)
-router = APIRouter(prefix="/topics", tags=["Content & Knowledge Graph"])
+router = APIRouter(dependencies=[Depends(get_current_user)], prefix="/topics", tags=["Content & Knowledge Graph"])
 
 
 async def _commit(db: AsyncSession, detail: str = "Dữ liệu bị trùng hoặc đang được tham chiếu") -> None:

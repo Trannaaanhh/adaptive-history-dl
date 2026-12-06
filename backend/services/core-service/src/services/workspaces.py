@@ -25,7 +25,7 @@ async def roles_for(db,user):
         classrooms = {}
         for duty,room in rows:
             item = classrooms.setdefault(room.id, {'id':str(room.id),'name':room.name,'duties':[]})
-            item['duties'].append(duty)
+            if not item['duties']:item['duties'].append('SUBJECT_TEACHER')
         result[0]['classrooms'] = list(classrooms.values())
     # Any verified adult identity can link a child, without another login.
     if user.role in ('TEACHER','ADMIN'):result.append({'code':'PARENT','label':LABELS['PARENT'],'classrooms':[]})

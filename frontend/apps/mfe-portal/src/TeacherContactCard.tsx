@@ -17,9 +17,11 @@ export default function TeacherContactCard() {
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void action.run(async () => {
+      const normalized=phone.replace(/[\s().-]/g,'');
+      if(normalized&&!/^\+?[0-9]{9,15}$/.test(normalized))throw Error('Số điện thoại cần 9–15 chữ số, có thể bắt đầu bằng dấu +.');
       await apiFetch<Contact>('/api/v1/teacher/contact', {
         method: 'PUT',
-        body: JSON.stringify({contact_phone: phone}),
+        body: JSON.stringify({contact_phone: normalized}),
       });
       action.setMessage(phone.trim() ? 'Đã lưu số điện thoại liên hệ.' : 'Đã xóa số điện thoại liên hệ.');
       contact.refresh();

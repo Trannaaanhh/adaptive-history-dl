@@ -9,9 +9,9 @@ from src.models.entities import User
 from src.schemas.curriculum import TopicCreate, TopicUpdate, TopicResponse
 from src.services.topic_service import TopicService
 
-router = APIRouter(prefix="/topics", tags=["Topics"])
-reader = require_role("STUDENT", "TEACHER")
-teacher = require_role("TEACHER")
+router = APIRouter(prefix="/curriculum-topics", tags=["Topics"])
+reader = require_role("STUDENT", "TEACHER", "ADMIN")
+teacher = require_role("TEACHER", "ADMIN")
 
 
 @router.get("", response_model=list[TopicResponse])

@@ -226,8 +226,8 @@ def feature_class_query(actor, native_scope='SUBJECT_TEACHER'):
         raise HTTPException(403, 'Chức năng chưa có phạm vi lớp')
     if actor.native and actor.workspace=='ADMIN':
         return select(Classroom.id)
-    if actor.native and actor.workspace in ('SUBJECT_TEACHER','HOMEROOM_TEACHER','HEAD_OF_DEPARTMENT'):
-        duty = 'HOMEROOM_TEACHER' if actor.feature=='homeroom' else actor.workspace
+    if actor.native and actor.workspace in ('SUBJECT_TEACHER','HOMEROOM_TEACHER'):
+        duty = ('SUBJECT_TEACHER','HOMEROOM_TEACHER')
         base=scoped_classes(actor.id,duty)
     elif actor.native and actor.workspace=='STUDENT':
         base=select(ClassroomStudent.classroom_id).where(ClassroomStudent.student_id==actor.id,ClassroomStudent.is_active.is_(True))
@@ -260,8 +260,8 @@ async def picker_class_queries(db, user, workspace):
     await validate_workspace(db,user,workspace)
     if workspace=='ADMIN' and user.role=='ADMIN':
         native=select(Classroom.id)
-    elif workspace in ('SUBJECT_TEACHER','HOMEROOM_TEACHER','HEAD_OF_DEPARTMENT'):
-        native=scoped_classes(user.id,workspace)
+    elif workspace=='SUBJECT_TEACHER':
+        native=scoped_classes(user.id,('SUBJECT_TEACHER','HOMEROOM_TEACHER'))
     elif workspace=='STUDENT':
         native=select(ClassroomStudent.classroom_id).where(ClassroomStudent.student_id==user.id,ClassroomStudent.is_active.is_(True))
     else:
@@ -274,6 +274,4 @@ async def picker_class_queries(db, user, workspace):
             if scope['kind']=='SYSTEM':return (select(Classroom.id) if feature=='classrooms' else native),select(Classroom.id)
             if scope['kind']=='CLASS':conditions.append(and_(Classroom.id==UUID(scope['classroom_id']),Classroom.school_year==scope['academic_year']))
     extra=select(Classroom.id).where(or_(*conditions) if conditions else False)
-    if workspace=='SUBJECT_TEACHER':
-        return native,union(native,scoped_classes(user.id,'HOMEROOM_TEACHER'),extra)
     return native,union(native,extra)

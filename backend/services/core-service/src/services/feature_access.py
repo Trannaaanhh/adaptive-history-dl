@@ -14,8 +14,8 @@ FEATURES={
  'questions':('Ngân hàng câu hỏi',['SUBJECT_TEACHER','ADMIN']),
  'curriculum':('Thêm và sửa danh mục chủ đề',['SUBJECT_TEACHER','ADMIN']),
  'assignments':('Giao bài và xem bài được giao',['SUBJECT_TEACHER','STUDENT','ADMIN']),
- 'reports':('Báo cáo lớp bộ môn',['SUBJECT_TEACHER','ADMIN']),
- 'homeroom':('Quản lý lớp chủ nhiệm, liên kết gia đình',['SUBJECT_TEACHER']),
+ 'reports':('Báo cáo lớp phụ trách',['SUBJECT_TEACHER','ADMIN']),
+ 'homeroom':('Quản lý học sinh và gia đình',['SUBJECT_TEACHER']),
  'parent_link_review':('Duyệt liên kết phụ huynh',['SUBJECT_TEACHER','ADMIN']),
  'notices':('Gửi thông báo gia đình',['SUBJECT_TEACHER']),
  'family':('Liên kết và xem tiến độ con',['PARENT']),
@@ -67,6 +67,8 @@ def feature_for(path,method):
   ('/rag/visual-assist','scanner'),('/rag/visual-explain','scanner'),('/rag/scanner/assets','scanner')]:
   if p==prefix or p.startswith(prefix+'/'):return key
  if p.startswith('/catalog'):return 'curriculum' if method!='GET' else None
+ if any(p==prefix or p.startswith(prefix+'/') for prefix in ('/chapters','/lessons','/curriculum-topics')):return 'curriculum' if method not in ('GET','HEAD') else None
+ if p.startswith('/school/class-join-requests'):return 'homeroom'
  if p.startswith('/topics'):return 'curriculum' if method not in ('GET','HEAD') else None
  for prefix,key in [
  ('/assistant','student'),('/rag/admin','publication'),('/rag/manage','documents'),('/rag/assets','student'),('/rag/visual-assist','student'),('/rag/visual-explain','student'),('/rag/visual-query','student'),('/library','student'),('/teacher/library','documents'),

@@ -2,7 +2,7 @@ import hashlib
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 from uuid import UUID
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
@@ -174,6 +174,12 @@ async def update_profile(payload:ProfileInput,user:User=Depends(get_current_user
 class PasswordInput(BaseModel):
     current_password:str=Field(min_length=1,max_length=200)
     new_password:str=Field(min_length=8,max_length=72)
+
+    @field_validator('new_password')
+    @classmethod
+    def validate_password(cls,value):
+        from src.core.security import validate_new_password
+        return validate_new_password(value)
 
 
 @router.post('/change-password')

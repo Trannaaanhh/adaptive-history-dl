@@ -9,7 +9,7 @@ RelationType = Literal["PREREQUISITE", "CAUSAL", "CHRONOLOGICAL"]
 
 
 class DTO(BaseModel):
-    model_config = ConfigDict(from_attributes=True, extra="forbid")
+    model_config = ConfigDict(from_attributes=True, extra="forbid", str_strip_whitespace=True, allow_inf_nan=False)
 
 
 class PeriodFields(DTO):
@@ -48,8 +48,9 @@ class TopicFields(DTO):
     period_id: UUID
     code: str = Field(min_length=1, max_length=50)
     title: str = Field(min_length=1, max_length=200)
-    summary: str
-    content_markdown: str | None = None
+    summary: str = Field(min_length=1, max_length=10000)
+    content_markdown: str | None = Field(default=None,max_length=100000)
+    source_reference: str | None = Field(default=None, max_length=2000)
     event_date: str | None = Field(default=None, max_length=50)
     location: str | None = Field(default=None, max_length=150)
     coordinate_x: float = 0.0
@@ -65,7 +66,7 @@ class TopicUpdate(TopicFields):
 
 
 class TopicPositionPatch(DTO):
-    model_config = ConfigDict(from_attributes=True, extra="forbid")
+    model_config = ConfigDict(from_attributes=True, extra="forbid", allow_inf_nan=False)
     coordinate_x: float
     coordinate_y: float
 

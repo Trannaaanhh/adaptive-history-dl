@@ -10,7 +10,7 @@ def source_valid(url):
 def document_reason(doc):
     if doc.status=='PUBLISHED':return 'Đã xuất bản'
     if doc.status not in ('PENDING','CLASS_PUBLISHED'):return 'Giáo viên chưa gửi duyệt'
-    if not source_valid(doc.source_url) or len((doc.usage_rights or '').strip())<5:return 'Cần URL nguồn và quyền sử dụng hợp lệ'
+    if not source_valid(doc.source_url):return 'Cần URL nguồn hợp lệ'
     return None
 def question_reason(q,document=None,has_document=False):
     if q.review_status=='APPROVED':return 'Đã duyệt'
@@ -18,7 +18,7 @@ def question_reason(q,document=None,has_document=False):
     if len(q.options)!=4 or sum(bool(o.is_correct) for o in q.options)!=1 or any(not o.content.strip() for o in q.options):return 'Cần bốn phương án và đúng một đáp án'
     if not q.source_reference:return 'Thiếu nguồn kiểm chứng'
     if has_document:
-        if not document or document.status!='PUBLISHED' or not source_valid(document.source_url) or len((document.usage_rights or '').strip())<5:return 'Cần duyệt tài liệu nguồn trước'
+        if not document or document.status!='PUBLISHED' or not source_valid(document.source_url):return 'Cần duyệt tài liệu nguồn trước'
     elif not source_valid(q.source_reference):return 'Cần URL nguồn có thể truy xuất'
     return None
 async def decide_document(db,id,user,decision,note):

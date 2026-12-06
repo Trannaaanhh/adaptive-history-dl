@@ -4,23 +4,25 @@ from typing import List, Optional
 from uuid import UUID
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Header
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from sqlalchemy import or_
 from sqlalchemy.orm import selectinload
 
 from src.core.database import get_db
 from src.core.security import require_role, get_current_user
 from src.models.entities import (
     User, Classroom, ClassroomStudent, StudentTopicMastery, 
-    HistoricalTopic, LearningAssignment, AssignmentTarget
+    HistoricalTopic, Question, LearningAssignment, AssignmentTarget
 )
 
 router = APIRouter(prefix="/teacher", tags=["Teacher Class Management & Analytics"])
 
 class AssignmentInput(BaseModel):
+    model_config=ConfigDict(str_strip_whitespace=True)
     classroom_id: UUID
-    title: str
+    title: str = Field(min_length=1,max_length=200)
     description: Optional[str] = None
     due_date: Optional[str] = None
     target_type: str = "ALL"
@@ -48,9 +50,10 @@ async def get_teacher_overview(
         .distinct().order_by(User.full_name))
     students = students_res.scalars().all()
 
-    topic_res = await db.execute(
-        select(HistoricalTopic).order_by(HistoricalTopic.code)
-    )
+    from src.models.workflows import QuestionProvenance
+    measured_topics=select(StudentTopicMastery.topic_id).where(StudentTopicMastery.student_id.in_([s.id for s in students]))
+    curriculum_topics=select(Question.topic_id).join(QuestionProvenance).where(QuestionProvenance.grade==selected.grade,QuestionProvenance.textbook==selected.textbook) if selected else select(HistoricalTopic.id).where(False)
+    topic_res = await db.execute(select(HistoricalTopic).where(or_(HistoricalTopic.id.in_(measured_topics),HistoricalTopic.id.in_(curriculum_topics))).order_by(HistoricalTopic.code))
     topics = topic_res.scalars().all()
 
     # Lấy mastery scores
@@ -145,6 +148,12 @@ async def create_assignment(
     except ValueError as exc:
         raise HTTPException(422, 'Hạn nộp không hợp lệ') from exc
 
+    if due_date is not None and (due_date.tzinfo is None or due_date<=datetime.now(timezone.utc)):
+        raise HTTPException(422,'Hạn nộp phải có múi giờ và ở tương lai')
+    students = (await db.execute(select(ClassroomStudent.student_id).where(
+        ClassroomStudent.classroom_id == classroom.id, ClassroomStudent.is_active.is_(True)))).scalars().all()
+    if not students:raise HTTPException(422,'Lớp chưa có học sinh đang học')
+
     assign = LearningAssignment(
         teacher_id=current_teacher.id,
         classroom_id=classroom.id,
@@ -155,8 +164,6 @@ async def create_assignment(
     )
     db.add(assign)
     await db.flush()
-    students = (await db.execute(select(ClassroomStudent.student_id).where(
-        ClassroomStudent.classroom_id == classroom.id, ClassroomStudent.is_active.is_(True)))).scalars().all()
     for student_id in students:
         db.add(AssignmentTarget(assignment_id=assign.id, student_id=student_id, status='PENDING'))
     from src.services.notifications import assignment_created

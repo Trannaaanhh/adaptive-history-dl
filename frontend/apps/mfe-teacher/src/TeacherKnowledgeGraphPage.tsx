@@ -8,7 +8,7 @@ export type TopicForm = Omit<TopicDto, 'id' | 'created_by'>;
 export type RelationForm = Omit<RelationDto, 'id'>;
 
 const emptyPeriod: PeriodForm = { name: '', slug: '', start_year: 1945, end_year: 1954, description: '', order_index: 0 };
-const emptyTopic: TopicForm = { period_id: '', code: '', title: '', summary: '', content_markdown: '', event_date: '', location: '', coordinate_x: 0, coordinate_y: 0 };
+const emptyTopic: TopicForm = { period_id: '', code: '', title: '', summary: '', content_markdown: '', source_reference: '', event_date: '', location: '', coordinate_x: 0, coordinate_y: 0 };
 const emptyRelation: RelationForm = { source_topic_id: '', target_topic_id: '', relation_type: 'PREREQUISITE', min_mastery_required: 0.6, description: '' };
 
 function errorText(error: unknown) {
@@ -85,6 +85,7 @@ export default function TeacherKnowledgeGraphPage(props: Partial<RemoteAppProps>
 
   const savePeriod = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if(!periodForm.name.trim()||!periodForm.slug.trim()||periodForm.start_year>periodForm.end_year){setError('Nhập tên, mã thời kỳ và năm bắt đầu không lớn hơn năm kết thúc.');return Promise.resolve(false);}
     const action = periodId && periods.some(period => period.id === periodId)
       ? contentGraphApi.updatePeriod(periodId, periodForm)
       : contentGraphApi.createPeriod(periodForm);
@@ -93,6 +94,7 @@ export default function TeacherKnowledgeGraphPage(props: Partial<RemoteAppProps>
 
   const saveTopic = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if(!topicForm.title.trim()||!topicForm.code.trim()||!topicForm.summary.trim()){setError('Tên, mã và tóm tắt chủ đề không được chỉ chứa khoảng trắng.');return Promise.resolve(false);}
     const action = topicId
       ? contentGraphApi.updateTopic(topicId, { ...topicForm, period_id: topicForm.period_id || periodId })
       : contentGraphApi.createTopic({ ...topicForm, period_id: topicForm.period_id || periodId });
@@ -126,7 +128,7 @@ export default function TeacherKnowledgeGraphPage(props: Partial<RemoteAppProps>
       if (request !== topicRequest.current) return;
       setTopicForm({
         period_id: topic.period_id, code: topic.code, title: topic.title, summary: topic.summary,
-        content_markdown: topic.content_markdown || '', event_date: topic.event_date || '', location: topic.location || '',
+        content_markdown: topic.content_markdown || '', source_reference: topic.source_reference || '', event_date: topic.event_date || '', location: topic.location || '',
         coordinate_x: topic.coordinate_x, coordinate_y: topic.coordinate_y,
       });
       setError('');

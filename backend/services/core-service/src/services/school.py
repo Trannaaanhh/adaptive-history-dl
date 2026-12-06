@@ -7,7 +7,7 @@ from src.models.safety import SystemAuditLog
 def teaching_class_ids(user_id):
     return select(StaffAssignment.classroom_id).join(Classroom,Classroom.id==StaffAssignment.classroom_id).where(
         StaffAssignment.user_id==user_id,StaffAssignment.is_active.is_(True),
-        StaffAssignment.role_scope=='SUBJECT_TEACHER',StaffAssignment.academic_year==Classroom.school_year)
+        StaffAssignment.role_scope.in_(('SUBJECT_TEACHER','HOMEROOM_TEACHER')),StaffAssignment.academic_year==Classroom.school_year)
 
 async def owned_class(db,user,classroom_id,lock=False):
     statement=select(Classroom).where(Classroom.id==classroom_id,Classroom.id.in_(teaching_class_ids(user.id)))
@@ -23,8 +23,8 @@ async def assign_teacher(db,room,user_id,actor):
     teacher=await db.get(User,user_id)
     if not teacher or teacher.role!='TEACHER' or not teacher.is_active or not teacher.is_verified:
         raise HTTPException(422,'Chọn giáo viên đã xác thực và được cấp quyền, đang hoạt động')
-    old=(await db.execute(select(StaffAssignment).where(StaffAssignment.classroom_id==room.id,StaffAssignment.role_scope=='SUBJECT_TEACHER',StaffAssignment.is_active.is_(True)).with_for_update())).scalars().all()
-    same=next((a for a in old if a.user_id==user_id and a.academic_year==room.school_year),None)
+    old=(await db.execute(select(StaffAssignment).where(StaffAssignment.classroom_id==room.id,StaffAssignment.role_scope.in_(('SUBJECT_TEACHER','HOMEROOM_TEACHER')),StaffAssignment.is_active.is_(True)).with_for_update())).scalars().all()
+    same=next((a for a in old if a.user_id==user_id and a.academic_year==room.school_year and a.role_scope=='SUBJECT_TEACHER'),None)
     for item in old:
         if item is not same:item.is_active=False
     await db.flush()

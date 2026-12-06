@@ -6,12 +6,14 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from typing import Literal
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import or_, String, cast, func
+from sqlalchemy import or_, String, cast, func, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
 from src.core.database import get_db
 from src.core.security import get_current_user, require_role
 from src.services.publication import available_question
+from src.services.crud import literal_search
 from src.models.entities import Question, QuestionOption, HistoricalTopic, User, CATSession, UserInteraction
 
 router = APIRouter(prefix="/questions", tags=["Question Bank Management"])
@@ -20,23 +22,24 @@ router = APIRouter(prefix="/questions", tags=["Question Bank Management"])
 question_manager=feature_user('questions')
 
 class OptionInput(BaseModel):
-    option_key: str
-    content: str
+    model_config = ConfigDict(str_strip_whitespace=True)
+    option_key: Literal["A", "B", "C", "D"]
+    content: str = Field(min_length=1, max_length=10000)
     is_correct: bool = False
 
 class QuestionInput(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(allow_inf_nan=False, str_strip_whitespace=True)
     topic_id: UUID
     content: str
-    difficulty_level: str = "MEDIUM" # EASY, MEDIUM, HARD
+    difficulty_level: Literal["EASY", "MEDIUM", "HARD"] = "MEDIUM" # EASY, MEDIUM, HARD
     irt_a: float = Field(default=1.0, gt=0, le=10)
     irt_b: float = Field(default=0.0, ge=-8, le=8)
     irt_c: float = Field(default=0.25, ge=0, lt=1)
     irt_parameter_status: Literal['ASSUMED', 'CALIBRATED'] = 'ASSUMED'
     irt_calibration_note: str | None = None
     explanation: Optional[str] = None
-    source_reference: Optional[str] = None
-    options: List[OptionInput] = Field(min_length=2, max_length=8)
+    source_reference: Optional[str] = Field(default=None, max_length=255)
+    options: List[OptionInput] = Field(min_length=4, max_length=4)
 
     @model_validator(mode='after')
     def validate_item(self):
@@ -63,7 +66,7 @@ async def list_questions(
     current_user: User = Depends(question_list_actor),
     topic_id: Optional[UUID] = Query(None),
     difficulty: Optional[str] = Query(None),
-    search: Optional[str] = Query(None),
+    search: Optional[str] = Query(None, max_length=200),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     assignable: bool = False,
@@ -85,7 +88,7 @@ async def list_questions(
     if difficulty and difficulty.upper() != "ALL":
         stmt = stmt.where(Question.difficulty_level == difficulty.upper())
     if search:
-        term = f"%{search.strip()}%"
+        term = literal_search(search)
         matches = Question.content.ilike(term)
         if assignable:
             source_match = select(QuestionProvenance.question_id).join(TeachingDocument).where(TeachingDocument.title.ilike(term))
@@ -179,22 +182,65 @@ async def create_question(
     await db.commit()
     return {"success": True, "id": str(q.id), "message": "Thêm câu hỏi thành công"}
 
+async def assert_question_unused(db,question_id):
+    from src.models.workflows import AssignmentQuiz
+    from src.models.assignment import RemedialPackage
+    used=await db.scalar(select(UserInteraction.id).where(UserInteraction.question_id==question_id).limit(1))
+    pending=await db.scalar(select(CATSession.id).where(CATSession.pending_question_id==question_id).limit(1))
+    assigned=await db.scalar(select(AssignmentQuiz.assignment_id).where(AssignmentQuiz.questions.contains([{'id':str(question_id)}])).limit(1))
+    in_path=await db.scalar(text("SELECT document_id FROM library_metadata WHERE CAST(activities AS text) LIKE :id LIMIT 1"),{'id':'%'+str(question_id)+'%'})
+    remedial=await db.scalar(select(RemedialPackage.id).where(RemedialPackage.mini_quiz_question_ids.contains([str(question_id)])).limit(1))
+    if used or pending or assigned or in_path or remedial:
+        raise HTTPException(409,'Câu hỏi đang được dùng trong bài giao, hoạt động học hoặc lịch sử làm bài; dữ liệu được giữ nguyên.')
+
+
+@router.put('/{question_id}')
+async def update_question(question_id:UUID,payload:QuestionInput,current_user=Depends(question_manager),db=Depends(get_db)):
+    q=await db.scalar(select(Question).options(selectinload(Question.options)).where(Question.id==question_id).with_for_update())
+    if not q:raise HTTPException(404,'Không tìm thấy câu hỏi')
+    if not native_admin(current_user) and q.created_by!=current_user.id:raise HTTPException(403,'Chỉ tác giả hoặc quản trị viên được sửa câu hỏi')
+    if q.review_status not in ('PENDING','REJECTED') or q.is_active:
+        raise HTTPException(409,'Chỉ sửa câu đang chờ duyệt hoặc bị từ chối; câu đã duyệt được giữ nguyên.')
+    await assert_question_unused(db,question_id)
+    from src.models.workflows import QuestionProvenance
+    if await db.get(QuestionProvenance,question_id):raise HTTPException(409,'Câu có trích dẫn tài liệu cần chỉnh trong bản thảo để giữ thông tin nguồn.')
+    if not await db.get(HistoricalTopic,payload.topic_id):raise HTTPException(404,'Không tìm thấy chủ đề câu hỏi')
+    for key,value in payload.model_dump(exclude={'options'}).items():setattr(q,key,value)
+    by_key={option.option_key:option for option in q.options}
+    for i,item in enumerate(payload.options):
+        option=by_key.get(item.option_key)
+        if option is None:
+            option=QuestionOption(question_id=q.id,option_key=item.option_key)
+            db.add(option)
+        option.content=item.content;option.is_correct=item.is_correct;option.order_index=i+1
+    for option in q.options:
+        if option.option_key not in {item.option_key for item in payload.options}:await db.delete(option)
+    q.review_status='PENDING';q.is_active=False
+    from src.services.school import audit
+    audit(db,current_user,'UPDATE_QUESTION',q.id)
+    await db.commit()
+    return {'success':True,'id':str(q.id),'message':'Đã lưu chỉnh sửa và chờ duyệt lại'}
+
+
 @router.delete("/{question_id}")
 async def delete_question(
     question_id: UUID,
     current_user: User = Depends(question_manager),
     db: AsyncSession = Depends(get_db)
 ):
-    res = await db.execute(select(Question).where(Question.id == question_id))
+    res = await db.execute(select(Question).where(Question.id == question_id).with_for_update())
     q = res.scalars().first()
     if not q:
         raise HTTPException(status_code=404, detail="Không tìm thấy câu hỏi")
     if not native_admin(current_user) and q.created_by != current_user.id:
         raise HTTPException(403, 'Chỉ tác giả hoặc quản trị viên được xóa câu hỏi')
-    used = (await db.execute(select(UserInteraction.id).where(UserInteraction.question_id == question_id).limit(1))).first()
-    pending = (await db.execute(select(CATSession.id).where(CATSession.pending_question_id == question_id).limit(1))).first()
-    if used or pending:
-        raise HTTPException(409, 'Câu hỏi đã được sử dụng trong CAT; hãy ngừng kích hoạt thay vì xóa lịch sử')
-    await db.delete(q)
-    await db.commit()
+    await assert_question_unused(db,question_id)
+    from src.services.school import audit
+    audit(db,current_user,'DELETE_QUESTION',q.id)
+    try:
+        await db.delete(q)
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(409,'Câu hỏi còn được dữ liệu khác tham chiếu; không xóa lịch sử liên quan.') from None
     return {"success": True, "message": "Đã xóa câu hỏi"}

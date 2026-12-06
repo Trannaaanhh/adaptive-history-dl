@@ -2,6 +2,8 @@ from src.services.workspace_grants import feature_user, FeatureActor
 """Real image retrieval; PostgreSQL publication is checked on every query."""
 import hashlib,io,json,math,time,uuid,base64,logging
 import httpx
+from typing import Literal
+from src.services.crud import literal_search
 from fastapi import APIRouter,Depends,HTTPException,File,UploadFile,Query,Form,Request
 from fastapi.responses import FileResponse,Response
 from pydantic import BaseModel,Field,ConfigDict
@@ -10,7 +12,7 @@ from redis.exceptions import RedisError
 from src.core.database import get_db
 from src.core.security import require_role,get_current_user
 from src.core.config import settings
-from src.services.visual_assets import storage,asset_path,validate_image,review_reason,view,asset_available,image_bytes
+from src.services.visual_assets import storage,asset_path,validate_image,review_reason,view,asset_available,image_bytes,index_asset
 from src.models.workflows import ContentReview
 router=APIRouter(prefix='/rag',tags=['Visual retrieval'])
 student=require_role('STUDENT');editor=require_role(['TEACHER','ADMIN']);admin=require_role('ADMIN')
@@ -111,9 +113,9 @@ async def scanner_view(db,row):
     return {**result,'image_url':'/api/v1/rag/scanner/assets/'+str(row['id'])+'/image'}
 
 @router.get('/manage/assets')
-async def listing(q:str='',status:str='ALL',page:int=Query(default=1,ge=1),user=Depends(editor),db=Depends(get_db)):
+async def listing(q:str=Query(default='',max_length=200),status:Literal['ALL','PRIVATE','PENDING','APPROVED','REVOKED']='ALL',page:int=Query(default=1,ge=1),user=Depends(editor),db=Depends(get_db)):
     clause="WHERE (:admin OR owner_id=:owner) AND (:status='ALL' OR status=:status) AND (title ILIKE :q OR description ILIKE :q)"
-    params={'admin':user.role=='ADMIN','owner':user.id,'status':status,'q':'%'+q[:200]+'%','offset':(page-1)*20}
+    params={'admin':user.role=='ADMIN','owner':user.id,'status':status,'q':literal_search(q),'offset':(page-1)*20}
     total=await db.scalar(text('SELECT count(*) FROM visual_assets '+clause),params)
     rows=(await db.execute(text('SELECT * FROM visual_assets '+clause+' ORDER BY created_at DESC,id LIMIT 20 OFFSET :offset'),params)).mappings().all()
     return {'items':[await view(db,r) for r in rows],'total':total,'page':page}
@@ -166,11 +168,14 @@ class Review(BaseModel):
 @router.post('/admin/assets/{id}/review')
 async def review(id:uuid.UUID,p:Review,user=Depends(admin),db=Depends(get_db)):
     row=await accessible(db,id,user,True)
-    if row['status']==p.decision:return {'status':p.decision,'reused':True}
+    if row['status']==p.decision:
+        if p.decision=='APPROVED':await index_asset(db,row);await db.commit()
+        return {'status':p.decision,'reused':True}
     if p.decision=='APPROVED':
         if row['status']!='PENDING':raise HTTPException(409,'Giáo viên chưa gửi duyệt')
         reason=review_reason(row)
         if reason:raise HTTPException(422,reason)
+        await index_asset(db,row)
     await db.execute(text('UPDATE visual_assets SET status=:s,review_note=:n,updated_at=now() WHERE id=:id'),{'id':id,'s':p.decision,'n':p.note})
     db.add(ContentReview(entity_type='VISUAL_ASSET',entity_id=id,reviewer_id=user.id,decision=p.decision,note=p.note));await db.commit();return {'status':p.decision,'reused':False}
 

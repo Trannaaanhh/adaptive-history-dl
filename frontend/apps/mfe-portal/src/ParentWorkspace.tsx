@@ -9,11 +9,11 @@ type ParentTab = 'dashboard' | 'parent-links' | 'parent-teachers' | 'parent-prog
 type ChildLink = {id: string; student_id: string; classroom_id: string; classroom_name: string; full_name: string; status: string; review_note: string | null};
 type Notice = {id: string; title: string; body: string; created_at: string};
 type Teacher = {id: string; full_name: string; contact_phone: string | null} | null;
-type TeacherDirectory = {classroom: {id: string; name: string; school_year: string}; homeroom_teacher: Teacher; history_teacher: Teacher};
+type TeacherDirectory = {classroom: {id: string; name: string; school_year: string}; teachers: NonNullable<Teacher>[]};
 
 const sections: {tab: ParentTab; number: string; title: string; description: string}[] = [
   {tab: 'parent-links', number: '01', title: 'Liên kết con', description: 'Nhập mã từ giáo viên phụ trách lớp và theo dõi yêu cầu xác minh.'},
-  {tab: 'parent-teachers', number: '02', title: 'Giáo viên của con', description: 'Xem giáo viên phụ trách lớp, giáo viên Lịch sử và số điện thoại liên hệ.'},
+  {tab: 'parent-teachers', number: '02', title: 'Giáo viên của con', description: 'Xem giáo viên phụ trách lớp và số điện thoại liên hệ.'},
   {tab: 'parent-progress', number: '03', title: 'Tiến độ học tập', description: 'Xem chủ đề đã đánh giá và nội dung con cần hỗ trợ.'},
   {tab: 'parent-assignments', number: '04', title: 'Bài tập của lớp', description: 'Theo dõi bài được giao, trạng thái nộp và điểm bài tập.'},
   {tab: 'parent-tests', number: '05', title: 'Lần kiểm tra', description: 'Xem lịch sử các lần kiểm tra đã hoàn thành.'},
@@ -115,8 +115,8 @@ export default function ParentWorkspace({activeTab = 'dashboard', onNavigate}: P
             <p>Thông tin giáo viên đang được phân công cho lớp của con. Số điện thoại liên hệ do giáo viên cập nhật trong hồ sơ.</p>
             <Load {...teachers} />
             {teachers.data && <div className="parent-workspace__teachers">
-              <TeacherCard title="Giáo viên phụ trách lớp" teacher={teachers.data.homeroom_teacher} classroom={teachers.data.classroom} />
-              <TeacherCard title="Giáo viên dạy Lịch sử" teacher={teachers.data.history_teacher} classroom={teachers.data.classroom} />
+              {teachers.data.teachers.map(teacher=><TeacherCard key={teacher.id} title="Giáo viên phụ trách lớp" teacher={teacher} classroom={teachers.data!.classroom} />)}
+              {!teachers.data.teachers.length&&<p>Chưa có giáo viên được phân công cho lớp.</p>}
             </div>}
           </section>}
           {reportTab && <Load {...report} />}

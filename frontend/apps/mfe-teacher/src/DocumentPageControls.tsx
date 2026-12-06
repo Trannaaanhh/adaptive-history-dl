@@ -1,9 +1,8 @@
-import {bookLabel} from '../../shell/src/components/SchoolContext';
-import CatalogCombobox from '../../shell/src/components/CatalogCombobox';
+import ListPagination from '../../shell/src/components/ListPagination';
 import {useEffect,useState} from 'react';
 import {useData,Load} from '../../shell/src/components/WorkflowUI';
 
-export type DocumentSummary={id:string;title:string;grade:number;textbook:string;topic_id:string;status:string;filename:string;characters:number;source_url?:string;usage_rights?:string};
+export type DocumentSummary={id:string;title:string;grade:number;textbook:string;topic_id:string;status:string;filename:string;characters:number;source_url?:string};
 type Page={items:DocumentSummary[];total:number;page:number;page_size:number};
 
 /** One paged source picker for quiz, lesson-plan, slide and library editors. */
@@ -20,6 +19,40 @@ export function useDocumentPage(enabled=true,selected:string[]=[]){
   setSearch,setStatus:(value:string)=>{setStatus(value);setPage(1);},setPage,
   refresh:()=>{list.refresh();picked.refresh();},retrySelection:picked.refresh};
 }
-export function DocumentPageControls({source}:{source:ReturnType<typeof useDocumentPage>}){
- return <><div className="workflow-row"><label>Tìm tài liệu<CatalogCombobox label="Tìm tài liệu" value={source.search} toggleLabel="▾" placeholder="Gõ tên hoặc chọn tài liệu" options={source.loading||source.searching||source.error?[]:(source.data??[]).map(d=>({value:d.id,label:d.title,description:`Khối ${d.grade} · ${bookLabel(d.textbook)}`}))} onInput={source.setSearch} onSelect={option=>source.setSearch(option.label)} emptyLabel={source.loading||source.searching?'Đang tìm tài liệu…':source.error?'Chưa tải được danh sách. Hãy thử lại.':'Không có tài liệu phù hợp'}/></label><label>Trạng thái nguồn<select value={source.status} onChange={e=>source.setStatus(e.target.value)}><option value="">Tất cả</option><option value="PRIVATE">Bản riêng tư</option><option value="PENDING">Chờ duyệt</option><option value="PUBLISHED">Đã xuất bản</option><option value="REJECTED">Đã từ chối</option></select></label></div><Load {...source}/><div className="school-steps" aria-label="Phân trang tài liệu"><button type="button" disabled={source.loading||source.page<=1} onClick={()=>source.setPage(source.page-1)}>Trang trước</button><span>{source.total===null?(source.loading?'Đang tải danh sách':'Chưa cập nhật được danh sách'):`Trang ${source.page}/${source.pages} · ${source.total} tài liệu`}</span><button type="button" disabled={source.loading||source.page>=source.pages} onClick={()=>source.setPage(source.page+1)}>Trang sau</button></div>{source.selectionError&&<p role="alert">Chưa cập nhật được tài liệu đã chọn. <button type="button" onClick={source.retrySelection}>Thử lại</button></p>}</>;
+export function questionStudioUrl(documentId:string){
+ const url=new URL(location.href);
+ url.searchParams.set('view','workspace');
+ url.searchParams.set('tab','materials');
+ url.searchParams.set('studioSourceDocument',documentId);
+ url.searchParams.set('studioReturnDocument',documentId);
+ for(const key of ['documentId','attemptId','assignmentId'])url.searchParams.delete(key);
+ url.hash='';
+ return url.toString();
+}
+
+export {pageNumbers as documentPageNumbers} from '../../shell/src/components/ListPagination';
+
+export function DocumentPagination({source}:{source:ReturnType<typeof useDocumentPage>}){
+ if(source.total===null||source.error)return null;
+ return <ListPagination page={source.page} pages={source.pages} total={source.total} label="tài liệu"
+  disabled={source.loading||source.searching} onChange={source.setPage}/>;
+}
+
+export function DocumentPageControls({source,pagination=true}:{source:ReturnType<typeof useDocumentPage>;pagination?:boolean}){
+ return <div className="document-browser-controls">
+  <div className="document-browser-filters">
+   <label>Tìm tài liệu<input type="search" value={source.search} maxLength={200}
+    placeholder="Nhập tên tài liệu…" onChange={e=>source.setSearch(e.target.value)}/></label>
+   <label>Trạng thái nguồn<select value={source.status} onChange={e=>source.setStatus(e.target.value)}>
+    <option value="">Tất cả</option><option value="PRIVATE">Bản riêng tư</option>
+    <option value="PENDING">Chờ duyệt</option><option value="PUBLISHED">Đã xuất bản</option>
+    <option value="CLASS_PUBLISHED">Dùng nội bộ lớp</option><option value="REJECTED">Đã từ chối</option>
+    <option value="OCR_PENDING">Đang nhận dạng chữ</option><option value="OCR_FAILED">Nhận dạng thất bại</option>
+   </select></label>
+  </div>
+  <Load {...source}/>
+  {source.searching&&<p role="status">Đang tìm tài liệu…</p>}
+  {pagination&&<DocumentPagination source={source}/>}
+  {source.selectionError&&<p role="alert">Chưa cập nhật được tài liệu đã chọn. <button type="button" onClick={source.retrySelection}>Thử lại</button></p>}
+ </div>;
 }

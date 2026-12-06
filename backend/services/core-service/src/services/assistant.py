@@ -180,7 +180,7 @@ async def execute_tool(db,user,s,name,args,call_id):
         return await topic_options(db,user,args.get('query',''),args.get('offset',0))
     if name in {'find_sources','read_source','open_source'}:
         q=select(TeachingDocument)
-        q=q.where(TeachingDocument.owner_id==user.id) if user.role=='TEACHER' else q.where(TeachingDocument.status=='PUBLISHED',TeachingDocument.source_url.is_not(None),TeachingDocument.usage_rights.is_not(None))
+        q=q.where(TeachingDocument.owner_id==user.id) if user.role=='TEACHER' else q.where(TeachingDocument.status=='PUBLISHED',TeachingDocument.source_url.is_not(None))
         if name=='find_sources':q=q.where(TeachingDocument.title.ilike('%'+str(args.get('query',''))[:150]+'%')).order_by(TeachingDocument.title).limit(30)
         else:q=q.where(TeachingDocument.id==uuid.UUID(args['document_id']))
         docs=(await db.scalars(q)).all()
@@ -263,7 +263,8 @@ async def confirm(db,user,s,utterance):
         facts={'questions':questions,'members':members,'class':str(room.id),'school_year':room.school_year}
         if digest(facts)!=task.result['fingerprint']:
             task.status='STALE';s.confirmation=None;return {'status':'STALE','message':'Đề hoặc danh sách lớp đã thay đổi; cần chuẩn bị và xác nhận lại'}
-        result=await create_assignment(db,user,p,commit=False);audit(db,user,'ASSISTANT_ASSIGN',result['assignment_id'])
+        actor=await authorize_feature(db,user.user if isinstance(user,FeatureActor) else user,s.workspace,'assignments',('SUBJECT_TEACHER','ADMIN'))
+        result=await create_assignment(db,actor,p.model_copy(update={'request_id':task.id}),commit=False);audit(db,user,'ASSISTANT_ASSIGN',result['assignment_id'])
     elif task.kind=='REVIEW':
         await policy(db,user,s,'/teacher/documents','POST')
         if user.role!='TEACHER':raise HTTPException(403,'Chỉ giáo viên gửi duyệt')

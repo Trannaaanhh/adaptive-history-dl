@@ -94,3 +94,8 @@ class CurriculumService:
                 raise ServiceError(409, f"Cannot delete {self.model.__name__}: it still contains {self.child_model.__name__} records")
         await self.db.delete(item)
         await self.commit()
+
+
+def literal_search(value: str) -> str:
+    """Build a bound LIKE pattern: %, _ and backslash are user text."""
+    return '%' + value.strip().replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_') + '%'

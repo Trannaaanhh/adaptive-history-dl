@@ -1,3 +1,4 @@
+import ListPagination from '../../shell/src/components/ListPagination';
 import {HISTORY_LEVELS} from '@adaptive-history/shared-types';
 import ResourceCover from './ResourceCover';
 import {lazy,Suspense,useEffect,useState} from 'react';
@@ -63,7 +64,7 @@ export default function ResourceLibrary(){
      <progress value={d.progress.percent} max={100} aria-label={'Tiến độ đọc và luyện tập '+d.title}/>
      <button onClick={()=>open(d.id)}>{d.progress.state==='COMPLETED'?'Đọc lại tài liệu':d.progress.state==='IN_PROGRESS'?'Tiếp tục học':'Bắt đầu học'}</button>
     </article>)}</div>
-    {data.data?.total>12&&<nav aria-label="Phân trang thư viện"><button disabled={Number(filters.page)<=1} onClick={()=>update('page',String(Number(filters.page)-1))}>Trang trước</button><span>Trang {filters.page}/{Math.ceil(data.data.total/12)}</span><button disabled={Number(filters.page)*12>=data.data.total} onClick={()=>update('page',String(Number(filters.page)+1))}>Trang sau</button></nav>}
+    {data.data?.total>12&&<ListPagination page={Number(filters.page)} pages={Math.ceil(data.data.total/12)} total={data.data.total} label="tài liệu" disabled={data.loading} onChange={next=>update('page',String(next))}/>}
    </div>
   </div>
   {opened&&<Suspense fallback={<p role="status">Đang mở tài liệu…</p>}><LibraryViewer key={opened} id={opened} onClose={()=>{setOpened('');const url=new URL(location.href);url.searchParams.delete('document');history.replaceState(null,'',url);data.refresh();}}/></Suspense>}

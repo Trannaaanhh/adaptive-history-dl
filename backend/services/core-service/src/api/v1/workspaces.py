@@ -20,6 +20,7 @@ from src.models.knowledge import HistoricalTopic
 from src.models.assignment import LearningAssignment, AssignmentTarget
 from src.services.workspaces import roles_for, validate_workspace, workspace, scoped_room, scoped_classes
 from src.services.school import audit, assign_teacher
+from src.services.crud import literal_search
 from src.services.document_studio import DraftQuestion, validate_sources
 
 router=APIRouter(tags=['School workspaces'])
@@ -44,9 +45,8 @@ async def my_roles(user=Depends(get_current_user),db=Depends(get_db)):
         scopes={g['feature']:[s for s in valid_scopes(g['scopes'],g['feature']) if s['kind']!='CLASS' or years.get(UUID(s['classroom_id']))==s['academic_year']]
                 for g in grants if g['workspace']==role['code'] and g['feature'] in DELEGATED_FEATURES and feature_allowed(role['code'],g['feature'])}
         flags={key:feature_enabled(policy['rules'],role['code'],key) for key in FEATURES}
-        has_homeroom=any('HOMEROOM_TEACHER' in room.get('duties',()) for room in role['classrooms'])
         result.append({**role,'feature_policy':flags,'scopes':scopes,
-            'features':{**flags,'homeroom':flags['homeroom'] and has_homeroom,
+            'features':{**flags,
                 'assignments_manage':bool(flags.get('assignments') and (role['code'] in ('SUBJECT_TEACHER','ADMIN') or scopes.get('assignments')))}})
     return {'available_roles':result,'policy_version':policy['version'],'experimental_model':True}
 
@@ -60,13 +60,21 @@ async def switch(payload:Switch,user=Depends(get_current_user),db=Depends(get_db
 class Duty(Input):
     user_id:UUID
     classroom_id:UUID
-    role_scope:Literal['SUBJECT_TEACHER','HOMEROOM_TEACHER']
+    role_scope:Literal['SUBJECT_TEACHER']='SUBJECT_TEACHER'
     academic_year:str=Field(min_length=4,max_length=20)
 
 @router.get('/admin/staff-assignments')
 async def duties(user=Depends(feature_user('classrooms')),db=Depends(get_db)):
     rows=(await db.execute(select(StaffAssignment,User.full_name,Classroom.name).join(User,User.id==StaffAssignment.user_id).join(Classroom,Classroom.id==StaffAssignment.classroom_id).where(StaffAssignment.role_scope.in_(('SUBJECT_TEACHER','HOMEROOM_TEACHER'))).order_by(StaffAssignment.created_at.desc()))).all()
-    return [{**{k:getattr(a,k) for k in ('id','user_id','classroom_id','role_scope','academic_year','is_active')},'full_name':name,'classroom_name':room} for a,name,room in rows]
+    result={}
+    for assignment,name,room in rows:
+        key=(assignment.user_id,assignment.classroom_id,assignment.academic_year,assignment.is_active)
+        # Read legacy duties as the same teacher assignment, without duplicate rows.
+        if key in result and assignment.role_scope!='SUBJECT_TEACHER':continue
+        result[key]={**{k:getattr(assignment,k) for k in ('id','user_id','classroom_id','academic_year','is_active')},
+            'role_scope':'SUBJECT_TEACHER','can_revoke':assignment.role_scope=='HOMEROOM_TEACHER',
+            'full_name':name,'classroom_name':room}
+    return list(result.values())
 
 @router.post('/admin/staff-assignments')
 async def assign(payload:Duty,user=Depends(feature_user('classrooms')),db=Depends(get_db)):
@@ -75,16 +83,7 @@ async def assign(payload:Duty,user=Depends(feature_user('classrooms')),db=Depend
     if not room or not target:raise HTTPException(404,'Không tìm thấy giáo viên hoặc lớp')
     if target.role!='TEACHER' or not target.is_verified or not target.is_active or target.status=='LOCKED':raise HTTPException(422,'Chọn giáo viên đã xác thực đang hoạt động')
     if payload.academic_year!=room.school_year:raise HTTPException(422,'Năm học phải trùng với năm học của lớp')
-    if payload.role_scope=='SUBJECT_TEACHER':await assign_teacher(db,room,target.id,user)
-    else:
-        old=(await db.execute(select(StaffAssignment).where(StaffAssignment.classroom_id==room.id,StaffAssignment.academic_year==room.school_year,StaffAssignment.role_scope==payload.role_scope,StaffAssignment.is_active.is_(True)).with_for_update())).scalars().all()
-        if not any(a.user_id==target.id for a in old):
-            for a in old:a.is_active=False
-            await db.flush()
-            item=StaffAssignment(user_id=target.id,classroom_id=room.id,academic_year=room.school_year,role_scope=payload.role_scope)
-            db.add(item)
-            from src.services.notifications import staff_assigned
-            await staff_assigned(db,item,room)
+    await assign_teacher(db,room,target.id,user)
     audit(db,user,'SCHOOL_ASSIGN_'+payload.role_scope,room.id);await db.commit()
     return {'status':'ASSIGNED'}
 
@@ -224,7 +223,7 @@ async def parent_link_reviews(classroom_id:UUID|None=None,status:Literal['ALL','
     filters=[ParentLink.classroom_id.in_([r.id for r in rooms]),ParentLink.student_id.in_(select(ClassroomStudent.student_id).where(ClassroomStudent.classroom_id==ParentLink.classroom_id,ClassroomStudent.is_active.is_(True)).correlate(ParentLink))]
     if classroom_id:filters.append(ParentLink.classroom_id==classroom_id)
     if status!='ALL':filters.append(ParentLink.status==status)
-    if q.strip():filters.append(or_(guardian.full_name.ilike('%'+q.strip()+'%'),student.full_name.ilike('%'+q.strip()+'%')))
+    if q.strip():filters.append(or_(guardian.full_name.ilike(literal_search(q)),student.full_name.ilike(literal_search(q))))
     query=select(ParentLink,guardian.full_name.label('parent_name'),student.full_name.label('student_name'),Classroom.name.label('classroom_name')).join(guardian,guardian.id==ParentLink.parent_id).join(student,student.id==ParentLink.student_id).join(Classroom,Classroom.id==ParentLink.classroom_id).where(*filters)
     total=await db.scalar(select(func.count()).select_from(query.subquery()))
     rows=(await db.execute(query.order_by(ParentLink.created_at.desc(),ParentLink.id).limit(page_size).offset((page-1)*page_size))).all()
@@ -301,16 +300,15 @@ async def child_teachers(student_id:UUID, user=Depends(parent), db=Depends(get_d
         )
         .order_by(StaffAssignment.created_at.desc())
     )).all()
-    teachers = {'HOMEROOM_TEACHER': None, 'SUBJECT_TEACHER': None}
+    teachers = {}
     for assignment, teacher in rows:
-        if teachers[assignment.role_scope] is not None:
+        if teacher.id in teachers:
             continue
         phone = await db.scalar(text("SELECT NULLIF(data->>'contact_phone', '') FROM user_profiles WHERE user_id=:id"), {'id': teacher.id})
-        teachers[assignment.role_scope] = {'id': teacher.id, 'full_name': teacher.full_name, 'contact_phone': phone}
+        teachers[teacher.id] = {'id': teacher.id, 'full_name': teacher.full_name, 'contact_phone': phone}
     return {
         'classroom': {'id': room.id, 'name': room.name, 'school_year': room.school_year},
-        'homeroom_teacher': teachers['HOMEROOM_TEACHER'],
-        'history_teacher': teachers['SUBJECT_TEACHER'],
+        'teachers': list(teachers.values()),
     }
 
 @router.get('/parent/child/{student_id}/mastery-report')
@@ -434,7 +432,7 @@ async def submit_shared(draft_id:UUID,payload:SubmitReview,user=Depends(feature_
     previous=(await db.execute(select(PeerReview).where(PeerReview.draft_id==draft.id,PeerReview.classroom_id==room.id,PeerReview.status=='PENDING'))).scalars().all()
     for old in previous:
         old.status='NEEDS_REVISION';old.review_note='Hệ thống: phiên bản mới đã được gửi; xem bản mới.'
-    row=PeerReview(draft_id=draft.id,classroom_id=room.id,owner_id=user.id,snapshot={'questions':draft.questions,'sources':[{'title':d.title,'source_url':d.source_url,'usage_rights':d.usage_rights} for d in docs]},fingerprint=digest)
+    row=PeerReview(draft_id=draft.id,classroom_id=room.id,owner_id=user.id,snapshot={'questions':draft.questions,'sources':[{'title':d.title,'source_url':d.source_url} for d in docs]},fingerprint=digest)
     db.add(row);draft.configuration={**draft.configuration,'sharing_scope':'DEPARTMENT','review_classroom_id':str(room.id)}
     await db.flush()
     from src.services.notification_events import peer_requested
