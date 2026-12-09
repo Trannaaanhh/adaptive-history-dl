@@ -67,7 +67,7 @@ async def progress(db,user,doc,config,pages):
     v=version(doc,config)
     saved=await rows(db,'SELECT * FROM library_progress WHERE student_id=:student AND document_id=:doc AND version=:v',student=user.id,doc=doc.id,v=v)
     reads=saved[0]['read_pages'] if saved else []
-    attempts=await rows(db,"SELECT activity_id FROM library_attempts WHERE student_id=:student AND document_id=:doc AND version=:v AND status IN ('SUBMITTED','GRADED')",student=user.id,doc=doc.id,v=v)
+    attempts=await rows(db,"SELECT activity_id FROM library_activity_entries WHERE student_id=:student AND document_id=:doc AND version=:v AND status IN ('SUBMITTED','GRADED')",student=user.id,doc=doc.id,v=v)
     done={a['activity_id'] for a in attempts}
     cat=await rows(db,"SELECT id FROM cat_sessions WHERE student_id=:s AND document_id=:d AND library_version=:v AND status='COMPLETED' AND total_questions_answered>0 LIMIT 1",s=user.id,d=doc.id,v=v)
     if cat:done.update(a['id'] for a in config['activities'] if a['kind']=='cat')
@@ -117,7 +117,7 @@ WITH base AS (""" + _LIBRARY_BASE + """), filtered AS (
  SELECT * FROM base """ + _LIBRARY_FILTER + """
 ), attempts AS (
  SELECT a.document_id,a.version,array_agg(DISTINCT a.activity_id) AS done
- FROM library_attempts a JOIN filtered b ON b.id=a.document_id AND b.version=a.version
+ FROM library_activity_entries a JOIN filtered b ON b.id=a.document_id AND b.version=a.version
  WHERE a.student_id=:student AND a.status IN ('SUBMITTED','GRADED')
  GROUP BY a.document_id,a.version
 ), cats AS (

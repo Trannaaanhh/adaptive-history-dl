@@ -37,10 +37,10 @@ async def forgot(payload:Identifier,db=Depends(get_db)):
     user=await lookup(db,payload.identifier.strip())
     if not user:return message
     now=datetime.now(timezone.utc)
-    old=(await db.execute(text('SELECT * FROM password_reset_challenges WHERE user_id=:id'),{'id':user.id})).mappings().first()
+    old=(await db.execute(text("SELECT * FROM account_challenges WHERE user_id=:id AND purpose='RESET_PASSWORD'"),{'id':user.id})).mappings().first()
     if old and (now-old['issued_at']).total_seconds()<60:return message
     code=''.join(secrets.choice('0123456789') for _ in range(6))
-    await db.execute(text('INSERT INTO password_reset_challenges(user_id,digest,expires_at) VALUES(:id,:digest,:expiry) ON CONFLICT(user_id) DO UPDATE SET digest=EXCLUDED.digest,expires_at=EXCLUDED.expires_at,issued_at=now(),attempts=0,used=false'),{'id':user.id,'digest':digest(user.id,code),'expiry':now+timedelta(minutes=15)})
+    await db.execute(text("INSERT INTO account_challenges(user_id,purpose,digest,expires_at) VALUES(:id,'RESET_PASSWORD',:digest,:expiry) ON CONFLICT(user_id,purpose) DO UPDATE SET digest=EXCLUDED.digest,expires_at=EXCLUDED.expires_at,issued_at=now(),attempts=0,used=false"),{'id':user.id,'digest':digest(user.id,code),'expiry':now+timedelta(minutes=15)})
     # Commit only after delivery succeeds; failure does not invalidate the previously usable code.
     try:delivered=await deliver(user,code,'RESET_PASSWORD')
     except Exception:delivered=False
@@ -50,14 +50,14 @@ async def forgot(payload:Identifier,db=Depends(get_db)):
 @router.post('/reset-password')
 async def reset(payload:Reset,db=Depends(get_db)):
     user=await lookup(db,payload.identifier.strip())
-    row=(await db.execute(text('SELECT * FROM password_reset_challenges WHERE user_id=:id FOR UPDATE'),{'id':user.id})).mappings().first() if user else None
+    row=(await db.execute(text("SELECT * FROM account_challenges WHERE user_id=:id AND purpose='RESET_PASSWORD' FOR UPDATE"),{'id':user.id})).mappings().first() if user else None
     if not row or row['used'] or row['attempts']>=5 or row['expires_at']<=datetime.now(timezone.utc):raise HTTPException(400,'Mã OTP không đúng hoặc đã hết hạn')
     if not hmac.compare_digest(row['digest'],digest(user.id,payload.otp_code)):
-        await db.execute(text('UPDATE password_reset_challenges SET attempts=attempts+1 WHERE user_id=:id'),{'id':user.id});await db.commit()
+        await db.execute(text("UPDATE account_challenges SET attempts=attempts+1 WHERE user_id=:id AND purpose='RESET_PASSWORD'"),{'id':user.id});await db.commit()
         raise HTTPException(400,'Mã OTP không đúng hoặc đã hết hạn')
     user.password_hash=get_password_hash(payload.new_password);user.token_version+=1
     await db.execute(update(UserRefreshToken).where(UserRefreshToken.user_id==user.id).values(is_revoked=True))
-    await db.execute(text('UPDATE password_reset_challenges SET used=true WHERE user_id=:id'),{'id':user.id})
+    await db.execute(text("UPDATE account_challenges SET used=true WHERE user_id=:id AND purpose='RESET_PASSWORD'"),{'id':user.id})
     await db.commit();return {'success':True,'message':'Đã đặt lại mật khẩu. Đăng nhập bằng mật khẩu mới.'}
 class Profile(Input):
     grade:int|None=Field(default=None,ge=1,le=12)
@@ -94,7 +94,7 @@ class Profile(Input):
         return self
 @router.get('/onboarding')
 async def get_profile(user=Depends(get_current_user),db=Depends(get_db)):
-    data=await db.scalar(text('SELECT data FROM user_profiles WHERE user_id=:id'),{'id':user.id})
+    data=await db.scalar(text('SELECT profile_data FROM users WHERE id=:id'),{'id':user.id})
     return {'profile_completed':user.profile_completed,'profile':data or {}}
 @router.post('/onboarding')
 async def onboarding(payload:Profile,user=Depends(get_current_user),db=Depends(get_db)):
@@ -120,7 +120,7 @@ async def onboarding(payload:Profile,user=Depends(get_current_user),db=Depends(g
         assigned=room.name
     if pending:
         await db.execute(text("UPDATE teacher_role_requests SET school_name=:school WHERE user_id=:id AND status='PENDING'"),{'school':payload.school_organization,'id':user.id})
-    await db.execute(text('INSERT INTO user_profiles(user_id,data) VALUES(:id,CAST(:data AS jsonb)) ON CONFLICT(user_id) DO UPDATE SET data=EXCLUDED.data,updated_at=now()'),{'id':user.id,'data':json.dumps(payload.model_dump(mode='json'))})
+    await db.execute(text('UPDATE users SET profile_data=CAST(:data AS jsonb),profile_updated_at=now() WHERE id=:id'),{'id':user.id,'data':json.dumps(payload.model_dump(mode='json'))})
     user.profile_completed=True;await db.commit()
     return {'success':True,'profile_completed':True,'message':'Đã hoàn tất hồ sơ','class_join_status':'PENDING' if assigned else None,'classroom':assigned}
 

@@ -1,6 +1,6 @@
 """Personal inbox entries, committed atomically with their business event."""
 import uuid
-from sqlalchemy import Column, String, Text, DateTime, ForeignKey, UniqueConstraint, Index, Integer, func, text
+from sqlalchemy import Column, String, Text, DateTime, ForeignKey, UniqueConstraint, Index, Integer, Boolean, func, text
 from sqlalchemy.dialects.postgresql import UUID
 from src.core.database import Base
 
@@ -18,6 +18,10 @@ class Notification(Base):
     workspace = Column(String(40), nullable=False)
     read_at = Column(DateTime(timezone=True))
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    inbox_visible = Column(Boolean, nullable=False, server_default='true')
+    outbox_id = Column(UUID(as_uuid=True), unique=True)
+    outbox_created_at = Column(DateTime(timezone=True))
+    delivered_at = Column(DateTime(timezone=True))
     __table_args__ = (
         UniqueConstraint('recipient_id', 'event_key', 'workspace', name='uq_notification_recipient_event'),
         Index('ix_notifications_inbox', 'recipient_id', created_at.desc(), id.desc()),

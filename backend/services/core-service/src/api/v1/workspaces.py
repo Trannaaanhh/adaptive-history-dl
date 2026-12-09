@@ -265,7 +265,7 @@ class TeacherContactInput(Input):
 
 @router.get('/teacher/contact')
 async def teacher_contact(user=Depends(contact_teacher), db=Depends(get_db)):
-    phone = await db.scalar(text("SELECT NULLIF(data->>'contact_phone', '') FROM user_profiles WHERE user_id=:id"), {'id': user.id})
+    phone = await db.scalar(text("SELECT NULLIF(profile_data->>'contact_phone', '') FROM users WHERE id=:id"), {'id': user.id})
     return {'contact_phone': phone}
 
 @router.put('/teacher/contact')
@@ -274,9 +274,9 @@ async def update_teacher_contact(payload:TeacherContactInput, user=Depends(conta
     if phone and not re.fullmatch(r'\+?[0-9]{9,15}', phone):
         raise HTTPException(422, 'Số điện thoại liên hệ phải gồm 9–15 chữ số, có thể bắt đầu bằng dấu +')
     await db.execute(text("""
-        INSERT INTO user_profiles(user_id, data) VALUES (:id, jsonb_build_object('contact_phone', CAST(:phone AS text)))
-        ON CONFLICT(user_id) DO UPDATE SET
-          data=user_profiles.data || jsonb_build_object('contact_phone', CAST(:phone AS text)), updated_at=now()
+        UPDATE users SET profile_data=coalesce(profile_data, '{}'::jsonb)
+            || jsonb_build_object('contact_phone', CAST(:phone AS text)), profile_updated_at=now()
+        WHERE id=:id
     """), {'id': user.id, 'phone': phone})
     await db.commit()
     return {'contact_phone': phone or None}
@@ -304,7 +304,7 @@ async def child_teachers(student_id:UUID, user=Depends(parent), db=Depends(get_d
     for assignment, teacher in rows:
         if teacher.id in teachers:
             continue
-        phone = await db.scalar(text("SELECT NULLIF(data->>'contact_phone', '') FROM user_profiles WHERE user_id=:id"), {'id': teacher.id})
+        phone = await db.scalar(text("SELECT NULLIF(profile_data->>'contact_phone', '') FROM users WHERE id=:id"), {'id': teacher.id})
         teachers[teacher.id] = {'id': teacher.id, 'full_name': teacher.full_name, 'contact_phone': phone}
     return {
         'classroom': {'id': room.id, 'name': room.name, 'school_year': room.school_year},

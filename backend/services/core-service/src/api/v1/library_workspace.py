@@ -107,7 +107,7 @@ async def save_design(document_id:uuid.UUID,payload:Edit,user=Depends(feature_us
             if len(events)<2 or any(not isinstance(e.get('id'),str) or not isinstance(e.get('label'),str) or not e['label'].strip() for e in events) or len({e['id'] for e in events})!=len(events):raise HTTPException(422,'Niên biểu cần các sự kiện có ID riêng và nội dung')
             a['correct_order']=[e['id'] for e in events]
     await validate_path(db,doc,payload.metadata.model_dump(mode='json'),acts,page_count=len(pages))
-    await db.execute(text('INSERT INTO library_metadata(document_id,version,metadata,activities) VALUES(:id,:v,CAST(:meta AS jsonb),CAST(:acts AS jsonb)) ON CONFLICT(document_id) DO UPDATE SET version=:v,metadata=EXCLUDED.metadata,activities=EXCLUDED.activities'),{'id':doc.id,'v':cfg['version']+1,'meta':json.dumps(payload.metadata.model_dump(mode='json')),'acts':json.dumps(acts)})
+    await db.execute(text('UPDATE teaching_documents SET detail_version=:v,detail_metadata=CAST(:meta AS jsonb),detail_activities=CAST(:acts AS jsonb) WHERE id=:id'),{'id':doc.id,'v':cfg['version']+1,'meta':json.dumps(payload.metadata.model_dump(mode='json')),'acts':json.dumps(acts)})
     await db.commit();return {'revision':cfg['version']+1}
 
 @router.get('/library/resources')
@@ -120,7 +120,7 @@ async def resources(grade:int=12,textbook:str='',q:str='',stage:str='',kind:str=
 @router.get('/library/{document_id}/workspace')
 async def workspace(document_id:uuid.UUID,user=Depends(student),db=Depends(get_db)):
     doc=await published(db,document_id);cfg=await configuration(db,doc);pages=await manifest(db,doc)
-    attempts=await rows(db,'SELECT id,activity_id,body,result,status,revision FROM library_attempts WHERE student_id=:s AND document_id=:d AND version=:v',s=user.id,d=doc.id,v=version(doc,cfg))
+    attempts=await rows(db,'SELECT id,activity_id,body,result,status,revision FROM library_activity_entries WHERE student_id=:s AND document_id=:d AND version=:v',s=user.id,d=doc.id,v=version(doc,cfg))
     attempts=[{**dict(a),'body':{k:v for k,v in a['body'].items() if k!='activity_snapshot'}} for a in attempts]
     marks=await rows(db,'SELECT m.*,n.note_content FROM library_marks m LEFT JOIN student_notebook_notes n ON n.id=m.note_id WHERE m.student_id=:s AND m.document_id=:d AND m.source_sha=:sha ORDER BY m.created_at DESC',s=user.id,d=doc.id,sha=doc.sha256)
     return {'document':{'id':str(doc.id),'title':doc.title,'filename':doc.filename,'text':doc.text,'sha256':doc.sha256,'grade':doc.grade,'textbook':doc.textbook,'topic_id':str(doc.topic_id) if doc.topic_id else None,'source_url':doc.source_url},'pages':pages,'page_kind':'SOURCE_PDF' if doc.filename.lower().endswith('.pdf') else 'READER','version':version(doc,cfg),'metadata':cfg['metadata'],'activities':learner_activities(cfg['activities']),'progress':await progress(db,user,doc,cfg,pages),'attempts':attempts,'marks':marks}
@@ -180,7 +180,7 @@ async def attempt(document_id:uuid.UUID,activity_id:str,payload:AttemptInput,use
     if not activity or activity['kind']=='cat':raise HTTPException(404,'Hoạt động không tồn tại hoặc phải làm qua CAT')
     if activity['kind']=='essay':raise HTTPException(410,'Hoạt động tự luận đã ngừng nhận bài.')
     await db.execute(text('SELECT pg_advisory_xact_lock(hashtextextended(:key,0))'),{'key':str(user.id)+str(doc.id)+activity_id})
-    existing=await rows(db,'SELECT * FROM library_attempts WHERE student_id=:s AND document_id=:d AND version=:v AND activity_id=:a',s=user.id,d=doc.id,v=v,a=activity_id)
+    existing=await rows(db,'SELECT * FROM library_activity_entries WHERE student_id=:s AND document_id=:d AND version=:v AND activity_id=:a',s=user.id,d=doc.id,v=v,a=activity_id)
     old=existing[0] if existing else None
     if (old and (old['revision']!=payload.revision or old['status']!='DRAFT')) or (not old and payload.revision!=0):raise HTTPException(409,'Bài đã nộp hoặc được sửa ở phiên khác; tải lại kết quả')
     if payload.classroom_id:
@@ -196,7 +196,7 @@ async def attempt(document_id:uuid.UUID,activity_id:str,payload:AttemptInput,use
         result={'correct':payload.order==correct,'correct_order':correct,'score':100 if payload.order==correct else 0}
     body=payload.model_dump(mode='json');body['activity_snapshot']=activity
     aid=old['id'] if old else uuid.uuid4();status='SUBMITTED' if payload.submit else 'DRAFT'
-    await db.execute(text('INSERT INTO library_attempts(id,student_id,document_id,version,activity_id,classroom_id,body,result,status,revision) VALUES(:id,:s,:d,:v,:a,:c,CAST(:b AS jsonb),CAST(:r AS jsonb),:status,:revision) ON CONFLICT(student_id,document_id,version,activity_id) DO UPDATE SET body=EXCLUDED.body,result=EXCLUDED.result,status=EXCLUDED.status,revision=EXCLUDED.revision,classroom_id=EXCLUDED.classroom_id,updated_at=now()'),{'id':aid,'s':user.id,'d':doc.id,'v':v,'a':activity_id,'c':payload.classroom_id,'b':json.dumps(body),'r':json.dumps(result),'status':status,'revision':payload.revision+1})
+    await db.execute(text("INSERT INTO library_attempts(id,student_id,document_id,version,activity_id,classroom_id,body,result,status,revision) VALUES(:id,:s,:d,:v,:a,:c,CAST(:b AS jsonb),CAST(:r AS jsonb),:status,:revision) ON CONFLICT(student_id,document_id,version,activity_id) WHERE kind='activity' DO UPDATE SET body=EXCLUDED.body,result=EXCLUDED.result,status=EXCLUDED.status,revision=EXCLUDED.revision,classroom_id=EXCLUDED.classroom_id,updated_at=now()"),{'id':aid,'s':user.id,'d':doc.id,'v':v,'a':activity_id,'c':payload.classroom_id,'b':json.dumps(body),'r':json.dumps(result),'status':status,'revision':payload.revision+1})
     await db.commit();return {'id':aid,'status':status,'revision':payload.revision+1,'result':result}
 
 class Ask(Input):

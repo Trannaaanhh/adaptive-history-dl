@@ -43,13 +43,13 @@ async def find(db,req):
         except ValueError:pass
     return await db.scalar(select(User).where((User.email==value)|(User.phone_number==value)|(User.username==value)).with_for_update())
 async def issue(db,user):
-    old=(await db.execute(text('SELECT * FROM registration_challenges WHERE user_id=:id'),{'id':user.id})).mappings().first()
+    old=(await db.execute(text("SELECT * FROM account_challenges WHERE user_id=:id AND purpose='REGISTER_OTP'"),{'id':user.id})).mappings().first()
     if old and (datetime.now(timezone.utc)-old['issued_at']).total_seconds()<60:raise HTTPException(429,'Chờ 60 giây trước khi gửi lại mã')
     code=''.join(secrets.choice('0123456789') for _ in range(6))
     try:sent=await deliver(user,code,'REGISTER_OTP')
     except Exception:sent=False
     if not sent:raise HTTPException(503,'Kênh OTP chưa sẵn sàng hoặc gửi thất bại. Vui lòng thử lại.')
-    await db.execute(text('INSERT INTO registration_challenges(user_id,digest,expires_at) VALUES(:id,:hash,:expiry) ON CONFLICT(user_id) DO UPDATE SET digest=EXCLUDED.digest,expires_at=EXCLUDED.expires_at,issued_at=now(),attempts=0,used=false'),{'id':user.id,'hash':digest(user.id,code),'expiry':datetime.now(timezone.utc)+timedelta(minutes=15)})
+    await db.execute(text("INSERT INTO account_challenges(user_id,purpose,digest,expires_at) VALUES(:id,'REGISTER_OTP',:hash,:expiry) ON CONFLICT(user_id,purpose) DO UPDATE SET digest=EXCLUDED.digest,expires_at=EXCLUDED.expires_at,issued_at=now(),attempts=0,used=false"),{'id':user.id,'hash':digest(user.id,code),'expiry':datetime.now(timezone.utc)+timedelta(minutes=15)})
     await db.execute(text("UPDATE user_verification_codes SET is_used=true WHERE user_id=:id AND type='REGISTER_OTP'"),{'id':user.id})
 @router.post('/register')
 async def register(req:Register,db=Depends(get_db)):
@@ -72,12 +72,12 @@ async def resend(req:Identify,db=Depends(get_db)):
 async def verify(req:Verify,db=Depends(get_db)):
     user=await find(db,req)
     if not user or not user.is_active or user.status!='ACTIVE':raise HTTPException(400,'Mã không hợp lệ hoặc tài khoản không khả dụng')
-    row=(await db.execute(text('SELECT * FROM registration_challenges WHERE user_id=:id FOR UPDATE'),{'id':user.id})).mappings().first()
+    row=(await db.execute(text("SELECT * FROM account_challenges WHERE user_id=:id AND purpose='REGISTER_OTP' FOR UPDATE"),{'id':user.id})).mappings().first()
     if row:
         if row['used'] or row['attempts']>=5 or row['expires_at']<=datetime.now(timezone.utc):raise HTTPException(400,'Mã đã dùng, hết hạn hoặc hết lượt thử')
         if not hmac.compare_digest(row['digest'],digest(user.id,req.otp_code)):
-            await db.execute(text('UPDATE registration_challenges SET attempts=attempts+1 WHERE user_id=:id'),{'id':user.id});await db.commit();raise HTTPException(400,'Mã không đúng')
-        await db.execute(text('UPDATE registration_challenges SET used=true WHERE user_id=:id'),{'id':user.id})
+            await db.execute(text("UPDATE account_challenges SET attempts=attempts+1 WHERE user_id=:id AND purpose='REGISTER_OTP'"),{'id':user.id});await db.commit();raise HTTPException(400,'Mã không đúng')
+        await db.execute(text("UPDATE account_challenges SET used=true WHERE user_id=:id AND purpose='REGISTER_OTP'"),{'id':user.id})
     else:
         # Existing unexpired codes remain usable once; migrate users by resend for hashed challenges.
         from src.models.entities import UserVerificationCode

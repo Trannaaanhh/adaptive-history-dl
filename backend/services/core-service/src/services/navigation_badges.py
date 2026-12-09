@@ -59,7 +59,7 @@ async def projection(db,user,scope=None):
     tasks AS MATERIALIZED (SELECT DISTINCT * FROM (TASK_SQL) q),
     personal_notifications AS (SELECT id,recipient_id,event_key,kind,title,body,entity_type,entity_id,read_at,created_at,
       CASE WHEN workspace='HOMEROOM_TEACHER' AND :teacher THEN 'SUBJECT_TEACHER' ELSE workspace END workspace
-      FROM notifications WHERE recipient_id=:user),
+      FROM notifications WHERE inbox_visible AND recipient_id=:user),
     labeled AS (SELECT n.*,
       CASE
        WHEN workspace='STUDENT' AND entity_type='assignment' AND kind IN ('ASSIGNMENT_CREATED','ASSIGNMENT_DUE','ASSIGNMENT_OVERDUE') THEN 'assignments'
@@ -78,7 +78,7 @@ async def projection(db,user,scope=None):
         WHEN entity_type='classroom' AND entity_id IN (SELECT id FROM member_rooms) THEN 'dashboard'
         WHEN entity_type='join_request' AND EXISTS(SELECT 1 FROM class_join_requests x WHERE x.id=n.entity_id AND x.student_id=:user) THEN 'dashboard'
         WHEN entity_type='student_document' AND EXISTS(SELECT 1 FROM teaching_documents d JOIN classrooms c ON c.grade=d.grade AND c.textbook=d.textbook WHERE d.id=n.entity_id AND c.id IN (SELECT id FROM member_rooms) AND d.status='PUBLISHED' AND COALESCE(d.source_url,'')<>'') THEN 'library'
-        WHEN entity_type='library_attempt' AND EXISTS(SELECT 1 FROM library_attempts a JOIN teaching_documents d ON d.id=a.document_id WHERE a.id=n.entity_id AND a.student_id=:user AND d.status='PUBLISHED') THEN 'library' END
+        WHEN entity_type='library_attempt' AND EXISTS(SELECT 1 FROM library_activity_entries a JOIN teaching_documents d ON d.id=a.document_id WHERE a.id=n.entity_id AND a.student_id=:user AND d.status='PUBLISHED') THEN 'library' END
        WHEN workspace='SUBJECT_TEACHER' THEN CASE
         WHEN entity_type='assignment' AND EXISTS(SELECT 1 FROM learning_assignments a WHERE a.id=n.entity_id AND a.classroom_id IN (SELECT id FROM own_rooms)) THEN 'assignments'
         WHEN entity_type='document' AND EXISTS(SELECT 1 FROM teaching_documents d WHERE d.id=n.entity_id AND d.owner_id=:user AND d.status='PUBLISHED') THEN 'ai-assistant'
@@ -148,7 +148,7 @@ async def item_state(db,user,id,scope=None):
 
 async def mark_related(db,user,row,scope=None):
     sql,params=await projection(db,user,scope)
-    sql+=", changed AS (UPDATE notifications SET read_at=COALESCE(read_at,now()) WHERE recipient_id=:user AND (CAST(:active_scope AS text) IS NULL OR workspace=:active_scope OR (:teacher AND :active_scope='SUBJECT_TEACHER' AND workspace='HOMEROOM_TEACHER')) AND (id=:id OR id IN (SELECT x.id FROM inbox x JOIN inbox y ON y.id=:id WHERE x.is_task AND y.is_task AND x.workspace=y.workspace AND x.entity_type=y.entity_type AND x.entity_id=y.entity_id)) RETURNING id) SELECT is_task,task_pending FROM inbox WHERE id=:id"
+    sql+=", changed AS (UPDATE notifications SET read_at=COALESCE(read_at,now()) WHERE inbox_visible AND recipient_id=:user AND (CAST(:active_scope AS text) IS NULL OR workspace=:active_scope OR (:teacher AND :active_scope='SUBJECT_TEACHER' AND workspace='HOMEROOM_TEACHER')) AND (id=:id OR id IN (SELECT x.id FROM inbox x JOIN inbox y ON y.id=:id WHERE x.is_task AND y.is_task AND x.workspace=y.workspace AND x.entity_type=y.entity_type AND x.entity_id=y.entity_id)) RETURNING id) SELECT is_task,task_pending FROM inbox WHERE id=:id"
     return (await db.execute(text(sql),dict(params,id=row.id))).mappings().one()
 
 async def navigation_badges(db,user,*,with_notifications=False):

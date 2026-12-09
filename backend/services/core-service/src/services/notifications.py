@@ -7,10 +7,10 @@ redelivery without aborting the surrounding business transaction.
 from uuid import uuid4
 import logging
 from fastapi import HTTPException
-from sqlalchemy import select, text
+from sqlalchemy import select, text, func
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.dialects.postgresql import insert
-from src.models.notification import Notification, NotificationDelivery
+from src.models.notification import Notification
 from src.models.user import User, Classroom, ClassroomStudent
 from src.models.school import StaffAssignment, ClassJoinRequest
 from src.models.assignment import LearningAssignment, AssignmentTarget
@@ -23,16 +23,19 @@ from src.services.feature_access import config
 logger = logging.getLogger(__name__)
 DELIVER_SQL = """
 WITH pending AS (
-  SELECT * FROM notification_deliveries WHERE delivered_at IS NULL
+  SELECT id FROM notifications WHERE delivered_at IS NULL AND outbox_id IS NOT NULL
     AND (CAST(:event_key AS varchar) IS NULL OR event_key=:event_key)
-  ORDER BY created_at,id LIMIT 500 FOR UPDATE SKIP LOCKED
-), inserted AS (
-  INSERT INTO notifications(id,recipient_id,event_key,kind,title,body,entity_type,entity_id,workspace,created_at)
-  SELECT id,recipient_id,event_key,kind,title,body,entity_type,entity_id,workspace,created_at FROM pending
-  ON CONFLICT ON CONSTRAINT uq_notification_recipient_event DO NOTHING RETURNING id
+  ORDER BY outbox_created_at,id LIMIT 500 FOR UPDATE SKIP LOCKED
 )
-UPDATE notification_deliveries SET delivered_at=now() WHERE id IN (SELECT id FROM pending)
+UPDATE notifications SET delivered_at=now(),inbox_visible=true WHERE id IN (SELECT id FROM pending)
 """
+
+
+def enqueue_inbox_rows(rows):
+    entries = [dict(row, outbox_id=row['id'], outbox_created_at=func.now(), inbox_visible=False)
+               for row in rows]
+    statement = insert(Notification).values(entries)
+    return statement.on_conflict_do_nothing(constraint='uq_notification_recipient_event')
 
 
 async def notify(db, recipients, *, event_key, kind, title, body, entity_type, entity_id, workspace):
@@ -47,8 +50,7 @@ async def notify(db, recipients, *, event_key, kind, title, body, entity_type, e
                      title=title[:200], body=body, entity_type=entity_type,
                      entity_id=entity_id, workspace=workspace) for recipient in eligible]
         if not rows:continue
-        await db.execute(insert(NotificationDelivery).values(rows).on_conflict_do_nothing(
-            constraint='uq_notification_delivery_event'))
+        await db.execute(enqueue_inbox_rows(rows))
         try:
             # Failed inbox delivery rolls back only this savepoint. The durable
             # intent and the business event still commit together and Beat retries.
@@ -196,7 +198,7 @@ async def resolve_target(db, user, notification):
         params = {'classroomId': str(room.id)}
         if request: params['requestId'] = str(request.id)
     elif kind == 'library_attempt':
-        attempt = (await db.execute(text('SELECT classroom_id,document_id,student_id FROM library_attempts WHERE id=:id'), {'id': id})).mappings().first()
+        attempt = (await db.execute(text('SELECT classroom_id,document_id,student_id FROM library_activity_entries WHERE id=:id'), {'id': id})).mappings().first()
         if not attempt or not attempt['classroom_id']:
             raise HTTPException(404, 'Không tìm thấy bài nộp')
         if scope == 'STUDENT' and attempt['student_id'] == user.id:

@@ -82,14 +82,16 @@ async def save_scopes(user_id:UUID,workspace:str,feature:str,payload:GrantInput,
  if before==scopes:return {'revision':revision,'scopes':scopes,'changed':False}
  params.update(actor=user.id,before=json.dumps(before),after=json.dumps(scopes),revision=revision+1)
  await db.execute(text('INSERT INTO workspace_feature_grants(user_id,workspace,feature,scopes,revision,updated_by) VALUES(:user,:workspace,:feature,CAST(:after AS jsonb),:revision,:actor) ON CONFLICT(user_id,workspace,feature) DO UPDATE SET scopes=EXCLUDED.scopes,revision=EXCLUDED.revision,updated_by=EXCLUDED.updated_by,updated_at=now()'),params)
- await db.execute(text('INSERT INTO workspace_feature_grant_audit(user_id,workspace,feature,revision,actor_id,before_scopes,after_scopes) VALUES(:user,:workspace,:feature,:revision,:actor,CAST(:before AS jsonb),CAST(:after AS jsonb))'),params)
+ await db.execute(text("""INSERT INTO permission_history(kind,user_id,workspace,feature,revision,actor_id,before_value,after_value)
+     VALUES('SCOPE',:user,:workspace,:feature,:revision,:actor,CAST(:before AS jsonb),CAST(:after AS jsonb))"""),params)
  await db.commit()
  return {'revision':revision+1,'scopes':scopes,'changed':True}
 
 @router.get('/scopes/{user_id}/{workspace}/{feature}/history')
 async def scope_history(user_id:UUID,workspace:str,feature:str,user=Depends(policy_admin),db=Depends(get_db)):
  if workspace not in ROLES or feature not in FEATURES:raise HTTPException(422,'Workspace/chức năng không hợp lệ')
- return (await db.execute(text('SELECT id,revision,actor_id,before_scopes,after_scopes,created_at FROM workspace_feature_grant_audit WHERE user_id=:user AND workspace=:workspace AND feature=:feature ORDER BY id DESC LIMIT 50'),
+ return (await db.execute(text("""SELECT id,revision,actor_id,before_value AS before_scopes,after_value AS after_scopes,created_at
+     FROM permission_history WHERE kind='SCOPE' AND user_id=:user AND workspace=:workspace AND feature=:feature ORDER BY id DESC LIMIT 50"""),
   {'user':user_id,'workspace':workspace,'feature':feature})).mappings().all()
 
 class PolicyInput(BaseModel):
@@ -114,7 +116,8 @@ async def update_policy(payload:PolicyInput,user=Depends(policy_admin),db=Depend
   # including delegated cells; never turn omission into an implicit revocation.
   for feature in FEATURES:rules.setdefault(feature,feature_enabled(old['rules'],role,feature))
  if old['version']!=payload.version:raise HTTPException(409,'Quyền đã được người khác cập nhật. Tải lại bảng trước khi lưu.')
- await db.execute(text('INSERT INTO role_feature_audit (actor_id,before_rules,after_rules) VALUES (:actor,CAST(:before AS jsonb),CAST(:after AS jsonb))'),{'actor':user.id,'before':json.dumps(old['rules']),'after':json.dumps(payload.rules)})
+ await db.execute(text("""INSERT INTO permission_history(kind,actor_id,before_value,after_value)
+     VALUES ('POLICY',:actor,CAST(:before AS jsonb),CAST(:after AS jsonb))"""),{'actor':user.id,'before':json.dumps(old['rules']),'after':json.dumps(payload.rules)})
  await db.execute(text('UPDATE role_feature_policy SET rules=CAST(:rules AS jsonb),version=version+1 WHERE id=1'),{'rules':json.dumps(payload.rules)})
  from src.services.notifications import notify_admins
  await notify_admins(db,event_key=f'policy:{old["version"]+1}',kind='PERMISSIONS_CHANGED',
@@ -123,4 +126,5 @@ async def update_policy(payload:PolicyInput,user=Depends(policy_admin),db=Depend
  return {'version':old['version']+1}
 @router.get('/history')
 async def history(user=Depends(policy_admin),db=Depends(get_db)):
- return (await db.execute(text('SELECT id,actor_id,created_at,before_rules,after_rules FROM role_feature_audit ORDER BY id DESC LIMIT 50'))).mappings().all()
+ return (await db.execute(text("""SELECT id,actor_id,created_at,before_value AS before_rules,after_value AS after_rules
+     FROM permission_history WHERE kind='POLICY' ORDER BY id DESC LIMIT 50"""))).mappings().all()

@@ -8,7 +8,7 @@ from src.models.school import StaffAssignment,SchoolNotice,PeerReview,ParentLink
 from src.models.workflows import TeachingDocument
 from src.models.question import Question
 from src.models.notification import Notification,NotificationDelivery
-from src.services.notifications import DELIVER_SQL
+from src.services.notifications import DELIVER_SQL, enqueue_inbox_rows
 
 KEY='history-test-class12-v1'
 def uid(key):return uuid5(NAMESPACE_URL,KEY+':'+key)
@@ -58,7 +58,7 @@ def backfill_test12(db,apply=False):
         identity=tuple(row[k] for k in ('recipient_id','workspace','entity_type','entity_id','kind'))
         if identity not in existing:fresh.append(row);existing.add(identity)
     if apply:
-        if fresh:db.execute(insert(NotificationDelivery).values(fresh).on_conflict_do_nothing(constraint='uq_notification_delivery_event'))
+        if fresh:db.execute(enqueue_inbox_rows(fresh))
         # Drain only this fixture's intents, never the global outbox.
         scoped=DELIVER_SQL.replace('WHERE delivered_at IS NULL','WHERE delivered_at IS NULL AND recipient_id = ANY(CAST(:recipients AS uuid[]))')
         db.execute(text(scoped),{'event_key':None,'recipients':list(users)})
