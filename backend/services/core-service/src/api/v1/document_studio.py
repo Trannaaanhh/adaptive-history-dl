@@ -225,6 +225,34 @@ async def fast_track_publish(document_id:UUID,user:User=Depends(teacher),db:Asyn
     return {'status':doc.status,'reused':False,'activated_questions':len(linked)}
 
 
+@router.delete('/{document_id}')
+async def delete_document(document_id:UUID,user:User=Depends(teacher),db:AsyncSession=Depends(get_db)):
+    from sqlalchemy.exc import IntegrityError
+    doc=(await owned_documents(db,user,[document_id],lock=True,allow_processing=True))[0]
+    if doc.status not in ('PRIVATE','REJECTED','OCR_FAILED'):
+        raise HTTPException(409,'Chỉ xóa được tài liệu bản nháp, bị từ chối hoặc lỗi nhận dạng.')
+    checks=[
+        select(QuizDraft.id).where(QuizDraft.document_ids.contains([str(document_id)])),
+        select(QuestionProvenance.question_id).where(QuestionProvenance.document_id==document_id),
+        select(Question.id).where(Question.source_reference.like(f'document:{document_id}#%')),
+    ]
+    for check in checks:
+        if await db.scalar(check.limit(1)) is not None:
+            raise HTTPException(409,'Tài liệu đang có bản thảo hoặc câu hỏi liên kết; hãy xóa bản thảo trước.')
+    params={'id':document_id}
+    if await db.scalar(sql_text('SELECT 1 FROM personal_documents WHERE document_id=:id LIMIT 1'),params):
+        raise HTTPException(409,'Học sinh đã lưu bản cá nhân nên không thể xóa tài liệu.')
+    try:
+        await db.execute(sql_text('DELETE FROM library_manifests WHERE document_id=:id'),params)
+        await db.execute(sql_text('DELETE FROM library_metadata WHERE document_id=:id'),params)
+        await db.delete(doc)
+        await db.commit()
+    except IntegrityError as exc:
+        await db.rollback()
+        raise HTTPException(409,'Tài liệu còn dữ liệu liên quan nên không thể xóa.') from exc
+    return {'deleted':True}
+
+
 class SourceInput(BaseModel):
     source_url:HttpUrl
 

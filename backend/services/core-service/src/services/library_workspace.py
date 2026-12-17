@@ -80,7 +80,7 @@ async def progress(db,user,doc,config,pages):
 def learner_activities(items):
     result=[]
     for a in items:
-        clean={k:v for k,v in a.items() if k not in ('correct_order','questions')}
+        clean={k:v for k,v in a.items() if k not in ('correct_order','questions','custom_questions')}
         if a['kind']=='timeline':clean['events']=sorted(a['events'],key=lambda e:e['id'])
         result.append(clean)
     return result

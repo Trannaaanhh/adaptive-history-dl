@@ -7,14 +7,7 @@ export async function uploadTeachingDocument<T>(body:FormData,signal?:AbortSigna
  const title=String(body.get('title')||'').trim();if(!title||title.length>200)throw Error('Tiêu đề cần từ 1 đến 200 ký tự.');body.set('title',title);
  const file=body.get('file');
  if(file instanceof File&&file.size>100_000_000)throw Error('Tệp tối đa 100 MB');
- let document=await apiFetch<T & {id:string;status:string;review_note?:string}>('/api/v1/teacher/documents/upload',{method:'POST',body,signal});
- const deadline=Date.now()+65*60*1000;
- while(document.status==='OCR_PENDING'){
-  if(signal?.aborted)throw new DOMException('Đã hủy chờ','AbortError');
-  if(Date.now()>deadline)throw Error('Tài liệu vẫn đang nhận dạng. Hãy mở lại danh sách tài liệu để kiểm tra.');
-  await new Promise(resolve=>setTimeout(resolve,4000));
-  document=await apiFetch<typeof document>('/api/v1/teacher/documents/'+document.id,{signal});
- }
+ const document=await apiFetch<T & {id:string;status:string;review_note?:string}>('/api/v1/teacher/documents/upload',{method:'POST',body,signal});
  if(document.status==='OCR_FAILED')throw Error(document.review_note||'Chưa nhận dạng được tài liệu. Hãy thử lại từ danh sách tài liệu.');
  return document;
 }

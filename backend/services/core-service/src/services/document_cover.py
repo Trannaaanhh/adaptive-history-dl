@@ -72,9 +72,28 @@ def cover(checksum,filename,raw,page=0):
                     image=Image.open(str(target)+'.jpg');image.load()
             elif suffix=='.docx':
                 with ZipFile(BytesIO(raw)) as archive:
-                    name=next((n for n in ('docProps/thumbnail.jpeg','docProps/thumbnail.png') if n in archive.namelist()),None)
-                    if not name:return None
-                    if archive.getinfo(name).file_size>5_000_000:return None
+                    names=set(archive.namelist())
+                    name=next((n for n in ('docProps/thumbnail.jpeg','docProps/thumbnail.png') if n in names),None)
+                    if not name:
+                        # Fallback: lấy ảnh đầu tiên xuất hiện ở đầu tài liệu Word (word/media/*).
+                        image_exts=('.jpg','.jpeg','.png','.webp')
+                        ordered=[]
+                        if 'word/document.xml' in names and 'word/_rels/document.xml.rels' in names:
+                            from lxml import etree
+                            parser=etree.XMLParser(resolve_entities=False,no_network=True)
+                            rels={}
+                            for rel in etree.fromstring(archive.read('word/_rels/document.xml.rels'),parser=parser):
+                                rid,target=rel.get('Id'),rel.get('Target','')
+                                if rid and target and not target.startswith(('http://','https://','/')):
+                                    resolved='word/'+target.lstrip('./')
+                                    if resolved in names and resolved.lower().endswith(image_exts):rels[rid]=resolved
+                            doc_root=etree.fromstring(archive.read('word/document.xml'),parser=parser)
+                            for el in doc_root.iter():
+                                for k,v in el.attrib.items():
+                                    if k.endswith('}embed') and v in rels:ordered.append(rels[v])
+                        candidates=ordered+[n for n in sorted(names) if n.startswith('word/media/') and n.lower().endswith(image_exts)]
+                        name=next((n for n in candidates if archive.getinfo(n).file_size<=5_000_000),None)
+                    if not name or archive.getinfo(name).file_size>5_000_000:return None
                     image=Image.open(BytesIO(archive.read(name)));image.load()
             else:return None
             image.thumbnail((1600,2200) if page else (600,800))

@@ -13,7 +13,7 @@ from src.services.library_workspace import validate_classification,rows,configur
 from src.api.v1.document_studio import reserve_generation
 from src.core.config import settings
 import httpx
-from src.services.library_path import LearningPath,validate_path
+from src.services.library_path import LearningPath,CustomQuestion,validate_path
 
 router=APIRouter(tags=['Learning workspace'])
 student=feature_user('student');teacher=require_role(['TEACHER','ADMIN'])
@@ -47,6 +47,7 @@ class Activity(Input):
     channel:str=Field(default="",max_length=200)
     duration_seconds:int=Field(default=0,ge=0,le=21600)
     question_ids:list[str]=Field(default_factory=list,max_length=40)
+    custom_questions:list[CustomQuestion]=Field(default_factory=list,max_length=40)
     required:bool=False
     page:int=Field(ge=1)
     quote:str=Field(default='',max_length=5000)

@@ -64,9 +64,12 @@ def extract_document(filename, raw, *, ocr=False, progress=None, ocr_report=None
                 raise HTTPException(413, 'PDF vượt 300 trang. Hãy chia tài liệu thành các phần nhỏ hơn.')
             pages = [page.extract_text() or '' for page in reader.pages]
             missing = [i for i, value in enumerate(pages) if len(value.strip()) < 30]
-            if missing and not ocr:
+            extracted_chars = sum(len(value.strip()) for value in pages)
+            # Chỉ yêu cầu OCR khi PDF thực sự là bản scan/ít chữ; bỏ qua vài trang bìa, bản đồ hoặc trang trống.
+            mostly_text = len(pages) > 1 and len(missing) <= len(pages) * 0.5 and extracted_chars >= 200
+            if missing and not mostly_text and not ocr:
                 raise HTTPException(409, 'OCR_REQUIRED')
-            if missing:
+            if missing and not mostly_text:
                 from src.services.document_ocr import recognize_pdf
                 pages = recognize_pdf(raw, pages, missing, progress)
             if ocr_report is not None:

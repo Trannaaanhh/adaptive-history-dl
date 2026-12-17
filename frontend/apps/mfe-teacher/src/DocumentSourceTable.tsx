@@ -5,7 +5,7 @@ import './DocumentSourceTable.css';
 
 type Source = {id: string; title: string; grade: number; status: string; review_note?: string; source_url?: string};
 
-export default function DocumentSourceTable({documents, selected, busy, onSelect, onPreview, onPublish, onFastTrack, onRefresh, compact=false}: {
+export default function DocumentSourceTable({documents, selected, busy, onSelect, onPreview, onPublish, onFastTrack, onDelete, onRefresh, compact=false}: {
   compact?: boolean;
   documents: Source[];
   selected: string[];
@@ -15,9 +15,10 @@ export default function DocumentSourceTable({documents, selected, busy, onSelect
   onPublish: (id: string) => void;
   onRefresh?: () => void;
   onFastTrack?: (id: string) => void;
+  onDelete?: (id: string) => void;
 }) {
   const [message,setMessage]=useState(''),[retrying,setRetrying]=useState(false);
-  const sourceActions=(document:Source)=><div className="document-source-table__actions">{document.status.startsWith('OCR_')&&<button type="button" disabled={retrying} onClick={async()=>{setRetrying(true);try{await apiFetch('/api/v1/teacher/documents/'+document.id+'/retry-ocr',{method:'POST'});onRefresh?.();setMessage('Đã yêu cầu nhận dạng lại. Tải lại danh sách sau vài phút để xem kết quả.');}catch(e){setMessage((e as Error).message);}finally{setRetrying(false);}}}>Thử nhận dạng lại</button>}<button type="button" disabled={busy||document.status.startsWith('OCR_')} onClick={() => onPreview(document.id)}>Đọc nội dung</button><button type="button" disabled={busy || ['PENDING', 'PUBLISHED', 'OCR_PENDING', 'OCR_FAILED'].includes(document.status)} onClick={() => onPublish(document.id)}>Gửi duyệt</button>{onFastTrack&&<button type="button" disabled={busy || ['PUBLISHED', 'CLASS_PUBLISHED', 'OCR_PENDING', 'OCR_FAILED'].includes(document.status)} onClick={() => onFastTrack(document.id)}>Dùng ngay cho lớp (Hậu kiểm)</button>}</div>;
+  const sourceActions=(document:Source)=><div className="document-source-table__actions">{document.status.startsWith('OCR_')&&<button type="button" disabled={retrying} onClick={async()=>{setRetrying(true);try{await apiFetch('/api/v1/teacher/documents/'+document.id+'/retry-ocr',{method:'POST'});onRefresh?.();setMessage('Đã yêu cầu nhận dạng lại. Tải lại danh sách sau vài phút để xem kết quả.');}catch(e){setMessage((e as Error).message);}finally{setRetrying(false);}}}>Thử nhận dạng lại</button>}<button type="button" disabled={busy||document.status.startsWith('OCR_')} onClick={() => onPreview(document.id)}>Đọc nội dung</button><button type="button" disabled={busy || ['PENDING', 'PUBLISHED', 'OCR_PENDING', 'OCR_FAILED'].includes(document.status)} onClick={() => onPublish(document.id)}>Gửi duyệt</button>{onFastTrack&&<button type="button" disabled={busy || ['PUBLISHED', 'CLASS_PUBLISHED', 'OCR_PENDING', 'OCR_FAILED'].includes(document.status)} onClick={() => onFastTrack(document.id)}>Dùng ngay cho lớp (Hậu kiểm)</button>}{onDelete&&['PRIVATE','REJECTED','OCR_FAILED'].includes(document.status)&&<button type="button" disabled={busy} onClick={()=>{if(window.confirm('Xóa vĩnh viễn tài liệu bản nháp "'+document.title+'"?'))onDelete(document.id);}}>Xóa bản nháp</button>}</div>;
   return <div className={'document-source-table-wrap'+(compact?' is-compact':'')} role="region" aria-label="Tài liệu nguồn" tabIndex={0}>
     {message&&<p role="status">{message}</p>}
     <table className="document-source-table">

@@ -1,6 +1,6 @@
 """Sequential learning: trusted grading and bounded, server-timed playback evidence."""
 from uuid import UUID
-from pydantic import BaseModel,Field,ConfigDict
+from pydantic import BaseModel,Field,ConfigDict,field_validator
 from sqlalchemy import select,and_,or_
 from sqlalchemy.orm import selectinload
 from fastapi import HTTPException
@@ -24,6 +24,22 @@ class PathGroup(BaseModel):
     title:str=Field(min_length=1,max_length=200)
     steps:list[str]=Field(default_factory=list,max_length=50)
     lessons:list[PathLesson]=Field(default_factory=list,max_length=100)
+class CustomQuestion(BaseModel):
+    """Câu ôn tập do giáo viên tự nhập trong thiết kế học liệu (không lấy từ ngân hàng câu hỏi)."""
+    model_config=ConfigDict(extra='forbid',str_strip_whitespace=True)
+    id:str=Field(pattern=r'^[a-zA-Z0-9_-]{1,60}$')
+    content:str=Field(min_length=1,max_length=1000)
+    options:list[str]=Field(min_length=4,max_length=4)
+    correct_index:int=Field(ge=0,le=3)
+    explanation:str=Field(default='',max_length=1000)
+    @field_validator('options')
+    @classmethod
+    def valid_options(cls,v):
+        v=[x.strip() for x in v]
+        if any(not x or len(x)>500 for x in v):raise ValueError('Mỗi phương án cần nội dung (tối đa 500 ký tự)')
+        if len({x.casefold() for x in v})!=4:raise ValueError('Bốn phương án không được trùng nhau')
+        return v
+
 class LearningPath(BaseModel):
     model_config=ConfigDict(extra='forbid')
     enabled:bool=False
@@ -69,7 +85,13 @@ def question_query(doc,authoring=False):
         or_(TeachingDocument.status=='PUBLISHED',and_(authoring,TeachingDocument.id==doc.id)),
         TeachingDocument.source_url.is_not(None),eligible).options(selectinload(Question.options))
 
+def custom_snapshots(items):
+    # Cùng định dạng với câu từ ngân hàng để luồng làm bài/chấm điểm của học sinh không đổi.
+    return [{'id':c['id'],'content':c['content'],'options':[{'id':f"{c['id']}-{i}",'content':o} for i,o in enumerate(c['options'])],
+             'correct_option_id':f"{c['id']}-{c['correct_index']}",'explanation':c.get('explanation','')} for c in items]
+
 async def snapshots(db,doc,ids,authoring=False):
+    if not ids:return []
     try:uuids=[UUID(x) for x in ids]
     except (ValueError,TypeError):raise HTTPException(422,'Mã câu hỏi không hợp lệ')
     found=(await db.scalars(question_query(doc,authoring).where(Question.id.in_(uuids)).with_for_update(read=True,of=Question))).all()
@@ -103,11 +125,11 @@ async def validate_path(db,doc,metadata,activities,refresh=True,page_count=None)
                 import re
                 if not re.fullmatch(r'[A-Za-z0-9_-]{11}',a.get('youtube_id','')) or not 1<=a.get('duration_seconds',0)<=21600 or not a.get('channel','').strip():raise HTTPException(422,'Video cần link YouTube, tên kênh và thời lượng đã kiểm tra (tối đa 6 giờ)')
             else:
-                ids=a.get('question_ids',[])
-                if not 5<=len(ids)<=40 or len(set(ids))!=len(ids):raise HTTPException(422,'Mỗi ôn tập cần 5–40 câu khác nhau đã duyệt')
-                checked=await snapshots(db,doc,ids,authoring=doc.status!='PUBLISHED')
+                ids=a.get('question_ids',[]);custom=a.get('custom_questions',[]);all_ids=[*ids,*(c['id'] for c in custom)]
+                if not 5<=len(all_ids)<=40 or len(set(all_ids))!=len(all_ids):raise HTTPException(422,'Mỗi ôn tập cần 5–40 câu khác nhau')
+                checked=[*await snapshots(db,doc,ids,authoring=doc.status!='PUBLISHED'),*custom_snapshots(custom)]
                 if refresh:a['questions']=checked
-                elif not a.get('questions') or [q['id'] for q in a['questions']]!=ids:raise HTTPException(409,'Cần lưu lại thiết kế câu hỏi trước khi xuất bản')
+                elif not a.get('questions') or [q['id'] for q in a['questions']]!=all_ids:raise HTTPException(409,'Cần lưu lại thiết kế câu hỏi trước khi xuất bản')
     if seen!={a['id'] for a in activities if a['kind'] in ('video','quiz')}:raise HTTPException(422,'Có video hoặc ôn tập chưa được xếp vào chủ đề')
 
 def public_questions(items):return [{k:v for k,v in q.items() if k not in ('correct_option_id','explanation')} for q in items]
