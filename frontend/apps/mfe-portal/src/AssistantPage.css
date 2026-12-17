@@ -7,7 +7,9 @@
 .assistant-sidebar button.assistant-new-session { display:inline-flex; align-items:center; gap:5px; max-width:calc(100% - 36px); margin:0 0 12px; padding:7px 9px; background:transparent; color:var(--primary-red-hover); border:0; border-radius:5px; box-shadow:none; text-align:left; }
 .assistant-sidebar button.assistant-new-session:is(:hover,:focus-visible) { background:var(--session-tint); }
 .assistant-sidebar h3 { color:var(--primary-red-hover); font-size:1.05rem; margin:5px 42px 14px 5px; }
-.assistant-page button.assistant-history-toggle { grid-area:1 / 1; place-self:start end; position:relative; z-index:1; display:grid; place-items:center; width:34px; height:34px; min-width:0; padding:0; margin:0 5px 0 0; background:transparent; color:var(--primary-red-hover); border:0; box-shadow:none; }
+.assistant-page button.assistant-history-toggle { grid-area:1 / 1; place-self:start end; position:relative; z-index:1; display:grid; place-items:center; width:36px; height:36px; min-width:36px; min-height:36px; padding:6px; margin:0 4px 0 0; background:transparent; color:#8f302b; border:0; border-radius:8px; box-shadow:none; }
+.assistant-page button.assistant-history-toggle:hover:not(:disabled) { background:var(--session-tint); color:#8f302b; border:0; box-shadow:none; transform:none; }
+.assistant-page button.assistant-history-toggle svg { width:22px; height:22px; display:block; flex:none; }
 .assistant-sidebar button.assistant-session { display:grid; width:100%; gap:4px; margin:0 0 8px; padding:11px 13px; text-align:left; overflow-wrap:anywhere; white-space:normal; border:1px solid var(--session-outline); border-radius:7px; color:#422b28; background:var(--session-tint); box-shadow:none; }
 .assistant-session small, .assistant-byline time { color:#755f57; font-size:.78rem; font-weight:400; }
 .assistant-sidebar button.assistant-session:is(:hover,[aria-current="true"]) { border-color:var(--history-red); background:var(--session-selected); }

@@ -153,9 +153,11 @@ def source_sections(document):
 
 
 def generation_documents(payload, documents):
-    ranges = {str(r.document_id):r for r in payload.source_ranges}
+    ranges_by_doc = {}
+    for r in payload.source_ranges:
+        ranges_by_doc.setdefault(str(r.document_id), []).append(r)
     hints = list(re.finditer(r'(?i)(chủ\s+đề|chu\s+de|chương|chuong)\s+([0-9]{1,2}|[IVXLCDM]+)\b',payload.guidance))
-    if not ranges and hints:
+    if not ranges_by_doc and hints:
         targets = {('subject' if h[1].casefold().startswith(('chủ','chu ')) else 'chapter',h[2].upper()) for h in hints}
         if len(targets)!=1:raise HTTPException(422,'Yêu cầu có nhiều phạm vi. Hãy chọn rõ phần tài liệu dùng để soạn câu hỏi.')
         target = next(iter(targets))
@@ -168,28 +170,45 @@ def generation_documents(payload, documents):
             item = matches[0]
             inferred.append(SourceRange(document_id=doc.id,start=item['start'],end=item['end'],text_sha=outline['text_sha']))
         payload.source_ranges = inferred
-        ranges = {str(r.document_id):r for r in inferred}
+        for r in inferred:
+            ranges_by_doc.setdefault(str(r.document_id), []).append(r)
     scoped=[]
     for doc in documents:
-        selected = ranges.get(str(doc.id))
-        if selected is None:
+        selected_list = ranges_by_doc.get(str(doc.id))
+        if not selected_list:
             scoped.append(doc)
             continue
         text=doc.text or ''
-        if selected.text_sha!=hashlib.sha256(text.encode()).hexdigest():
-            raise HTTPException(409,'Nội dung nguồn đã thay đổi. Tải lại phạm vi tài liệu trước khi tạo câu hỏi.')
-        if not 0<=selected.start<selected.end<=len(text):raise HTTPException(422,'Phạm vi nguồn không hợp lệ')
+        expected_sha=hashlib.sha256(text.encode()).hexdigest()
+        intervals=[]
+        for selected in selected_list:
+            if selected.text_sha!=expected_sha:
+                raise HTTPException(409,'Nội dung nguồn đã thay đổi. Tải lại phạm vi tài liệu trước khi tạo câu hỏi.')
+            if not 0<=selected.start<selected.end<=len(text):raise HTTPException(422,'Phạm vi nguồn không hợp lệ')
+            intervals.append((selected.start,selected.end))
+        merged=[]
+        for s,e in sorted(intervals):
+            if merged and s<=merged[-1][1]:merged[-1]=(merged[-1][0],max(merged[-1][1],e))
+            else:merged.append((s,e))
         chunks=[]
         for chunk in doc.chunks:
             start,end=chunk.get('start'),chunk.get('end')
             if not isinstance(start,int) or not isinstance(end,int) or text[start:end]!=chunk['text']:
                 raise HTTPException(409,'Nguồn cũ chưa có vị trí đoạn văn hợp lệ. Cần cập nhật lại tài liệu trước khi giới hạn phạm vi.')
-            left,right=max(start,selected.start),min(end,selected.end)
-            if left<right and text[left:right].strip():chunks.append({**chunk,'start':left,'end':right,'text':text[left:right]})
+            parts=[]
+            first_left,last_right=None,None
+            for sel_start,sel_end in merged:
+                left,right=max(start,sel_start),min(end,sel_end)
+                if left<right and text[left:right].strip():
+                    parts.append(text[left:right])
+                    if first_left is None:first_left=left
+                    last_right=right
+            if parts:
+                chunks.append({**chunk,'start':first_left,'end':last_right,'text':'\n'.join(parts)})
         if not chunks:raise HTTPException(422,'Phần nguồn đã chọn chưa có văn bản đọc được')
         scoped.append(SimpleNamespace(id=doc.id,chunks=chunks))
     if sum(len(c['text']) for doc in scoped for c in doc.chunks)>100_000:
-        raise HTTPException(413,'Phần nguồn vượt 100.000 ký tự. Hãy chọn một chủ đề/chương hoặc đoạn ngắn hơn trong Phạm vi soạn câu hỏi; nhập định hướng không thay thế việc chọn phạm vi.')
+        raise HTTPException(413,'Phần nguồn vượt 100.000 ký tự. Hãy chọn ít chủ đề/chương hơn hoặc đoạn ngắn hơn trong Phạm vi soạn câu hỏi; nhập định hướng không thay thế việc chọn phạm vi.')
     return scoped
 
 
@@ -197,14 +216,14 @@ class GenerateRequest(BaseModel):
     document_ids: list[UUID] = Field(min_length=1,max_length=8)
     matrix: dict[Level,int]
     guidance: str = Field(default='',max_length=2000)
-    source_ranges: list[SourceRange] = Field(default_factory=list,max_length=8)
+    source_ranges: list[SourceRange] = Field(default_factory=list,max_length=30)
     @model_validator(mode='after')
     def valid_matrix(self):
         if any(n<0 for n in self.matrix.values()) or not 1<=sum(self.matrix.values())<=40:
             raise ValueError('Ma trận cần tổng số câu từ 1 đến 40')
         if len(set(self.document_ids))!=len(self.document_ids): raise ValueError('Tài liệu bị trùng')
-        ids=[r.document_id for r in self.source_ranges]
-        if len(ids)!=len(set(ids)) or any(id not in self.document_ids for id in ids):
+        keys=[(r.document_id,r.start,r.end) for r in self.source_ranges]
+        if len(keys)!=len(set(keys)) or any(r.document_id not in self.document_ids for r in self.source_ranges):
             raise ValueError('Phạm vi nguồn phải thuộc tài liệu đã chọn và không trùng')
         return self
 

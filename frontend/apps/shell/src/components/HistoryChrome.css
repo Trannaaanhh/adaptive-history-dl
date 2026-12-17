@@ -50,12 +50,13 @@
     align-items:stretch;
   }
   .history-home .history-workspace-nav .history-nav__items > * {
-    flex:0 1 218px;
+    flex:0 1 190px;
     min-width:max-content;
   }
   .history-home .history-workspace-nav .history-nav__item {
     margin:0;
-    padding-inline:14px 32px;
+    padding-inline:12px 22px;
+    font-size:clamp(13px, 1.05vw, 16px);
     border-radius:0;
   }
 }

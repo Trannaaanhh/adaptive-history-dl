@@ -5,7 +5,7 @@
 }
 
 /* Shared hover: a light lift, brighter red and a soft glow. */
-.teacher-ui .history-home button:not(.history-nav__item):not(.history-nav__toggle):not(:where(.catalog-combobox__toggle)):not(:where(.notification-bell button,.list-pagination button,.library-document-result>button)) {
+.teacher-ui .history-home button:not(.history-nav__item):not(.history-nav__toggle):not(:where(.catalog-combobox__toggle)):not(:where(.notification-bell button,.list-pagination button,.library-document-result>button,.assistant-history-toggle)) {
   display:inline-flex;
   align-items:center;
   justify-content:center;
@@ -29,7 +29,7 @@
   transition:background-color 160ms ease,border-color 160ms ease,color 160ms ease,transform 160ms ease,box-shadow 160ms ease;
 }
 
-.teacher-ui .history-home button:not(.history-nav__item):not(.history-nav__toggle):not(:where(.catalog-combobox__toggle)):not(:where(.notification-bell button,.list-pagination button,.library-document-result>button)):hover:not(:disabled):not([aria-disabled=true]) {
+.teacher-ui .history-home button:not(.history-nav__item):not(.history-nav__toggle):not(:where(.catalog-combobox__toggle)):not(:where(.notification-bell button,.list-pagination button,.library-document-result>button,.assistant-history-toggle)):hover:not(:disabled):not([aria-disabled=true]) {
   background:var(--teacher-button-hover);
   border-color:var(--teacher-button-hover);
   color:var(--teacher-button-text);
@@ -37,7 +37,7 @@
   transform:translateY(-2px);
 }
 
-.teacher-ui .history-home button:not(.history-nav__item):not(.history-nav__toggle):not(:where(.catalog-combobox__toggle)):not(:where(.notification-bell button,.list-pagination button,.library-document-result>button)):active:not(:disabled):not([aria-disabled=true]) {
+.teacher-ui .history-home button:not(.history-nav__item):not(.history-nav__toggle):not(:where(.catalog-combobox__toggle)):not(:where(.notification-bell button,.list-pagination button,.library-document-result>button,.assistant-history-toggle)):active:not(:disabled):not([aria-disabled=true]) {
   background:var(--teacher-button);
   border-color:var(--teacher-button);
   color:var(--teacher-button-text);
@@ -47,7 +47,7 @@
 
 .teacher-ui .history-home button:focus-visible {outline:3px solid var(--teacher-button);outline-offset:3px;}
 
-.teacher-ui .history-home button:not(.history-nav__item):not(.history-nav__toggle):not(:where(.catalog-combobox__toggle)):not(:where(.notification-bell button,.list-pagination button,.library-document-result>button)):is(:disabled,[aria-disabled=true]) {
+.teacher-ui .history-home button:not(.history-nav__item):not(.history-nav__toggle):not(:where(.catalog-combobox__toggle)):not(:where(.notification-bell button,.list-pagination button,.library-document-result>button,.assistant-history-toggle)):is(:disabled,[aria-disabled=true]) {
   background:#e6ded2;
   border-color:#c4b8a5;
   color:#62584b;
@@ -65,8 +65,8 @@
 .teacher-ui .history-home .today-data-table button {margin:0;}
 .teacher-ui .history-home :is(.plans-nav-tabs,.wizard-steps)>button {flex:0 0 auto;min-width:max-content;overflow:hidden;}
 @media(prefers-reduced-motion:reduce) {
-  .teacher-ui .history-home button:not(.history-nav__item):not(.history-nav__toggle):not(:where(.catalog-combobox__toggle)):not(:where(.notification-bell button,.list-pagination button,.library-document-result>button)),
+  .teacher-ui .history-home button:not(.history-nav__item):not(.history-nav__toggle):not(:where(.catalog-combobox__toggle)):not(:where(.notification-bell button,.list-pagination button,.library-document-result>button,.assistant-history-toggle)),
   .teacher-ui .history-home button.history-nav__item {transition:none;}
-  .teacher-ui .history-home button:not(.history-nav__item):not(.history-nav__toggle):not(:where(.catalog-combobox__toggle)):not(:where(.notification-bell button,.list-pagination button,.library-document-result>button)):hover:not(:disabled):not([aria-disabled=true]),
+  .teacher-ui .history-home button:not(.history-nav__item):not(.history-nav__toggle):not(:where(.catalog-combobox__toggle)):not(:where(.notification-bell button,.list-pagination button,.library-document-result>button,.assistant-history-toggle)):hover:not(:disabled):not([aria-disabled=true]),
   .teacher-ui .history-home button.history-nav__item:hover {transform:none;}
 }

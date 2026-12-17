@@ -106,7 +106,7 @@ export default function AssistantPage({role,onNavigate}:Props){
    </div>)}
    {more&&<button disabled={busy||live} onClick={()=>void loadSessions(sessions.length)}>Xem thêm</button>}
  </aside>
- <div className="assistant-conversation">{role==='TEACHER'&&caps?.workflow_tools&&<button disabled={busy||archived} onClick={()=>void send('Cho tôi xem danh sách chủ đề hiện có để chọn. Tôi chưa biết tên hoặc mã chủ đề.')}>Xem danh sách chủ đề</button>}{live&&<small role="status">{cleanNotice(status)}</small>}{caps&&!caps.audio.configured&&<p>Giọng nói chưa sẵn sàng. Bạn có thể nhắn tin.</p>}{error&&<p role="alert" className="assistant-error">{cleanNotice(error)}</p>}<div className="assistant-log" role="log" aria-label="Nội dung hội thoại">{shown.map((e,i)=><article className={'assistant-message '+e.speaker} key={i}>
+ <div className="assistant-conversation">{live&&<small role="status">{cleanNotice(status)}</small>}{caps&&!caps.audio.configured&&<p>Giọng nói chưa sẵn sàng. Bạn có thể nhắn tin.</p>}{error&&<p role="alert" className="assistant-error">{cleanNotice(error)}</p>}<div className="assistant-log" role="log" aria-label="Nội dung hội thoại">{shown.map((e,i)=><article className={'assistant-message '+e.speaker} key={i}>
  <div className="assistant-byline">{e.speaker==='assistant'&&<ChatIcon kind="robot"/>}
  <strong>{e.speaker==='user'?userLabel:e.speaker==='microphone'?userLabel+' · Bản chép lời':e.text==='Kết quả hệ thống'?'Hệ thống':assistantLabel}</strong>
  {e.created_at&&<time dateTime={e.created_at}>{new Date(e.created_at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</time>}</div>
