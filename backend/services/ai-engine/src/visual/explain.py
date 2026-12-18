@@ -75,45 +75,71 @@ async def explain(payload: ExplainRequest):
         'Không truy cập công cụ ngoài. Mỗi mục viết ngắn gọn, tránh lặp ý. Nếu ảnh chụp qua màn hình, phân biệt vật trong màn hình với người/vật xung quanh. Chỉ xuất JSON đúng schema; giữ nguyên tên khóa và giá trị assessment bằng tiếng Anh.'
     )
     schema = Analysis.model_json_schema()
+    candidate_models = list(dict.fromkeys([
+        config['model'],
+        'gemini-2.5-flash-lite',
+        'gemini-flash-lite-latest',
+        'gemini-2.5-flash',
+    ]))
     try:
-        deadline = time.monotonic() + 24
-        async with asyncio.timeout(24), httpx.AsyncClient(follow_redirects=False) as client:
-            for attempt in range(2):
-                response = await client.post(
-                    'https://generativelanguage.googleapis.com/v1beta/models/' + config['model'] + ':generateContent',
-                    headers={'x-goog-api-key': os.environ['GEMINI_API_KEY']},
-                    timeout=max(.1, deadline - time.monotonic()),
-                    json={'systemInstruction': {'parts': [{'text': instruction + (
-                              ' Lần trước không hợp lệ. Hãy trả JSON đầy đủ, ngắn gọn, tiếng Việt có dấu; không thêm thông tin thiếu căn cứ.' if attempt else '')}]},
-                          'contents': [{'role': 'user', 'parts': [{'inlineData': {'mimeType': 'image/jpeg', 'data': payload.image_b64}}]}],
-                          'generationConfig': {'responseMimeType': 'application/json', 'responseJsonSchema': schema,
-                                               'temperature': 0, 'maxOutputTokens': 3000}})
-                if response.status_code == 429:
-                    raise HTTPException(429, 'AI đang giới hạn tần suất hoặc hết hạn mức. Hãy thử lại sau.')
-                response.raise_for_status()
-                if len(response.content) > 100000:
-                    raise ValueError('Response too large')
-                finish = 'MISSING'
-                try:
-                    data = response.json()
-                    candidate = data['candidates'][0]
-                    finish = candidate.get('finishReason', 'MISSING')
-                    if finish != 'STOP':
-                        raise ValueError('Incomplete/blocked response')
-                    raw = json.loads(''.join(p.get('text', '') for p in candidate['content']['parts'] if not p.get('thought')))
-                    analysis = validate_analysis(raw)
+        deadline = time.monotonic() + 35
+        analysis = None
+        data = {}
+        used_model = config['model']
+        async with asyncio.timeout(35), httpx.AsyncClient(follow_redirects=False) as client:
+            for model in candidate_models:
+                if deadline - time.monotonic() < 3:
                     break
-                except (ValueError, KeyError, TypeError, IndexError):
-                    # Never log image data, provider content, API keys or student details.
-                    logger.warning('Visual analysis invalid: attempt=%s finish=%s', attempt + 1,
-                                   finish if finish in {'STOP', 'MAX_TOKENS', 'SAFETY', 'MISSING'} else 'OTHER')
-                    if attempt or finish not in {'STOP', 'MAX_TOKENS'} or deadline - time.monotonic() < 3:
-                        raise
+                for attempt in range(2):
+                    remaining = deadline - time.monotonic()
+                    if remaining < 2:
+                        break
+                    response = await client.post(
+                        'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
+                        headers={'x-goog-api-key': os.environ['GEMINI_API_KEY']},
+                        timeout=max(1.0, min(20.0, remaining)),
+                        json={'systemInstruction': {'parts': [{'text': instruction + (
+                                  ' Lần trước không hợp lệ. Hãy trả JSON đầy đủ, ngắn gọn, tiếng Việt có dấu; không thêm thông tin thiếu căn cứ.' if attempt else '')}]},
+                              'contents': [{'role': 'user', 'parts': [{'inlineData': {'mimeType': 'image/jpeg', 'data': payload.image_b64}}]}],
+                              'generationConfig': {'responseMimeType': 'application/json', 'responseJsonSchema': schema,
+                                                   'temperature': 0, 'maxOutputTokens': 3000}})
+                    if response.status_code == 429:
+                        raise HTTPException(429, 'AI đang giới hạn tần suất hoặc hết hạn mức. Hãy thử lại sau.')
+                    if response.status_code in (404, 503):
+                        logger.warning('Visual analysis model unavailable: model=%s status=%s', model, response.status_code)
+                        if response.status_code == 503 and attempt == 0 and deadline - time.monotonic() > 6:
+                            await asyncio.sleep(1.2)
+                            continue
+                        break
+                    response.raise_for_status()
+                    if len(response.content) > 100000:
+                        raise ValueError('Response too large')
+                    finish = 'MISSING'
+                    try:
+                        data = response.json()
+                        candidate = data['candidates'][0]
+                        finish = candidate.get('finishReason', 'MISSING')
+                        if finish != 'STOP':
+                            raise ValueError('Incomplete/blocked response')
+                        raw = json.loads(''.join(p.get('text', '') for p in candidate['content']['parts'] if not p.get('thought')))
+                        analysis = validate_analysis(raw)
+                        used_model = model
+                        break
+                    except (ValueError, KeyError, TypeError, IndexError):
+                        # Never log image data, provider content, API keys or student details.
+                        logger.warning('Visual analysis invalid: model=%s attempt=%s finish=%s', model, attempt + 1,
+                                       finish if finish in {'STOP', 'MAX_TOKENS', 'SAFETY', 'MISSING'} else 'OTHER')
+                        if attempt or finish not in {'STOP', 'MAX_TOKENS'} or deadline - time.monotonic() < 3:
+                            break
+                if analysis is not None:
+                    break
+        if analysis is None:
+            raise ValueError('No valid visual analysis from available models')
         if analysis['assessment'] == 'UNKNOWN':
             analysis['possible_identification'] = ''
             analysis['historical_context'] = ''
         return {'status': 'UNVERIFIED', 'analysis': analysis,
-                'model_version': str(data.get('modelVersion', config['model']))[:200],
+                'model_version': str(data.get('modelVersion', used_model))[:200],
                 'output_kind': 'UNVERIFIED_VISUAL_ANALYSIS', 'review_status': 'UNREVIEWED',
                 'source_status': 'NOT_VERIFIED', 'sources': [],
                 'message': 'AI phân tích — chưa được thẩm định. Cần đối chiếu nguồn trước khi sử dụng.'}
