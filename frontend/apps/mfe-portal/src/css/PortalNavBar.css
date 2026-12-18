@@ -22,7 +22,7 @@
   z-index: 1000;
   width: 100%;
   margin: 0;
-  background: #f7f0e4 url('../../../shell/src/assets/figma-home/paper.png') center / cover;
+  background: #f7f0e4 url('../../../shell/src/assets/figma-home/paper.webp') center / cover;
   box-shadow: 0 3px 12px rgba(40, 26, 19, .16);
 }
 

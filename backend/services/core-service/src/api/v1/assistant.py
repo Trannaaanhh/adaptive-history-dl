@@ -8,7 +8,7 @@ from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel,Field
 from sqlalchemy import select,delete,func,or_,cast,Text,ARRAY
 from sqlalchemy.dialects.postgresql import JSONPATH
-from redis.asyncio import Redis
+from redis.asyncio import ConnectionPool, Redis
 from src.core.config import settings
 from src.core.database import get_db,AsyncSessionLocal
 from src.core.security import require_role
@@ -19,7 +19,8 @@ from src.services import assistant_provider as provider
 
 router=APIRouter(prefix='/assistant',tags=['Conversational assistant'])
 actor=feature_user('assistant')
-def redis():return Redis.from_url(settings.REDIS_URL,decode_responses=True,socket_timeout=3,socket_connect_timeout=3)
+_REDIS_POOL=ConnectionPool.from_url(settings.REDIS_URL,decode_responses=True,socket_timeout=3,socket_connect_timeout=3,max_connections=32)
+def redis():return Redis(connection_pool=_REDIS_POOL)
 
 async def eligible(db,user,workspace):
     if isinstance(user,FeatureActor) and user.workspace!=workspace:raise HTTPException(403,'Hội thoại phải dùng đúng workspace đang chọn')
@@ -40,7 +41,7 @@ class SessionInput(BaseModel):
 @router.post('/sessions')
 async def create(payload:SessionInput,user=Depends(actor),db=Depends(get_db)):
     await eligible(db,user,payload.workspace)
-    session=AssistantSession(user_id=user.id,workspace=payload.workspace,token_version=user.token_version,expires_at=now()+timedelta(minutes=15))
+    session=AssistantSession(user_id=user.id,workspace=payload.workspace,token_version=user.token_version,expires_at=now()+timedelta(hours=24))
     db.add(session);await db.commit()
     return await ticket_response(session,user)
 
@@ -125,7 +126,7 @@ async def conversation_history(sid:uuid.UUID,user=Depends(actor),db=Depends(get_
             if text:
                 entries.append({'speaker':'microphone' if item['role']=='user' else 'assistant','text':text})
     await verify_sources(db,user,sources)
-    return {'entries':entries,'expired':session.expires_at<=now()}
+    return {'entries':entries,'expired':False}
 
 async def ticket_response(session,user):
     ticket=secrets.token_urlsafe(32)
@@ -135,7 +136,7 @@ async def ticket_response(session,user):
 
 @router.post('/sessions/{sid}/ticket')
 async def ticket(sid:uuid.UUID,user=Depends(actor),db=Depends(get_db)):
-    s=await valid_session(db,user,sid);await eligible(db,user,s.workspace);return await ticket_response(s,user)
+    s=await valid_session(db,user,sid,lock=True);await eligible(db,user,s.workspace);await db.commit();return await ticket_response(s,user)
 
 from src.services.reader_context import ReaderContext, resolve_reader
 
@@ -284,6 +285,16 @@ async def session_tasks(sid:uuid.UUID,user=Depends(actor),db=Depends(get_db)):
             result.append({'task_id':str(t.id),'status':t.status,'kind':t.kind,'result':t.result,'error':t.error})
         except HTTPException as e:result.append({'task_id':str(t.id),'status':'BLOCKED','error':e.detail})
     return result
+
+@router.get('/exports/{tid}')
+async def download_export(tid:uuid.UUID,user=Depends(actor),db=Depends(get_db)):
+    from fastapi.responses import Response
+    from src.services.assistant import render_export_bytes
+    t=await db.scalar(select(AssistantTask).where(AssistantTask.id==tid,AssistantTask.user_id==user.id,AssistantTask.kind=='EXPORT'))
+    if not t:raise HTTPException(404,'Không tìm thấy tài liệu xuất của bạn')
+    s=await valid_session(db,user,t.session_id,allow_expired=True);await eligible(db,user,s.workspace)
+    data,media,filename=render_export_bytes(t.payload or {})
+    return Response(content=data,media_type=media,headers={'Content-Disposition':f'attachment; filename="{filename}"'})
 
 @router.delete('/sessions/{sid}')
 async def close(sid:uuid.UUID,user=Depends(actor),db=Depends(get_db)):

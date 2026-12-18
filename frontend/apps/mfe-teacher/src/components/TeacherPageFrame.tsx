@@ -1,12 +1,9 @@
 import {HistoryMasthead,HistoryNavigation,HistoryFooter,historySurface} from '../../../shell/src/components/HistoryChrome';
 import type { CSSProperties, ReactNode } from 'react';
 import TeacherNavBar, { type TeacherNavTab } from '../TeacherNavBar';
-import paper from '../../../shell/src/assets/figma-home/paper.png';
-import pattern from '../../../shell/src/assets/figma-home/pattern.png';
-import historyMotif from '../../../shell/src/assets/figma-home/history-motif.png';
-import drum from '../../../shell/src/assets/figma-home/drum.png';
-import monument from '../../../shell/src/assets/figma-home/monument.png';
-import footerPattern from '../../../shell/src/assets/figma-home/footer-pattern.png';
+import paper from '../../../shell/src/assets/figma-home/paper.webp';
+import pattern from '../../../shell/src/assets/figma-home/pattern.webp';
+import footerPattern from '../../../shell/src/assets/figma-home/footer-pattern.webp';
 import '../css/TeacherWorkspace.css';
 
 export default function TeacherPageFrame({ children, className = '', activeTab, onNavigate }: {

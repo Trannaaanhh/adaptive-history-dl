@@ -1,6 +1,6 @@
 import {selectedWorkspace} from '../../shell/src/components/RoleContextSwitcher';
 import {useEffect,useRef,useState} from 'react';
-import {apiFetch,type RemoteAppProps} from '@adaptive-history/shared-types';
+import {apiFetch,authorizedFetch,type RemoteAppProps} from '@adaptive-history/shared-types';
 import {WorkflowFrame} from '../../shell/src/components/WorkflowUI';
 import {useAssistantVoice} from './useAssistantVoice';
 import './AssistantPage.css';
@@ -54,7 +54,7 @@ export default function AssistantPage({role,onNavigate}:Props){
    setBusy(true);setError('');
    try {
      const history=await apiFetch<{entries:Entry[];expired:boolean}>('/api/v1/assistant/sessions/'+id+'/history');
-     session.current=id;attempt.current=null;setEntries(history.entries);setArchived(history.expired);
+     session.current=id;attempt.current=null;setEntries(history.entries);setArchived(false);
      setText('');setTasks({});if(window.matchMedia('(max-width: 700px)').matches)setHistoryOpen(false);
    } catch(e){setError((e as Error).message);} finally{setBusy(false);}
  }
@@ -71,8 +71,22 @@ export default function AssistantPage({role,onNavigate}:Props){
  function navigate(n:any){stop();const url=new URL(location.href);for(const k of ['assignmentId','documentId'])if(n[k])url.searchParams.set(k==='documentId'?(n.tab==='studio'?'studioSourceDocument':'documentId'):k,n[k]);history.replaceState({},'',url);onNavigate?.(n.tab);}
  const assistantLabel=role==='STUDENT'?'Trợ lý học tập':'Trợ lý giáo viên';
  const userLabel=role==='STUDENT'?'Học sinh':'Giáo viên';
+ async function downloadExport(url:string,filename:string){
+   setError('');
+   try{
+     const r=await authorizedFetch(url);
+     if(!r.ok)throw new Error('Không tải được tài liệu đã xuất.');
+     const blobUrl=URL.createObjectURL(await r.blob());
+     const a=document.createElement('a');a.href=blobUrl;a.download=filename||'tai_lieu.docx';a.click();
+     setTimeout(()=>URL.revokeObjectURL(blobUrl),1500);
+   }catch(e){setError((e as Error).message);}
+ }
+ const renderLinkedText=(raw:string)=>raw.split(/(https?:\/\/[^\s)<>]+)/g).map((part,idx)=>/^https?:\/\//.test(part)?<a key={idx} href={part} target="_blank" rel="noreferrer">{part}</a>:part);
  const shown:Entry[]=entries.length?entries:[{speaker:'assistant',text:role==='STUDENT'?'Bạn muốn hỏi về bài học nào?':'Bạn muốn chuẩn bị bài gì?'}];
- const renderResult=(r:any,i:number)=><section className="assistant-result" key={i}><strong>{labels[r.status]||'Thông tin từ hệ thống'}</strong>{r.summary&&<p>{r.summary}</p>}{r.message&&<p>{r.message}</p>}{r.error&&<p role="alert">{cleanNotice(r.error)}</p>}{r.assignment_id&&<p>Đã tạo bài: {r.students??'—'} học sinh · {r.questions??'—'} câu · {r.duration_minutes??'—'} phút.</p>}{r.confirm_phrase&&<p>Kiểm tra bản xem trước, sau đó gõ “{r.confirm_phrase}” và bấm Gửi để xác nhận. Gõ “Hủy” để bỏ.</p>}{r.navigation&&<button onClick={()=>navigate(r.navigation)}>Mở nội dung</button>}{r.topics&&<div aria-label="Danh sách chủ đề"><p>{r.total} chủ đề phù hợp</p>{r.topics.map((t:any)=><article key={t.id}><strong>{t.selection_number}. {t.title}</strong><p>Mã: {t.code} · {t.eligible_question_count} câu đủ điều kiện</p><button disabled={busy} onClick={()=>void send('Tôi chọn chủ đề '+t.title+' (mã '+t.code+'). Giữ các yêu cầu lớp, số câu và thời lượng đã trao đổi.')}>Chọn chủ đề {t.title}</button></article>)}{r.next_offset!=null&&<button disabled={busy} onClick={()=>void send('Xem tiếp danh sách chủ đề với từ khóa '+JSON.stringify(r.query||'')+', offset '+r.next_offset+'.')}>Xem thêm chủ đề</button>}<p>Có thể nói hoặc gõ “Chọn số …” theo danh sách vừa xem.</p></div>}{r.classes?.map((c:any)=><p key={c.id}>{c.name} · Khối {c.grade} · {c.school_year}</p>)}{r.tasks?.map((t:any,i:number)=><article key={i}><b>{t.title}</b><p>{t.status==='COMPLETED'?'Đã nộp':'Chưa nộp'} · Hạn: {t.due_at?new Date(t.due_at).toLocaleString('vi-VN'):'Không đặt'}</p>{role==='STUDENT'&&<button onClick={()=>navigate({tab:'assignments',assignmentId:t.assignment_id})}>Mở bài</button>}</article>)}{r.notices?.map((n:any,j:number)=><article key={j}><b>{n.title}</b><p>{n.body}</p></article>)}{r.sources?.map((s:any)=><article key={s.id}><b>{s.title}</b>{role==='STUDENT'&&s.navigation&&<button onClick={()=>navigate(s.navigation)}>Mở học liệu</button>}{s.source_url&&<a href={s.source_url} target="_blank" rel="noreferrer">Xem nguồn</a>}{s.text&&<details><summary>Nội dung nguồn</summary><p>{s.text}</p></details>}</article>)}{Array.isArray(r.questions)&&<details><summary>Xem {r.questions.length} câu trong bản xem trước</summary>{r.questions.map((q:any,j:number)=><article key={j}><b>{j+1}. {q.content}</b>{q.options?.map((o:string,k:number)=><p key={k}>{'ABCD'[k]}. {o}</p>)}<p>{q.explanation}</p></article>)}</details>}{r.result?.draft_id&&<p>Bản nháp đã lưu. Có thể yêu cầu “Đọc bản nháp {r.result.draft_id}” để rà soát.</p>}</section>;
+ const renderResult=(r:any,i:number)=>{
+   const exp=r.export||(r.result?.download_url?r.result:null);
+   return <section className="assistant-result" key={i}><strong>{labels[r.status]||'Thông tin từ hệ thống'}</strong>{r.summary&&<p>{r.summary}</p>}{r.message&&<p>{r.message}</p>}{r.error&&<p role="alert">{cleanNotice(r.error)}</p>}{r.assignment_id&&<p>Đã tạo bài: {r.students??'—'} học sinh · {r.questions??'—'} câu · {r.duration_minutes??'—'} phút.</p>}{r.confirm_phrase&&<p>Kiểm tra bản xem trước, sau đó gõ “{r.confirm_phrase}” và bấm Gửi để xác nhận. Gõ “Hủy” để bỏ.</p>}{r.navigation&&<button onClick={()=>navigate(r.navigation)}>Mở nội dung</button>}{exp?.download_url&&<div className="assistant-export-card"><div><strong>{exp.title||'Tài liệu đã tạo'}</strong><p>{exp.filename}</p></div><button type="button" onClick={()=>void downloadExport(exp.download_url,exp.filename)}>Tải file ({exp.filename})</button></div>}{Array.isArray(r.external_sources)&&r.external_sources.length>0&&<div className="assistant-ref-list" aria-label="Nguồn tham khảo bên ngoài">{r.external_sources.map((s:any,idx:number)=><article className="assistant-ref-item" key={idx}><strong>{s.title}</strong>{s.source&&<small> · {s.source}</small>}<a href={s.url} target="_blank" rel="noreferrer">{s.url}</a>{s.excerpt&&<p>{s.excerpt}</p>}</article>)}</div>}{r.topics&&<div aria-label="Danh sách chủ đề"><p>{r.total} chủ đề phù hợp</p>{r.topics.map((t:any)=><article key={t.id}><strong>{t.selection_number}. {t.title}</strong><p>Mã: {t.code} · {t.eligible_question_count} câu đủ điều kiện</p><button disabled={busy} onClick={()=>void send('Tôi chọn chủ đề '+t.title+' (mã '+t.code+'). Giữ các yêu cầu lớp, số câu và thời lượng đã trao đổi.')}>Chọn chủ đề {t.title}</button></article>)}{r.next_offset!=null&&<button disabled={busy} onClick={()=>void send('Xem tiếp danh sách chủ đề với từ khóa '+JSON.stringify(r.query||'')+', offset '+r.next_offset+'.')}>Xem thêm chủ đề</button>}<p>Có thể nói hoặc gõ “Chọn số …” theo danh sách vừa xem.</p></div>}{r.classes?.map((c:any)=><p key={c.id}>{c.name} · Khối {c.grade} · {c.school_year}</p>)}{r.tasks?.map((t:any,i:number)=><article key={i}><b>{t.title}</b><p>{t.status==='COMPLETED'?'Đã nộp':'Chưa nộp'} · Hạn: {t.due_at?new Date(t.due_at).toLocaleString('vi-VN'):'Không đặt'}</p>{role==='STUDENT'&&<button onClick={()=>navigate({tab:'assignments',assignmentId:t.assignment_id})}>Mở bài</button>}</article>)}{r.notices?.map((n:any,j:number)=><article key={j}><b>{n.title}</b><p>{n.body}</p></article>)}{r.sources?.map((s:any)=><article key={s.id}><b>{s.title}</b>{role==='STUDENT'&&s.navigation&&<button onClick={()=>navigate(s.navigation)}>Mở học liệu</button>}{s.source_url&&<a href={s.source_url} target="_blank" rel="noreferrer">Xem nguồn</a>}{s.text&&<details><summary>Nội dung nguồn</summary><p>{s.text}</p></details>}</article>)}{Array.isArray(r.questions)&&<details><summary>Xem {r.questions.length} câu trong bản xem trước</summary>{r.questions.map((q:any,j:number)=><article key={j}><b>{j+1}. {q.content}</b>{q.options?.map((o:string,k:number)=><p key={k}>{'ABCD'[k]}. {o}</p>)}<p>{q.explanation}</p></article>)}</details>}{r.result?.draft_id&&<p>Bản nháp đã lưu. Có thể yêu cầu “Đọc bản nháp {r.result.draft_id}” để rà soát.</p>}</section>;
+ };
  return <WorkflowFrame role={role} title={role==='TEACHER'?'Trợ lý công việc giáo viên':'Trợ lý học tập của em'} onNavigate={onNavigate}><div className="assistant-page">
  <div className={'assistant-layout'+(historyOpen?' with-history':'')}>
  <button type="button" className="assistant-history-toggle" disabled={!historyOpen&&(busy||live)}
@@ -94,7 +108,8 @@ export default function AssistantPage({role,onNavigate}:Props){
      onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setMenuId(old=>old===s.id?'':old);}}
      onKeyDown={e=>{if(e.key==='Escape'){setMenuId('');e.currentTarget.querySelector<HTMLButtonElement>('.assistant-session-more')?.focus();}}}>
      <button type="button" className="assistant-session" aria-current={session.current===s.id?'true':undefined} disabled={busy||live} onClick={()=>{setMenuId('');void openHistory(s.id);}}>
-       <span>{s.title}</span><small>{s.pinned?'Đã ghim · ':''}{new Date(s.created_at).toLocaleString('vi-VN')}</small>
+       <span className="assistant-session-title" title={s.title}>{s.pinned?'★ ':''}{s.title}</span>
+       <small>{new Date(s.created_at).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small>
      </button>
      <button type="button" className="assistant-session-more" aria-label={'Tùy chọn cho '+s.title} aria-expanded={menuId===s.id}
        disabled={busy||live} onClick={()=>setMenuId(menuId===s.id?'':s.id)}>⋮</button>
@@ -110,7 +125,7 @@ export default function AssistantPage({role,onNavigate}:Props){
  <div className="assistant-byline">{e.speaker==='assistant'&&<ChatIcon kind="robot"/>}
  <strong>{e.speaker==='user'?userLabel:e.speaker==='microphone'?userLabel+' · Bản chép lời':e.text==='Kết quả hệ thống'?'Hệ thống':assistantLabel}</strong>
  {e.created_at&&<time dateTime={e.created_at}>{new Date(e.created_at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</time>}</div>
- {e.text!=='Kết quả hệ thống'&&<p>{e.text}</p>}{e.results?.map(renderResult)}</article>)}</div>{Object.entries(tasks).length>0&&<section aria-label="Trạng thái tác vụ"><h3>Công việc đã yêu cầu</h3>{Object.entries(tasks).map(([id,t])=><div key={id}>{renderResult(t,0)}{t.result?.draft_id&&<button disabled={busy} onClick={()=>void send('Đọc bản nháp '+t.result.draft_id)}>Rà soát bản nháp</button>}</div>)}</section>}{archived?<p>Phiên này đã kết thúc. Chọn “Cuộc hội thoại mới” ở thanh bên để nhắn tiếp.</p>:<form onSubmit={e=>{e.preventDefault();void send(text);}}><input aria-label="Tin nhắn" value={text} maxLength={6000} onChange={e=>setText(e.target.value)} required placeholder="Nhập tin nhắn..."/>
+ {e.text!=='Kết quả hệ thống'&&<p>{renderLinkedText(e.text)}</p>}{e.results?.map(renderResult)}</article>)}</div>{Object.entries(tasks).length>0&&<section aria-label="Trạng thái tác vụ"><h3>Công việc đã yêu cầu</h3>{Object.entries(tasks).map(([id,t])=><div key={id}>{renderResult(t,0)}{t.result?.draft_id&&<button disabled={busy} onClick={()=>void send('Đọc bản nháp '+t.result.draft_id)}>Rà soát bản nháp</button>}</div>)}</section>}{archived?<p>Phiên này đã kết thúc. Chọn “Cuộc hội thoại mới” ở thanh bên để nhắn tiếp.</p>:<form onSubmit={e=>{e.preventDefault();void send(text);}}><input aria-label="Tin nhắn" value={text} maxLength={6000} onChange={e=>setText(e.target.value)} required placeholder="Nhập tin nhắn..."/>
  <button type="button" className="assistant-mic" aria-label={live?'Tắt mic':'Bật mic'} title={live?'Tắt mic':'Bật mic'} aria-pressed={live} disabled={!live&&(busy||!caps?.audio?.configured)} onClick={()=>live?stop():void start()}><ChatIcon kind="mic"/><i data-active={ready}/></button>
  <button disabled={busy||!text.trim()}>{busy?'Đang xử lý…':'Gửi'}</button></form>}</div></div></div></WorkflowFrame>;
 }

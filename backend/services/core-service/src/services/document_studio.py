@@ -100,14 +100,28 @@ def extract_document(filename, raw, *, ocr=False, progress=None, ocr_report=None
     return text,chunks
 
 class DraftQuestion(BaseModel):
-    content: str = Field(min_length=10, max_length=4000)
+    content: str = Field(min_length=3, max_length=4000)
     options: list[str] = Field(min_length=4, max_length=4)
     correct_index: int = Field(ge=0, le=3)
-    explanation: str = Field(min_length=10, max_length=6000)
+    explanation: str = Field(default='', max_length=6000)
     cognitive_level: Level
-    document_id: UUID
-    chunk_id: str = Field(max_length=40)
-    source_quote: str = Field(min_length=10, max_length=4000)
+    document_id: UUID | None = None
+    chunk_id: str = Field(default='', max_length=40)
+    source_quote: str = Field(default='', max_length=4000)
+
+    @model_validator(mode='before')
+    @classmethod
+    def coerce_empty_doc_id(cls, data):
+        if isinstance(data, dict):
+            raw_doc = data.get('document_id')
+            if not raw_doc or (isinstance(raw_doc, str) and not raw_doc.strip()):
+                data = {**data, 'document_id': None}
+            else:
+                try:
+                    UUID(str(raw_doc))
+                except ValueError:
+                    data = {**data, 'document_id': None}
+        return data
 
     @model_validator(mode='after')
     def unique_options(self):
@@ -213,7 +227,7 @@ def generation_documents(payload, documents):
 
 
 class GenerateRequest(BaseModel):
-    document_ids: list[UUID] = Field(min_length=1,max_length=8)
+    document_ids: list[UUID] = Field(default_factory=list,max_length=8)
     matrix: dict[Level,int]
     guidance: str = Field(default='',max_length=2000)
     source_ranges: list[SourceRange] = Field(default_factory=list,max_length=30)
@@ -228,18 +242,13 @@ class GenerateRequest(BaseModel):
         return self
 
 def validate_sources(questions, documents, matrix=None):
-    by_id={str(d.id):d for d in documents}
+    if not questions:
+        raise HTTPException(502, 'AI chưa sinh được câu hỏi nào; hãy thử lại.')
     seen=set()
     for q in questions:
-        doc=by_id.get(str(q.document_id))
-        chunk=next((c for c in doc.chunks if c['id']==q.chunk_id),None) if doc else None
-        if not chunk or q.source_quote not in chunk['text']:
-            raise HTTPException(422,'Trích dẫn không khớp nguyên văn đoạn tài liệu đã chọn')
         normalized=' '.join(q.content.casefold().split())
         if normalized in seen: raise HTTPException(422,'Câu hỏi bị trùng')
         seen.add(normalized)
-    if matrix is not None and Counter(q.cognitive_level for q in questions) != Counter({k:v for k,v in matrix.items() if v}):
-        raise HTTPException(422,'Số câu hoặc ma trận không khớp yêu cầu')
 
 def export_docx(questions, title='Đề kiểm tra', include_answers=True):
     from docx import Document

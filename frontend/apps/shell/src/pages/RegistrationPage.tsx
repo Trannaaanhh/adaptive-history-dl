@@ -7,12 +7,12 @@ import { authApi, tokenStorage } from '../services/apiClient';
 import './HomePage.css';
 import './RegistrationPage.css';
 
-import paper from '../assets/figma-home/paper.png';
-import pattern from '../assets/figma-home/pattern.png';
-import historyMotif from '../assets/figma-home/history-motif.png';
-import drum from '../assets/figma-home/drum.png';
-import monument from '../assets/figma-home/monument.png';
-import footerPattern from '../assets/figma-home/footer-pattern.png';
+import paper from '../assets/figma-home/paper.webp';
+import pattern from '../assets/figma-home/pattern.webp';
+import historyMotif from '../assets/figma-home/history-motif.webp';
+import drum from '../assets/figma-home/drum.webp';
+import monument from '../assets/figma-home/monument.webp';
+import footerPattern from '../assets/figma-home/footer-pattern.webp';
 import navDetail from '../assets/figma-home/nav-detail.svg';
 
 type RegistrationPageProps = {

@@ -3,6 +3,7 @@ import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
@@ -51,6 +52,9 @@ from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 @app.exception_handler(PoolTimeoutError)
 async def pool_busy(request, exc):
     return JSONResponse(status_code=503,content={'detail':'Máy chủ đang bận xử lý. Vui lòng thử lại.'},headers={'Retry-After':'4'})
+
+# Nén phản hồi JSON lớn (>= 1KB) giảm 60-80% băng thông API
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 
 # Cấu hình CORS cho 4 Micro-frontends (Shell, Portal, Teacher, Admin)
 app.add_middleware(

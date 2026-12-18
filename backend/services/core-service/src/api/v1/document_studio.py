@@ -267,8 +267,8 @@ async def update_source(document_id:UUID,payload:SourceInput,user:User=Depends(t
     return document_view(doc)
 
 async def generated_questions(payload,docs):
-    if len({(d.grade,d.textbook) for d in docs})!=1:raise HTTPException(422,'Chọn tài liệu cùng khối và bộ sách')
-    scoped=generation_documents(payload,docs)
+    if docs and len({(d.grade,d.textbook) for d in docs})!=1:raise HTTPException(422,'Chọn tài liệu cùng khối và bộ sách')
+    scoped=generation_documents(payload,docs) if docs else []
     if not settings.STUDIO_INTERNAL_TOKEN:raise HTTPException(503,'Chưa cấu hình kết nối dịch vụ sinh câu hỏi')
     sources=[{'document_id':str(d.id),'chunk_id':c['id'],'text':c['text']} for d in scoped for c in d.chunks]
     try:
@@ -277,8 +277,15 @@ async def generated_questions(payload,docs):
                 headers={'X-Studio-Token':settings.STUDIO_INTERNAL_TOKEN},json={'sources':sources,'matrix':payload.matrix,'guidance':payload.guidance})
         if response.status_code==503:raise HTTPException(503,'Dịch vụ sinh câu hỏi chưa được cấu hình/sẵn sàng')
         if response.status_code==429:raise HTTPException(429,'Dịch vụ sinh câu hỏi đang giới hạn yêu cầu; hãy thử lại sau')
-        response.raise_for_status();result=response.json()
+        if response.status_code>=400:
+            detail=''
+            try:detail=str(response.json().get('detail','')).strip()
+            except Exception:pass
+            raise HTTPException(502,detail or 'Không sinh được bản thảo hợp lệ; chưa lưu câu hỏi nào')
+        result=response.json()
         questions=[DraftQuestion.model_validate(q) for q in result['questions']]
+    except HTTPException:
+        raise
     except (httpx.HTTPError,ValueError,KeyError,TypeError) as exc:
         raise HTTPException(502,'Không sinh được bản thảo hợp lệ; chưa lưu câu hỏi nào') from exc
     validate_sources(questions,scoped,payload.matrix)
@@ -301,8 +308,8 @@ async def reserve_generation(user):
 
 @router.post('/generate-questions')
 async def generate(payload:GenerateRequest,user:User=Depends(teacher),db:AsyncSession=Depends(get_db)):
-    docs=await owned_documents(db,user,payload.document_ids)
-    generation_documents(payload,docs)
+    docs=await owned_documents(db,user,payload.document_ids) if payload.document_ids else []
+    if docs:generation_documents(payload,docs)
     await reserve_generation(user)
     questions,model=await generated_questions(payload,docs)
     draft=QuizDraft(owner_id=user.id,document_ids=[str(d.id) for d in docs],questions=[q.model_dump(mode='json') for q in questions],
@@ -330,10 +337,11 @@ async def regenerate(draft_id:UUID,payload:RegenerateInput,user:User=Depends(tea
     if draft.saved_question_ids:raise HTTPException(409,'Bản thảo đã lưu vào ngân hàng; không sinh lại câu đã giao')
     if payload.index>=len(draft.questions):raise HTTPException(422,'Vị trí câu hỏi không tồn tại')
     original=DraftQuestion.model_validate(draft.questions[payload.index])
-    docs=await owned_documents(db,user,[original.document_id])
-    request=GenerateRequest(document_ids=[original.document_id],matrix={original.cognitive_level:1},guidance=payload.guidance,
-        source_ranges=[r for r in draft.configuration.get('source_ranges',[]) if r['document_id']==str(original.document_id)])
-    generation_documents(request,docs)
+    doc_ids=[original.document_id] if original.document_id else [UUID(x) for x in draft.document_ids]
+    docs=await owned_documents(db,user,doc_ids) if doc_ids else []
+    request=GenerateRequest(document_ids=doc_ids,matrix={original.cognitive_level:1},guidance=payload.guidance,
+        source_ranges=[r for r in draft.configuration.get('source_ranges',[]) if str(r.get('document_id')) in {str(d.id) for d in docs}])
+    if docs:generation_documents(request,docs)
     await reserve_generation(user)
     questions,model=await generated_questions(request,docs)
     changed=list(draft.questions);changed[payload.index]=questions[0].model_dump(mode='json');draft.questions=changed
@@ -348,7 +356,8 @@ async def regenerate(draft_id:UUID,payload:RegenerateInput,user:User=Depends(tea
 async def edit_draft(draft_id:UUID,payload:ReviewInput,user:User=Depends(teacher),db:AsyncSession=Depends(get_db)):
     draft=await owned_draft(db,user,draft_id)
     if draft.saved_question_ids:raise HTTPException(409,'Bản thảo đã lưu; không thay đổi câu hỏi đã được giao')
-    docs=await owned_documents(db,user,[UUID(x) for x in draft.document_ids]);validate_sources(payload.questions,docs)
+    docs=await owned_documents(db,user,[UUID(x) for x in draft.document_ids]) if draft.document_ids else []
+    validate_sources(payload.questions,docs)
     draft.questions=[q.model_dump(mode='json') for q in payload.questions]
     await db.commit();return draft
 
@@ -382,20 +391,29 @@ async def save_draft(draft_id:UUID,user:User=Depends(teacher),db:AsyncSession=De
         shared_review_id=await db.scalar(select(PeerReview.id).where(PeerReview.draft_id==draft.id,
             PeerReview.classroom_id==UUID(draft.configuration['review_classroom_id']),PeerReview.fingerprint==fingerprint(draft),PeerReview.status=='APPROVED'))
         if shared_review_id is None:raise HTTPException(409,'Đề dùng chung cần được quản trị viên duyệt đúng phiên bản trước khi lưu ngân hàng')
-    docs=await owned_documents(db,user,[UUID(x) for x in draft.document_ids]);by_id={str(d.id):d for d in docs}
+    docs=await owned_documents(db,user,[UUID(x) for x in draft.document_ids]) if draft.document_ids else []
+    by_id={str(d.id):d for d in docs}
+    default_topic_id=docs[0].topic_id if docs else await db.scalar(select(HistoricalTopic.id).limit(1))
     questions=[DraftQuestion.model_validate(q) for q in draft.questions];validate_sources(questions,docs)
     ids=[]
     for item in questions:
-        doc=by_id[str(item.document_id)]
-        officially_published=doc.status=='PUBLISHED' and bool(doc.source_url)
-        approved=officially_published or (shared_review_id is None and doc.status=='CLASS_PUBLISHED')
-        q=Question(usage_scope='DEPARTMENT' if shared_review_id else 'CLASS_PRIVATE',topic_id=doc.topic_id,content=item.content,difficulty_level=DIFFICULTY[item.cognitive_level],explanation=item.explanation,
-                   source_reference=f'document:{doc.id}#chunk={item.chunk_id}',irt_parameter_status='ASSUMED',
-                   created_by=user.id,review_status='APPROVED' if approved else 'TEACHER_APPROVED',is_active=approved)
-        db.add(q);await db.flush();ids.append(str(q.id))
-        for i,content in enumerate(item.options):db.add(QuestionOption(question_id=q.id,option_key='ABCD'[i],content=content,is_correct=i==item.correct_index,order_index=i+1))
-        db.add(QuestionProvenance(question_id=q.id,shared_review_id=shared_review_id,document_id=doc.id,owner_id=user.id,grade=doc.grade,textbook=doc.textbook,
-                                  cognitive_level=item.cognitive_level,source_quote=item.source_quote,chunk_id=item.chunk_id))
+        doc=by_id.get(str(item.document_id)) if item.document_id else (docs[0] if docs else None)
+        if doc is not None:
+            officially_published=doc.status=='PUBLISHED' and bool(doc.source_url)
+            approved=officially_published or (shared_review_id is None and doc.status=='CLASS_PUBLISHED')
+            q=Question(usage_scope='DEPARTMENT' if shared_review_id else 'CLASS_PRIVATE',topic_id=doc.topic_id,content=item.content,difficulty_level=DIFFICULTY[item.cognitive_level],explanation=item.explanation,
+                       source_reference=f'document:{doc.id}#chunk={item.chunk_id or "0"}',irt_parameter_status='ASSUMED',
+                       created_by=user.id,review_status='APPROVED' if approved else 'TEACHER_APPROVED',is_active=approved)
+            db.add(q);await db.flush();ids.append(str(q.id))
+            for i,content in enumerate(item.options):db.add(QuestionOption(question_id=q.id,option_key='ABCD'[i],content=content,is_correct=i==item.correct_index,order_index=i+1))
+            db.add(QuestionProvenance(question_id=q.id,shared_review_id=shared_review_id,document_id=doc.id,owner_id=user.id,grade=doc.grade,textbook=doc.textbook,
+                                      cognitive_level=item.cognitive_level,source_quote=item.source_quote or item.content[:200],chunk_id=item.chunk_id or '0'))
+        else:
+            q=Question(usage_scope='CLASS_PRIVATE',topic_id=default_topic_id,content=item.content,difficulty_level=DIFFICULTY[item.cognitive_level],explanation=item.explanation,
+                       source_reference='custom-matrix',irt_parameter_status='ASSUMED',
+                       created_by=user.id,review_status='APPROVED',is_active=True)
+            db.add(q);await db.flush();ids.append(str(q.id))
+            for i,content in enumerate(item.options):db.add(QuestionOption(question_id=q.id,option_key='ABCD'[i],content=content,is_correct=i==item.correct_index,order_index=i+1))
     draft.saved_question_ids=ids;await db.commit();return {'question_ids':ids,'reused':False}
 
 @router.get('/drafts/{draft_id}/export')

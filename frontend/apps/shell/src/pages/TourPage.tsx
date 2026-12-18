@@ -2,8 +2,8 @@ import {useEffect, useRef, useState, type CSSProperties} from 'react';
 import {ArrowLeft, Maximize, RotateCw} from 'lucide-react';
 import {HistoryMasthead, HistoryFooter} from '../components/HistoryChrome';
 import {tours} from '../components/TourGallery';
-import paper from '../assets/figma-home/paper.png';
-import pattern from '../assets/figma-home/pattern.png';
+import paper from '../assets/figma-home/paper.webp';
+import pattern from '../assets/figma-home/pattern.webp';
 
 export default function TourPage({slug, onBack}: {slug: string; onBack: () => void}) {
   const tour = tours.find(item => item.slug === slug && item.status === 'ready');

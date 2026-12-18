@@ -1,4 +1,5 @@
 """Role feature switches supplement, never replace, ownership and role guards."""
+import time
 from fastapi import HTTPException
 from sqlalchemy import text
 from src.services.workspaces import LABELS, validate_workspace
@@ -84,8 +85,24 @@ def feature_for(path,method):
   if p==prefix or p.startswith(prefix+'/'):return key
  return None
 
+_CONFIG_CACHE: tuple[float, dict] | None = None
+_CONFIG_TTL_SECONDS = 15.0
+
+def invalidate_config_cache():
+ global _CONFIG_CACHE
+ _CONFIG_CACHE=None
+
 async def config(db,lock=False):
- row=(await db.execute(text('SELECT version, rules FROM role_feature_policy WHERE id=1'+(' FOR UPDATE' if lock else '')))).mappings().one()
+ global _CONFIG_CACHE
+ if lock:
+  _CONFIG_CACHE=None
+  row=(await db.execute(text('SELECT version, rules FROM role_feature_policy WHERE id=1 FOR UPDATE'))).mappings().one()
+  return row
+ now_ts=time.monotonic()
+ if _CONFIG_CACHE and now_ts-_CONFIG_CACHE[0]<_CONFIG_TTL_SECONDS:
+  return _CONFIG_CACHE[1]
+ row=dict((await db.execute(text('SELECT version, rules FROM role_feature_policy WHERE id=1'))).mappings().one())
+ _CONFIG_CACHE=(now_ts,row)
  return row
 
 def feature_enabled(rules,role,feature):

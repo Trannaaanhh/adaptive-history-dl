@@ -6,12 +6,12 @@ import useModalDialog from '../useModalDialog';
 
 import {SectionPanel} from '../components/SectionPanel';
 import './HomePage.css';
-import paper from '../assets/figma-home/paper.png';
-import pattern from '../assets/figma-home/pattern.png';
-import illustration from '../assets/figma-home/dien-bien-phu.png';
-import timeline from '../assets/figma-home/timeline.png';
-import tank from '../assets/figma-home/tank-390.png';
-import footerPattern from '../assets/figma-home/footer-pattern.png';
+import paper from '../assets/figma-home/paper.webp';
+import pattern from '../assets/figma-home/pattern.webp';
+import illustration from '../assets/figma-home/dien-bien-phu.webp';
+import timeline from '../assets/figma-home/timeline.webp';
+import tank from '../assets/figma-home/tank-390.webp';
+import footerPattern from '../assets/figma-home/footer-pattern.webp';
 type Role='STUDENT'|'TEACHER'|'ADMIN';
 // Public editorial content, independent of teachers' documents and question banks.
 const campaigns=[

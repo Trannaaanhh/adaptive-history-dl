@@ -113,12 +113,12 @@ async def scanner_view(db,row):
     return {**result,'image_url':'/api/v1/rag/scanner/assets/'+str(row['id'])+'/image'}
 
 @router.get('/manage/assets')
-async def listing(q:str=Query(default='',max_length=200),status:Literal['ALL','PRIVATE','PENDING','APPROVED','REVOKED']='ALL',page:int=Query(default=1,ge=1),user=Depends(editor),db=Depends(get_db)):
+async def listing(q:str=Query(default='',max_length=200),status:Literal['ALL','PRIVATE','PENDING','APPROVED','REVOKED']='ALL',page:int=Query(default=1,ge=1),page_size:int=Query(default=10,ge=1,le=50),user=Depends(editor),db=Depends(get_db)):
     clause="WHERE (:admin OR owner_id=:owner) AND (:status='ALL' OR status=:status) AND (title ILIKE :q OR description ILIKE :q)"
-    params={'admin':user.role=='ADMIN','owner':user.id,'status':status,'q':literal_search(q),'offset':(page-1)*20}
+    params={'admin':user.role=='ADMIN','owner':user.id,'status':status,'q':literal_search(q),'limit':page_size,'offset':(page-1)*page_size}
     total=await db.scalar(text('SELECT count(*) FROM visual_assets '+clause),params)
-    rows=(await db.execute(text('SELECT * FROM visual_assets '+clause+' ORDER BY created_at DESC,id LIMIT 20 OFFSET :offset'),params)).mappings().all()
-    return {'items':[await view(db,r) for r in rows],'total':total,'page':page}
+    rows=(await db.execute(text('SELECT * FROM visual_assets '+clause+' ORDER BY created_at DESC,id LIMIT :limit OFFSET :offset'),params)).mappings().all()
+    return {'items':[await view(db,r) for r in rows],'total':total,'page':page,'page_size':page_size}
 
 @router.post('/manage/assets/upload')
 async def upload(image:UploadFile=File(...),user=Depends(editor),db=Depends(get_db)):
@@ -172,7 +172,8 @@ async def review(id:uuid.UUID,p:Review,user=Depends(admin),db=Depends(get_db)):
         if p.decision=='APPROVED':await index_asset(db,row);await db.commit()
         return {'status':p.decision,'reused':True}
     if p.decision=='APPROVED':
-        if row['status']!='PENDING':raise HTTPException(409,'Giáo viên chưa gửi duyệt')
+        if row['status']!='PENDING' and not (row['status'] in ('PRIVATE','REVOKED') and row['owner_id']==user.id):
+            raise HTTPException(409,'Giáo viên chưa gửi duyệt')
         reason=review_reason(row)
         if reason:raise HTTPException(422,reason)
         await index_asset(db,row)

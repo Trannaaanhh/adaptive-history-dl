@@ -30,7 +30,6 @@ def review_reason(row):
     url=urlparse(source)
     if not row['title'].strip() or not row['description'].strip():return 'Cần tên và mô tả đã đối chiếu'
     if not source:return 'Cần nhập URL nguồn tư liệu'
-    if not (row.get('usage_rights') or '').strip():return 'Cần khai báo quyền sử dụng ảnh'
     if source and (url.scheme not in ('http','https') or not url.netloc):return 'URL nguồn cần bắt đầu bằng http:// hoặc https://'
     if not row['metadata_verified']:return 'Cần xác nhận đã kiểm tra metadata'
     return None
@@ -38,7 +37,8 @@ def review_reason(row):
 async def view(db,row):
     links=(await db.execute(text('SELECT grade,textbook,label,topic_id FROM visual_asset_curriculum_links WHERE asset_id=:id ORDER BY grade,label'),{'id':row['id']})).mappings().all()
     documents=(await db.execute(text("SELECT DISTINCT d.id,d.title,d.grade,d.textbook FROM teaching_documents d JOIN visual_asset_curriculum_links l ON l.topic_id=d.topic_id AND l.grade=d.grade WHERE l.asset_id=:id AND d.status='PUBLISHED' AND (l.textbook='' OR l.textbook=d.textbook) ORDER BY d.title"),{'id':row['id']})).mappings().all()
-    return {k:row[k] for k in ('id','title','description','source_url','usage_rights','status','metadata_verified','review_note','sha256','group_id')}|{'linked_documents':[dict(x) for x in documents],'curriculum':[dict(x) for x in links],'image_url':'/api/v1/rag/assets/'+str(row['id'])+'/image'}
+    embeddings=(await db.execute(text('SELECT model_version,index_version FROM visual_asset_embeddings WHERE asset_id=:id ORDER BY created_at DESC'),{'id':row['id']})).mappings().all()
+    return {k:row[k] for k in ('id','title','description','source_url','usage_rights','status','metadata_verified','review_note','sha256','group_id')}|{'linked_documents':[dict(x) for x in documents],'curriculum':[dict(x) for x in links],'indexed':bool(embeddings),'embedding_models':[f"{e['model_version']} ({e['index_version']})" for e in embeddings],'image_url':'/api/v1/rag/assets/'+str(row['id'])+'/image'}
 
 
 def asset_available(row):

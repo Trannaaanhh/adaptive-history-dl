@@ -8,9 +8,9 @@ import { authApi, tokenStorage } from '../services/apiClient';
 import './HomePage.css';
 import './LoginPage.css';
 
-import paper from '../assets/figma-home/paper.png';
-import pattern from '../assets/figma-home/pattern.png';
-import footerPattern from '../assets/figma-home/footer-pattern.png';
+import paper from '../assets/figma-home/paper.webp';
+import pattern from '../assets/figma-home/pattern.webp';
+import footerPattern from '../assets/figma-home/footer-pattern.webp';
 
 type LoginPageProps = {
   onHome: () => void;

@@ -23,7 +23,8 @@ async def valid_session(db,user,sid,lock=False,allow_expired=False):
     s=await db.scalar(q)
     if not s:raise HTTPException(404,'Không tìm thấy hội thoại của bạn')
     if not user.is_active or user.status=='LOCKED' or user.token_version!=s.token_version:raise HTTPException(401,'Phiên đăng nhập đã bị thu hồi')
-    if not allow_expired and s.expires_at<=now():raise HTTPException(409,'Hội thoại hết hạn; hãy bắt đầu phiên mới')
+    if not allow_expired and s.expires_at<=now():
+        s.expires_at=now()+timedelta(hours=24)
     from src.services.workspaces import validate_workspace
     await validate_workspace(db,user,s.workspace)
     if isinstance(user,FeatureActor) and user.workspace!=s.workspace:raise HTTPException(404,'Hội thoại thuộc workspace khác')
@@ -61,7 +62,9 @@ TOOL_SPECS=[
  ('list_tasks','Bài đã giao/nhiệm vụ thực, không chứa đáp án',{}),
  ('list_notices','Thông báo trong lớp dành cho chính học sinh',{}),
  ('class_report','Báo cáo và heatmap lớp được phân công',{'classroom_id':{'type':'string'}}),
- ('find_sources','Tìm tài liệu nguồn được phép; không lấy dữ liệu ngoài hệ thống',{'query':{'type':'string'}}),
+ ('find_sources','Tìm tài liệu nội bộ do giáo viên tải lên hoặc học liệu đã xuất bản',{'query':{'type':'string'}}),
+ ('search_external_sources','Tra cứu nguồn tham khảo bên ngoài (Wikipedia tiếng Việt/Anh) và trả về tóm tắt kèm ref link URL thật để trích dẫn',{'query':{'type':'string'},'limit':{'type':'integer'}}),
+ ('export_document','Tạo và xuất file tài liệu (.docx, .md hoặc .txt) cho giáo viên tải về máy (giáo án, đề cương, tóm tắt, phiếu bài tập) kèm mục link trích dẫn tham khảo',{'title':{'type':'string'},'content':{'type':'string','description':'Nội dung tài liệu bằng tiếng Việt (hỗ trợ tiêu đề #, ##, gạch đầu dòng -)'},'format':{'type':'string','enum':['docx','md','txt']},'references':{'type':'array','items':{'type':'object','properties':{'title':{'type':'string'},'url':{'type':'string'}}}}}),
  ('open_source','Mở học liệu đã xuất bản theo yêu cầu, không giải thích hoặc làm bài hộ',{'document_id':{'type':'string'}}),
  ('read_source','Đọc nguồn có dẫn chứng; chỉ giải thích dữ kiện trong nguồn',{'document_id':{'type':'string'}}),
  ('find_topics','Liệt kê chủ đề từ DB khi giáo viên chưa biết tên/mã hoặc muốn chọn. Bỏ query để xem tất cả; tìm theo tên hoặc mã. Dùng offset để xem tiếp.',{'query':{'type':'string'},'offset':{'type':'integer'}}),
@@ -76,7 +79,7 @@ TOOL_SPECS=[
  ('get_recommendations','Gợi ý ôn từ mastery thử nghiệm và DAG',{}),
  ('prepare_note','Chuẩn bị ghi chú, chờ người học nói Đồng ý lưu',{'title':{'type':'string'},'content':{'type':'string'}}),
 ]
-TEACHER_TOOLS={'class_report','list_classes','list_tasks','find_sources','read_source','find_topics','prepare_exam','generate_draft','read_draft','replace_draft_question','submit_draft','prepare_from_draft','task_status'}
+TEACHER_TOOLS={'class_report','list_classes','list_tasks','find_sources','read_source','search_external_sources','export_document','find_topics','prepare_exam','generate_draft','read_draft','replace_draft_question','submit_draft','prepare_from_draft','task_status'}
 STUDENT_TOOLS={'list_notices','list_classes','list_tasks','find_sources','read_source','get_recommendations','prepare_note','task_status'}
 def native_tool_role(user,workspace):
     # SELF conversation delegation is not authority for a workflow mutation.
@@ -85,7 +88,7 @@ def native_tool_role(user,workspace):
 def declarations(role):
     if role not in ('STUDENT','TEACHER'):return []
     allowed=TEACHER_TOOLS if role=='TEACHER' else STUDENT_TOOLS
-    required={'find_topics':[],'prepare_exam':['classroom_id','topic_id','title','count','duration_minutes'],'generate_draft':['document_ids','count'],'prepare_from_draft':['draft_id','classroom_id','title','duration_minutes']}
+    required={'find_topics':[],'search_external_sources':['query'],'export_document':['title','content'],'prepare_exam':['classroom_id','topic_id','title','count','duration_minutes'],'generate_draft':['document_ids','count'],'prepare_from_draft':['draft_id','classroom_id','title','duration_minutes']}
     return [{'name':n,'description':d,'parameters':{'type':'object','properties':p,'required':required.get(n,list(p))}} for n,d,p in TOOL_SPECS if n in allowed]
 
 class Exam(BaseModel):
@@ -228,6 +231,59 @@ async def execute_tool(db,user,s,name,args,call_id):
     if name=='get_recommendations':
         from src.api.v1.recommendation import recommendation_path
         return await recommendation_path(user=user,db=db)
+    if name=='search_external_sources':
+        import httpx, re
+        from urllib.parse import quote
+        query=str(args.get('query','')).strip()[:200]
+        if not query:raise HTTPException(422,'Cần từ khóa tìm kiếm nguồn bên ngoài')
+        limit=max(1,min(int(args.get('limit',4) or 4),6))
+        items=[]
+        headers={'User-Agent':'AdaptiveHistoryEdu/1.0'}
+        async with httpx.AsyncClient(timeout=15,follow_redirects=True) as client:
+            for lang in ('vi','en'):
+                if len(items)>=limit:break
+                try:
+                    r=await client.get(f'https://{lang}.wikipedia.org/w/api.php',params={'action':'query','list':'search','srsearch':query,'format':'json','srlimit':limit},headers=headers)
+                    if r.status_code!=200:continue
+                    hits=r.json().get('query',{}).get('search',[])
+                    if not hits:continue
+                    titles=[h['title'] for h in hits[:limit-len(items)]]
+                    er=await client.get(f'https://{lang}.wikipedia.org/w/api.php',params={'action':'query','prop':'extracts|info','inprop':'url','exintro':1,'explaintext':1,'exchars':900,'titles':'|'.join(titles),'format':'json'},headers=headers)
+                    pages=er.json().get('query',{}).get('pages',{}) if er.status_code==200 else {}
+                    by_title={p.get('title'):p for p in pages.values() if isinstance(p,dict)}
+                    for h in hits[:limit-len(items)]:
+                        t=h['title'];p=by_title.get(t,{})
+                        snippet=re.sub(r'<[^>]+>','',str(h.get('snippet',''))).strip()
+                        extract=str(p.get('extract','') or snippet).strip()[:1200]
+                        url=str(p.get('fullurl') or f'https://{lang}.wikipedia.org/wiki/{quote(t.replace(" ","_"))}')
+                        items.append({'title':t,'url':url,'source':f'Wikipedia ({lang.upper()})','excerpt':extract})
+                except Exception:
+                    continue
+        if not items:
+            return {'external_sources':[],'message':'Không tìm thấy nguồn tham khảo phù hợp trên Wikipedia; có thể đổi từ khóa ngắn hơn.'}
+        return {'external_sources':items,'message':f'Đã tìm thấy {len(items)} nguồn tham khảo bên ngoài kèm ref link.'}
+    if name=='export_document':
+        import re
+        title=str(args.get('title','')).strip()[:200] or 'Tai_lieu_Lich_su'
+        content=str(args.get('content','')).strip()[:40000]
+        fmt=str(args.get('format','docx') or 'docx').strip().lower()
+        if fmt not in ('docx','md','txt'):fmt='docx'
+        if not content:raise HTTPException(422,'Nội dung tài liệu không được trống')
+        raw_refs=args.get('references') or []
+        refs=[]
+        for ref in raw_refs[:20]:
+            if isinstance(ref,dict) and str(ref.get('url','')).startswith(('http://','https://')):
+                refs.append({'title':str(ref.get('title') or ref.get('url')).strip()[:200],'url':str(ref['url']).strip()[:500]})
+        slug=re.sub(r'[^a-zA-Z0-9_-]+','_',normalized(title)).strip('_')[:60] or 'tai_lieu_lich_su'
+        filename=f'{slug}.{fmt}'
+        payload={'title':title,'content':content,'format':fmt,'filename':filename,'references':refs}
+        task=await db.scalar(select(AssistantTask).where(AssistantTask.session_id==s.id,AssistantTask.request_id==call_id))
+        if not task:
+            task=AssistantTask(session_id=s.id,user_id=user.id,request_id=call_id,kind='EXPORT',status='COMPLETED',payload=payload,result={'title':title,'filename':filename,'format':fmt,'references':refs})
+            db.add(task);await db.flush()
+            task.result={**task.result,'download_url':f'/api/v1/assistant/exports/{task.id}'}
+        audit(db,user,'ASSISTANT_EXPORT_DOCUMENT',task.id)
+        return {'status':'COMPLETED','task_id':str(task.id),'export':{'task_id':str(task.id),'title':title,'filename':filename,'format':fmt,'download_url':f'/api/v1/assistant/exports/{task.id}','references':refs},'summary':f'Đã tạo tài liệu “{title}” ({filename}). Bấm nút tải xuống để lưu về máy.'}
     if name=='prepare_note':
         title=str(args['title']).strip();content=str(args['content']).strip()
         if not 1<=len(title)<=200 or not 1<=len(content)<=10000:raise HTTPException(422,'Ghi chú quá dài hoặc trống')
@@ -294,3 +350,53 @@ async def submit_reviewed_draft(db,user,d):
         db.add(QuestionProvenance(question_id=q.id,document_id=doc.id,owner_id=user.id,grade=doc.grade,textbook=doc.textbook,cognitive_level=item.cognitive_level,source_quote=item.source_quote,chunk_id=item.chunk_id))
     d.saved_question_ids=ids;audit(db,user,'ASSISTANT_SUBMIT_DRAFT',d.id)
     return {'draft_id':str(d.id),'question_ids':ids,'status':'WAITING_REVIEW','message':'Chờ admin duyệt nguồn/câu; chưa giao cho lớp'}
+
+
+def render_export_bytes(payload: dict) -> tuple[bytes, str, str]:
+    from io import BytesIO
+    title = str(payload.get('title') or 'Tài liệu Lịch sử')
+    content = str(payload.get('content') or '')
+    fmt = str(payload.get('format') or 'docx').lower()
+    filename = str(payload.get('filename') or f'tai_lieu.{fmt}')
+    refs = payload.get('references') or []
+
+    if fmt in ('md', 'txt'):
+        lines = [f'# {title}' if fmt == 'md' else title, '', content]
+        if refs:
+            lines += ['', '## Tài liệu tham khảo (Ref links)' if fmt == 'md' else 'TÀI LIỆU THAM KHẢO (REF LINKS):']
+            for i, ref in enumerate(refs, 1):
+                t = ref.get('title') or ref.get('url', '')
+                u = ref.get('url', '')
+                lines.append(f'{i}. [{t}]({u})' if fmt == 'md' else f'{i}. {t} — {u}')
+        media = 'text/markdown; charset=utf-8' if fmt == 'md' else 'text/plain; charset=utf-8'
+        return '\n'.join(lines).encode('utf-8'), media, filename
+
+    from docx import Document
+    from docx.shared import Pt
+    doc = Document()
+    doc.styles['Normal'].font.name = 'Times New Roman'
+    doc.styles['Normal'].font.size = Pt(12)
+    doc.add_heading(title, level=0)
+    for raw_line in content.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith('### '):
+            doc.add_heading(line[4:].strip(), level=3)
+        elif line.startswith('## '):
+            doc.add_heading(line[3:].strip(), level=2)
+        elif line.startswith('# '):
+            doc.add_heading(line[2:].strip(), level=1)
+        elif line.startswith(('- ', '* ', '• ')):
+            doc.add_paragraph(line[2:].strip(), style='List Bullet')
+        else:
+            doc.add_paragraph(line)
+    if refs:
+        doc.add_heading('Tài liệu tham khảo (Ref links)', level=1)
+        for i, ref in enumerate(refs, 1):
+            t = ref.get('title') or ref.get('url', '')
+            u = ref.get('url', '')
+            doc.add_paragraph(f'{i}. {t} — {u}')
+    out = BytesIO()
+    doc.save(out)
+    return out.getvalue(), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', filename

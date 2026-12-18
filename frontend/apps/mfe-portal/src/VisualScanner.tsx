@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {apiFetch,authorizedFetch,type RemoteAppProps} from '@adaptive-history/shared-types';
 import {WorkflowFrame,useData,Load} from '../../shell/src/components/WorkflowUI';
 import './VisualScanner.css';
-export type VisualAsset={id:string;title:string;description:string;source_url:string;usage_rights:string;status:string;metadata_verified:boolean;curriculum:{grade:number;textbook:string;label:string;topic_id?:string|null}[];image_url:string;similarity?:number;linked_documents?:{id:string;title:string;grade:number;textbook:string}[]};
+export type VisualAsset={id:string;title:string;description:string;source_url:string;usage_rights:string;status:string;metadata_verified:boolean;group_id?:string;indexed?:boolean;embedding_models?:string[];curriculum:{grade:number;textbook:string;label:string;topic_id?:string|null}[];image_url:string;similarity?:number;linked_documents?:{id:string;title:string;grade:number;textbook:string}[]};
 type Analysis={assessment:'POSSIBLE'|'UNKNOWN';observations:string[];possible_identification:string;historical_context:string;uncertainties:string[];verification_steps:string[]};
 type Assistant={analysis?:Analysis;output_kind?:string;source_status?:string;elapsed_ms?:number;status:string;message:string;source_quotes?:string[];source_url?:string;model_version?:string;suggested_asset?:VisualAsset|null};
 type Scan={candidates?:VisualAsset[];assistant?:Assistant;status:'MATCHED'|'UNCERTAIN'|'NO_MATCH'|'UNAVAILABLE';result:VisualAsset|null;elapsed_ms:number;model_version:string|null};

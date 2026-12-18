@@ -2,9 +2,9 @@ import {createContext,useContext,useState,useEffect,useSyncExternalStore,type CS
 
 import {apiFetch,tokenStorage,navigationBadgePresentation,navigationBadgeForTab} from '@adaptive-history/shared-types';
 import heritageBanner from '../assets/figma-home/heritage-banner.webp';
-import paper from '../assets/figma-home/paper.png';
-import pattern from '../assets/figma-home/pattern.png';
-import footerPattern from '../assets/figma-home/footer-pattern.png';
+import paper from '../assets/figma-home/paper.webp';
+import pattern from '../assets/figma-home/pattern.webp';
+import footerPattern from '../assets/figma-home/footer-pattern.webp';
 import {workspaceNavigation,navigationGroups,navigationItem} from './workspaceNavigation';
 import '../pages/HomePage.css';
 import './HistoryChrome.css';
