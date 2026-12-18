@@ -23,6 +23,16 @@ class StorageError(RuntimeError):
 
 def credentials():
     values = {key: os.getenv('CLOUDINARY_' + key.upper(), '').strip() for key in ('cloud_name', 'api_key', 'api_secret')}
+    # Accept the SDK connection URI when individual environment variables are absent.
+    if not any(values.values()) and os.getenv('CLOUDINARY_URL'):
+        try:
+            uri = urllib.parse.urlsplit(os.environ['CLOUDINARY_URL'].strip())
+            if uri.scheme == 'cloudinary':
+                values = dict(cloud_name=uri.hostname or '',
+                              api_key=urllib.parse.unquote(uri.username or ''),
+                              api_secret=urllib.parse.unquote(uri.password or ''))
+        except ValueError:
+            raise StorageError('Cloudinary is not configured') from None
     if not re.fullmatch(r'[a-zA-Z0-9_-]{1,100}', values['cloud_name']) or not values['api_key'] or not values['api_secret']:
         raise StorageError('Cloudinary is not configured')
     return values
@@ -57,7 +67,7 @@ class _TrustedRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def download(reference, expected_sha=None):
-    """Short-lived signed origin download is consumed by backend, never exposed."""
+    """Only the backend consumes signed URLs. Verify original bytes on either route."""
     reference = validate_reference(reference, expected_sha)
     try:
         import cloudinary.utils
@@ -68,8 +78,25 @@ def download(reference, expected_sha=None):
         if parsed.scheme != 'https' or parsed.hostname != 'api.cloudinary.com':
             raise StorageError('Unexpected image origin')
         opener = urllib.request.build_opener(_TrustedRedirect())
-        with opener.open(url, timeout=25) as response:
-            data = response.read(MAX_REFERENCE_BYTES + 1)
+        try:
+            response = opener.open(url, timeout=25)
+        except urllib.error.HTTPError as failure:
+            failure.close()
+            if failure.code not in (400, 401, 403, 404):
+                raise
+            # Some accounts reject the download API. Request the authenticated
+            # original through the signed CDN path without image transformations.
+            signed, _ = cloudinary.utils.cloudinary_url(
+                reference['public_id'], format=reference['format'],
+                version=reference['version'], type='authenticated', resource_type='image',
+                secure=True, sign_url=True, **credentials())
+            target = urllib.parse.urlsplit(signed)
+            prefix = f"/{reference['cloud_name']}/image/authenticated/s--"
+            if target.scheme != 'https' or target.netloc != 'res.cloudinary.com' or not target.path.startswith(prefix):
+                raise StorageError('Unexpected image origin')
+            response = opener.open(signed, timeout=25)
+        with response as stream:
+            data = stream.read(MAX_REFERENCE_BYTES + 1)
         if not data or len(data) > MAX_REFERENCE_BYTES:
             raise StorageError('Reference image size invalid')
         if hashlib.sha256(data).hexdigest() != reference['sha256']:

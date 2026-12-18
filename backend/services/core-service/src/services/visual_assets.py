@@ -65,8 +65,21 @@ async def image_bytes(row):
     from src.services import cloudinary_storage
     try:
         return await asyncio.to_thread(cloudinary_storage.download,row.get('storage_metadata'),row['sha256'])
-    except cloudinary_storage.StorageError:
-        raise HTTPException(503,'Ảnh online tạm thời chưa truy cập được. Hãy thử lại sau.') from None
+    except cloudinary_storage.StorageError as exc:
+        # Never forward signed URLs, provider response bodies or credentials.
+        reasons = {
+            'Cloudinary is not configured': 'Máy chủ chưa cấu hình đủ thông tin Cloudinary.',
+            'Cloudinary environment mismatch': 'Kho Cloudinary trên máy chủ khác kho lưu ảnh.',
+            'Cloudinary image unavailable (HTTP 401)': 'Cloudinary từ chối xác thực. Kiểm tra khóa API.',
+            'Cloudinary image unavailable (HTTP 403)': 'Cloudinary từ chối quyền tải ảnh.',
+            'Cloudinary image unavailable (HTTP 404)': 'Không tìm thấy ảnh trong kho Cloudinary.',
+            'Cloudinary image unavailable (HTTP 429)': 'Kho ảnh đang giới hạn lượt tải.',
+            'Remote original image checksum differs': 'Ảnh tải về khác tệp gốc đã đăng ký.',
+            'Incomplete image reference': 'Thiếu thông tin tham chiếu ảnh trong cơ sở dữ liệu.',
+            'Image reference outside protected visual storage': 'Ảnh nằm ngoài kho tư liệu được bảo vệ.',
+        }
+        detail = reasons.get(str(exc), 'Không tải được ảnh từ Cloudinary. Hãy thử lại sau.')
+        raise HTTPException(503, detail) from None
 
 
 async def index_asset(db,row):

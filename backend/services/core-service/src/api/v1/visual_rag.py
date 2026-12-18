@@ -128,7 +128,7 @@ async def asset_image(id:uuid.UUID,user,db,thumbnail=False):
     return Response(raw,media_type=mime,headers=headers)
 
 @router.get('/assets/{id}/image')
-async def image_file(id:uuid.UUID,thumbnail:bool=False,user=Depends(require_role(['STUDENT','TEACHER','ADMIN'])),db=Depends(get_db)):
+async def image_file(id:uuid.UUID,user=Depends(require_role(['STUDENT','TEACHER','ADMIN'])),db=Depends(get_db),thumbnail:bool=False):
     return await asset_image(id,user,db,thumbnail)
 
 @router.get('/scanner/assets/{id}/image')
