@@ -85,23 +85,51 @@ async def accessible(db,id,user,lock=False):
     elif user.role!='ADMIN' and row['owner_id']!=user.id:raise HTTPException(404,'Không tìm thấy tư liệu thuộc bạn')
     return row
 
-async def asset_image(id:uuid.UUID,user,db):
+def thumbnail_bytes(source):
+    from PIL import Image, ImageOps, UnidentifiedImageError
+    try:
+        with Image.open(source) as image:
+            if image.width * image.height > 12_000_000:
+                raise HTTPException(413, 'Ảnh quá lớn để tạo bản xem trước')
+            image.thumbnail((204, 156))
+            preview = ImageOps.exif_transpose(image).convert('RGB')
+            output = io.BytesIO()
+            preview.save(output, format='JPEG', quality=84)
+            return output.getvalue()
+    except (OSError, UnidentifiedImageError, Image.DecompressionBombError):
+        raise HTTPException(422, 'Không đọc được tệp ảnh đối chiếu') from None
+
+
+async def asset_image(id:uuid.UUID,user,db,thumbnail=False):
     row=await accessible(db,id,user)
+    headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}
     if row.get('storage_provider','LOCAL')=='LOCAL':
         path=asset_path(row['relative_path'])
-        if not path.is_file():raise HTTPException(404,'Chưa có file ảnh')
-        return FileResponse(path,headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'})
-    raw=await image_bytes(row)
-    await accessible(db,id,user)  # permission/publication may change while downloading
+        if not path.is_file():raise HTTPException(404,'Thiếu tệp ảnh gốc trên máy chủ.')
+        if not thumbnail:
+            return FileResponse(path,headers=headers)
+        source=path
+    else:
+        # Release the read connection while waiting for protected storage.
+        await db.close()
+        raw=await image_bytes(row)
+        current=await accessible(db,id,user)
+        if current['sha256']!=row['sha256']:
+            raise HTTPException(409,'Ảnh đã thay đổi. Hãy tải lại.')
+        source=io.BytesIO(raw)
+    if thumbnail:
+        import asyncio
+        preview=await asyncio.to_thread(thumbnail_bytes,source)
+        return Response(preview,media_type='image/jpeg',headers=headers)
     from PIL import Image
     with Image.open(io.BytesIO(raw)) as image:
         mime={'JPEG':'image/jpeg','MPO':'image/jpeg','PNG':'image/png','WEBP':'image/webp'}.get(image.format)
     if not mime:raise HTTPException(502,'Định dạng ảnh lưu trữ không hợp lệ')
-    return Response(raw,media_type=mime,headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'})
+    return Response(raw,media_type=mime,headers=headers)
 
 @router.get('/assets/{id}/image')
-async def image_file(id:uuid.UUID,user=Depends(require_role(['STUDENT','TEACHER','ADMIN'])),db=Depends(get_db)):
-    return await asset_image(id,user,db)
+async def image_file(id:uuid.UUID,thumbnail:bool=False,user=Depends(require_role(['STUDENT','TEACHER','ADMIN'])),db=Depends(get_db)):
+    return await asset_image(id,user,db,thumbnail)
 
 @router.get('/scanner/assets/{id}/image')
 async def scanner_image(id:uuid.UUID,user=Depends(feature_user('scanner')),db=Depends(get_db)):

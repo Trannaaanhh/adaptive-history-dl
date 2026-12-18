@@ -6,7 +6,42 @@ export type VisualAsset={id:string;title:string;description:string;source_url:st
 type Analysis={assessment:'POSSIBLE'|'UNKNOWN';observations:string[];possible_identification:string;historical_context:string;uncertainties:string[];verification_steps:string[]};
 type Assistant={analysis?:Analysis;output_kind?:string;source_status?:string;elapsed_ms?:number;status:string;message:string;source_quotes?:string[];source_url?:string;model_version?:string;suggested_asset?:VisualAsset|null};
 type Scan={candidates?:VisualAsset[];assistant?:Assistant;status:'MATCHED'|'UNCERTAIN'|'NO_MATCH'|'UNAVAILABLE';result:VisualAsset|null;elapsed_ms:number;model_version:string|null};
-export function AssetImage({asset}:{asset:VisualAsset}){const[url,setUrl]=useState('');useEffect(()=>{let live=true,object='';const c=new AbortController();setUrl('');authorizedFetch(asset.image_url,{signal:c.signal}).then(async r=>{if(!r.ok)throw Error();const blob=await r.blob();if(live){object=URL.createObjectURL(blob);setUrl(object);}}).catch(()=>{});return()=>{live=false;c.abort();if(object)URL.revokeObjectURL(object);};},[asset.id,asset.image_url]);return url?<img className="visual-reference" src={url} alt={'Ảnh đối chiếu: '+asset.title}/>:<p>Chưa tải được ảnh đối chiếu.</p>;}
+export function AssetImage({asset,thumbnail=false}:{asset:VisualAsset;thumbnail?:boolean}){
+ const [url,setUrl]=useState('');
+ const [error,setError]=useState('');
+ const [attempt,retry]=useState(0);
+ useEffect(()=>{
+  const controller=new AbortController();
+  const {signal}=controller;
+  let object='';
+  setUrl('');
+  setError('');
+  async function load(){
+   const endpoint=asset.image_url+(thumbnail?'?thumbnail=true':'');
+   const response=await authorizedFetch(endpoint,{signal});
+   if(!response.ok){
+    const body=await response.json().catch(()=>null);
+    throw Error(typeof body?.detail==='string'?body.detail:'Lỗi tải ảnh ('+response.status+')');
+   }
+   const blob=await response.blob();
+   if(signal.aborted)return;
+   if(!blob.size||!blob.type.startsWith('image/'))throw Error('Máy chủ không trả về ảnh.');
+   object=URL.createObjectURL(blob);
+   setUrl(object);
+  }
+  load().catch(e=>{if(!signal.aborted)setError(e.message||'Không tải được ảnh.');});
+  return ()=>{
+   controller.abort();
+   if(object)URL.revokeObjectURL(object);
+  };
+ },[asset.id,asset.image_url,thumbnail,attempt]);
+ if(error)return <button type="button" className="visual-retry" title={error}
+  aria-label={error+' Thử lại'} onClick={e=>{e.stopPropagation();retry(n=>n+1);}}>
+  {thumbnail?'Thử lại':error+' Thử lại'}
+ </button>;
+ return url?<img className="visual-reference" src={url} alt={'Ảnh đối chiếu: '+asset.title}
+  onError={()=>setError('Không đọc được định dạng ảnh.')}/>:<p>Đang tải…</p>;
+}
 export default function VisualScanner({onNavigate}:Pick<RemoteAppProps,'onNavigate'>){
  const cap=useData<{ready:boolean;reason:string;model_version?:string;gemini_ready?:boolean;analysis_ready?:boolean;gemini_reason?:string}>('/api/v1/rag/capabilities');
  const video=useRef<HTMLVideoElement>(null),stream=useRef<MediaStream|null>(null),controller=useRef<AbortController|null>(null),generation=useRef(0),sending=useRef(false);

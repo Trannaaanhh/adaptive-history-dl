@@ -46,3 +46,5 @@
 .visual-manager button.visual-btn-secondary:hover:not(:disabled) {background:#f7e8d0 !important;}
 .visual-admin-review {border-top:1px dashed #d7c3a3;padding-top:12px;display:grid;gap:8px;}
 @media(max-width:700px){.visual-detail-summary{grid-template-columns:1fr;}}
+
+.visual-manager button.visual-retry {background:#fff9ee;color:#793222;border:0;padding:4px;font-size:12px;min-width:0;white-space:normal;}
