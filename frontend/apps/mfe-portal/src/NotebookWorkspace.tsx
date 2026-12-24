@@ -586,7 +586,7 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
     {!cardsOnly && tab !== 'cards' && <div role="tabpanel" className="student-notebook__panel">
       <Load {...notes}/>
       {bookMode ? (
-        <div className="nb-book-spread" aria-label="Sổ tay hai trang">
+        <div className={'nb-book-spread' + (noteViewMode === 'paged' ? ' is-paged-spread' : '')} aria-label="Sổ tay hai trang">
           <div className="nb-page nb-page--left">
             <div className="nb-page-header">
               <span className="nb-page-label">Mục lục trang ghi chú</span>
@@ -634,7 +634,7 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
           <div ref={rightPageRef} className={'nb-page nb-page--right' + (noteViewMode === 'paged' ? ' is-paged-mode' : '')}>
             <button type="button" className="nb-book-close-x" title="Đóng bìa sổ" aria-label="Đóng bìa sổ" onClick={() => setBookOpen(false)}>✕</button>
             {(isNewPage || selectedNote) ? (
-              <div key={pageTurnKey} className="nb-ios-editor nb-page-flip">
+              <div key={pageTurnKey} className="nb-ios-editor">
                 <div className="nb-ios-editor__meta">
                   <span>{isNewPage ? 'Trang ghi chú mới' : new Date(selectedNote!.created_at).toLocaleString('vi-VN')}</span>
                   <div className="nb-ios-editor__meta-right">
@@ -779,18 +779,37 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
                   )}
                 </>}
                 {turnAnim && (() => {
-                  const angle = turnAnim.dir === 'next' ? -180 * turnAnim.progress : -180 * (1 - turnAnim.progress);
-                  const shadowStrength = Math.sin(Math.PI * turnAnim.progress);
+                  const p = turnAnim.dir === 'next' ? turnAnim.progress : (1 - turnAnim.progress);
+                  const foldX = Math.max(0, Math.min(100, (1 - p) * 100));
+                  const arch = Math.sin(Math.PI * p);
+                  const curlWidth = Math.max(2, arch * 30);
+                  const tilt = turnAnim.dir === 'next' ? (-3.5 * arch) : (3.5 * arch);
                   return (
-                    <div className="nb-turn-stage" aria-hidden="true">
-                      <div className="nb-turn-backdrop" style={{opacity: 0.22 * shadowStrength}}/>
+                    <div className={'nb-curl-stage' + (turnAnim.animating ? ' is-animating' : '')} aria-hidden="true">
+                      {/* Remaining old-page veil to the left of the fold */}
                       <div
-                        className={'nb-turn-sheet' + (turnAnim.animating ? ' is-animating' : '')}
-                        style={{transform: `rotateY(${angle}deg)`}}
-                      >
-                        <div className="nb-turn-sheet__face nb-turn-sheet__front" style={{boxShadow: `inset ${-28 * shadowStrength}px 0 36px rgba(68,36,16,${0.22 * shadowStrength}), ${-18 * shadowStrength}px 10px 30px rgba(48,22,10,${0.28 * shadowStrength})`}}/>
-                        <div className="nb-turn-sheet__face nb-turn-sheet__back" style={{boxShadow: `inset ${28 * shadowStrength}px 0 36px rgba(68,36,16,${0.22 * shadowStrength}), ${18 * shadowStrength}px 10px 30px rgba(48,22,10,${0.28 * shadowStrength})`}}/>
-                      </div>
+                        className="nb-curl-old"
+                        style={{width: `${foldX}%`}}
+                      />
+                      {/* Soft shadow cast by the curved page onto the newly revealed page on the right */}
+                      <div
+                        className="nb-curl-cast-shadow"
+                        style={{
+                          left: `${foldX}%`,
+                          width: `${Math.max(4, arch * 18)}%`,
+                          opacity: 0.55 * arch,
+                        }}
+                      />
+                      {/* Curved back-of-paper flap with cylindrical paper highlight */}
+                      <div
+                        className="nb-curl-flap"
+                        style={{
+                          left: `${Math.max(0, foldX - curlWidth)}%`,
+                          width: `${curlWidth}%`,
+                          opacity: Math.min(1, arch * 2.4),
+                          transform: `skewY(${tilt}deg)`,
+                        }}
+                      />
                     </div>
                   );
                 })()}

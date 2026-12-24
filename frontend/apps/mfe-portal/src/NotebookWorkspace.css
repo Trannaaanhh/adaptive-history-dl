@@ -284,16 +284,22 @@
 .nb-ios-title-cont span {font-size:16px;font-weight:700;color:#6e4f3f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .nb-ios-title-cont small {font-size:12px;font-weight:700;color:#9b5b2a;flex:none;}
 
+.nb-book-spread.is-paged-spread {
+  height:664px;max-height:664px;
+}
+.nb-book-spread.is-paged-spread .nb-page {
+  height:640px;max-height:640px;min-height:640px;overflow:hidden;
+}
 .nb-page--right.is-paged-mode {
-  height:660px;max-height:660px;overflow:visible;
+  height:640px;max-height:640px;overflow:hidden;
 }
 .workflow-content .nb-ios-body.is-paged-body {
-  height:390px;max-height:390px;min-height:390px;overflow-y:auto;resize:none;
+  height:376px;max-height:376px;min-height:376px;overflow-y:auto;resize:none;
 }
 
 .nb-subpage-bar {
   display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
-  padding:6px 0 2px;
+  padding:4px 48px 2px 48px;
 }
 .nb-subpage-indicator {font-size:12.5px;font-weight:800;color:#7a2e26;}
 .nb-subpage-bar__right {display:flex;align-items:center;gap:6px;}
@@ -305,51 +311,61 @@
 .workflow-content .nb-subpage-bar button:disabled {opacity:.42;cursor:not-allowed;}
 .workflow-content .nb-subpage-bar .nb-subpage-add {background:#fde8df;border-color:#d89c8d;color:#9b2c27;}
 
-/* Realistic dog-ear curled page corners (drag or click to flip) */
-.workflow-content .nb-page-curl {
-  position:absolute;bottom:0;z-index:4;width:44px;height:44px;min-width:44px;min-height:44px;
-  margin:0;padding:0;border:0;cursor:grab;touch-action:none;
-  transition:width .2s ease,height .2s ease,filter .2s ease;
+/* Subtle paper dog-ear corners (drag or click to curl-turn page) */
+.workflow-content button.nb-page-curl {
+  position:absolute;bottom:0;z-index:4;width:42px;height:42px;min-width:42px;min-height:42px;
+  margin:0;padding:0;border:0;cursor:grab;touch-action:none;box-shadow:none;
+  transition:width .2s ease,height .2s ease;
 }
-.workflow-content .nb-page-curl:active {cursor:grabbing;}
-.workflow-content .nb-page-curl--next {
-  right:0;border-radius:0 0 10px 0;
-  background:linear-gradient(315deg,#e9dac0 0%,#e9dac0 48%,#d2be9d 50%,#fffaf0 52%,#f4e6ce 100%);
-  box-shadow:-4px -4px 10px rgba(72,38,18,.18);
+.workflow-content button.nb-page-curl:active {cursor:grabbing;}
+.workflow-content button.nb-page-curl--next,
+.workflow-content button.nb-page-curl--next:hover {
+  right:0;border-radius:10px 0 10px 0;
+  background:linear-gradient(315deg,#dfd0b5 0%,#ece0ca 47%,#cbb590 50%,#fffef9 53%,#f5e8cf 100%);
+  box-shadow:-3px -3px 10px rgba(72,38,18,.16);
 }
-.workflow-content .nb-page-curl--next:hover {width:56px;height:56px;filter:brightness(1.02);}
-.workflow-content .nb-page-curl--prev {
-  left:0;border-radius:0 0 0 3px;
-  background:linear-gradient(45deg,#e9dac0 0%,#e9dac0 48%,#d2be9d 50%,#fffaf0 52%,#f4e6ce 100%);
-  box-shadow:4px -4px 10px rgba(72,38,18,.15);
+.workflow-content button.nb-page-curl--next:hover {width:54px;height:54px;}
+.workflow-content button.nb-page-curl--prev,
+.workflow-content button.nb-page-curl--prev:hover {
+  left:0;border-radius:0 10px 0 3px;
+  background:linear-gradient(45deg,#dfd0b5 0%,#ece0ca 47%,#cbb590 50%,#fffef9 53%,#f5e8cf 100%);
+  box-shadow:3px -3px 10px rgba(72,38,18,.14);
 }
-.workflow-content .nb-page-curl--prev:hover {width:54px;height:54px;}
+.workflow-content button.nb-page-curl--prev:hover {width:52px;height:52px;}
 
-/* 3D Realistic Turning Paper Sheet Overlay */
-.nb-turn-stage {
-  position:absolute;inset:0;z-index:10;pointer-events:none;perspective:1800px;
+/* Realistic Curved-Paper Peel / Curl Overlay (strictly inside right page) */
+.nb-curl-stage {
+  position:absolute;inset:0;z-index:10;pointer-events:none;
+  overflow:hidden;border-radius:3px 10px 10px 3px;
 }
-.nb-turn-backdrop {
-  position:absolute;inset:0;border-radius:3px 10px 10px 3px;
-  background:linear-gradient(90deg,rgba(56,24,10,.55) 0%,rgba(56,24,10,.08) 45%,transparent 100%);
+.nb-curl-old {
+  position:absolute;top:0;bottom:0;left:0;
+  background:linear-gradient(90deg,rgba(255,253,246,.92) 0%,rgba(255,253,246,.96) 86%,rgba(232,216,188,.95) 100%);
+  border-right:1px solid rgba(176,144,104,.35);
 }
-.nb-turn-sheet {
-  position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;
+.nb-curl-cast-shadow {
+  position:absolute;top:0;bottom:0;
+  background:linear-gradient(90deg,rgba(66,34,14,.38) 0%,rgba(66,34,14,.14) 45%,transparent 100%);
 }
-.nb-turn-sheet.is-animating {
-  transition:transform .48s cubic-bezier(.25,.62,.32,1);
+.nb-curl-flap {
+  position:absolute;top:-12px;bottom:-12px;
+  border-radius:14px 4px 4px 18px;
+  background:linear-gradient(
+    90deg,
+    rgba(138,104,68,.26) 0%,
+    #efe1c6 12%,
+    #fffdf7 44%,
+    #f6ead2 78%,
+    #d6c09d 95%,
+    rgba(116,82,48,.34) 100%
+  );
+  box-shadow:-12px 4px 26px rgba(58,28,12,.22),4px 0 14px rgba(58,28,12,.18);
+  transform-origin:right center;
 }
-.nb-turn-sheet__face {
-  position:absolute;inset:0;border-radius:3px 10px 10px 3px;backface-visibility:hidden;
-  background-color:#fffdf6;
-  background-image:
-    linear-gradient(90deg,transparent 0,transparent 30px,rgba(195,66,63,.14) 30px,rgba(195,66,63,.14) 31px,transparent 31px),
-    repeating-linear-gradient(180deg,transparent 0,transparent 31px,rgba(176,154,122,.22) 31px,rgba(176,154,122,.22) 32px);
-}
-.nb-turn-sheet__back {
-  transform:rotateY(180deg);
-  background-color:#fbf4e4;
-  background-image:repeating-linear-gradient(180deg,transparent 0,transparent 31px,rgba(176,154,122,.16) 31px,rgba(176,154,122,.16) 32px);
+.nb-curl-stage.is-animating .nb-curl-old,
+.nb-curl-stage.is-animating .nb-curl-cast-shadow,
+.nb-curl-stage.is-animating .nb-curl-flap {
+  transition:left .44s cubic-bezier(.22,.61,.36,1),width .44s cubic-bezier(.22,.61,.36,1),opacity .44s ease,transform .44s cubic-bezier(.22,.61,.36,1);
 }
 .workflow-content .nb-book-close-x {
   position:absolute;top:14px;right:14px;z-index:2;
