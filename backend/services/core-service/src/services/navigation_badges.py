@@ -31,7 +31,7 @@ async def projection(db,user,scope=None):
         add(review_scope,'parent-link-reviews','parent_link',"SELECT id FROM parent_student_links p WHERE p.status='PENDING' AND p.classroom_id IN (SELECT classroom_id FROM review_rooms WHERE scope='"+review_scope+"') AND EXISTS(SELECT 1 FROM classroom_students m WHERE m.classroom_id=p.classroom_id AND m.student_id=p.student_id AND m.is_active)")
     if 'ADMIN' in roles:
         add('ADMIN','users','teacher_request',"SELECT id FROM teacher_role_requests WHERE status='PENDING'")
-        add('ADMIN','content-review','document',"SELECT id FROM teaching_documents WHERE status='PENDING'")
+        add('ADMIN','content-review','document',"SELECT id FROM teaching_documents WHERE status IN ('PENDING','CLASS_PUBLISHED')")
         add('ADMIN','content-review','question',"SELECT id FROM questions WHERE is_active AND review_status IN ('PENDING','TEACHER_APPROVED')")
         add('ADMIN','content-review-shared','peer_review',"SELECT id FROM question_peer_reviews WHERE status='PENDING' AND owner_id<>:user")
     from src.services.feature_access import config, feature_enabled
@@ -103,7 +103,7 @@ async def projection(db,user,scope=None):
       FROM labeled n WHERE CAST(:active_scope AS text) IS NULL OR n.workspace=:active_scope),
     inbox AS MATERIALIZED (SELECT *,((is_task AND task_pending AND task_rank=1) OR (NOT is_task AND info_valid AND read_at IS NULL)) attention FROM classified),
     badge_rows AS (SELECT t.scope,t.tab,
-       (SELECT count(*) FROM tasks x WHERE x.scope=t.scope AND x.tab=t.tab) tasks,
+       (SELECT count(*) FROM inbox n WHERE n.workspace=t.scope AND n.task_tab=t.tab AND n.is_task AND n.task_pending AND n.task_rank=1) tasks,
        (SELECT count(*) FROM inbox n WHERE n.workspace=t.scope AND n.info_tab=t.tab AND n.info_valid AND NOT n.is_task AND n.read_at IS NULL) unread FROM tabs t),
     stats AS (SELECT count(*) FILTER(WHERE NOT is_task AND info_valid AND read_at IS NULL) information_unread_count,
        count(*) FILTER(WHERE is_task AND task_pending AND task_rank=1) pending_task_count,

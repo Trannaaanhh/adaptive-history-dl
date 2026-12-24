@@ -52,7 +52,7 @@ export function HistoryNavigation({role,onNavigate,activeTab,onFeatures}:{role:k
   const {count,label}=navigationBadgePresentation(value);
   if(!count)return null;
   const description=label+(badgeError?' (chưa cập nhật được)':'');
-  return <span className={`history-tab-badge ${value.tasks?'has-tasks':'has-information'}`} data-badge-tasks={value.tasks} data-badge-unread={value.unread} title={description} aria-label={description}>{count>99?'99+':count}</span>;
+  return <span className="history-tab-badge has-tasks" data-badge-tasks={value.tasks} data-badge-unread={value.unread} title={description} aria-label={description}>{count>99?'99+':count}</span>;
  }
  function go(tab:string){setOpen(false);onNavigate?.(tab);dispatchEvent(new Event('ah-work-items-changed'));}
  async function logout(){if(!requestNavigation())return;setError('');try{await apiFetch('/api/v1/auth/logout',{method:'POST'});tokenStorage.clearSession();if(onNavigate)onNavigate('logout');else location.assign('/');}catch(e){setError(e instanceof Error?e.message:'Không đăng xuất được. Hãy thử lại.');}}
