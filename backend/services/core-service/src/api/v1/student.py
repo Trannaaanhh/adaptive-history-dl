@@ -1,8 +1,9 @@
 from src.services.workspace_grants import feature_user
 from typing import List, Optional
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
+from sqlalchemy import func, or_, not_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
@@ -73,28 +74,80 @@ async def delete_notebook_group(group_id:UUID,user=Depends(feature_user('student
 @router.get("/notes")
 async def list_notes(
     student_id: Optional[UUID] = None,
+    page: Optional[int] = Query(default=None, ge=1),
+    page_size: int = Query(default=6, ge=1, le=50),
+    group_id: Optional[str] = Query(default=None),
+    q: Optional[str] = Query(default=None),
+    kind: Optional[str] = Query(default=None),
     current_user: User = Depends(feature_user('student')),
     db: AsyncSession = Depends(get_db)
 ):
-    """Lấy danh sách các ghi chú sổ tay học tập từ CSDL."""
+    """Lấy danh sách các ghi chú sổ tay học tập từ CSDL (hỗ trợ phân trang server-side)."""
     if student_id is not None and student_id != current_user.id:
         raise HTTPException(status_code=403, detail="Không thể xem ghi chú của học sinh khác")
-    stmt = select(StudentNotebookNote).where(
-        StudentNotebookNote.student_id == current_user.id
-    ).order_by(StudentNotebookNote.created_at.desc())
-    res = await db.execute(stmt)
-    notes = res.scalars().all()
-    return [
-        {
+
+    def serialize(n: StudentNotebookNote) -> dict:
+        return {
             "id": str(n.id),
             "title": n.title,
             "content": n.note_content,
             "created_at": n.created_at.isoformat() if n.created_at else None,
             "topic_id": str(n.topic_id) if n.topic_id else None,
-            "group_id": n.group_id,
+            "group_id": str(n.group_id) if n.group_id else None,
         }
-        for n in notes
+
+    base_conds = [StudentNotebookNote.student_id == current_user.id]
+    if page is None:
+        stmt = select(StudentNotebookNote).where(*base_conds).order_by(StudentNotebookNote.created_at.desc())
+        notes = (await db.execute(stmt)).scalars().all()
+        return [serialize(n) for n in notes]
+
+    plain_conds = [
+        *base_conds,
+        not_(StudentNotebookNote.title.startswith("[Mốc] ")),
+        not_(StudentNotebookNote.title.startswith("[Ôn lại] ")),
+        not_(StudentNotebookNote.title.contains(" · Trang ")),
     ]
+    total_all = int(await db.scalar(select(func.count(StudentNotebookNote.id)).where(*plain_conds)) or 0)
+
+    conds = list(base_conds)
+    if kind == "timeline":
+        conds.append(StudentNotebookNote.title.startswith("[Mốc] "))
+    elif kind == "sources":
+        conds.append(StudentNotebookNote.title.contains(" · Trang "))
+    else:
+        conds.extend(plain_conds[1:])
+
+    if group_id and group_id != "all":
+        if group_id == "unassigned":
+            conds.append(StudentNotebookNote.group_id.is_(None))
+        else:
+            conds.append(StudentNotebookNote.group_id == group_id)
+
+    clean_q = (q or "").strip()
+    if clean_q:
+        pattern = f"%{clean_q}%"
+        conds.append(or_(StudentNotebookNote.title.ilike(pattern), StudentNotebookNote.note_content.ilike(pattern)))
+
+    total = int(await db.scalar(select(func.count(StudentNotebookNote.id)).where(*conds)) or 0)
+    pages = max(1, (total + page_size - 1) // page_size)
+    safe_page = min(page, pages)
+    stmt = (
+        select(StudentNotebookNote)
+        .where(*conds)
+        .order_by(StudentNotebookNote.created_at.desc())
+        .offset((safe_page - 1) * page_size)
+        .limit(page_size)
+    )
+    items = (await db.execute(stmt)).scalars().all()
+    return {
+        "items": [serialize(n) for n in items],
+        "total": total,
+        "total_all": total_all,
+        "page": safe_page,
+        "page_size": page_size,
+        "pages": pages,
+    }
 
 @router.post("/notes")
 async def add_note(

@@ -5,12 +5,37 @@ import {Feedback, Load, useAction, useData} from '../../shell/src/components/Wor
 import './NotebookWorkspace.css';
 
 type Note = {id: string; title: string; content: string; created_at: string; topic_id?:string|null; group_id?:string|null};
+type PagedNotes = {items: Note[]; total: number; total_all: number; page: number; page_size: number; pages: number};
 type Card = {id: string; front: string; back: string; due_at: string; deck_id?:string|null};
 type Deck = {id: string; title: string};
 type Tab = 'notes' | 'cards' | 'sources' | 'timeline';
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 5;
+const CARD_PAGE_SIZE = 6;
 const DECK_PAGE_SIZE = 6;
+const MAX_LINES_PER_BOOK_PAGE = 12;
+
+function splitIntoBookPages(raw: string): string[] {
+  if (!raw || !raw.trim()) return [''];
+  const lines = raw.split('\n');
+  const pages: string[] = [];
+  let current: string[] = [];
+  let usedLines = 0;
+  for (const line of lines) {
+    const cleanLen = stripHighlightTags(line).length;
+    const visualLines = Math.max(1, Math.ceil(cleanLen / 72));
+    if (current.length > 0 && usedLines + visualLines > MAX_LINES_PER_BOOK_PAGE) {
+      pages.push(current.join('\n').replace(/\n+$/, ''));
+      current = [line];
+      usedLines = visualLines;
+    } else {
+      current.push(line);
+      usedLines += visualLines;
+    }
+  }
+  if (current.length > 0) pages.push(current.join('\n'));
+  return pages.length > 0 ? pages : [''];
+}
 const HL_COLORS = [
   {hex: '#fef08a', name: 'Vàng'},
   {hex: '#bbf7d0', name: 'Xanh lá'},
@@ -75,11 +100,32 @@ function serializeEditor(root: HTMLElement): string {
 }
 
 export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,personalCards=false,notesOnly=false}:{initialTab?:Tab;cardsOnly?:boolean;personalCards?:boolean;notesOnly?:boolean}) {
-  const notes = useData<Note[]>(personalCards||cardsOnly?null:'/api/v1/student/notes');
+  const [groupFilter,setGroupFilter]=useState('all');
+  const [notePage, setNotePage] = useState(1);
+  const [noteSearch, setNoteSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [tab, setTab] = useState<Tab>(initialTab);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebouncedSearch(noteSearch.trim()), 250);
+    return () => window.clearTimeout(t);
+  }, [noteSearch]);
+
+  const notesUrl = (personalCards || cardsOnly) ? null : (() => {
+    const params = new URLSearchParams({
+      page: String(notePage),
+      page_size: String(PAGE_SIZE),
+      kind: tab === 'timeline' ? 'timeline' : tab === 'sources' ? 'sources' : 'notes',
+    });
+    if (groupFilter && groupFilter !== 'all') params.set('group_id', groupFilter);
+    if (debouncedSearch) params.set('q', debouncedSearch);
+    return `/api/v1/student/notes?${params.toString()}`;
+  })();
+  const notes = useData<PagedNotes>(notesUrl);
   const cards = useData<Card[]>(notesOnly?null:'/api/v1/student/flashcards');
   const groupApi='/api/v1/student/notebook-groups';
-  const groups=useData<{id:string;title:string}[]>(personalCards||cardsOnly?null:groupApi);
-  const [groupFilter,setGroupFilter]=useState('all');
+  const bookMode = !cardsOnly && !personalCards && !notesOnly;
+  const groups=useData<{id:string;title:string}[]>(personalCards||cardsOnly||bookMode?null:groupApi);
   const [groupEditor,setGroupEditor]=useState<{id:string;title:string}|null>(null);
   const activeGroup=groups.data?.find(group=>group.id===groupFilter);
   const action = useAction();
@@ -90,11 +136,9 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
   const activeDeck=decks.data?.find(deck=>deck.id===deckFilter);
   const deckApi='/api/v1/student/flashcard-decks';
   const cardApi='/api/v1/student/flashcards';
-  const [tab, setTab] = useState<Tab>(initialTab);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Note | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [notePage, setNotePage] = useState(1);
   const [deckPage, setDeckPage] = useState(1);
   const [deckSort, setDeckSort] = useState<'due' | 'count' | 'name'>('due');
   const [cardPage, setCardPage] = useState(1);
@@ -102,9 +146,7 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
   const [studyIndex, setStudyIndex] = useState(0);
   const [studyOrder, setStudyOrder] = useState<string[] | null>(null);
   const [showBack, setShowBack] = useState<Record<string, boolean>>({});
-  const bookMode = !cardsOnly && !personalCards && !notesOnly;
   const [bookOpen, setBookOpen] = useState(!bookMode);
-  const [noteSearch, setNoteSearch] = useState('');
   const [draftTitle, setDraftTitle] = useState('');
   const [draftContent, setDraftContent] = useState('');
   const [draftGroupId, setDraftGroupId] = useState('');
@@ -112,14 +154,22 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
   const [pageTurnKey, setPageTurnKey] = useState(0);
   const [hlColor, setHlColor] = useState<string>(HL_COLORS[0].hex);
   const [hlMode, setHlMode] = useState(false);
+  const [noteViewMode, setNoteViewMode] = useState<'paged' | 'full'>('paged');
+  const [bookPages, setBookPages] = useState<string[]>(['']);
+  const [subPage, setSubPage] = useState(0);
+  const [turnAnim, setTurnAnim] = useState<null | {dir: 'next' | 'prev'; progress: number; animating: boolean}>(null);
+  const dragRef = useRef<{dir: 'next' | 'prev'; startX: number; width: number; moved: boolean; addBlank?: boolean} | null>(null);
+  const turnTimerRef = useRef<number | null>(null);
+  const rightPageRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<HTMLDivElement>(null);
 
-  const allNotes = notes.data ?? [];
-  const searchTerm = noteSearch.trim().toLocaleLowerCase('vi');
-  const noteList = allNotes
-    .filter(note=>groupFilter==='all'||(note.group_id||'unassigned')===groupFilter)
-    .filter(note=>tab==='timeline'?note.title.startsWith('[Mốc] '):tab==='sources'?note.title.includes(' · Trang '):!note.title.startsWith('[Mốc] ')&&!note.title.startsWith('[Ôn lại] ')&&!note.title.includes(' · Trang '))
-    .filter(note=>!searchTerm||`${note.title} ${note.content}`.toLocaleLowerCase('vi').includes(searchTerm));
+  const searchTerm = debouncedSearch;
+  const visibleNotes = notes.data?.items ?? [];
+  const noteTotal = notes.data?.total ?? 0;
+  const notePages = notes.data?.pages ?? 1;
+  const currentNotePage = notes.data?.page ?? notePage;
+  const totalPlainNotes = notes.data?.total_all ?? noteTotal;
+  const noteList = visibleNotes;
   const allCards = cards.data ?? [];
   const deckOverview = !personalCards && deckFilter === 'all';
   const now = Date.now();
@@ -198,13 +248,10 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [deckOverview, personalCards, cardViewMode, currentStudyCard?.id, studyCards.length, deckEditor, cardEditor, cardsOnly, tab]);
-  const notePages = Math.max(1, Math.ceil(noteList.length / PAGE_SIZE));
-  const cardPages = Math.max(1, Math.ceil(cardList.length / PAGE_SIZE));
-  const currentNotePage = Math.min(notePage, notePages);
+  const cardPages = Math.max(1, Math.ceil(cardList.length / CARD_PAGE_SIZE));
   const currentCardPage = Math.min(cardPage, cardPages);
-  const visibleNotes = noteList.slice((currentNotePage - 1) * PAGE_SIZE, currentNotePage * PAGE_SIZE);
-  const visibleCards = cardList.slice((currentCardPage - 1) * PAGE_SIZE, currentCardPage * PAGE_SIZE);
-  const selectedNote = noteList.find(note => note.id === selectedId) ?? null;
+  const visibleCards = cardList.slice((currentCardPage - 1) * CARD_PAGE_SIZE, currentCardPage * CARD_PAGE_SIZE);
+  const selectedNote = visibleNotes.find(note => note.id === selectedId) ?? null;
 
   useEffect(() => {
     if (!bookMode || tab === 'cards' || isNewPage) return;
@@ -212,8 +259,107 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
       setDraftTitle(selectedNote.title);
       setDraftContent(selectedNote.content);
       setDraftGroupId(selectedNote.group_id || '');
+      setBookPages(splitIntoBookPages(selectedNote.content));
+      setSubPage(0);
     }
   }, [bookMode, tab, selectedNote?.id, isNewPage]);
+
+  useEffect(() => () => {
+    if (turnTimerRef.current) window.clearTimeout(turnTimerRef.current);
+  }, []);
+
+  function syncEditorChange(serialized: string) {
+    if (noteViewMode === 'paged') {
+      setBookPages(prev => {
+        const next = [...prev];
+        next[subPage] = serialized;
+        setDraftContent(next.join('\n'));
+        return next;
+      });
+    } else {
+      setDraftContent(serialized);
+    }
+  }
+
+  function switchNoteViewMode(nextMode: 'paged' | 'full') {
+    if (nextMode === noteViewMode) return;
+    const latest = editorRef.current ? serializeEditor(editorRef.current) : '';
+    let fullText = draftContent;
+    if (noteViewMode === 'paged') {
+      const merged = [...bookPages];
+      merged[subPage] = latest;
+      fullText = merged.join('\n');
+      setDraftContent(fullText);
+    } else {
+      fullText = latest;
+      setDraftContent(fullText);
+      const split = splitIntoBookPages(fullText);
+      setBookPages(split);
+      setSubPage(0);
+    }
+    setNoteViewMode(nextMode);
+    setPageTurnKey(k => k + 1);
+  }
+
+  function finishPageTurn(dir: 'next' | 'prev', fromProgress: number, addBlank = false) {
+    if (turnTimerRef.current) window.clearTimeout(turnTimerRef.current);
+    setTurnAnim({dir, progress: fromProgress, animating: false});
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        setTurnAnim({dir, progress: 1, animating: true});
+      });
+    });
+    turnTimerRef.current = window.setTimeout(() => {
+      if (dir === 'next') {
+        if (addBlank) {
+          setBookPages(prev => {
+            const next = [...prev, ''];
+            setSubPage(next.length - 1);
+            return next;
+          });
+        } else {
+          setSubPage(p => Math.min(bookPages.length - 1, p + 1));
+        }
+      } else {
+        setSubPage(p => Math.max(0, p - 1));
+      }
+      setTurnAnim(null);
+      setPageTurnKey(k => k + 1);
+    }, 480);
+  }
+
+  function onCurlPointerDown(dir: 'next' | 'prev', e: React.PointerEvent<HTMLButtonElement>, addBlank = false) {
+    if (turnAnim?.animating) return;
+    if (dir === 'prev' && subPage <= 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const width = rightPageRef.current?.clientWidth || 560;
+    dragRef.current = {dir, startX: e.clientX, width, moved: false, addBlank};
+    setTurnAnim({dir, progress: 0.04, animating: false});
+  }
+
+  function onCurlPointerMove(e: React.PointerEvent<HTMLButtonElement>) {
+    const drag = dragRef.current;
+    if (!drag) return;
+    const dx = drag.dir === 'next' ? (drag.startX - e.clientX) : (e.clientX - drag.startX);
+    if (Math.abs(dx) > 6) drag.moved = true;
+    const progress = Math.max(0.02, Math.min(0.98, dx / (drag.width * 0.72)));
+    setTurnAnim({dir: drag.dir, progress, animating: false});
+  }
+
+  function onCurlPointerUp(e: React.PointerEvent<HTMLButtonElement>) {
+    const drag = dragRef.current;
+    if (!drag) return;
+    dragRef.current = null;
+    try { e.currentTarget.releasePointerCapture(e.pointerId); } catch {}
+    const dx = drag.dir === 'next' ? (drag.startX - e.clientX) : (e.clientX - drag.startX);
+    const progress = Math.max(0.02, Math.min(0.98, dx / (drag.width * 0.72)));
+    if (!drag.moved || progress >= 0.22) {
+      finishPageTurn(drag.dir, progress, Boolean(drag.addBlank));
+    } else {
+      setTurnAnim({dir: drag.dir, progress: 0, animating: true});
+      turnTimerRef.current = window.setTimeout(() => setTurnAnim(null), 320);
+    }
+  }
 
   function closeForm() {
     setFormOpen(false);
@@ -228,6 +374,8 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
       setIsNewPage(true);
       setDraftTitle('');
       setDraftContent('');
+      setBookPages(['']);
+      setSubPage(0);
       setDraftGroupId(activeGroup?.id || '');
       setPageTurnKey(k => k + 1);
       return;
@@ -242,6 +390,8 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
     setSelectedId(note.id);
     setDraftTitle(note.title);
     setDraftContent(note.content);
+    setBookPages(splitIntoBookPages(note.content));
+    setSubPage(0);
     setDraftGroupId(note.group_id || '');
     setPageTurnKey(k => k + 1);
   }
@@ -249,9 +399,10 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
   useEffect(() => {
     if (!bookMode || tab === 'cards' || !editorRef.current) return;
     if (isNewPage || selectedNote) {
-      populateEditor(editorRef.current, isNewPage ? '' : (selectedNote?.content || ''));
+      const contentToShow = noteViewMode === 'paged' ? (bookPages[subPage] ?? '') : draftContent;
+      populateEditor(editorRef.current, contentToShow);
     }
-  }, [bookMode, tab, selectedNote?.id, isNewPage, pageTurnKey]);
+  }, [bookMode, tab, selectedNote?.id, isNewPage, pageTurnKey, noteViewMode, subPage]);
 
   function applyHighlight(color: string | null, requireSelection = false) {
     const el = editorRef.current;
@@ -303,7 +454,7 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
       after.collapse(true);
       sel.addRange(after);
     }
-    setDraftContent(serializeEditor(el));
+    syncEditorChange(serializeEditor(el));
   }
 
   async function saveBookPage() {
@@ -347,8 +498,6 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
   const isDirty = isNewPage
     ? Boolean(draftTitle.trim() || draftContent.trim())
     : Boolean(selectedNote && (draftTitle !== selectedNote.title || draftContent !== selectedNote.content || draftGroupId !== (selectedNote.group_id || '')));
-
-  const totalPlainNotes = allNotes.filter(note=>!note.title.startsWith('[Mốc] ')&&!note.title.startsWith('[Ôn lại] ')&&!note.title.includes(' · Trang ')).length;
 
   return <div className={'student-notebook' + (bookMode ? ' is-book-mode' : '')}>
     {bookMode && !bookOpen && <div className="nb-book-stage">
@@ -441,7 +590,7 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
           <div className="nb-page nb-page--left">
             <div className="nb-page-header">
               <span className="nb-page-label">Mục lục trang ghi chú</span>
-              <span className="nb-page-count">{noteList.length} trang</span>
+              <span className="nb-page-count">{noteTotal} trang</span>
             </div>
             <div className="nb-left-controls">
               <div className="nb-left-search-row">
@@ -457,38 +606,6 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 </button>
               </div>
-              {groups.error && <div className="student-notebook__notice" role="status"><span>Chưa tải được nhóm.</span><button type="button" onClick={groups.refresh}>Thử lại</button></div>}
-              <div className="nb-left-group-row">
-                <select className="nb-left-group-select" aria-label="Lọc theo nhóm ghi chú" value={groupFilter} disabled={action.busy} onChange={event=>{setGroupFilter(event.target.value);setNotePage(1);setSelectedId(null);setIsNewPage(false);setGroupEditor(null);closeForm();}}>
-                  <option value="all">Tất cả nhóm</option>
-                  <option value="unassigned">Chưa phân nhóm</option>
-                  {groups.data?.map(group=><option key={group.id} value={group.id}>{group.title}</option>)}
-                </select>
-                <button type="button" className="nb-left-group-btn" disabled={action.busy||Boolean(groups.error)} title="Tạo nhóm ghi chú mới" onClick={()=>{closeForm();setGroupEditor({id:'',title:''});}}>Tạo nhóm</button>
-                {activeGroup && <>
-                  <button type="button" className="nb-left-group-btn nb-left-group-btn--subtle" disabled={action.busy||Boolean(groups.error)} title="Đổi tên nhóm đang chọn" onClick={()=>{closeForm();setGroupEditor(activeGroup);}}>Đổi tên</button>
-                  <button type="button" className="nb-left-group-btn nb-left-group-btn--danger" disabled={action.busy} title="Xóa nhóm đang chọn" onClick={()=>{if(window.confirm('Xóa nhóm? Ghi chú sẽ được chuyển về Chưa phân nhóm.'))void action.run(async()=>{
-                    await apiFetch(groupApi+'/'+activeGroup.id,{method:'DELETE'});
-                    setGroupFilter('unassigned');setNotePage(1);setSelectedId(null);setGroupEditor(null);closeForm();groups.refresh();notes.refresh();
-                    action.setMessage('Đã xóa nhóm ghi chú.');
-                  });}}>Xóa</button>
-                </>}
-              </div>
-              {groupEditor && <form key={groupEditor.id||'new-group'} className="nb-left-group-form" onSubmit={event=>{
-                event.preventDefault();
-                const title=new FormData(event.currentTarget).get('title');
-                void action.run(async()=>{
-                  const group=await apiFetch<{id?:string}>(groupApi+(groupEditor.id?'/'+groupEditor.id:''),{method:groupEditor.id?'PUT':'POST',body:JSON.stringify({title})});
-                  if(group.id){setGroupFilter(group.id);setNotePage(1);setSelectedId(null);}
-                  setGroupEditor(null);groups.refresh();action.setMessage('Đã lưu nhóm ghi chú.');
-                });
-              }}>
-                <input name="title" maxLength={120} required autoFocus placeholder="Nhập tên nhóm ghi chú…" defaultValue={groupEditor.title}/>
-                <div className="nb-left-group-form__actions">
-                  <button type="submit" className="student-notebook__primary" disabled={action.busy}>Lưu</button>
-                  <button type="button" onClick={()=>setGroupEditor(null)}>Hủy</button>
-                </div>
-              </form>}
             </div>
             {!notes.loading && !notes.error && noteList.length === 0 && (
               <p className="student-notebook__empty">{searchTerm ? 'Không tìm thấy ghi chú phù hợp.' : tab==='timeline'?'Chưa có mốc được lưu.':tab==='sources'?'Chưa có tư liệu đã lưu.':'Chưa có trang ghi chú nào. Bấm nút "+" ở trên để bắt đầu viết.'}</p>
@@ -503,18 +620,30 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
                 <small>{new Date(note.created_at).toLocaleString('vi-VN')}</small>
               </button>)}
             </div>
-            {notePages > 1 && <ListPagination page={currentNotePage} pages={notePages} label="ghi chú" onChange={next=>{setNotePage(next);}}/>}
+            {noteTotal > 0 && (
+              <div className="nb-left-pager" role="navigation" aria-label="Phân trang ghi chú">
+                <button type="button" disabled={currentNotePage <= 1 || notes.loading} onClick={() => setNotePage(p => Math.max(1, p - 1))}>← Trước</button>
+                <span>Trang {currentNotePage} / {notePages}</span>
+                <button type="button" disabled={currentNotePage >= notePages || notes.loading} onClick={() => setNotePage(p => Math.min(notePages, p + 1))}>Sau →</button>
+              </div>
+            )}
           </div>
 
           <div className="nb-book-crease" aria-hidden="true"/>
 
-          <div key={pageTurnKey} className="nb-page nb-page--right nb-page-flip">
+          <div ref={rightPageRef} className={'nb-page nb-page--right' + (noteViewMode === 'paged' ? ' is-paged-mode' : '')}>
             <button type="button" className="nb-book-close-x" title="Đóng bìa sổ" aria-label="Đóng bìa sổ" onClick={() => setBookOpen(false)}>✕</button>
             {(isNewPage || selectedNote) ? (
-              <div className="nb-ios-editor">
+              <div key={pageTurnKey} className="nb-ios-editor nb-page-flip">
                 <div className="nb-ios-editor__meta">
                   <span>{isNewPage ? 'Trang ghi chú mới' : new Date(selectedNote!.created_at).toLocaleString('vi-VN')}</span>
-                  <button type="button" className="nb-close-note-btn" onClick={closeBookNote}>Đóng ghi chú</button>
+                  <div className="nb-ios-editor__meta-right">
+                    <div className="nb-mode-switch" role="group" aria-label="Chế độ hiển thị trang ghi chú">
+                      <button type="button" className={noteViewMode === 'paged' ? 'is-active' : ''} aria-pressed={noteViewMode === 'paged'} onClick={() => switchNoteViewMode('paged')}>Lật trang</button>
+                      <button type="button" className={noteViewMode === 'full' ? 'is-active' : ''} aria-pressed={noteViewMode === 'full'} onClick={() => switchNoteViewMode('full')}>Toàn bộ</button>
+                    </div>
+                    <button type="button" className="nb-close-note-btn" onClick={closeBookNote}>Đóng ghi chú</button>
+                  </div>
                 </div>
 
                 <div className="nb-hl-bar" role="toolbar" aria-label="Bút dạ highlight">
@@ -548,28 +677,49 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
                   <button type="button" className="nb-hl-clear" title="Bỏ highlight ở đoạn hoặc dòng đang chọn" onMouseDown={e => e.preventDefault()} onClick={() => applyHighlight(null)}>Bỏ màu</button>
                 </div>
 
-                <input
-                  className="nb-ios-title"
-                  value={draftTitle}
-                  disabled={action.busy}
-                  maxLength={200}
-                  placeholder="Tiêu đề trang ghi chú…"
-                  onChange={e => setDraftTitle(e.target.value)}
-                />
+                {subPage === 0 || noteViewMode === 'full' ? (
+                  <input
+                    className="nb-ios-title"
+                    value={draftTitle}
+                    disabled={action.busy}
+                    maxLength={200}
+                    placeholder="Tiêu đề trang ghi chú…"
+                    onChange={e => setDraftTitle(e.target.value)}
+                  />
+                ) : (
+                  <div className="nb-ios-title-cont">
+                    <span>{draftTitle || 'Trang ghi chú'}</span>
+                    <small>Trang {subPage + 1} / {bookPages.length}</small>
+                  </div>
+                )}
 
                 <div
                   ref={editorRef}
-                  className={'nb-ios-body nb-ios-rich' + (hlMode ? ' is-hl-mode' : '')}
+                  className={'nb-ios-body nb-ios-rich' + (hlMode ? ' is-hl-mode' : '') + (noteViewMode === 'paged' ? ' is-paged-body' : '')}
                   contentEditable={!action.busy}
                   suppressContentEditableWarning
                   role="textbox"
                   aria-multiline="true"
                   aria-label="Nội dung trang ghi chú"
-                  data-placeholder="Bắt đầu viết ghi chú của em lên trang giấy này…"
-                  onInput={e => setDraftContent(serializeEditor(e.currentTarget))}
+                  data-placeholder={subPage > 0 ? 'Viết tiếp nội dung trên trang mới này…' : 'Bắt đầu viết ghi chú của em lên trang giấy này…'}
+                  onInput={e => syncEditorChange(serializeEditor(e.currentTarget))}
                   onMouseUp={() => { if (hlMode) applyHighlight(hlColor, true); }}
                   onKeyUp={e => { if (hlMode && e.shiftKey) applyHighlight(hlColor, true); }}
                 />
+
+                {noteViewMode === 'paged' && (
+                  <div className="nb-subpage-bar" role="navigation" aria-label="Lật trang trong ghi chú">
+                    <button type="button" disabled={subPage <= 0 || Boolean(turnAnim)} onClick={() => finishPageTurn('prev', 0.04)}>← Trang trước</button>
+                    <span className="nb-subpage-indicator">Trang {subPage + 1} / {bookPages.length}</span>
+                    <div className="nb-subpage-bar__right">
+                      {subPage < bookPages.length - 1 ? (
+                        <button type="button" disabled={Boolean(turnAnim)} onClick={() => finishPageTurn('next', 0.04)}>Trang sau →</button>
+                      ) : (
+                        <button type="button" className="nb-subpage-add" disabled={Boolean(turnAnim)} onClick={() => finishPageTurn('next', 0.04, true)}>+ Sang trang viết mới</button>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 <div className="student-notebook__actions nb-ios-footer">
                   <button type="button" className="student-notebook__primary" disabled={action.busy || !draftTitle.trim() || !draftContent.trim()} onClick={() => void saveBookPage()}>
@@ -606,6 +756,44 @@ export default function NotebookWorkspace({initialTab='notes',cardsOnly=false,pe
                     })}>Xóa trang</button>
                   </>}
                 </div>
+                {noteViewMode === 'paged' && <>
+                  <button
+                    type="button"
+                    className="nb-page-curl nb-page-curl--next"
+                    title={subPage < bookPages.length - 1 ? 'Giữ chuột kéo sang trái hoặc bấm để lật trang sau' : 'Giữ chuột kéo sang trái hoặc bấm để mở trang viết mới'}
+                    aria-label={subPage < bookPages.length - 1 ? 'Lật sang trang sau' : 'Mở trang viết mới'}
+                    onPointerDown={e => onCurlPointerDown('next', e, subPage >= bookPages.length - 1)}
+                    onPointerMove={onCurlPointerMove}
+                    onPointerUp={onCurlPointerUp}
+                  />
+                  {subPage > 0 && (
+                    <button
+                      type="button"
+                      className="nb-page-curl nb-page-curl--prev"
+                      title="Giữ chuột kéo sang phải hoặc bấm để lật về trang trước"
+                      aria-label="Lật về trang trước"
+                      onPointerDown={e => onCurlPointerDown('prev', e)}
+                      onPointerMove={onCurlPointerMove}
+                      onPointerUp={onCurlPointerUp}
+                    />
+                  )}
+                </>}
+                {turnAnim && (() => {
+                  const angle = turnAnim.dir === 'next' ? -180 * turnAnim.progress : -180 * (1 - turnAnim.progress);
+                  const shadowStrength = Math.sin(Math.PI * turnAnim.progress);
+                  return (
+                    <div className="nb-turn-stage" aria-hidden="true">
+                      <div className="nb-turn-backdrop" style={{opacity: 0.22 * shadowStrength}}/>
+                      <div
+                        className={'nb-turn-sheet' + (turnAnim.animating ? ' is-animating' : '')}
+                        style={{transform: `rotateY(${angle}deg)`}}
+                      >
+                        <div className="nb-turn-sheet__face nb-turn-sheet__front" style={{boxShadow: `inset ${-28 * shadowStrength}px 0 36px rgba(68,36,16,${0.22 * shadowStrength}), ${-18 * shadowStrength}px 10px 30px rgba(48,22,10,${0.28 * shadowStrength})`}}/>
+                        <div className="nb-turn-sheet__face nb-turn-sheet__back" style={{boxShadow: `inset ${28 * shadowStrength}px 0 36px rgba(68,36,16,${0.22 * shadowStrength}), ${18 * shadowStrength}px 10px 30px rgba(48,22,10,${0.28 * shadowStrength})`}}/>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             ) : (
               <div className="nb-ios-empty-page">

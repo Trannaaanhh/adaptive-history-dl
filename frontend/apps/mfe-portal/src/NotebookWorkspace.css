@@ -170,9 +170,7 @@
   border-radius:3px 10px 10px 3px;
   background-color:#fffdf6;
   background-image:
-    linear-gradient(90deg,transparent 0,transparent 30px,rgba(195,66,63,.16) 30px,rgba(195,66,63,.16) 31px,transparent 31px),
-    repeating-linear-gradient(180deg,transparent 0,transparent 31px,rgba(176,154,122,.22) 31px,rgba(176,154,122,.22) 32px);
-  background-position:0 0,0 16px;
+    linear-gradient(90deg,transparent 0,transparent 30px,rgba(195,66,63,.16) 30px,rgba(195,66,63,.16) 31px,transparent 31px);
   box-shadow:inset 16px 0 24px -16px rgba(92,52,26,.28),3px 0 0 #efe4ce,6px 0 0 #e2d2b5;
   padding-left:42px;
 }
@@ -236,6 +234,17 @@
 .workflow-content .nb-left-group-form__actions button {height:30px;min-height:30px;margin:0;padding:0 12px;font-size:12.5px;}
 
 .nb-ios-list {display:flex;flex-direction:column;gap:6px;flex:1;overflow:auto;}
+.nb-left-pager {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:10px;padding-top:10px;border-top:1px solid #ece0ca;
+}
+.nb-left-pager span {font-size:12.5px;font-weight:700;color:#7a6856;white-space:nowrap;}
+.workflow-content .nb-left-pager button {
+  height:30px;min-height:30px;margin:0;padding:0 11px;border:1px solid #d9c6a5;border-radius:999px;
+  background:#fff8ea;color:#7a2f26;font-size:12px;font-weight:700;cursor:pointer;
+}
+.workflow-content .nb-left-pager button:hover:not(:disabled) {background:#f6e4c4;border-color:#b93a35;}
+.workflow-content .nb-left-pager button:disabled {opacity:.45;cursor:not-allowed;}
 .workflow-content .nb-ios-item {
   display:flex;flex-direction:column;align-items:stretch;gap:3px;width:100%;min-width:0;
   margin:0;padding:11px 13px;border:1px solid transparent;border-bottom-color:#efe4d0;
@@ -256,6 +265,91 @@
 .nb-ios-editor__meta {
   display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
   padding-right:42px;font-size:12px;color:#7a6c5d;
+}
+.nb-ios-editor__meta-right {display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.nb-mode-switch {
+  display:inline-flex;padding:2px;border:1px solid #dcc9aa;border-radius:999px;background:#f5ebd7;
+}
+.workflow-content .nb-mode-switch button {
+  height:26px;min-height:26px;margin:0;padding:0 10px;border:0;border-radius:999px;
+  background:transparent;color:#725d4c;font-size:11.5px;font-weight:700;cursor:pointer;
+}
+.workflow-content .nb-mode-switch button.is-active {
+  background:#fffdf8;color:#9b2c27;box-shadow:0 1px 4px rgba(80,40,20,.14);
+}
+.nb-ios-title-cont {
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  padding:4px 0 6px;border-bottom:1px solid rgba(195,66,63,.22);
+}
+.nb-ios-title-cont span {font-size:16px;font-weight:700;color:#6e4f3f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.nb-ios-title-cont small {font-size:12px;font-weight:700;color:#9b5b2a;flex:none;}
+
+.nb-page--right.is-paged-mode {
+  height:660px;max-height:660px;overflow:visible;
+}
+.workflow-content .nb-ios-body.is-paged-body {
+  height:390px;max-height:390px;min-height:390px;overflow-y:auto;resize:none;
+}
+
+.nb-subpage-bar {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:6px 0 2px;
+}
+.nb-subpage-indicator {font-size:12.5px;font-weight:800;color:#7a2e26;}
+.nb-subpage-bar__right {display:flex;align-items:center;gap:6px;}
+.workflow-content .nb-subpage-bar button {
+  height:30px;min-height:30px;margin:0;padding:0 12px;border:1px solid #d9c5a3;border-radius:999px;
+  background:#fff8ea;color:#7a2f26;font-size:12px;font-weight:700;cursor:pointer;
+}
+.workflow-content .nb-subpage-bar button:hover:not(:disabled) {background:#f6e4c4;border-color:#b93a35;}
+.workflow-content .nb-subpage-bar button:disabled {opacity:.42;cursor:not-allowed;}
+.workflow-content .nb-subpage-bar .nb-subpage-add {background:#fde8df;border-color:#d89c8d;color:#9b2c27;}
+
+/* Realistic dog-ear curled page corners (drag or click to flip) */
+.workflow-content .nb-page-curl {
+  position:absolute;bottom:0;z-index:4;width:44px;height:44px;min-width:44px;min-height:44px;
+  margin:0;padding:0;border:0;cursor:grab;touch-action:none;
+  transition:width .2s ease,height .2s ease,filter .2s ease;
+}
+.workflow-content .nb-page-curl:active {cursor:grabbing;}
+.workflow-content .nb-page-curl--next {
+  right:0;border-radius:0 0 10px 0;
+  background:linear-gradient(315deg,#e9dac0 0%,#e9dac0 48%,#d2be9d 50%,#fffaf0 52%,#f4e6ce 100%);
+  box-shadow:-4px -4px 10px rgba(72,38,18,.18);
+}
+.workflow-content .nb-page-curl--next:hover {width:56px;height:56px;filter:brightness(1.02);}
+.workflow-content .nb-page-curl--prev {
+  left:0;border-radius:0 0 0 3px;
+  background:linear-gradient(45deg,#e9dac0 0%,#e9dac0 48%,#d2be9d 50%,#fffaf0 52%,#f4e6ce 100%);
+  box-shadow:4px -4px 10px rgba(72,38,18,.15);
+}
+.workflow-content .nb-page-curl--prev:hover {width:54px;height:54px;}
+
+/* 3D Realistic Turning Paper Sheet Overlay */
+.nb-turn-stage {
+  position:absolute;inset:0;z-index:10;pointer-events:none;perspective:1800px;
+}
+.nb-turn-backdrop {
+  position:absolute;inset:0;border-radius:3px 10px 10px 3px;
+  background:linear-gradient(90deg,rgba(56,24,10,.55) 0%,rgba(56,24,10,.08) 45%,transparent 100%);
+}
+.nb-turn-sheet {
+  position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;
+}
+.nb-turn-sheet.is-animating {
+  transition:transform .48s cubic-bezier(.25,.62,.32,1);
+}
+.nb-turn-sheet__face {
+  position:absolute;inset:0;border-radius:3px 10px 10px 3px;backface-visibility:hidden;
+  background-color:#fffdf6;
+  background-image:
+    linear-gradient(90deg,transparent 0,transparent 30px,rgba(195,66,63,.14) 30px,rgba(195,66,63,.14) 31px,transparent 31px),
+    repeating-linear-gradient(180deg,transparent 0,transparent 31px,rgba(176,154,122,.22) 31px,rgba(176,154,122,.22) 32px);
+}
+.nb-turn-sheet__back {
+  transform:rotateY(180deg);
+  background-color:#fbf4e4;
+  background-image:repeating-linear-gradient(180deg,transparent 0,transparent 31px,rgba(176,154,122,.16) 31px,rgba(176,154,122,.16) 32px);
 }
 .workflow-content .nb-book-close-x {
   position:absolute;top:14px;right:14px;z-index:2;
@@ -314,8 +408,13 @@
 .workflow-content .nb-ios-title:focus {outline:none;border-bottom-color:#c3423f;}
 
 .workflow-content .nb-ios-body {
-  flex:1;width:100%;min-height:290px;margin:0;padding:4px 0;border:0;border-radius:0;
-  background:transparent;color:#2d251e;font-size:15px;line-height:32px;resize:vertical;
+  flex:1;width:100%;min-height:290px;margin:0;padding:0;border:0;border-radius:0;
+  background-color:transparent;
+  background-image:repeating-linear-gradient(180deg,transparent 0,transparent 31px,rgba(176,154,122,.28) 31px,rgba(176,154,122,.28) 32px);
+  background-size:100% 32px;
+  background-position:0 -4px;
+  background-attachment:local;
+  color:#2d251e;font-size:15px;line-height:32px;resize:vertical;
   box-shadow:none;
 }
 .workflow-content .nb-ios-body:focus {outline:none;}
