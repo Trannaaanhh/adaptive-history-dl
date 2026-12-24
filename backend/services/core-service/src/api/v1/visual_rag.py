@@ -152,13 +152,11 @@ async def listing(q:str=Query(default='',max_length=200),status:Literal['ALL','P
 async def admin_listing(q:str=Query(default='',max_length=200),status:Literal['ALL','PRIVATE','PENDING','APPROVED','REVOKED']='ALL',page:int=Query(default=1,ge=1),page_size:int=Query(default=10,ge=1,le=50),user=Depends(admin),db=Depends(get_db)):
     return await listing(q,status,page,page_size,user,db)
 
-@router.post('/manage/assets/upload')
-async def upload(image:UploadFile=File(...),user=Depends(editor),db=Depends(get_db)):
-    raw=await image.read(2097153);im=validate_image(raw);buf=io.BytesIO();im.save(buf,format='JPEG',quality=95);raw=buf.getvalue();sha=hashlib.sha256(raw).hexdigest()
-    if await db.scalar(text('SELECT id FROM visual_assets WHERE sha256=:s'),{'s':sha}):raise HTTPException(409,'Ảnh đã có trong kho')
+async def _store_visual_image(raw:bytes):
+    im=validate_image(raw);buf=io.BytesIO();im.save(buf,format='JPEG',quality=95);raw=buf.getvalue();sha=hashlib.sha256(raw).hexdigest()
     import os,asyncio
     provider=os.getenv('VISUAL_STORAGE_PROVIDER','local').lower()
-    id=uuid.uuid4();relative=sha+'.jpg';reference={}
+    relative=sha+'.jpg';reference={}
     if provider=='cloudinary':
         from src.services import cloudinary_storage
         try:reference=await asyncio.to_thread(cloudinary_storage.upload,raw,sha)
@@ -168,8 +166,33 @@ async def upload(image:UploadFile=File(...),user=Depends(editor),db=Depends(get_
         root=storage();root.mkdir(parents=True,exist_ok=True);target=asset_path(relative)
         if not target.exists():target.write_bytes(raw)
     else:raise HTTPException(503,'Cấu hình kho ảnh không hợp lệ')
+    return sha,provider,relative,reference
+
+@router.post('/manage/assets/upload')
+async def upload(image:UploadFile=File(...),user=Depends(editor),db=Depends(get_db)):
+    raw=await image.read(2097153)
+    sha,provider,relative,reference=await _store_visual_image(raw)
+    if await db.scalar(text('SELECT id FROM visual_assets WHERE sha256=:s'),{'s':sha}):raise HTTPException(409,'Ảnh đã có trong kho')
+    id=uuid.uuid4()
     await db.execute(text('INSERT INTO visual_assets(id,owner_id,relative_path,sha256,group_id,storage_provider,storage_metadata) VALUES(:id,:owner,:path,:sha,:group,:provider,CAST(:metadata AS jsonb))'),{'id':id,'owner':user.id,'path':relative,'sha':sha,'group':'sha256:'+sha,'provider':provider.upper(),'metadata':json.dumps(reference)});await db.commit()
     return await view(db,await accessible(db,id,user))
+
+@router.post('/scanner/suggest')
+async def suggest_asset(image:UploadFile=File(...),title:str=Form(default='',max_length=300),description:str=Form(default='',max_length=10000),user=Depends(feature_user('scanner')),db=Depends(get_db)):
+    """Explicit student action: submit an unrecognized scanned artifact for Admin review (status=PENDING)."""
+    raw=await image.read(2097153)
+    sha,provider,relative,reference=await _store_visual_image(raw)
+    if await db.scalar(text('SELECT id FROM visual_assets WHERE sha256=:s'),{'s':sha}):
+        raise HTTPException(409,'Ảnh này đã có trong kho hoặc đang chờ quản trị viên duyệt')
+    clean_title=(title or '').strip()[:300] or 'Tư liệu đề xuất từ học sinh'
+    clean_desc=(description or '').strip()[:10000]
+    id=uuid.uuid4()
+    await db.execute(
+        text("INSERT INTO visual_assets(id,owner_id,title,description,relative_path,sha256,group_id,status,metadata_verified,storage_provider,storage_metadata) VALUES(:id,:owner,:title,:desc,:path,:sha,:group,'PENDING',false,:provider,CAST(:metadata AS jsonb))"),
+        {'id':id,'owner':user.id,'title':clean_title,'desc':clean_desc,'path':relative,'sha':sha,'group':'sha256:'+sha,'provider':provider.upper(),'metadata':json.dumps(reference)},
+    )
+    await db.commit()
+    return {'id':str(id),'status':'PENDING','title':clean_title}
 
 @router.post('/admin/assets/upload')
 async def admin_upload(image:UploadFile=File(...),user=Depends(admin),db=Depends(get_db)):
@@ -190,10 +213,12 @@ class Metadata(BaseModel):
 @router.put('/manage/assets/{id}')
 async def update(id:uuid.UUID,p:Metadata,user=Depends(editor),db=Depends(get_db)):
     row=await accessible(db,id,user,True)
-    if row['status'] not in ('PRIVATE','REVOKED'):raise HTTPException(409,'Thu hồi tư liệu trước khi sửa')
+    if row['status'] not in ('PRIVATE','REVOKED') and not (user.role=='ADMIN' and row['status']=='PENDING'):
+        raise HTTPException(409,'Thu hồi tư liệu trước khi sửa')
     for link in p.curriculum:
         if link.topic_id and not await db.scalar(text('SELECT id FROM historical_topics WHERE id=:id'),{'id':link.topic_id}):raise HTTPException(422,'Chủ đề không tồn tại')
-    await db.execute(text("UPDATE visual_assets SET title=:title,description=:description,source_url=:source_url,usage_rights=:usage_rights,metadata_verified=:metadata_verified,status='PRIVATE',updated_at=now() WHERE id=:id"),{**p.model_dump(exclude={'curriculum'}),'id':id})
+    next_status='PENDING' if (user.role=='ADMIN' and row['status']=='PENDING') else 'PRIVATE'
+    await db.execute(text("UPDATE visual_assets SET title=:title,description=:description,source_url=:source_url,usage_rights=:usage_rights,metadata_verified=:metadata_verified,status=:next_status,updated_at=now() WHERE id=:id"),{**p.model_dump(exclude={'curriculum'}),'next_status':next_status,'id':id})
     await db.execute(text('DELETE FROM visual_asset_curriculum_links WHERE asset_id=:id'),{'id':id})
     for link in p.curriculum:await db.execute(text('INSERT INTO visual_asset_curriculum_links(id,asset_id,grade,textbook,label,topic_id) VALUES(:id,:asset,:grade,:textbook,:label,:topic_id)'),{'id':uuid.uuid4(),'asset':id,**link.model_dump()})
     await db.commit();return await view(db,await accessible(db,id,user))

@@ -304,6 +304,79 @@ async def card(note_id:UUID,user:User=Depends(student),db:AsyncSession=Depends(g
     item=Flashcard(student_id=user.id,note_id=note.id,front=note.title,back=note.note_content)
     db.add(item);await db.commit();await db.refresh(item);return item
 
+
+async def _generate_flashcard_deck_with_ai(title:str,raw_content:str)->tuple[str,list[dict[str,str]],bool]:
+    import json,os,re,httpx
+    hl_re=re.compile(r'\[\[hl:#[0-9a-f]{6}\]\]([\s\S]*?)\[\[/hl\]\]',re.I)
+    highlighted=[m.group(1).strip() for m in hl_re.finditer(raw_content) if m.group(1).strip()]
+    plain=hl_re.sub(r'\1',raw_content).strip()
+    fallback_title=(title or 'Bộ thẻ ôn tập').strip()[:120]
+    fallback_cards=[{'front':fallback_title,'back':plain[:1000] or fallback_title}]
+    api_key=(os.getenv('GEMINI_API_KEY') or '').strip()
+    if not api_key:
+        return fallback_title,fallback_cards,False
+    prompt=(
+        'Bạn là trợ lý học tập môn Lịch sử Việt Nam. Hãy tạo một bộ thẻ ôn tập (flashcards) ngắn gọn, chính xác, dễ nhớ bằng tiếng Việt từ trang ghi chú của học sinh dưới đây.\n'
+        '- Tạo từ 3 đến 6 thẻ ôn (nếu ghi chú rất ngắn như 1 câu hỏi, hãy giải đáp chính xác câu hỏi đó và bổ sung thêm 2-3 thẻ kiến thức liên quan trực tiếp để học sinh ôn tập).\n'
+        '- Ưu tiên các dòng được học sinh đánh dấu highlight (nếu có).\n'
+        '- Mỗi thẻ gồm "front" (câu hỏi hoặc mốc sự kiện, tối đa 180 ký tự) và "back" (đáp án ngắn gọn, chính xác, tối đa 400 ký tự).\n'
+        '- Trả về DUY NHẤT JSON hợp lệ theo mẫu: {"deck_title":"...","cards":[{"front":"...","back":"..."}]}\n\n'
+        f'Tiêu đề ghi chú: {title}\n'
+        f'Nội dung ghi chú:\n{plain}\n'
+        + (f'Các ý học sinh đã highlight:\n- ' + '\n- '.join(highlighted[:10]) if highlighted else '')
+    )
+    models=[]
+    for m in [os.getenv('GEMINI_MODEL'),'gemini-2.5-flash','gemini-2.0-flash','gemini-2.5-flash-lite']:
+        m=(m or '').strip()
+        if m and m not in models:models.append(m)
+    body={'contents':[{'role':'user','parts':[{'text':prompt}]}],'generationConfig':{'temperature':0.3,'responseMimeType':'application/json'}}
+    async with httpx.AsyncClient(timeout=25.0) as client:
+        for model in models:
+            url=f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}'
+            try:
+                resp=await client.post(url,json=body)
+                if resp.status_code in (404,429,500,502,503):continue
+                if resp.status_code!=200:continue
+                data=resp.json()
+                parts=data.get('candidates',[{}])[0].get('content',{}).get('parts',[])
+                raw_text=''.join(p.get('text','') for p in parts).strip()
+                raw_text=re.sub(r'^```(?:json)?\s*|\s*```$','',raw_text)
+                parsed=json.loads(raw_text)
+                deck_name=str(parsed.get('deck_title') or fallback_title).strip()[:120] or fallback_title
+                cleaned=[]
+                for item in (parsed.get('cards') or [])[:8]:
+                    f=str(item.get('front') or '').strip()[:300]
+                    b=str(item.get('back') or '').strip()[:1000]
+                    if f and b:cleaned.append({'front':f,'back':b})
+                if cleaned:
+                    return deck_name,cleaned,True
+            except Exception:
+                continue
+    return fallback_title,fallback_cards,False
+
+
+@router.post('/student/flashcards/ai-deck-from-note/{note_id}')
+async def ai_deck_from_note(note_id:UUID,user:User=Depends(student),db:AsyncSession=Depends(get_db)):
+    note=await db.get(StudentNotebookNote,note_id)
+    if not note or note.student_id!=user.id:raise HTTPException(404,'Không tìm thấy ghi chú của bạn')
+    deck_name,generated,used_ai=await _generate_flashcard_deck_with_ai(note.title,note.note_content)
+    deck=FlashcardDeck(student_id=user.id,title=deck_name)
+    db.add(deck);await db.flush()
+    created=[]
+    for item in generated:
+        card_note=StudentNotebookNote(student_id=user.id,title='[Ôn lại] '+item['front'][:180],note_content=item['back'])
+        db.add(card_note);await db.flush()
+        fc=Flashcard(student_id=user.id,deck_id=deck.id,note_id=card_note.id,front=item['front'],back=item['back'])
+        db.add(fc);created.append(fc)
+    await db.commit()
+    for fc in created:await db.refresh(fc)
+    return {
+        'deck':{'id':str(deck.id),'title':deck.title},
+        'count':len(created),
+        'used_ai':used_ai,
+        'cards':[{'id':str(fc.id),'front':fc.front,'back':fc.back,'deck_id':str(deck.id)} for fc in created],
+    }
+
 @router.get('/student/flashcards')
 async def cards(user:User=Depends(student),db:AsyncSession=Depends(get_db)):
     return (await db.execute(select(Flashcard).where(Flashcard.student_id==user.id).order_by(Flashcard.due_at))).scalars().all()

@@ -32,7 +32,7 @@ export default function VisualAssetManager({admin=false,embedded=false}:{admin?:
 function AssetEditor({asset,admin,refresh}:{asset:VisualAsset;admin:boolean;refresh:()=>void}){
  const base=admin?'/api/v1/rag/admin/assets':'/api/v1/rag/manage/assets';
  const[value,setValue]=useState(asset),[note,setNote]=useState('');const action=useAction();
- const topics=useData<{topics:{id:string;title:string}[]}>('/api/v1/catalog');const locked=!['PRIVATE','REVOKED'].includes(asset.status);
+ const topics=useData<{topics:{id:string;title:string}[]}>('/api/v1/catalog');const locked=!( ['PRIVATE','REVOKED'].includes(asset.status) || (admin && asset.status==='PENDING') );
  function field(k:'title'|'description'|'source_url',v:string){setValue(old=>({...old,[k]:v}));}
  function link(i:number,k:string,v:unknown){setValue(old=>({...old,curriculum:old.curriculum.map((x,j)=>j===i?{...x,[k]:v}:x)}));}
  function metadata(approve=false){

@@ -48,3 +48,6 @@
 @media(max-width:700px){.visual-detail-summary{grid-template-columns:1fr;}}
 
 .visual-manager button.visual-retry {background:#fff9ee;color:#793222;border:0;padding:4px;font-size:12px;min-width:0;white-space:normal;}
+.visual-suggest-box {margin-top:14px;padding-top:12px;border-top:1px dashed #d6c3a5;display:grid;gap:8px;}
+.visual-suggest-box h4 {margin:0;font-size:14px;color:#71352e;}
+.visual-suggest-box label {display:grid;gap:4px;font-size:13px;font-weight:600;}
