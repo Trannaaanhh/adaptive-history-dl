@@ -1,319 +1,319 @@
-{
-  "version": 1,
-  "enabled": true,
-  "site": {
-    "title": "VR360 đình Trung Kính Thượng, Yên Hòa, Hà Nội",
-    "description": "Đình Trung Kính Thượng là một trong những di tích lịch sử – văn hóa tiêu biểu của phường Yên Hòa, Hà Nội. Ngôi đình gắn liền với làng Trung Kính Thượng, một làng cổ nằm trên vùng đất có bề dày lịch sử lâu đời ở phía tây kinh thành Thăng Long xưa, nơi lưu giữ nhiều dấu ấn về đời sống cộng đồng và truyền thống văn hóa làng xã Bắc Bộ.",
-    "canonicalBase": "",
-    "defaultLanguage": "vi",
-    "ogImageAssetId": "",
-    "schemaType": "Place",
-    "organizationName": "",
-    "robots": "index,follow",
-    "ogImageUrl": ""
-  },
-  "publish": {
-    "generateStaticHtml": true,
-    "generateSitemap": true,
-    "generateRobots": true,
-    "updateUrlOnScene": true,
-    "indexScenes": true
-  },
-  "injection": {
-    "beforeHeadClose": "",
-    "afterBodyClose": ""
-  },
-  "scenes": {
-    "scene_pano1": {
-      "id": "scene_pano1",
-      "title": "pano1",
-      "slug": "pano1",
-      "description": "",
-      "imageAssetId": "",
-      "imageAlt": "",
-      "index": true,
-      "includeInSitemap": true,
-      "html": "",
-      "imageUrl": ""
-    },
-    "scene_pano2": {
-      "id": "scene_pano2",
-      "title": "pano2",
-      "slug": "pano2",
-      "description": "",
-      "imageAssetId": "",
-      "imageAlt": "",
-      "index": true,
-      "includeInSitemap": true,
-      "html": "",
-      "imageUrl": ""
-    },
-    "scene_pano3": {
-      "id": "scene_pano3",
-      "title": "pano3",
-      "slug": "pano3",
-      "description": "",
-      "imageAssetId": "",
-      "imageAlt": "",
-      "index": true,
-      "includeInSitemap": true,
-      "html": "",
-      "imageUrl": ""
-    },
-    "scene_pano4": {
-      "id": "scene_pano4",
-      "title": "pano4",
-      "slug": "pano4",
-      "description": "",
-      "imageAssetId": "",
-      "imageAlt": "",
-      "index": true,
-      "includeInSitemap": true,
-      "html": "",
-      "imageUrl": ""
-    },
-    "scene_pano5": {
-      "id": "scene_pano5",
-      "title": "pano5",
-      "slug": "pano5",
-      "description": "",
-      "imageAssetId": "",
-      "imageAlt": "",
-      "index": true,
-      "includeInSitemap": true,
-      "html": "",
-      "imageUrl": ""
-    },
-    "scene_pano6": {
-      "id": "scene_pano6",
-      "title": "pano6",
-      "slug": "pano6",
-      "description": "",
-      "imageAssetId": "",
-      "imageAlt": "",
-      "index": true,
-      "includeInSitemap": true,
-      "html": "",
-      "imageUrl": ""
-    },
-    "scene_pano7": {
-      "id": "scene_pano7",
-      "title": "pano7",
-      "slug": "pano7",
-      "description": "",
-      "imageAssetId": "",
-      "imageAlt": "",
-      "index": true,
-      "includeInSitemap": true,
-      "html": "",
-      "imageUrl": ""
-    },
-    "scene_pano8": {
-      "id": "scene_pano8",
-      "title": "pano8",
-      "slug": "pano8",
-      "description": "",
-      "imageAssetId": "",
-      "imageAlt": "",
-      "index": true,
-      "includeInSitemap": true,
-      "html": "",
-      "imageUrl": ""
-    },
-    "scene_pano9": {
-      "id": "scene_pano9",
-      "title": "pano9",
-      "slug": "pano9",
-      "description": "",
-      "imageAssetId": "",
-      "imageAlt": "",
-      "index": true,
-      "includeInSitemap": true,
-      "html": "",
-      "imageUrl": ""
-    },
-    "scene_pano10": {
-      "id": "scene_pano10",
-      "title": "pano10",
-      "slug": "pano10",
-      "description": "",
-      "imageAssetId": "",
-      "imageAlt": "",
-      "index": true,
-      "includeInSitemap": true,
-      "html": "",
-      "imageUrl": ""
-    },
-    "scene_pano11": {
-      "id": "scene_pano11",
-      "title": "pano11",
-      "slug": "pano11",
-      "description": "",
-      "imageAssetId": "",
-      "imageAlt": "",
-      "index": true,
-      "includeInSitemap": true,
-      "html": "",
-      "imageUrl": ""
-    },
-    "scene_pano12": {
-      "id": "scene_pano12",
-      "title": "Lầu cô - lầu cậu",
-      "slug": "lau-co-lau-cau",
-      "description": "",
-      "imageAssetId": "",
-      "imageAlt": "",
-      "index": true,
-      "includeInSitemap": true,
-      "html": "",
-      "imageUrl": ""
-    },
-    "scene_pano13": {
-      "id": "scene_pano13",
-      "title": "Sân nhà khách",
-      "slug": "san-nha-khach",
-      "description": "",
-      "imageAssetId": "",
-      "imageAlt": "",
-      "index": true,
-      "includeInSitemap": true,
-      "html": "",
-      "imageUrl": ""
-    },
-    "scene_pano14": {
-      "id": "scene_pano14",
-      "title": "Sân chính điện",
-      "slug": "san-chinh-dien",
-      "description": "",
-      "imageAssetId": "",
-      "imageAlt": "",
-      "index": true,
-      "includeInSitemap": true,
-      "html": "",
-      "imageUrl": ""
-    }
-  },
-  "audit": {
-    "lastRun": "2026-10-10T13:03:43.956Z",
-    "issues": [
-      {
-        "level": "warning",
-        "code": "CANONICAL",
-        "message": "Chưa đặt Canonical Base URL"
-      },
-      {
-        "level": "warning",
-        "scene": "scene_pano1",
-        "message": "Scene pano1 thiếu mô tả"
-      },
-      {
-        "level": "warning",
-        "scene": "scene_pano2",
-        "message": "Scene pano2 thiếu mô tả"
-      },
-      {
-        "level": "warning",
-        "scene": "scene_pano3",
-        "message": "Scene pano3 thiếu mô tả"
-      },
-      {
-        "level": "warning",
-        "scene": "scene_pano4",
-        "message": "Scene pano4 thiếu mô tả"
-      },
-      {
-        "level": "warning",
-        "scene": "scene_pano5",
-        "message": "Scene pano5 thiếu mô tả"
-      },
-      {
-        "level": "warning",
-        "scene": "scene_pano6",
-        "message": "Scene pano6 thiếu mô tả"
-      },
-      {
-        "level": "warning",
-        "scene": "scene_pano7",
-        "message": "Scene pano7 thiếu mô tả"
-      },
-      {
-        "level": "warning",
-        "scene": "scene_pano8",
-        "message": "Scene pano8 thiếu mô tả"
-      },
-      {
-        "level": "warning",
-        "scene": "scene_pano9",
-        "message": "Scene pano9 thiếu mô tả"
-      },
-      {
-        "level": "warning",
-        "scene": "scene_pano10",
-        "message": "Scene pano10 thiếu mô tả"
-      },
-      {
-        "level": "warning",
-        "scene": "scene_pano11",
-        "message": "Scene pano11 thiếu mô tả"
-      },
-      {
-        "level": "warning",
-        "scene": "scene_pano12",
-        "message": "Scene Lầu cô - lầu cậu thiếu mô tả"
-      },
-      {
-        "level": "warning",
-        "scene": "scene_pano13",
-        "message": "Scene Sân nhà khách thiếu mô tả"
-      },
-      {
-        "level": "warning",
-        "scene": "scene_pano14",
-        "message": "Scene Sân chính điện thiếu mô tả"
-      }
-    ]
-  },
-  "i18n": {
-    "defaultLanguage": "vi",
-    "languages": [
-      {
-        "uuid": "lang-vi",
-        "code": "vi",
-        "locale": "vi",
-        "nativeName": "Tiếng Việt",
-        "displayName": "Tiếng Việt",
-        "name": "Tiếng Việt",
-        "direction": "ltr",
-        "flag": "",
-        "flagEmoji": "",
-        "flagAssetId": "",
-        "flagAssetUrl": "",
-        "fontFamily": "",
-        "voiceLocale": "vi",
-        "enabled": true,
-        "default": true,
-        "fallback": "",
-        "metadata": {}
-      },
-      {
-        "uuid": "lang-en",
-        "code": "en",
-        "locale": "en",
-        "nativeName": "English",
-        "displayName": "English",
-        "name": "English",
-        "direction": "ltr",
-        "flag": "",
-        "flagEmoji": "",
-        "flagAssetId": "",
-        "flagAssetUrl": "",
-        "fontFamily": "",
-        "voiceLocale": "en",
-        "enabled": true,
-        "default": false,
-        "fallback": "",
-        "metadata": {}
-      }
-    ]
-  }
+{
+  "version": 1,
+  "enabled": true,
+  "site": {
+    "title": "VR360 đình Trung Kính Thượng, Yên Hòa, Hà Nội",
+    "description": "Đình Trung Kính Thượng là một trong những di tích lịch sử – văn hóa tiêu biểu của phường Yên Hòa, Hà Nội. Ngôi đình gắn liền với làng Trung Kính Thượng, một làng cổ nằm trên vùng đất có bề dày lịch sử lâu đời ở phía tây kinh thành Thăng Long xưa, nơi lưu giữ nhiều dấu ấn về đời sống cộng đồng và truyền thống văn hóa làng xã Bắc Bộ.",
+    "canonicalBase": "",
+    "defaultLanguage": "vi",
+    "ogImageAssetId": "",
+    "schemaType": "Place",
+    "organizationName": "",
+    "robots": "index,follow",
+    "ogImageUrl": ""
+  },
+  "publish": {
+    "generateStaticHtml": true,
+    "generateSitemap": true,
+    "generateRobots": true,
+    "updateUrlOnScene": true,
+    "indexScenes": true
+  },
+  "injection": {
+    "beforeHeadClose": "",
+    "afterBodyClose": ""
+  },
+  "scenes": {
+    "scene_pano1": {
+      "id": "scene_pano1",
+      "title": "pano1",
+      "slug": "pano1",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano2": {
+      "id": "scene_pano2",
+      "title": "pano2",
+      "slug": "pano2",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano3": {
+      "id": "scene_pano3",
+      "title": "pano3",
+      "slug": "pano3",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano4": {
+      "id": "scene_pano4",
+      "title": "pano4",
+      "slug": "pano4",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano5": {
+      "id": "scene_pano5",
+      "title": "pano5",
+      "slug": "pano5",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano6": {
+      "id": "scene_pano6",
+      "title": "pano6",
+      "slug": "pano6",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano7": {
+      "id": "scene_pano7",
+      "title": "pano7",
+      "slug": "pano7",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano8": {
+      "id": "scene_pano8",
+      "title": "pano8",
+      "slug": "pano8",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano9": {
+      "id": "scene_pano9",
+      "title": "pano9",
+      "slug": "pano9",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano10": {
+      "id": "scene_pano10",
+      "title": "pano10",
+      "slug": "pano10",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano11": {
+      "id": "scene_pano11",
+      "title": "pano11",
+      "slug": "pano11",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano12": {
+      "id": "scene_pano12",
+      "title": "Lầu cô - lầu cậu",
+      "slug": "lau-co-lau-cau",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano13": {
+      "id": "scene_pano13",
+      "title": "Sân nhà khách",
+      "slug": "san-nha-khach",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    },
+    "scene_pano14": {
+      "id": "scene_pano14",
+      "title": "Sân chính điện",
+      "slug": "san-chinh-dien",
+      "description": "",
+      "imageAssetId": "",
+      "imageAlt": "",
+      "index": true,
+      "includeInSitemap": true,
+      "html": "",
+      "imageUrl": ""
+    }
+  },
+  "audit": {
+    "lastRun": "2026-10-10T13:03:43.956Z",
+    "issues": [
+      {
+        "level": "warning",
+        "code": "CANONICAL",
+        "message": "Chưa đặt Canonical Base URL"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano1",
+        "message": "Scene pano1 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano2",
+        "message": "Scene pano2 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano3",
+        "message": "Scene pano3 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano4",
+        "message": "Scene pano4 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano5",
+        "message": "Scene pano5 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano6",
+        "message": "Scene pano6 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano7",
+        "message": "Scene pano7 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano8",
+        "message": "Scene pano8 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano9",
+        "message": "Scene pano9 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano10",
+        "message": "Scene pano10 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano11",
+        "message": "Scene pano11 thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano12",
+        "message": "Scene Lầu cô - lầu cậu thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano13",
+        "message": "Scene Sân nhà khách thiếu mô tả"
+      },
+      {
+        "level": "warning",
+        "scene": "scene_pano14",
+        "message": "Scene Sân chính điện thiếu mô tả"
+      }
+    ]
+  },
+  "i18n": {
+    "defaultLanguage": "vi",
+    "languages": [
+      {
+        "uuid": "lang-vi",
+        "code": "vi",
+        "locale": "vi",
+        "nativeName": "Tiếng Việt",
+        "displayName": "Tiếng Việt",
+        "name": "Tiếng Việt",
+        "direction": "ltr",
+        "flag": "",
+        "flagEmoji": "",
+        "flagAssetId": "",
+        "flagAssetUrl": "",
+        "fontFamily": "",
+        "voiceLocale": "vi",
+        "enabled": true,
+        "default": true,
+        "fallback": "",
+        "metadata": {}
+      },
+      {
+        "uuid": "lang-en",
+        "code": "en",
+        "locale": "en",
+        "nativeName": "English",
+        "displayName": "English",
+        "name": "English",
+        "direction": "ltr",
+        "flag": "",
+        "flagEmoji": "",
+        "flagAssetId": "",
+        "flagAssetUrl": "",
+        "fontFamily": "",
+        "voiceLocale": "en",
+        "enabled": true,
+        "default": false,
+        "fallback": "",
+        "metadata": {}
+      }
+    ]
+  }
 }

@@ -1,87 +1,87 @@
-{
-  "version": 2,
-  "enabled": true,
-  "backgroundMode": "color",
-  "backgroundColor": "#d17a00",
-  "backgroundAlpha": 0.4,
-  "imageAssetId": "",
-  "logoAssetId": "",
-  "localizedLogos": {
-    "vi": "https://res.cloudinary.com/dbz0omjn3/image/upload/adaptive-history/tours-360/snapshot-6acaadaf7bd1d72e/assets/hiendaihoa.com/vr360/yenhoa/hohoang/assets/library/image/huongdan-khongnen.png",
-    "en": ""
-  },
-  "showLanguageSwitcher": false,
-  "showAudioButtons": true,
-  "rememberLanguage": false,
-  "detectBrowserLanguage": false,
-  "overlayAlpha": 0.55,
-  "backgroundBlur": 0,
-  "cardBlur": 0,
-  "titleFontSize": 22,
-  "subtitleFontSize": 18,
-  "rememberChoice": false,
-  "logoSize": {
-    "desktop": {
-      "width": 600,
-      "height": 400
-    },
-    "tablet": {
-      "width": 500,
-      "height": 333
-    },
-    "mobile": {
-      "width": 400,
-      "height": 267
-    }
-  },
-  "keys": {
-    "title": "welcome.title",
-    "subtitle": "welcome.subtitle",
-    "audioOn": "welcome.audioOn",
-    "audioOff": "welcome.audioOff"
-  },
-  "defaultLanguage": "vi",
-  "languages": [
-    {
-      "uuid": "lang-vi",
-      "code": "vi",
-      "locale": "vi",
-      "nativeName": "Tiếng Việt",
-      "displayName": "Tiếng Việt",
-      "name": "Tiếng Việt",
-      "direction": "ltr",
-      "flag": "",
-      "flagEmoji": "",
-      "flagAssetId": "",
-      "flagAssetUrl": "",
-      "fontFamily": "",
-      "voiceLocale": "vi",
-      "enabled": true,
-      "default": true,
-      "fallback": "",
-      "metadata": {}
-    },
-    {
-      "uuid": "lang-en",
-      "code": "en",
-      "locale": "en",
-      "nativeName": "English",
-      "displayName": "English",
-      "name": "English",
-      "direction": "ltr",
-      "flag": "",
-      "flagEmoji": "",
-      "flagAssetId": "",
-      "flagAssetUrl": "",
-      "fontFamily": "",
-      "voiceLocale": "en",
-      "enabled": true,
-      "default": false,
-      "fallback": "",
-      "metadata": {}
-    }
-  ],
-  "imageUrl": "",
-  "logoUrl": "",
-  "syncUrl": true
-}
+{
+  "version": 2,
+  "enabled": true,
+  "backgroundMode": "color",
+  "backgroundColor": "#d17a00",
+  "backgroundAlpha": 0.4,
+  "imageAssetId": "",
+  "logoAssetId": "",
+  "localizedLogos": {
+    "vi": "https://res.cloudinary.com/gthncrvj/image/upload/adaptive-history/tours-360/snapshot-600474036ff266fe/assets/hiendaihoa.com/vr360/yenhoa/hohoang/assets/library/image/huongdan-khongnen.png",
+    "en": ""
+  },
+  "showLanguageSwitcher": false,
+  "showAudioButtons": true,
+  "rememberLanguage": false,
+  "detectBrowserLanguage": false,
+  "overlayAlpha": 0.55,
+  "backgroundBlur": 0,
+  "cardBlur": 0,
+  "titleFontSize": 22,
+  "subtitleFontSize": 18,
+  "rememberChoice": false,
+  "logoSize": {
+    "desktop": {
+      "width": 600,
+      "height": 400
+    },
+    "tablet": {
+      "width": 500,
+      "height": 333
+    },
+    "mobile": {
+      "width": 400,
+      "height": 267
+    }
+  },
+  "keys": {
+    "title": "welcome.title",
+    "subtitle": "welcome.subtitle",
+    "audioOn": "welcome.audioOn",
+    "audioOff": "welcome.audioOff"
+  },
+  "defaultLanguage": "vi",
+  "languages": [
+    {
+      "uuid": "lang-vi",
+      "code": "vi",
+      "locale": "vi",
+      "nativeName": "Tiếng Việt",
+      "displayName": "Tiếng Việt",
+      "name": "Tiếng Việt",
+      "direction": "ltr",
+      "flag": "",
+      "flagEmoji": "",
+      "flagAssetId": "",
+      "flagAssetUrl": "",
+      "fontFamily": "",
+      "voiceLocale": "vi",
+      "enabled": true,
+      "default": true,
+      "fallback": "",
+      "metadata": {}
+    },
+    {
+      "uuid": "lang-en",
+      "code": "en",
+      "locale": "en",
+      "nativeName": "English",
+      "displayName": "English",
+      "name": "English",
+      "direction": "ltr",
+      "flag": "",
+      "flagEmoji": "",
+      "flagAssetId": "",
+      "flagAssetUrl": "",
+      "fontFamily": "",
+      "voiceLocale": "en",
+      "enabled": true,
+      "default": false,
+      "fallback": "",
+      "metadata": {}
+    }
+  ],
+  "imageUrl": "",
+  "logoUrl": "",
+  "syncUrl": true
+}

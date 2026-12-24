@@ -1,215 +1,215 @@
-{
-  "version": 6,
-  "id": "main",
-  "enabled": true,
-  "name": "Menu chính",
-  "hamburgerLabel": "Mở menu",
-  "closeLabel": "Đóng menu",
-  "type": "sidebar",
-  "theme": "modern",
-  "desktop": {
-    "layout": "top-center",
-    "customPosition": false,
-    "top": 12,
-    "left": null,
-    "right": null,
-    "marginTop": 0,
-    "fontSize": 15,
-    "itemGap": 5,
-    "padding": 8,
-    "showIcon": true,
-    "showText": true,
-    "submenuMinWidth": 280,
-    "submenuMaxWidth": 460
-  },
-  "mobile": {
-    "layout": "hamburger",
-    "fontSize": 15,
-    "itemGap": 4,
-    "padding": 8,
-    "showIcon": true,
-    "showText": true,
-    "breakpoint": 768
-  },
-  "sidebar": {
-    "side": "left",
-    "width": 320,
-    "animation": "slide",
-    "showOverlay": true,
-    "autoClose": true,
-    "showLogo": false,
-    "logoUrl": "",
-    "tourTitle": "HOÀNG TỘC TỪ ĐƯỜNG - YÊN HÒA. HÀ NỘI",
-    "description": "",
-    "showSearch": false,
-    "searchPlaceholder": "Tìm scene...",
-    "showThumbnail": false,
-    "headerImage": "",
-    "showFooter": false,
-    "footerHtml": "© 2026 Virtual Tour",
-    "buttonPosition": "panel-right",
-    "buttonIcon": "☰",
-    "submenuMode": "single"
-  },
-  "style": {
-    "label": "Modern Dark",
-    "background": "#990000",
-    "text": "#ffffff",
-    "hover": "#c8b444",
-    "active": "#c8b43c",
-    "border": "rgba(255,255,255,.14)",
-    "shadow": "0 12px 34px rgba(0,0,0,.28)",
-    "radius": 12,
-    "blur": 0
-  },
-  "appearance": {
-    "desktop": {
-      "background": "#990000",
-      "alpha": 100,
-      "glass": false,
-      "blur": 0
-    },
-    "tablet": {
-      "background": "#990000",
-      "alpha": 96,
-      "glass": false,
-      "blur": 0
-    },
-    "mobile": {
-      "background": "#990000",
-      "alpha": 96,
-      "glass": false,
-      "blur": 0
-    }
-  },
-  "customCss": {
-    "sidebar": "",
-    "header": "",
-    "search": "",
-    "item": "",
-    "active": "",
-    "footer": ""
-  },
-  "items": [
-    {
-      "id": "menu_1791521996045_lx8lx",
-      "label": "Toàn cảnh trên cao",
-      "subtitle": "",
-      "description": "",
-      "icon": "⭐",
-      "tooltip": "",
-      "thumbnail": "",
-      "keywords": "",
-      "enabled": true,
-      "animation": "fade",
-      "children": [],
-      "action": {
-        "type": "scene",
-        "sceneId": "scene_pano1",
-        "popupId": "",
-        "flipbookId": "",
-        "galleryId": "",
-        "url": "",
-        "target": "_blank",
-        "popupTitle": "Nội dung",
-        "code": ""
-      }
-    },
-    {
-      "id": "menu_1791522063820_crg8h",
-      "label": "Cổng vào nhà thờ",
-      "subtitle": "",
-      "description": "",
-      "icon": "⭐",
-      "tooltip": "",
-      "thumbnail": "",
-      "keywords": "",
-      "enabled": true,
-      "animation": "fade",
-      "children": [],
-      "action": {
-        "type": "scene",
-        "sceneId": "scene_pano2",
-        "popupId": "",
-        "flipbookId": "",
-        "galleryId": "",
-        "url": "",
-        "target": "_blank",
-        "popupTitle": "Nội dung",
-        "code": ""
-      }
-    },
-    {
-      "id": "menu_1791522144725_xg0x0",
-      "label": "Sân nhà thờ",
-      "subtitle": "",
-      "description": "",
-      "icon": "⭐",
-      "tooltip": "",
-      "thumbnail": "",
-      "keywords": "",
-      "enabled": true,
-      "animation": "fade",
-      "children": [],
-      "action": {
-        "type": "scene",
-        "sceneId": "scene_pano3",
-        "popupId": "",
-        "flipbookId": "",
-        "galleryId": "",
-        "url": "",
-        "target": "_blank",
-        "popupTitle": "Nội dung",
-        "code": ""
-      }
-    },
-    {
-      "id": "menu_1791522085076_l3sbv",
-      "label": "Tiền bái",
-      "subtitle": "",
-      "description": "",
-      "icon": "⭐",
-      "tooltip": "",
-      "thumbnail": "",
-      "keywords": "",
-      "enabled": true,
-      "animation": "fade",
-      "children": [],
-      "action": {
-        "type": "scene",
-        "sceneId": "scene_pano4",
-        "popupId": "",
-        "flipbookId": "",
-        "galleryId": "",
-        "url": "",
-        "target": "_blank",
-        "popupTitle": "Nội dung",
-        "code": ""
-      }
-    },
-    {
-      "id": "menu_1791522112234_7ddpw",
-      "label": "Ban thờ dòng họ",
-      "subtitle": "",
-      "description": "",
-      "icon": "⭐",
-      "tooltip": "",
-      "thumbnail": "",
-      "keywords": "",
-      "enabled": true,
-      "animation": "fade",
-      "children": [],
-      "action": {
-        "type": "scene",
-        "sceneId": "scene_pano5",
-        "popupId": "",
-        "flipbookId": "",
-        "galleryId": "",
-        "url": "",
-        "target": "_blank",
-        "popupTitle": "Nội dung",
-        "code": ""
-      }
-    }
-  ]
+{
+  "version": 6,
+  "id": "main",
+  "enabled": true,
+  "name": "Menu chính",
+  "hamburgerLabel": "Mở menu",
+  "closeLabel": "Đóng menu",
+  "type": "sidebar",
+  "theme": "modern",
+  "desktop": {
+    "layout": "top-center",
+    "customPosition": false,
+    "top": 12,
+    "left": null,
+    "right": null,
+    "marginTop": 0,
+    "fontSize": 15,
+    "itemGap": 5,
+    "padding": 8,
+    "showIcon": true,
+    "showText": true,
+    "submenuMinWidth": 280,
+    "submenuMaxWidth": 460
+  },
+  "mobile": {
+    "layout": "hamburger",
+    "fontSize": 15,
+    "itemGap": 4,
+    "padding": 8,
+    "showIcon": true,
+    "showText": true,
+    "breakpoint": 768
+  },
+  "sidebar": {
+    "side": "left",
+    "width": 320,
+    "animation": "slide",
+    "showOverlay": true,
+    "autoClose": true,
+    "showLogo": false,
+    "logoUrl": "",
+    "tourTitle": "HOÀNG TỘC TỪ ĐƯỜNG - YÊN HÒA. HÀ NỘI",
+    "description": "",
+    "showSearch": false,
+    "searchPlaceholder": "Tìm scene...",
+    "showThumbnail": false,
+    "headerImage": "",
+    "showFooter": false,
+    "footerHtml": "© 2026 Virtual Tour",
+    "buttonPosition": "panel-right",
+    "buttonIcon": "☰",
+    "submenuMode": "single"
+  },
+  "style": {
+    "label": "Modern Dark",
+    "background": "#990000",
+    "text": "#ffffff",
+    "hover": "#c8b444",
+    "active": "#c8b43c",
+    "border": "rgba(255,255,255,.14)",
+    "shadow": "0 12px 34px rgba(0,0,0,.28)",
+    "radius": 12,
+    "blur": 0
+  },
+  "appearance": {
+    "desktop": {
+      "background": "#990000",
+      "alpha": 100,
+      "glass": false,
+      "blur": 0
+    },
+    "tablet": {
+      "background": "#990000",
+      "alpha": 96,
+      "glass": false,
+      "blur": 0
+    },
+    "mobile": {
+      "background": "#990000",
+      "alpha": 96,
+      "glass": false,
+      "blur": 0
+    }
+  },
+  "customCss": {
+    "sidebar": "",
+    "header": "",
+    "search": "",
+    "item": "",
+    "active": "",
+    "footer": ""
+  },
+  "items": [
+    {
+      "id": "menu_1791521996045_lx8lx",
+      "label": "Toàn cảnh trên cao",
+      "subtitle": "",
+      "description": "",
+      "icon": "⭐",
+      "tooltip": "",
+      "thumbnail": "",
+      "keywords": "",
+      "enabled": true,
+      "animation": "fade",
+      "children": [],
+      "action": {
+        "type": "scene",
+        "sceneId": "scene_pano1",
+        "popupId": "",
+        "flipbookId": "",
+        "galleryId": "",
+        "url": "",
+        "target": "_blank",
+        "popupTitle": "Nội dung",
+        "code": ""
+      }
+    },
+    {
+      "id": "menu_1791522063820_crg8h",
+      "label": "Cổng vào nhà thờ",
+      "subtitle": "",
+      "description": "",
+      "icon": "⭐",
+      "tooltip": "",
+      "thumbnail": "",
+      "keywords": "",
+      "enabled": true,
+      "animation": "fade",
+      "children": [],
+      "action": {
+        "type": "scene",
+        "sceneId": "scene_pano2",
+        "popupId": "",
+        "flipbookId": "",
+        "galleryId": "",
+        "url": "",
+        "target": "_blank",
+        "popupTitle": "Nội dung",
+        "code": ""
+      }
+    },
+    {
+      "id": "menu_1791522144725_xg0x0",
+      "label": "Sân nhà thờ",
+      "subtitle": "",
+      "description": "",
+      "icon": "⭐",
+      "tooltip": "",
+      "thumbnail": "",
+      "keywords": "",
+      "enabled": true,
+      "animation": "fade",
+      "children": [],
+      "action": {
+        "type": "scene",
+        "sceneId": "scene_pano3",
+        "popupId": "",
+        "flipbookId": "",
+        "galleryId": "",
+        "url": "",
+        "target": "_blank",
+        "popupTitle": "Nội dung",
+        "code": ""
+      }
+    },
+    {
+      "id": "menu_1791522085076_l3sbv",
+      "label": "Tiền bái",
+      "subtitle": "",
+      "description": "",
+      "icon": "⭐",
+      "tooltip": "",
+      "thumbnail": "",
+      "keywords": "",
+      "enabled": true,
+      "animation": "fade",
+      "children": [],
+      "action": {
+        "type": "scene",
+        "sceneId": "scene_pano4",
+        "popupId": "",
+        "flipbookId": "",
+        "galleryId": "",
+        "url": "",
+        "target": "_blank",
+        "popupTitle": "Nội dung",
+        "code": ""
+      }
+    },
+    {
+      "id": "menu_1791522112234_7ddpw",
+      "label": "Ban thờ dòng họ",
+      "subtitle": "",
+      "description": "",
+      "icon": "⭐",
+      "tooltip": "",
+      "thumbnail": "",
+      "keywords": "",
+      "enabled": true,
+      "animation": "fade",
+      "children": [],
+      "action": {
+        "type": "scene",
+        "sceneId": "scene_pano5",
+        "popupId": "",
+        "flipbookId": "",
+        "galleryId": "",
+        "url": "",
+        "target": "_blank",
+        "popupTitle": "Nội dung",
+        "code": ""
+      }
+    }
+  ]
 }

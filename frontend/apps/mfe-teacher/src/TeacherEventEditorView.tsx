@@ -23,11 +23,11 @@ function Panel({ title, children, id, hidden=false }: { title: string; children:
 function Field({ title, children }: { title: string; children: ReactNode }) {
   return <label className="event-field"><span>{title}</span>{children}</label>;
 }
-function Dialog({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
+function Dialog({ title, children, onClose, showClose=true }: { title: string; children: ReactNode; onClose: () => void; showClose?:boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal(); }, []);
   return <dialog ref={ref} className="event-dialog" onCancel={onClose} aria-label={title}>
-    <div className="event-dialog-content"><h3>{title}</h3>{children}<div><button className="event-button" onClick={onClose}>Đóng</button></div></div>
+    <div className="event-dialog-content"><h3>{title}</h3>{children}{showClose&&<div className="event-dialog-actions"><button type="button" className="event-button" onClick={onClose}>Đóng</button></div>}</div>
   </dialog>;
 }
 type Draft = { savedAt: string; topicId: string; topicForm: TopicForm; source: string };
@@ -110,10 +110,13 @@ export default function TeacherEventEditorView(p: Props) {
         </aside>
       </div>
     </main>
-    {periodModal && <Dialog title={period ? 'Sửa thời kỳ' : 'Thêm thời kỳ'} onClose={() => setPeriodModal(false)}><form onSubmit={async event => { if (await p.savePeriod(event)) setPeriodModal(false); }}>
+    {periodModal && <Dialog title={period ? 'Sửa thời kỳ' : 'Thêm thời kỳ'} onClose={() => setPeriodModal(false)} showClose={false}><form onSubmit={async event => { if (await p.savePeriod(event)) setPeriodModal(false); }}>
       <Field title="Tên thời kỳ"><input required maxLength={150} value={p.periodForm.name} onChange={event => p.setPeriodForm({ ...p.periodForm, name: event.target.value })} /></Field><Field title="Mã đường dẫn"><input required maxLength={150} value={p.periodForm.slug} onChange={event => p.setPeriodForm({ ...p.periodForm, slug: event.target.value })} /></Field>
       <div className="event-grid"><Field title="Năm bắt đầu"><input type="number" required value={p.periodForm.start_year} onChange={event => p.setPeriodForm({ ...p.periodForm, start_year: Number(event.target.value) })} /></Field><Field title="Năm kết thúc"><input type="number" required value={p.periodForm.end_year} onChange={event => p.setPeriodForm({ ...p.periodForm, end_year: Number(event.target.value) })} /></Field></div>
-      <Field title="Mô tả"><textarea value={p.periodForm.description || ''} onChange={event => p.setPeriodForm({ ...p.periodForm, description: event.target.value })} /></Field>{p.error && <p role="alert" className="event-notice event-notice--error">{p.error}</p>}<button type="submit" className="event-button event-button--solid" disabled={p.busy}>Lưu thời kỳ</button>
+      <Field title="Mô tả"><textarea value={p.periodForm.description || ''} onChange={event => p.setPeriodForm({ ...p.periodForm, description: event.target.value })} /></Field>{p.error && <p role="alert" className="event-notice event-notice--error">{p.error}</p>}<div className="event-dialog-actions">
+        <button type="button" className="event-button" onClick={() => setPeriodModal(false)}>Đóng</button>
+        <button type="submit" className="event-button event-button--solid" disabled={p.busy}>Lưu thời kỳ</button>
+      </div>
     </form></Dialog>}
     {deleteTarget && <Dialog title="Xác nhận xóa" onClose={() => setDeleteTarget(null)}><p>Xóa “{deleteTarget.name}”? {deleteTarget.kind === 'topic' ? 'Các quan hệ nối với bài học này cũng sẽ bị xóa. Nếu còn câu hỏi, học liệu hoặc dữ liệu học tập, hệ thống sẽ chặn xóa và giữ nguyên dữ liệu.' : 'Chỉ xóa được thời kỳ khi không còn bài học bên trong.'}</p>{p.error && <p className="event-notice event-notice--error">{p.error}</p>}<button className="event-button event-button--solid" disabled={p.busy} onClick={() => void confirmDelete()}>Xác nhận xóa</button></Dialog>}
     {profileOpen && <Dialog title="Hồ sơ & bảo mật" onClose={() => setProfileOpen(false)}><p>{p.currentUser?.full_name || 'Bạn chưa đăng nhập.'}</p><p>{p.currentUser?.email}</p><button className="event-button" onClick={()=>p.onNavigate?.('profile')}>Mở hồ sơ và bảo mật</button></Dialog>}

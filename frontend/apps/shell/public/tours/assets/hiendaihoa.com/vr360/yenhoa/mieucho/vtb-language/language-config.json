@@ -1,69 +1,69 @@
-{
-  "version": 5,
-  "defaultLanguage": "vi",
-  "languages": [
-    {
-      "uuid": "lang-vi",
-      "code": "vi",
-      "locale": "vi",
-      "nativeName": "Tiếng Việt",
-      "displayName": "Tiếng Việt",
-      "name": "Tiếng Việt",
-      "direction": "ltr",
-      "flag": "",
-      "flagEmoji": "",
-      "flagAssetId": "",
-      "flagAssetUrl": "",
-      "fontFamily": "",
-      "voiceLocale": "vi",
-      "enabled": true,
-      "default": true,
-      "fallback": "",
-      "metadata": {}
-    },
-    {
-      "uuid": "lang-en",
-      "code": "en",
-      "locale": "en",
-      "nativeName": "English",
-      "displayName": "English",
-      "name": "English",
-      "direction": "ltr",
-      "flag": "",
-      "flagEmoji": "",
-      "flagAssetId": "",
-      "flagAssetUrl": "",
-      "fontFamily": "",
-      "voiceLocale": "en",
-      "enabled": true,
-      "default": false,
-      "fallback": "",
-      "metadata": {}
-    }
-  ],
-  "switcher": {
-    "enabled": false,
-    "position": "top-right",
-    "style": "dropdown",
-    "theme": "dark",
-    "animation": "fade",
-    "autoDetect": true,
-    "syncUrl": true,
-    "showDesktop": true,
-    "showTablet": true,
-    "showMobile": true,
-    "desktopOffsetX": 18,
-    "desktopOffsetY": 18,
-    "mobilePosition": "top-left",
-    "mobileOffsetX": 12,
-    "mobileOffsetY": 12,
-    "fallback": "default",
-    "iconSize": 24,
-    "textSize": 13,
-    "gap": 7,
-    "paddingX": 13,
-    "paddingY": 9,
-    "borderRadius": 999
-  },
-  "revision": 1
+{
+  "version": 5,
+  "defaultLanguage": "vi",
+  "languages": [
+    {
+      "uuid": "lang-vi",
+      "code": "vi",
+      "locale": "vi",
+      "nativeName": "Tiếng Việt",
+      "displayName": "Tiếng Việt",
+      "name": "Tiếng Việt",
+      "direction": "ltr",
+      "flag": "",
+      "flagEmoji": "",
+      "flagAssetId": "",
+      "flagAssetUrl": "",
+      "fontFamily": "",
+      "voiceLocale": "vi",
+      "enabled": true,
+      "default": true,
+      "fallback": "",
+      "metadata": {}
+    },
+    {
+      "uuid": "lang-en",
+      "code": "en",
+      "locale": "en",
+      "nativeName": "English",
+      "displayName": "English",
+      "name": "English",
+      "direction": "ltr",
+      "flag": "",
+      "flagEmoji": "",
+      "flagAssetId": "",
+      "flagAssetUrl": "",
+      "fontFamily": "",
+      "voiceLocale": "en",
+      "enabled": true,
+      "default": false,
+      "fallback": "",
+      "metadata": {}
+    }
+  ],
+  "switcher": {
+    "enabled": false,
+    "position": "top-right",
+    "style": "dropdown",
+    "theme": "dark",
+    "animation": "fade",
+    "autoDetect": true,
+    "syncUrl": true,
+    "showDesktop": true,
+    "showTablet": true,
+    "showMobile": true,
+    "desktopOffsetX": 18,
+    "desktopOffsetY": 18,
+    "mobilePosition": "top-left",
+    "mobileOffsetX": 12,
+    "mobileOffsetY": 12,
+    "fallback": "default",
+    "iconSize": 24,
+    "textSize": 13,
+    "gap": 7,
+    "paddingX": 13,
+    "paddingY": 9,
+    "borderRadius": 999
+  },
+  "revision": 1
 }

@@ -13,6 +13,7 @@ def document_reason(doc):
     if not source_valid(doc.source_url):return 'Cần URL nguồn hợp lệ'
     return None
 def question_reason(q,document=None,has_document=False):
+    if q.review_status=='DELETED':return 'Câu hỏi đã xóa'
     if q.review_status=='APPROVED':return 'Đã duyệt'
     if len((q.explanation or '').strip())<10:return 'Thiếu lời giải đầy đủ'
     if len(q.options)!=4 or sum(bool(o.is_correct) for o in q.options)!=1 or any(not o.content.strip() for o in q.options):return 'Cần bốn phương án và đúng một đáp án'
@@ -66,10 +67,21 @@ async def decide_question(db,id,user,approved,note):
     provenance=await db.get(QuestionProvenance,id);doc=None
     if provenance and provenance.document_id:doc=await db.scalar(select(TeachingDocument).where(TeachingDocument.id==provenance.document_id).with_for_update().execution_options(populate_existing=True))
     q=await db.scalar(select(Question).options(selectinload(Question.options)).where(Question.id==id).with_for_update().execution_options(populate_existing=True))
-    if not q:raise HTTPException(404,'Không tìm thấy câu hỏi')
+    if not q or q.review_status=='DELETED':raise HTTPException(404,'Không tìm thấy câu hỏi')
     state='APPROVED' if approved else 'REJECTED'
     if q.review_status==state:return q,True
     reason=question_reason(q,doc,bool(provenance and provenance.document_id)) if approved else None
     if reason:raise HTTPException(409 if 'nguồn trước' in reason else 422,reason)
     q.review_status=state;q.is_active=approved
     db.add(ContentReview(entity_type='QUESTION',entity_id=id,reviewer_id=user.id,decision=state,note=note));return q,False
+
+
+async def retire_question(db, question, user):
+    """Remove an item from the bank while preserving referenced assessment data."""
+    if question.review_status != 'DELETED':
+        question.review_status = 'DELETED'
+        question.is_active = False
+        from src.services.school import audit
+        audit(db, user, 'DELETE_QUESTION', question.id)
+    await db.commit()
+    return {'deleted': True, 'success': True, 'message': 'Đã xóa câu hỏi khỏi ngân hàng; lịch sử bài làm được giữ nguyên.'}

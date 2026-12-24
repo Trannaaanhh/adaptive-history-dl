@@ -1,81 +1,81 @@
-{
-  "version": "2.0.3",
-  "masterVolume": 1,
-  "global": {
-    "enabled": true,
-    "assetId": "asset_nhacnen",
-    "volume": 1,
-    "loop": true,
-    "fade": 1.5,
-    "autoplay": true,
-    "url": "https://res.cloudinary.com/dbz0omjn3/video/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/assets/library/audio/nhacnen.mp3"
-  },
-  "guided": {
-    "enabled": false,
-    "duckVolume": 0.5,
-    "sceneDuckVolume": 0.5,
-    "voiceVolume": 1,
-    "autoAdvance": false,
-    "defaultDelay": 0.8,
-    "defaultAutoNextDuration": 60
-  },
-  "scenes": {},
-  "languageAssets": {
-    "vi": {
-      "globalAssetId": "",
-      "globalUrl": "",
-      "scenes": {},
-      "groups": {
-        "scene_group_1": {
-          "voiceAssetId": "asset_thuyet_minh",
-          "voiceUrl": "https://res.cloudinary.com/dbz0omjn3/video/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/assets/library/audio/thuyet-minh.mp3"
-        }
-      }
-    },
-    "en": {
-      "globalAssetId": "",
-      "globalUrl": "",
-      "scenes": {},
-      "groups": {
-        "scene_group_1": {
-          "voiceAssetId": "asset_thuyet_minh_en",
-          "voiceUrl": "https://res.cloudinary.com/dbz0omjn3/video/upload/adaptive-history/tours-360/runtime-94ed87871e06da2a-media/assets/vr360.ai.vn/360/ditichlichsu/phutho/denbachtri/assets/library/audio/thuyet-minh-en.mp3"
-        }
-      }
-    }
-  },
-  "sceneToGroup": {
-    "scene_pano1": "scene_group_1",
-    "scene_pano2": "scene_group_1",
-    "scene_pano3": "scene_group_1",
-    "scene_pano4": "scene_group_1",
-    "scene_pano5": "scene_group_1",
-    "scene_pano6": "scene_group_1",
-    "scene_pano7": "scene_group_1",
-    "scene_pano8": "scene_group_1",
-    "scene_pano9": "scene_group_1",
-    "scene_pano10": "scene_group_1",
-    "scene_pano11": "scene_group_1",
-    "scene_pano12": "scene_group_1",
-    "scene_pano13": "scene_group_1",
-    "scene_pano14": "scene_group_1",
-    "scene_pano15": "scene_group_1",
-    "scene_pano16": "scene_group_1",
-    "scene_pano17": "scene_group_1",
-    "scene_pano18": "scene_group_1",
-    "scene_pano19": "scene_group_1",
-    "scene_pano20": "scene_group_1",
-    "scene_pano21": "scene_group_1",
-    "scene_pano22": "scene_group_1",
-    "scene_pano23": "scene_group_1",
-    "scene_pano24": "scene_group_1",
-    "scene_pano25": "scene_group_1",
-    "scene_pano26": "scene_group_1",
-    "scene_pano27": "scene_group_1",
-    "scene_pano28": "scene_group_1",
-    "scene_pano29": "scene_group_1",
-    "scene_pano30": "scene_group_1",
-    "scene_pano31": "scene_group_1"
-  },
-  "defaultLanguage": "vi"
+{
+  "version": "2.0.3",
+  "masterVolume": 1,
+  "global": {
+    "enabled": true,
+    "assetId": "asset_nhacnen",
+    "volume": 1,
+    "loop": true,
+    "fade": 1.5,
+    "autoplay": true,
+    "url": "assets/library/audio/nhacnen.MP3"
+  },
+  "guided": {
+    "enabled": false,
+    "duckVolume": 0.5,
+    "sceneDuckVolume": 0.5,
+    "voiceVolume": 1,
+    "autoAdvance": false,
+    "defaultDelay": 0.8,
+    "defaultAutoNextDuration": 60
+  },
+  "scenes": {},
+  "languageAssets": {
+    "vi": {
+      "globalAssetId": "",
+      "globalUrl": "",
+      "scenes": {},
+      "groups": {
+        "scene_group_1": {
+          "voiceAssetId": "asset_thuyet_minh",
+          "voiceUrl": "assets/library/audio/thuyet-minh.mp3"
+        }
+      }
+    },
+    "en": {
+      "globalAssetId": "",
+      "globalUrl": "",
+      "scenes": {},
+      "groups": {
+        "scene_group_1": {
+          "voiceAssetId": "asset_thuyet_minh_en",
+          "voiceUrl": "assets/library/audio/thuyet-minh-en.mp3"
+        }
+      }
+    }
+  },
+  "sceneToGroup": {
+    "scene_pano1": "scene_group_1",
+    "scene_pano2": "scene_group_1",
+    "scene_pano3": "scene_group_1",
+    "scene_pano4": "scene_group_1",
+    "scene_pano5": "scene_group_1",
+    "scene_pano6": "scene_group_1",
+    "scene_pano7": "scene_group_1",
+    "scene_pano8": "scene_group_1",
+    "scene_pano9": "scene_group_1",
+    "scene_pano10": "scene_group_1",
+    "scene_pano11": "scene_group_1",
+    "scene_pano12": "scene_group_1",
+    "scene_pano13": "scene_group_1",
+    "scene_pano14": "scene_group_1",
+    "scene_pano15": "scene_group_1",
+    "scene_pano16": "scene_group_1",
+    "scene_pano17": "scene_group_1",
+    "scene_pano18": "scene_group_1",
+    "scene_pano19": "scene_group_1",
+    "scene_pano20": "scene_group_1",
+    "scene_pano21": "scene_group_1",
+    "scene_pano22": "scene_group_1",
+    "scene_pano23": "scene_group_1",
+    "scene_pano24": "scene_group_1",
+    "scene_pano25": "scene_group_1",
+    "scene_pano26": "scene_group_1",
+    "scene_pano27": "scene_group_1",
+    "scene_pano28": "scene_group_1",
+    "scene_pano29": "scene_group_1",
+    "scene_pano30": "scene_group_1",
+    "scene_pano31": "scene_group_1"
+  },
+  "defaultLanguage": "vi"
 }

@@ -6,7 +6,7 @@ from typing import Literal
 from src.services.crud import literal_search
 from fastapi import APIRouter,Depends,HTTPException,File,UploadFile,Query,Form,Request
 from fastapi.responses import FileResponse,Response
-from pydantic import BaseModel,Field,ConfigDict
+from pydantic import BaseModel,Field,ConfigDict,HttpUrl,field_validator
 from sqlalchemy import text
 from redis.exceptions import RedisError
 from src.core.database import get_db
@@ -148,6 +148,10 @@ async def listing(q:str=Query(default='',max_length=200),status:Literal['ALL','P
     rows=(await db.execute(text('SELECT * FROM visual_assets '+clause+' ORDER BY created_at DESC,id LIMIT :limit OFFSET :offset'),params)).mappings().all()
     return {'items':[await view(db,r) for r in rows],'total':total,'page':page,'page_size':page_size}
 
+@router.get('/admin/assets')
+async def admin_listing(q:str=Query(default='',max_length=200),status:Literal['ALL','PRIVATE','PENDING','APPROVED','REVOKED']='ALL',page:int=Query(default=1,ge=1),page_size:int=Query(default=10,ge=1,le=50),user=Depends(admin),db=Depends(get_db)):
+    return await listing(q,status,page,page_size,user,db)
+
 @router.post('/manage/assets/upload')
 async def upload(image:UploadFile=File(...),user=Depends(editor),db=Depends(get_db)):
     raw=await image.read(2097153);im=validate_image(raw);buf=io.BytesIO();im.save(buf,format='JPEG',quality=95);raw=buf.getvalue();sha=hashlib.sha256(raw).hexdigest()
@@ -167,11 +171,22 @@ async def upload(image:UploadFile=File(...),user=Depends(editor),db=Depends(get_
     await db.execute(text('INSERT INTO visual_assets(id,owner_id,relative_path,sha256,group_id,storage_provider,storage_metadata) VALUES(:id,:owner,:path,:sha,:group,:provider,CAST(:metadata AS jsonb))'),{'id':id,'owner':user.id,'path':relative,'sha':sha,'group':'sha256:'+sha,'provider':provider.upper(),'metadata':json.dumps(reference)});await db.commit()
     return await view(db,await accessible(db,id,user))
 
+@router.post('/admin/assets/upload')
+async def admin_upload(image:UploadFile=File(...),user=Depends(admin),db=Depends(get_db)):
+    return await upload(image,user,db)
+
 class Link(BaseModel):
     grade:int=Field(ge=6,le=12);textbook:str=Field(default='',max_length=200);label:str=Field(min_length=1,max_length=300);topic_id:uuid.UUID|None=None
 class Metadata(BaseModel):
     model_config=ConfigDict(extra='forbid',str_strip_whitespace=True)
     title:str=Field(max_length=300);description:str=Field(max_length=10000);source_url:str=Field(default='',max_length=2000);usage_rights:str=Field(default='',max_length=4000);metadata_verified:bool=False;curriculum:list[Link]=Field(default_factory=list,max_length=30)
+    @field_validator('source_url')
+    @classmethod
+    def valid_source(cls,value):
+        if value:
+            try:HttpUrl(value)
+            except ValueError:raise ValueError('URL nguồn cần là đường dẫn đầy đủ bắt đầu bằng https:// hoặc http://') from None
+        return value
 @router.put('/manage/assets/{id}')
 async def update(id:uuid.UUID,p:Metadata,user=Depends(editor),db=Depends(get_db)):
     row=await accessible(db,id,user,True)
@@ -193,6 +208,15 @@ async def submit(id:uuid.UUID,user=Depends(editor),db=Depends(get_db)):
     await db.execute(text("UPDATE visual_assets SET status='PENDING',updated_at=now() WHERE id=:id"),{'id':id});await db.commit();return {'status':'PENDING'}
 class Review(BaseModel):
     decision:str=Field(pattern='^(APPROVED|REVOKED)$');note:str=Field(default='',max_length=4000)
+
+@router.put('/admin/assets/{id}')
+async def admin_update(id:uuid.UUID,p:Metadata,user=Depends(admin),db=Depends(get_db)):
+    return await update(id,p,user,db)
+
+@router.post('/admin/assets/{id}/submit')
+async def admin_submit(id:uuid.UUID,user=Depends(admin),db=Depends(get_db)):
+    return await submit(id,user,db)
+
 @router.post('/admin/assets/{id}/review')
 async def review(id:uuid.UUID,p:Review,user=Depends(admin),db=Depends(get_db)):
     row=await accessible(db,id,user,True)

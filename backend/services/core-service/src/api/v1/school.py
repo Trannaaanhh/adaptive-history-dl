@@ -7,7 +7,7 @@ from datetime import datetime,timezone
 from typing import Literal
 from uuid import UUID, uuid4
 from fastapi import APIRouter,Depends,HTTPException,Query,Header
-from pydantic import BaseModel,Field
+from pydantic import BaseModel,Field,field_validator
 from sqlalchemy import select,func,update
 from src.core.database import get_db
 from src.core.security import get_current_user,require_role
@@ -171,13 +171,41 @@ async def review_join(request_id:UUID,payload:Decision,user=Depends(staff),db=De
 class ClassSettings(BaseModel):
     teacher_id:UUID
     textbook:Book
+    name:str|None=Field(default=None,min_length=1,max_length=100)
+    code:str|None=Field(default=None,min_length=4,max_length=20,pattern=r'^[A-Za-z0-9-]+$')
+    school_year:str|None=Field(default=None,min_length=4,max_length=20)
+    grade:int|None=Field(default=None,ge=6,le=12)
+
+    @field_validator('name','code','school_year',mode='before')
+    @classmethod
+    def trim_text(cls,value):
+        return value.strip() if isinstance(value,str) else value
 
 @router.put('/admin/classrooms/{classroom_id}/settings')
 async def class_settings(classroom_id:UUID,payload:ClassSettings,user=Depends(feature_user('classrooms')),db=Depends(get_db)):
     room=await db.scalar(select(Classroom).where(Classroom.id==classroom_id).with_for_update())
     if not room:raise HTTPException(404,'Không tìm thấy lớp')
-    await assign_teacher(db,room,payload.teacher_id,user);room.textbook=payload.textbook
-    await db.commit();return (await rooms_view(db,[room]))[0]
+    code=payload.code.upper() if payload.code is not None else None
+    if code is not None:
+        duplicate=await db.scalar(select(Classroom.id).where(
+            Classroom.id!=room.id,
+            (func.upper(Classroom.code)==code)|(func.upper(Classroom.class_code)==code)))
+        if duplicate:raise HTTPException(409,'Mã lớp đã tồn tại')
+    from sqlalchemy.exc import IntegrityError
+    try:
+        if payload.name is not None:room.name=payload.name
+        if code is not None:room.code=code;room.class_code=code
+        if payload.grade is not None:room.grade=payload.grade
+        if payload.school_year is not None:room.school_year=payload.school_year
+        room.textbook=payload.textbook
+        # Reuse assignment handling after the year changes so old-year access ends.
+        await assign_teacher(db,room,payload.teacher_id,user)
+        audit(db,user,'SCHOOL_UPDATE_CLASS',room.id)
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(409,'Không lưu được lớp do dữ liệu trùng hoặc vừa thay đổi. Hãy tải lại.') from None
+    return (await rooms_view(db,[room]))[0]
 
 @router.get('/teacher/quiz-assignments/{assignment_id}')
 async def assignment_detail(assignment_id:UUID,user=Depends(feature_user('assignments',('SUBJECT_TEACHER','ADMIN'))),db=Depends(get_db)):

@@ -13,6 +13,11 @@ export default function ResourceLibrary(){
  useEffect(()=>{const changed=()=>{const q=new URLSearchParams(location.search);setOpened(q.get('document')||'');setFilters(old=>({...old,grade:q.get('grade')||old.grade,textbook:q.get('textbook')||old.textbook}));};addEventListener('ah-notification-navigation',changed);return()=>removeEventListener('ah-notification-navigation',changed);},[]);
  const data=useData<any>('/api/v1/library/resources?'+new URLSearchParams(query));const update=(k:string,v:string)=>setFilters({...filters,[k]:v,page:k==='page'?v:'1'});
  function open(id:string){setOpened(id);const url=new URL(location.href);url.searchParams.set('document',id);history.replaceState(null,'',url);}
+ useEffect(()=>{
+  if(!data.data||data.loading)return;
+  const last=Math.max(1,Math.ceil(data.data.total/(data.data.page_size||6)));
+  if(Number(filters.page)>last)setFilters(old=>({...old,page:String(last)}));
+ },[data.data,data.loading,filters.page]);
  const options=(field:string,label:string,values:string[],facet:string)=>{
   const missing=data.data?.facets.unclassified?.[facet]||0;
   if(values.length+(missing>0?1:0)<=1&&!filters[field])return null;
@@ -64,7 +69,7 @@ export default function ResourceLibrary(){
      <progress value={d.progress.percent} max={100} aria-label={'Tiến độ đọc và luyện tập '+d.title}/>
      <button onClick={()=>open(d.id)}>{d.progress.state==='COMPLETED'?'Đọc lại tài liệu':d.progress.state==='IN_PROGRESS'?'Tiếp tục học':'Bắt đầu học'}</button>
     </article>)}</div>
-    {data.data?.total>12&&<ListPagination page={Number(filters.page)} pages={Math.ceil(data.data.total/12)} total={data.data.total} label="tài liệu" disabled={data.loading} onChange={next=>update('page',String(next))}/>}
+    {data.data?.total>0&&<ListPagination page={Number(filters.page)} pages={Math.ceil(data.data.total/(data.data.page_size||6))} total={data.data.total} label="tài liệu" disabled={data.loading} onChange={next=>update('page',String(next))}/>}
    </div>
   </div>
   {opened&&<Suspense fallback={<p role="status">Đang mở tài liệu…</p>}><LibraryViewer key={opened} id={opened} onClose={()=>{setOpened('');const url=new URL(location.href);url.searchParams.delete('document');history.replaceState(null,'',url);data.refresh();}}/></Suspense>}

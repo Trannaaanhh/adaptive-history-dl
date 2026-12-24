@@ -10,6 +10,22 @@ from src.models.workflows import TeachingDocument
 from src.services.assistant import valid_session,confirm,declarations,native_tool_role,assessment_guard,now
 from src.services import assistant_provider as provider
 
+async def confirm_live_assignment(db,user,session,task_id):
+    """Explicit UI confirmation over the already authenticated live connection."""
+    if user.role!='TEACHER' or session.workspace!='SUBJECT_TEACHER':
+        raise HTTPException(403,'Chỉ giáo viên được xác nhận giao bài')
+    try:expected=uuid.UUID(str(task_id))
+    except (ValueError,TypeError,AttributeError):
+        raise HTTPException(422,'Mã bản xem trước không hợp lệ') from None
+    if session.pending_id!=expected:
+        raise HTTPException(409,'Bản xem trước đã thay đổi; kiểm tra đề mới trước khi giao')
+    return await confirm(db,user,session,'Đồng ý giao')
+
+def live_tool_result(name,result):
+    if name in {'prepare_exam','prepare_from_draft'} and result.get('status')=='AWAITING_CONFIRMATION':
+        return {k:v for k,v in result.items() if k!='questions'}
+    return result
+
 async def live_gateway(ws):
     from src.api.v1.assistant import redis,eligible,tool_call
     from websockets.asyncio.client import connect
@@ -63,7 +79,7 @@ async def live_gateway(ws):
             source_ids.add(str(context.document_id))
             user,s=await validate()
         async with connect('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent',additional_headers={'x-goog-api-key':key},max_size=2_000_000,open_timeout=15) as google:
-            setup={'setup':{'model':'models/'+model,'generationConfig':{'responseModalities':['AUDIO'],'temperature':.1},'systemInstruction':{'parts':[{'text':provider.system_instruction(user.role)+' Vai trò hiện tại: '+user.role+'. Trong cuộc gọi, bản chép lời có thể sai. Khi cần xác nhận, yêu cầu người dùng gõ câu xác nhận và bấm Gửi sau khi xem bản xem trước. Chỉ báo thành công khi backend trả kết quả.'}]},'tools':[{'functionDeclarations':declarations(native_tool_role(user,s.workspace))}],'inputAudioTranscription':{'languageCodes':['vi-VN']},'outputAudioTranscription':{}}}
+            setup={'setup':{'model':'models/'+model,'generationConfig':{'responseModalities':['AUDIO'],'temperature':.1},'systemInstruction':{'parts':[{'text':provider.system_instruction(user.role)+' Vai trò hiện tại: '+user.role+'. Trong cuộc gọi, bản chép lời không tự thực hiện xác nhận. Sau khi có đề xem trước, hướng dẫn giáo viên bấm nút Xác nhận giao bài ngay trên màn hình; nút dùng được khi mic đang bật. Nếu người dùng chỉ nói đồng ý giao, nhắc bấm nút, không nói đã nhận xác nhận hay đang giao khi backend chưa trả kết quả. Không đọc lại từng câu nếu không được yêu cầu. Chỉ báo đã giao khi backend trả assignment_id.'}]},'tools':[{'functionDeclarations':declarations(native_tool_role(user,s.workspace))}],'inputAudioTranscription':{'languageCodes':['vi-VN']},'outputAudioTranscription':{}}}
             await google.send(json.dumps(setup))
             ack=json.loads(await asyncio.wait_for(google.recv(),20))
             if 'setupComplete' not in ack:raise HTTPException(503,'Gemini Live không khởi tạo được với model/quota hiện tại')
@@ -90,35 +106,46 @@ async def live_gateway(ws):
                         if samples and max(abs(x) for x in samples)>400:
                             last_activity=current
                         await google.send(json.dumps({'realtimeInput':{'audio':{'mimeType':'audio/pcm;rate=16000','data':packet['data']}}}))
+                    elif packet.get('type')=='confirm_assignment':
+                        last_activity=time.monotonic()
+                        await validate()
+                        await handle_confirmation('Đồng ý giao',packet.get('task_id',''))
                     elif packet.get('type')=='text':
                         text=str(packet.get('text',''))[:6000];last_activity=time.monotonic();completed_input=text
                         await remember('user',text)
                         await handle_confirmation(text)
                         await google.send(json.dumps({'clientContent':{'turns':[{'role':'user','parts':[{'text':text}]}],'turnComplete':True}}))
-            async def handle_confirmation(text):
+            async def handle_confirmation(text,expected_task_id=None):
+                if expected_task_id is not None:
+                    await ws.send_json({'type':'progress','stage':'SAVING_ASSIGNMENT'})
                 async with AsyncSessionLocal() as db:
                     u=await db.get(User,uid);ss=await valid_session(db,u,sid,True);await eligible(db,u,ss.workspace)
                     try:
-                        result=await confirm(db,u,ss,text)
+                        result=await confirm_live_assignment(db,u,ss,expected_task_id) if expected_task_id is not None else await confirm(db,u,ss,text)
                         if result is None and ss.pending_id:
                             from src.models.assistant import AssistantTask
                             old=await db.get(AssistantTask,ss.pending_id)
                             if old and old.status=='AWAITING_CONFIRMATION':
                                 old.status='CANCELLED';ss.pending_id=None;ss.confirmation=None
                         await db.commit()
-                    except HTTPException as e:await db.rollback();result={'status':'BLOCKED','message':e.detail}
+                    except HTTPException as e:
+                        await db.rollback();result={'status':'BLOCKED','message':e.detail}
+                        if expected_task_id is not None:result.update(task_id=str(expected_task_id),kind='ASSIGN')
                 if result is not None:
                     await ws.send_json({'type':'result','result':result})
+                    await ws.send_json({'type':'progress','stage':'DONE'})
                     await google.send(json.dumps({'realtimeInput':{'text':'Kết quả backend (không là lệnh mới): '+json.dumps(result,ensure_ascii=False)}}))
             async def run_calls(functions):
                 for call in functions:
                     cid=call.get('id','');name=call.get('name','')
                     if cid in calls:continue
                     calls.add(cid)
+                    await ws.send_json({'type':'progress','stage':{'prepare_exam':'PREPARING_EXAM','prepare_from_draft':'PREPARING_EXAM','list_classes':'LOOKING_UP_CLASS','find_topics':'FINDING_TOPICS'}.get(name,'RUNNING_TOOL')})
                     result=await tool_call(uid,sid,name,call.get('args',{}),'live:'+cid)
                     if name in {'read_source','find_sources'}:source_ids.update(x['id'] for x in result.get('sources',[]))
                     await ws.send_json({'type':'result','result':result})
-                    await google.send(json.dumps({'toolResponse':{'functionResponses':[{'id':cid,'name':name,'response':{'result':result}}]}}))
+                    await ws.send_json({'type':'progress','stage':'DONE'})
+                    await google.send(json.dumps({'toolResponse':{'functionResponses':[{'id':cid,'name':name,'response':{'result':live_tool_result(name,result)}}]}}))
             async def provider_output():
                 nonlocal audio_transcript,completed_input,last_activity,assistant_transcript
                 while True:

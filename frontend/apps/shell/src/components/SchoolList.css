@@ -27,3 +27,23 @@
 .school-data-list__pagination button { min-height: 34px; padding: 6px 11px; border: 1px solid #d6c6ae; border-radius: 8px; background: #fffaf0; color: #8d352e; cursor: pointer; }
 .school-data-list__pagination button:disabled { opacity: .5; cursor: default; }
 @media (max-width: 650px) { .school-data-list__toolbar label { flex-basis: 100%; } .school-data-list__pagination { justify-content: center; } }
+
+.history-home .class-list-filters {
+ display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px;
+ margin-bottom: 14px;
+}
+.history-home .class-list-filters > label,
+.history-home .class-list-filters__search {
+ display: flex; flex: 0 0 auto; flex-direction: column; gap: 6px;
+ width: 160px; min-width: 0; margin: 0;
+}
+.history-home .class-list-filters__search { width: 270px; }
+.history-home .class-list-filters > .class-list-filters__grade { width: 100px; }
+.history-home .class-list-filters > .class-list-filters__teacher { width: 220px; }
+.history-home .class-list-filters label select { margin: 0; }
+.history-home .class-list-filters > button { flex: 0 0 auto; width: auto; margin: 0; padding: 9px 12px; }
+.history-home .class-list-filters .school-data-list__count { margin-bottom: 4px; }
+@media (max-width: 560px) {
+ .history-home .class-list-filters__search { width: 100%; }
+ .history-home .class-list-filters > label { flex: 1 1 140px; width: auto; }
+}

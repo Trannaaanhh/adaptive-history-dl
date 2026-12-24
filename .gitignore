@@ -432,3 +432,7 @@ backend/scripts/tests/*
 !backend/scripts/tests/test_document_ocr.py
 !scripts/document-reader.test.mjs
 !backend/tests/test_document_storage.py
+
+# Local VR360 panorama tile backups (served from Cloudinary; keep local copies out of Git).
+frontend/apps/shell/public/tours/**/panos/
+frontend/apps/shell/public/tours/*/cover.jpg

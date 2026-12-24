@@ -46,6 +46,8 @@ class RefreshTokenRequest(BaseModel):
     refresh_token: str
 
 class UserResponse(UserBase):
+    # Read existing stored addresses without applying registration validation again.
+    email: str | None = None
     profile_completed: bool = True
     available_roles: list[dict] = Field(default_factory=list)
     active_role: Optional[str] = None

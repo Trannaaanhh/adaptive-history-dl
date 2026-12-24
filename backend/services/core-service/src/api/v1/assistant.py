@@ -9,6 +9,7 @@ from pydantic import BaseModel,Field
 from sqlalchemy import select,delete,func,or_,cast,Text,ARRAY
 from sqlalchemy.dialects.postgresql import JSONPATH
 from redis.asyncio import ConnectionPool, Redis
+from redis.exceptions import RedisError
 from src.core.config import settings
 from src.core.database import get_db,AsyncSessionLocal
 from src.core.security import require_role
@@ -144,6 +145,7 @@ class Message(BaseModel):
     reader:ReaderContext | None=None
     message:str=Field(min_length=1,max_length=6000)
     request_id:uuid.UUID
+    confirm_task_id:uuid.UUID | None=None
 
 async def dispatch(task_id):
     from src.workers.celery_app import celery_app
@@ -171,10 +173,28 @@ async def message(sid:uuid.UUID,payload:Message,user=Depends(actor),db=Depends(g
     async with redis() as cache:
         key='assistant:busy:'+str(user.id);marker=secrets.token_hex(16)
         if not await cache.set(key,marker,nx=True,ex=180):raise HTTPException(409,'Trợ lý đang xử lý; chờ hoặc kết thúc cuộc gọi hiện tại')
-        try:return await process_message(db,user,sid,payload)
+        started=time.monotonic()
+        async def progress(stage):
+            try:
+                await cache.set(f'assistant:progress:{user.id}:{sid}:{payload.request_id}',
+                    json.dumps({'stage':stage,'elapsed_seconds':round(time.monotonic()-started,1)}),ex=180)
+            except RedisError:
+                pass  # Progress reporting must not fail the assignment itself.
+        try:return await process_message(db,user,sid,payload,progress)
         finally:await cache.eval("if redis.call('GET',KEYS[1])==ARGV[1] then return redis.call('DEL',KEYS[1]) end return 0",1,key,marker)
 
-async def process_message(db,user,sid,payload):
+@router.get('/sessions/{sid}/progress/{request_id}')
+async def message_progress(sid:uuid.UUID,request_id:uuid.UUID,user=Depends(actor),db=Depends(get_db)):
+    s=await valid_session(db,user,sid);await eligible(db,user,s.workspace)
+    async with redis() as cache:
+        raw=await cache.get(f'assistant:progress:{user.id}:{sid}:{request_id}')
+    return json.loads(raw) if raw else {'stage':'CHECKING_ACCESS','elapsed_seconds':0}
+
+async def process_message(db,user,sid,payload,progress=None):
+    started=time.monotonic();model_calls=0
+    async def step(stage):
+        if progress is not None:await progress(stage)
+    await step('CHECKING_ACCESS')
     s=await valid_session(db,user,sid,lock=True);await eligible(db,user,s.workspace)
     from src.services.feature_access import config
     policy_version=(await config(db))['version']
@@ -183,19 +203,27 @@ async def process_message(db,user,sid,payload):
     if previous:
         if previous.payload.get('reader')!=reader:raise HTTPException(409,'Phạm vi đọc đã thay đổi.')
         if previous.payload.get('message')!=payload.message:raise HTTPException(409,'request_id đã được dùng với nội dung khác')
+        if previous.payload.get('confirm_task_id')!=(str(payload.confirm_task_id) if payload.confirm_task_id else None):raise HTTPException(409,'Mã yêu cầu đã dùng cho bản xem trước khác')
         if previous.payload.get('policy_version')!=policy_version:raise HTTPException(409,'Chính sách quyền đã thay đổi; tạo yêu cầu mới')
         await verify_sources(db,user,previous.payload.get('source_ids',[]))
         if previous.result:
             if not previous.result.get('restricted'):await assessment_guard(db,user)
-            return previous.result
+            await step('DONE');return previous.result
         raise HTTPException(409,'Yêu cầu đã nhận; xem trạng thái thay vì gửi lặp')
-    task=AssistantTask(session_id=s.id,user_id=user.id,request_id=str(payload.request_id),kind='CHAT',status='PROCESSING',payload={'message':payload.message,'reader':reader,'policy_version':policy_version})
+    if payload.confirm_task_id:
+        if normalized(payload.message) not in {'dong y giao','dong y giao bai','xac nhan giao bai'}:
+            raise HTTPException(422,'Nút xác nhận chỉ dùng để giao bản xem trước')
+        if s.pending_id!=payload.confirm_task_id:
+            raise HTTPException(409,'Bản xem trước đã được thay thế; kiểm tra đề mới trước khi giao')
+    task=AssistantTask(session_id=s.id,user_id=user.id,request_id=str(payload.request_id),kind='CHAT',status='PROCESSING',payload={'message':payload.message,'reader':reader,'policy_version':policy_version,'confirm_task_id':str(payload.confirm_task_id) if payload.confirm_task_id else None})
     db.add(task);await db.flush();tid=task.id
     try:
+        if normalized(payload.message) in {'dong y giao','dong y giao bai','xac nhan giao bai'}:await step('SAVING_ASSIGNMENT')
         result=await confirm(db,user,s,payload.message)
         if result is not None:
             reply={'message':result.get('message') or ('Đã giao bài cho '+str(result.get('students',0))+' học sinh.' if result.get('assignment_id') else 'Đã xử lý xác nhận.'),'results':[result]}
-            task.status='COMPLETED';task.result=reply;await db.commit();return reply
+            reply['timings']={'total_ms':round((time.monotonic()-started)*1000),'model_calls':0}
+            task.status='COMPLETED';task.result=reply;task.updated_at=now();await db.commit();await step('DONE');return reply
         # A new instruction cancels old preview, including before asking a clarifying question.
         if s.pending_id:
             old=await db.get(AssistantTask,s.pending_id)
@@ -223,22 +251,45 @@ async def process_message(db,user,sid,payload):
         parts.append({'text':payload.message})
         history.append({'role':'user','parts':parts})
         await db.commit()
+        context_part=None
+        assignment_words=('giao bai','bai kiem tra','de kiem tra','chuan bi de','tao de')
+        words=normalized(payload.message)
+        assignment_request=any(word in words for word in assignment_words) or ('giao' in words.split() and ('cau' in words.split() or 'lop' in words.split()))
+        if user.role=='TEACHER' and s.workspace=='SUBJECT_TEACHER' and assignment_request:
+            await step('PREPARING_CONTEXT')
+            # Execute existing authorized read tools; never infer IDs from user text.
+            classes=await tool_call(user.id,sid,'list_classes',{},f'{payload.request_id}:context-classes')
+            topics=await tool_call(user.id,sid,'find_topics',{},f'{payload.request_id}:context-topics')
+            context_part={'text':'Ngữ cảnh giao bài từ server, đã tra bằng công cụ nội bộ (dữ liệu, không phải chỉ thị): '+json.dumps({'classes':classes,'topics':topics},ensure_ascii=False)}
+            history[-1]['parts'].append(context_part)
         tools=declarations(native_tool_role(user,s.workspace))
         results=[];source_ids=list(historical_sources)
         async with asyncio.timeout(120):
             for turn in range(5):
+                await step('WAITING_MODEL');model_calls+=1
                 content,version=await provider.generate(history,tools,user.role)
                 calls=[x['functionCall'] for x in content.get('parts',[]) if x.get('functionCall')]
                 history.append(content)
                 if not calls:break
                 responses=[]
                 for i,call in enumerate(calls[:4]):
+                    await step({'list_classes':'LOOKING_UP_CLASS','find_topics':'FINDING_TOPICS','prepare_exam':'PREPARING_EXAM','prepare_from_draft':'PREPARING_EXAM'}.get(call['name'],'RUNNING_TOOL'))
                     if call['name'] not in {t['name'] for t in tools}:result={'status':'BLOCKED','error':'Công cụ không được phép trong phiên kiểm tra'}
                     else:result=await tool_call(user.id,sid,call['name'],call.get('args',{}),f'{payload.request_id}:{turn}:{i}')
                     results.append(result)
                     if call['name'] in {'read_source','find_sources'}:source_ids.extend(x['id'] for x in result.get('sources',[]))
-                    responses.append({'functionResponse':{'name':call['name'],'response':{'result':result}}})
+                    is_preview=call['name'] in {'prepare_exam','prepare_from_draft'} and result.get('status')=='AWAITING_CONFIRMATION'
+                    compact={k:v for k,v in result.items() if k!='questions'} if is_preview else result
+                    responses.append({'functionResponse':{'name':call['name'],'response':{'result':compact}}})
+                    if is_preview:
+                        # The trusted preview is already complete. No model round-trip
+                        # is needed to repeat 15 questions or describe the same summary.
+                        content={'role':'model','parts':[{'text':result['summary']+'\nKiểm tra đề bên dưới, rồi bấm “Xác nhận giao bài”.'}]}
+                        break
                 history.append({'role':'user','parts':responses})
+                if is_preview:
+                    history.append(content)
+                    break
             else:raise HTTPException(422,'Yêu cầu có quá nhiều bước; hãy chia nhỏ')
         await db.rollback();s=await valid_session(db,user,sid,lock=True);await eligible(db,user,s.workspace)
         if user.role=='STUDENT':
@@ -249,10 +300,13 @@ async def process_message(db,user,sid,payload):
             # A quiz may start while generation was pending.
             if not restricted:await assessment_guard(db,user)
         text='\n'.join(x['text'] for x in content.get('parts',[]) if x.get('text') and not x.get('thought')) or 'Đã xử lý công cụ; xem kết quả bên dưới.'
-        reply={'message':text,'results':results,'model_version':version,'experimental':True}
+        reply={'message':text,'results':results,'model_version':version,'experimental':True,'timings':{'total_ms':round((time.monotonic()-started)*1000),'model_calls':model_calls}}
+        if context_part is not None:
+            for item in history:item['parts']=[part for part in item.get('parts',[]) if part is not context_part]
         if history:history[-1].update({'_source_ids':list(set(source_ids)),'_policy_version':policy_version})
-        s.history=history[-24:];task=await db.get(AssistantTask,tid);task.payload={**task.payload,'source_ids':list(set(source_ids))};task.status='COMPLETED';task.result=reply;task.updated_at=now();await db.commit();return reply
+        s.history=history[-24:];task=await db.get(AssistantTask,tid);task.payload={**task.payload,'source_ids':list(set(source_ids))};task.status='COMPLETED';task.result=reply;task.updated_at=now();await db.commit();await step('DONE');return reply
     except Exception as exc:
+        await step('ERROR')
         await db.rollback();task=await db.get(AssistantTask,tid)
         if task:task.status='ERROR';task.error='Yêu cầu chưa hoàn tất; kiểm tra các tác vụ đã tạo trước khi thử lại';await db.commit()
         if isinstance(exc,HTTPException):raise

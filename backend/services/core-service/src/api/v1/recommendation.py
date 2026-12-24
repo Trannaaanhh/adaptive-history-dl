@@ -44,8 +44,9 @@ async def recommendation_path(after_session_id: UUID | None = None,
     if after_session_id:
         session = await completed_session(db, after_session_id, user.id)
     topics, edges, scores, rows = await load_learning_data(db, user.id)
-    pending = bool(session and (not topics or any(
-        t['id'] not in rows or rows[t['id']].last_assessment_at < session.completed_at for t in topics)))
+    tracked = [t for t in topics if not str(t.get('code', '')).startswith('CUSTOM_')]
+    pending = bool(session and (not tracked or any(
+        t['id'] not in rows or rows[t['id']].last_assessment_at < session.completed_at for t in tracked)))
     updated_at = min((row.last_assessment_at for row in rows.values()), default=None)
     if pending:
         return {'status': 'PENDING', 'experimental': True, 'items': [], 'retry_after_ms': 1000,

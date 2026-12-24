@@ -126,7 +126,7 @@ async def preview(db,user,s,payload):
         old=await db.get(AssistantTask,s.pending_id)
         if old and old.status=='AWAITING_CONFIRMATION':old.status='CANCELLED'
     db.add(task);await db.flush();s.pending_id=task.id;s.confirmation=None
-    return {'task_id':str(task.id),'status':task.status,'summary':summary,'questions':questions,'confirm_phrase':'Đồng ý giao','expires_in_seconds':300}
+    return {'task_id':str(task.id),'kind':'ASSIGN','status':task.status,'summary':summary,'questions':questions,'confirm_phrase':'Đồng ý giao','expires_in_seconds':300}
 
 async def topic_options(db,user,query='',offset=0):
     from sqlalchemy import or_
@@ -299,14 +299,15 @@ async def confirm(db,user,s,utterance):
     if not native_tool_role(user,s.workspace):return None
     """Only trusted user text / provider input transcription enters here, never model tool args."""
     word=normalized(utterance)
+    if word in {'dong y giao bai','xac nhan giao bai'}:word='dong y giao'
     if word not in {'dong y giao','dong y luu','dong y gui duyet','huy','khong giao','khong luu'}:return None
     task=await db.scalar(select(AssistantTask).where(AssistantTask.id==s.pending_id,AssistantTask.user_id==user.id).with_for_update()) if s.pending_id else None
     if not task:raise HTTPException(409,'Không có bản xem trước đang chờ xác nhận')
-    if task.status in ('COMPLETED','WAITING_REVIEW'):return task.result
-    if word in {'huy','khong giao','khong luu'}:task.status='CANCELLED';s.confirmation=None;return {'status':'CANCELLED','message':'Đã hủy thao tác; không ghi bài/ghi chú'}
+    if task.status in ('COMPLETED','WAITING_REVIEW'):return {**task.result,'task_id':str(task.id),'kind':task.kind}
+    if word in {'huy','khong giao','khong luu'}:task.status='CANCELLED';s.confirmation=None;return {'task_id':str(task.id),'kind':task.kind,'status':'CANCELLED','message':'Đã hủy thao tác; không ghi bài/ghi chú'}
     expected={'ASSIGN':'dong y giao','NOTE':'dong y luu','REVIEW':'dong y gui duyet'}[task.kind]
     if task.status!='AWAITING_CONFIRMATION' or word!=expected:raise HTTPException(409,'Không có thao tác phù hợp đang chờ')
-    if task.created_at+timedelta(minutes=5)<now():task.status='EXPIRED';return {'status':'EXPIRED','message':'Bản xem trước hết hạn; cần chuẩn bị lại'}
+    if task.created_at+timedelta(minutes=5)<now():task.status='EXPIRED';return {'task_id':str(task.id),'kind':task.kind,'status':'EXPIRED','message':'Bản xem trước hết hạn; cần chuẩn bị lại'}
     if not s.confirmation or s.confirmation.get('task_id')!=str(task.id):raise HTTPException(409,'Cần đọc bản xem trước trước khi xác nhận')
     if task.kind=='ASSIGN':
         await policy(db,user,s,'/teacher/quiz-assignments','POST')
@@ -318,9 +319,11 @@ async def confirm(db,user,s,utterance):
         members=sorted(str(x) for x in (await db.scalars(select(ClassroomStudent.student_id).where(ClassroomStudent.classroom_id==room.id,ClassroomStudent.is_active.is_(True)))).all())
         facts={'questions':questions,'members':members,'class':str(room.id),'school_year':room.school_year}
         if digest(facts)!=task.result['fingerprint']:
-            task.status='STALE';s.confirmation=None;return {'status':'STALE','message':'Đề hoặc danh sách lớp đã thay đổi; cần chuẩn bị và xác nhận lại'}
+            task.status='STALE';s.confirmation=None;return {'task_id':str(task.id),'kind':task.kind,'status':'STALE','message':'Đề hoặc danh sách lớp đã thay đổi; cần chuẩn bị và xác nhận lại'}
         actor=await authorize_feature(db,user.user if isinstance(user,FeatureActor) else user,s.workspace,'assignments',('SUBJECT_TEACHER','ADMIN'))
-        result=await create_assignment(db,actor,p.model_copy(update={'request_id':task.id}),commit=False);audit(db,user,'ASSISTANT_ASSIGN',result['assignment_id'])
+        result=await create_assignment(db,actor,p.model_copy(update={'request_id':task.id}),commit=False)
+        result['navigation']={'tab':'assignments','assignmentId':str(result['assignment_id']),'classroomId':str(p.classroom_id)}
+        audit(db,user,'ASSISTANT_ASSIGN',result['assignment_id'])
     elif task.kind=='REVIEW':
         await policy(db,user,s,'/teacher/documents','POST')
         if user.role!='TEACHER':raise HTTPException(403,'Chỉ giáo viên gửi duyệt')
@@ -332,7 +335,7 @@ async def confirm(db,user,s,utterance):
         await policy(db,user,s,'/student/notes','POST');await assessment_guard(db,user)
         note=StudentNotebookNote(student_id=user.id,title=task.payload['title'],note_content=task.payload['content']);db.add(note);await db.flush();result={'note_id':str(note.id),'message':'Đã lưu ghi chú vào sổ tay'};audit(db,user,'ASSISTANT_NOTE',note.id)
     task.status='WAITING_REVIEW' if task.kind=='REVIEW' else 'COMPLETED';task.result={**result,'status':task.status};task.updated_at=now();s.confirmation=None
-    return task.result
+    return {**task.result,'task_id':str(task.id),'kind':task.kind}
 
 async def arm_confirmation(db,s,task_id):
     if task_id and str(s.pending_id)==str(task_id):s.confirmation={'task_id':str(task_id),'presented_at':now().isoformat()}

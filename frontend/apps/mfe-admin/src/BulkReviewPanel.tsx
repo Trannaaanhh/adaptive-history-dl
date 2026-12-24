@@ -22,7 +22,7 @@ export default function BulkReviewPanel({kind,version,onChanged,showHeading=true
  async function single(item:Item,approve:boolean){if(!approve&&['PUBLISHED','CLASS_PUBLISHED','APPROVED'].includes(item.status)&&!window.confirm('Thu hồi nội dung này? Bài chưa nộp có thể bị ảnh hưởng.'))return;setBusy(true);setError('');try{await apiFetch('/api/v1/admin/'+kind+'/'+item.id+'/review',{method:'POST',body:JSON.stringify(kind==='documents'?{status:approve?'PUBLISHED':'REJECTED',review_note:notes[item.id]||''}:{approved:approve,review_note:notes[item.id]||''})});setResults([{id:item.id,outcome:approve?'APPROVED':'REJECTED'}]);setSelected(old=>old.filter(id=>id!==item.id));onChanged();}catch(e){setError(e instanceof Error?e.message:'Không xử lý được');}finally{setBusy(false);}}
  const[deleteNotice,setDeleteNotice]=useState('');
  async function remove(item:Item){
-  if(busy||!window.confirm('Xóa vĩnh viễn '+label+' này?\n'+item.title))return;
+  if(busy||!window.confirm((kind==='questions'?'Xóa câu hỏi khỏi ngân hàng? Lịch sử bài làm được giữ nguyên.':'Xóa vĩnh viễn tài liệu này?')+'\n'+item.title))return;
   setBusy(true);setError('');setDeleteNotice('');
   try{
    await apiFetch('/api/v1/admin/content-review/'+kind+'/'+item.id,{method:'DELETE'});

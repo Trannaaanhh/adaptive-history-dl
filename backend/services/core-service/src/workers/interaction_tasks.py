@@ -244,10 +244,13 @@ def recalculate_student_mastery(self, student_id: str):
     with factory.begin() as db:
         from src.models.knowledge import HistoricalTopic
         expected_ids = {str(value) for value in db.scalars(select(HistoricalTopic.id)).all()}
-        if set(mastery_by_id) != expected_ids or any(
+        if any(
                 not isinstance(score, (int, float)) or not math.isfinite(score) or not 0 <= score <= 1
                 for score in mastery_by_id.values()):
-            raise ValueError('AI mastery vector must contain every topic with finite scores in [0, 1]')
+            raise ValueError('AI mastery vector must contain finite scores in [0, 1]')
+        matched_mastery = {tid: score for tid, score in mastery_by_id.items() if tid in expected_ids}
+        if not matched_mastery:
+            raise ValueError('AI mastery vector did not match any topic in database')
         db.execute(text('SELECT pg_advisory_xact_lock(:key)'),
                    {'key': int.from_bytes(student_uuid.bytes[:8], 'big', signed=True)})
         current_ids = db.scalars(select(UserInteraction.id).where(
@@ -264,7 +267,7 @@ def recalculate_student_mastery(self, student_id: str):
             else:
                 topic_streaks[tid] = 0
 
-        for topic_id_str, score in mastery_by_id.items():
+        for topic_id_str, score in matched_mastery.items():
             try:
                 topic_uuid = UUID(topic_id_str)
             except ValueError:

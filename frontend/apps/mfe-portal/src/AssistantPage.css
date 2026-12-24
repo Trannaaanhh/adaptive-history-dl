@@ -61,3 +61,10 @@
 .assistant-export-card { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; padding:10px 14px; border:1px solid var(--history-red); border-radius:10px; background:#fff7eb; }
 .assistant-message a { color:var(--primary-red-hover); text-decoration:underline; word-break:break-all; }
 @media (hover:none) { .assistant-sidebar .assistant-session-more { opacity:1; } }
+.assistant-page .assistant-assignment-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:12px 0; }
+.assistant-page .assistant-assignment-actions button { width:auto; min-height:36px; margin:0; padding:8px 14px; font:inherit; font-weight:600; }
+.assistant-page .assistant-progress { display:flex; align-items:center; gap:9px; padding:10px 12px; border:1px solid #d7c8b6; border-radius:7px; background:#fffaf2; color:#49382c; font-size:.9rem; }
+.assistant-page .assistant-progress small { color:#68584c; }
+.assistant-progress-dot { width:8px; height:8px; flex:none; border-radius:50%; background:#8f302b; animation:assistant-pulse 1.2s ease-in-out infinite; }
+@keyframes assistant-pulse { 50% { opacity:.35; } }
+@media(prefers-reduced-motion:reduce) { .assistant-progress-dot { animation:none; } }

@@ -71,11 +71,28 @@ body:has(.teacher-workspace) { margin: 0; }
 .event-notice--error { background: #fce8e3; border-color: #c3423f; color: #9f302e; }.event-notice--success { background: #e6f0df; color: #47734a; border-color: #94b78a; }
 .event-sidebar .event-panel-body { gap: 17px; }.event-sidebar .event-panel > h3 { margin-left: 18px; font-size: clamp(16px, 1.25vw, 24px); padding-inline: 22px; }.event-sidebar p { margin: 0; }
 .event-quicklinks { display: flex; flex-direction: column; gap: 14px; }.event-quicklinks button { padding: 11px 13px; border: 1px solid var(--studio-border); border-radius: 10px; background: #fff; color: var(--studio-ink); text-align: left; }
-.event-dialog { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: #20171080; }
-.event-dialog-content { width: min(680px, 100%); max-height: 85vh; overflow: auto; padding: 28px; border-radius: 16px; background: #f8f2e7; display: flex; flex-direction: column; gap: 18px; }
-.event-dialog-content h3 { color: var(--studio-red); margin: 0; }.event-dialog-content form { display: flex; flex-direction: column; gap: 18px; }
-.event-dialog { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; border: 0; color: var(--studio-ink); }
-.event-dialog:not([open]) { display: none; }
+.history-home dialog.event-dialog {
+ position: fixed; inset: 0; z-index: 1000;
+ width: min(480px, calc(100vw - 32px)); height: fit-content;
+ max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px);
+ margin: auto; padding: 20px; box-sizing: border-box; overflow: auto;
+ border: 1px solid #d7c8b3; border-radius: 14px;
+ background: #fff9ed; color: var(--studio-ink);
+}
+.history-home dialog.event-dialog::backdrop { background: #20171080; }
+.history-home dialog.event-dialog:not([open]) { display: none; }
+.event-dialog-content {
+ width: 100%; min-width: 0; padding: 0; margin: 0;
+ display: flex; flex-direction: column; gap: 14px;
+}
+.event-dialog-content h3 { color: var(--studio-red); margin: 0; }
+.event-dialog-content form { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.event-dialog-content .event-field { margin: 0; gap: 5px; }
+.event-dialog-content .event-grid { gap: 10px; }
+.event-dialog-content textarea { min-height: 80px; resize: vertical; }
+.event-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; }
+.event-dialog-actions .event-button { width: auto; min-width: 0; margin: 0; padding: 8px 16px; }
+
 .teacher-workspace-footer { position: relative; display: flex; justify-content: space-between; gap: 30px; margin-top: clamp(80px, 6.5vw, 125px); padding: clamp(45px, 4vw, 78px) 6.5%; background: var(--studio-red); color: var(--studio-cream); overflow: hidden; }
 .teacher-workspace-footer::before, .teacher-workspace-footer::after { content: ''; position: absolute; width: 620px; height: 620px; background: var(--studio-footer) center / contain no-repeat; opacity: .3; pointer-events: none; }
 .teacher-workspace-footer::before { left: -270px; top: -100px; }.teacher-workspace-footer::after { right: -220px; top: -320px; }

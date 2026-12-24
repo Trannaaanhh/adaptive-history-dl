@@ -179,12 +179,12 @@ async def resource_page(db,user,*,grade,textbook,q,stage,kind,level,state,sort,p
     # Preserve the historical ordering of the first four featured matches.
     order={'title':'lower(title) COLLATE "C",id','continue':"(state<>'IN_PROGRESS'),title COLLATE \"C\",created_at DESC,id",'newest':'created_at DESC,id'}[sort]
     columns='id,title,filename,grade,textbook,metadata,created_at,state,read_pages,last_page,version,percent,required_completed,required_total'
-    selected=await rows(db,_LIBRARY_PROGRESS+' SELECT '+columns+' FROM matching ORDER BY '+order+' LIMIT 12 OFFSET :offset',**params,offset=(page-1)*12)
+    selected=await rows(db,_LIBRARY_PROGRESS+' SELECT '+columns+' FROM matching ORDER BY '+order+' LIMIT :page_size OFFSET :offset',**params,page_size=6,offset=(page-1)*6)
     counts=(await rows(db,_LIBRARY_PROGRESS+' SELECT count(*) AS total FROM matching',**params))[0]
     featured=await rows(db,_LIBRARY_PROGRESS+" SELECT "+columns+" FROM matching WHERE COALESCE((metadata->>'featured')::boolean,false) ORDER BY "+order+' LIMIT 4',**params)
     def view(row):
         return {**{k:row[k] for k in ('title','filename','grade','textbook','metadata','created_at')},'id':str(row['id']),
                 'progress':{**{k:row[k] for k in ('state','read_pages','last_page','version')},
                             **{k:int(row[k]) for k in ('percent','required_completed','required_total')}}}
-    return {'items':[view(r) for r in selected],'total':counts['total'],'page':page,'page_size':12,
+    return {'items':[view(r) for r in selected],'total':counts['total'],'page':page,'page_size':6,
             'facets':{**{k:sorted(facet[k]) for k in ('stages','kinds','levels')},'unclassified':{k:facet['unclassified_'+k] for k in ('stages','kinds','levels')}},'featured':[view(r) for r in featured]}

@@ -9,11 +9,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 from src.core.database import get_db
 from src.core.security import require_role
-from src.models.workflows import TeachingDocument,QuestionProvenance,QuizDraft,AssignmentQuiz
-from src.models.assessment import CATSession,UserInteraction
-from src.models.assignment import RemedialPackage
+from src.models.workflows import TeachingDocument,QuestionProvenance,QuizDraft
 from src.models.question import Question
-from src.services.content_review import document_reason,question_reason,decide_document,decide_question
+from src.services.content_review import document_reason,question_reason,decide_document,decide_question,retire_question
 router=APIRouter(prefix='/admin',tags=['Bulk content review']);admin=require_role('ADMIN')
 @router.get('/content-review/{kind}')
 async def listing(kind:Literal['documents','questions'],q:str=Query(default='',max_length=200),status:str='ALL',page:int=Query(default=1,ge=1),page_size:int=Query(default=6,ge=1,le=100),entity_id:UUID|None=None,user=Depends(admin),db=Depends(get_db)):
@@ -24,7 +22,7 @@ async def listing(kind:Literal['documents','questions'],q:str=Query(default='',m
         provenance=(await db.execute(select(QuestionProvenance))).scalars().all()
         prov={p.question_id:p.document_id for p in provenance}
         levels={p.question_id:p.cognitive_level for p in provenance}
-        questions=(await db.execute(select(Question).options(selectinload(Question.options)).order_by(Question.created_at.desc(),Question.id))).scalars().all()
+        questions=(await db.execute(select(Question).where(Question.review_status!='DELETED').options(selectinload(Question.options)).order_by(Question.created_at.desc(),Question.id))).scalars().all()
         for x in questions:items.append({'id':x.id,'title':x.content,'status':x.review_status,'explanation':x.explanation,'source_reference':x.source_reference,'options':[{'id':o.id,'option_key':o.option_key,'content':o.content,'is_correct':o.is_correct} for o in sorted(x.options,key=lambda o:o.order_index)],'reason':question_reason(x,parents.get(prov.get(x.id)),bool(prov.get(x.id)))})
     if kind=='questions':
         for item in items:item['cognitive_level']=levels.get(item['id'])
@@ -69,7 +67,9 @@ async def remove_content(kind:Literal['documents','questions'],item_id:UUID,user
     item=await db.scalar(select(model).where(model.id==item_id).with_for_update())
     if item is None:
         raise HTTPException(404,'Không tìm thấy nội dung cần xóa.')
-    status=item.status if is_document else item.review_status
+    if not is_document:
+        return await retire_question(db,item,user)
+    status=item.status
     if status=='OCR_PENDING':
         raise HTTPException(409,'Tài liệu đang được xử lý nên chưa thể xóa.')
     withdrawn_document=is_document and status in ('REJECTED','REVOKED')
@@ -81,17 +81,6 @@ async def remove_content(kind:Literal['documents','questions'],item_id:UUID,user
         ])
         if item.storage_metadata and not withdrawn_document:
             raise HTTPException(409,'Tài liệu có tệp lưu ngoài hệ thống; hãy thu hồi thay vì xóa tại đây.')
-    else:
-        checks.extend([
-            select(UserInteraction.id).where(UserInteraction.question_id==item_id),
-            select(CATSession.id).where(CATSession.pending_question_id==item_id),
-            select(QuizDraft.id).where(QuizDraft.saved_question_ids.contains([str(item_id)])),
-            select(AssignmentQuiz.assignment_id).where(AssignmentQuiz.questions.contains([{'id':str(item_id)}])),
-            select(RemedialPackage.id).where(RemedialPackage.mini_quiz_question_ids.contains([str(item_id)])),
-        ])
-        linked=await db.scalar(text("SELECT 1 FROM library_metadata WHERE CAST(activities AS text) LIKE :ref LIMIT 1"),{'ref':f'%"{item_id}"%'})
-        if linked:
-            raise HTTPException(409,'Câu hỏi đang được dùng trong lộ trình học.')
     for check in checks:
         if await db.scalar(check.limit(1)) is not None:
             raise HTTPException(409,'Nội dung đang được tham chiếu nên không thể xóa.')

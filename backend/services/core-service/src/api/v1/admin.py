@@ -9,6 +9,7 @@ from src.core.database import get_db
 from src.core.security import require_role
 from src.models.entities import User
 from src.schemas.dtos import UserResponse, UpdateUserRoleRequest
+from src.services.crud import literal_search
 
 router = APIRouter(
     prefix="/admin",
@@ -30,7 +31,7 @@ async def list_users(
     db: AsyncSession = Depends(get_db)
 ):
     """Admin lấy danh sách người dùng trực tiếp từ CSDL PostgreSQL."""
-    stmt = select(User).order_by(User.created_at.desc())
+    stmt = select(User).order_by(User.created_at.desc(), User.id)
     if not native_admin(current_admin):stmt=stmt.where(User.role!='ADMIN')
 
     if role and role.upper() != "ALL":
@@ -40,7 +41,7 @@ async def list_users(
         stmt = stmt.where(User.status == user_status.upper())
 
     if search:
-        search_pattern = f"%{search.strip()}%"
+        search_pattern = literal_search(search)
         stmt = stmt.where(
             (User.username.ilike(search_pattern)) | 
             (User.email.ilike(search_pattern)) | 

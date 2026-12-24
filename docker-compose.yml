@@ -158,6 +158,8 @@ services:
         VITE_PORTAL_URL: ${VITE_PORTAL_URL:-http://localhost:3001/assets/remoteEntry.js}
         VITE_TEACHER_URL: ${VITE_TEACHER_URL:-http://localhost:3002/assets/remoteEntry.js}
         VITE_ADMIN_URL: ${VITE_ADMIN_URL:-http://localhost:3003/assets/remoteEntry.js}
+    volumes:
+      - ./frontend/apps/shell/public/tours:/usr/share/nginx/html/tours:ro
     ports: ["127.0.0.1:3000:80"]
   mfe-portal:
     <<: *web

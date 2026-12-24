@@ -28,10 +28,13 @@ async def snapshot_questions(db,ids,owner_id=None):
         codes = ', '.join('Q-' + str(qid)[:6].upper() for qid in sorted(missing))
         raise HTTPException(422, f'Câu cần thay trước khi giao bài: {codes}')
     by_id={q.id:q for q in rows};result=[]
+    provenance_by_id={p.question_id:p for p in (await db.scalars(
+        select(QuestionProvenance).where(QuestionProvenance.question_id.in_(ids))
+    )).all()}
     for id in ids:
         q=by_id[id];opts=sorted(q.options,key=lambda o:o.order_index)
         if len(opts)!=4 or sum(o.is_correct for o in opts)!=1:raise HTTPException(422,'Câu hỏi cần đúng bốn lựa chọn và một đáp án')
-        provenance=await db.get(QuestionProvenance,q.id)
+        provenance=provenance_by_id.get(q.id)
         result.append({'id':str(q.id),'topic_id':str(q.topic_id),'content':q.content,'options':[o.content for o in opts],
                        'correct_index':next(i for i,o in enumerate(opts) if o.is_correct),'explanation':q.explanation or '',
                        'cognitive_level':provenance.cognitive_level if provenance else {'EASY':'RECALL','MEDIUM':'UNDERSTAND','HARD':'APPLY'}.get(q.difficulty_level,'UNDERSTAND'),
@@ -58,7 +61,7 @@ async def create_assignment(db,user,payload,commit=True):
                   and existing.target_type==('SELECTED' if payload.student_ids else 'ALL')
                   and (payload.student_ids is None or targets==set(payload.student_ids)))
             if not same:raise HTTPException(409,'Mã yêu cầu đã được dùng cho bài khác. Hãy kiểm tra lại trước khi giao.')
-            return {'assignment_id':str(existing.id),'students':len(targets),'questions':len(quiz.questions),
+            return {'assignment_id':str(existing.id),'classroom_id':str(existing.classroom_id),'students':len(targets),'questions':len(quiz.questions),
                     'duration_minutes':quiz.duration_minutes,'due_at':existing.due_date.isoformat() if existing.due_date else None,'reused':True}
     members=set((await db.execute(select(ClassroomStudent.student_id).where(ClassroomStudent.classroom_id==payload.classroom_id,ClassroomStudent.is_active.is_(True)))).scalars())
     targets=set(payload.student_ids) if payload.student_ids is not None else members
@@ -73,7 +76,7 @@ async def create_assignment(db,user,payload,commit=True):
     for sid in targets:db.add(AssignmentTarget(assignment_id=a.id,student_id=sid))
     from src.services.notifications import assignment_created
     await assignment_created(db,a,targets)
-    result={'assignment_id':str(a.id),'students':len(targets),'questions':len(questions),'duration_minutes':payload.duration_minutes,'due_at':due.isoformat() if due else None}
+    result={'assignment_id':str(a.id),'classroom_id':str(a.classroom_id),'students':len(targets),'questions':len(questions),'duration_minutes':payload.duration_minutes,'due_at':due.isoformat() if due else None}
     if commit:await db.commit()
     return result
 

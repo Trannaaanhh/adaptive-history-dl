@@ -34,20 +34,22 @@ export function QuestionSelectionTable({questions, selected, onChange, search}: 
   </div>;
 }
 
-export function StudentSelectionTable({students, selected, onChange}: {
+export function StudentSelectionTable({students, selected, onChange, notes}: {
   students: Student[];
   selected: string[];
   onChange: (ids: string[]) => void;
+  notes?: Record<string, string>;
 }) {
+  const showNotes = Boolean(notes && Object.keys(notes).length);
   return <div className="assignment-table-wrap" role="region" aria-label="Chọn học sinh nhận bài" tabIndex={0}>
     <div className="assignment-table-summary">{students.length} học sinh · {selected.length} đã chọn</div>
     <table className="assignment-table assignment-table--students">
-      <thead><tr><th scope="col" className="assignment-table__check">Chọn</th><th scope="col" className="assignment-table__code">STT</th><th scope="col">Học sinh</th></tr></thead>
+      <thead><tr><th scope="col" className="assignment-table__check">Chọn</th><th scope="col" className="assignment-table__code">STT</th><th scope="col">Học sinh</th>{showNotes && <th scope="col">Gợi ý cải thiện</th>}</tr></thead>
       <tbody>{students.map((student, index) => <tr key={student.id} className={selected.includes(student.id) ? 'is-selected' : ''}>
         <td><input type="checkbox" aria-label={`Chọn học sinh ${student.name}`} checked={selected.includes(student.id)} onChange={event => onChange(event.target.checked ? [...selected, student.id] : selected.filter(id => id !== student.id))} /></td>
-        <td>{index + 1}</td><td>{student.name}</td>
+        <td>{index + 1}</td><td>{student.name}</td>{showNotes && <td>{notes?.[student.id] || '—'}</td>}
       </tr>)}
-      {!students.length && <tr><td colSpan={3} className="assignment-table__empty">Chưa có học sinh trong lớp.</td></tr>}</tbody>
+      {!students.length && <tr><td colSpan={showNotes ? 4 : 3} className="assignment-table__empty">Chưa có học sinh trong lớp.</td></tr>}</tbody>
     </table>
   </div>;
 }

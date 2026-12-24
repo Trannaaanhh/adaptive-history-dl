@@ -75,7 +75,7 @@ async def list_questions(
 ):
     """Lấy danh sách câu hỏi ngân hàng kèm các đáp án và thông số IRT."""
     from src.models.workflows import QuestionProvenance, TeachingDocument
-    stmt = select(Question).options(selectinload(Question.options), selectinload(Question.topic))
+    stmt = select(Question).where(Question.review_status != 'DELETED').options(selectinload(Question.options), selectinload(Question.topic))
     if assignable:
         from src.services.quiz_assignments import assignable_question
         stmt = stmt.where(assignable_question(current_user.id))
@@ -197,7 +197,7 @@ async def assert_question_unused(db,question_id):
 @router.put('/{question_id}')
 async def update_question(question_id:UUID,payload:QuestionInput,current_user=Depends(question_manager),db=Depends(get_db)):
     q=await db.scalar(select(Question).options(selectinload(Question.options)).where(Question.id==question_id).with_for_update())
-    if not q:raise HTTPException(404,'Không tìm thấy câu hỏi')
+    if not q or q.review_status=='DELETED':raise HTTPException(404,'Không tìm thấy câu hỏi')
     if not native_admin(current_user) and q.created_by!=current_user.id:raise HTTPException(403,'Chỉ tác giả hoặc quản trị viên được sửa câu hỏi')
     if q.review_status not in ('PENDING','REJECTED') or q.is_active:
         raise HTTPException(409,'Chỉ sửa câu đang chờ duyệt hoặc bị từ chối; câu đã duyệt được giữ nguyên.')
@@ -234,6 +234,9 @@ async def delete_question(
         raise HTTPException(status_code=404, detail="Không tìm thấy câu hỏi")
     if not native_admin(current_user) and q.created_by != current_user.id:
         raise HTTPException(403, 'Chỉ tác giả hoặc quản trị viên được xóa câu hỏi')
+    if native_admin(current_user):
+        from src.services.content_review import retire_question
+        return await retire_question(db, q, current_user)
     await assert_question_unused(db,question_id)
     from src.services.school import audit
     audit(db,current_user,'DELETE_QUESTION',q.id)

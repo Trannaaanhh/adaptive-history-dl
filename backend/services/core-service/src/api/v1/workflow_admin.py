@@ -21,9 +21,9 @@ admin=require_role(['ADMIN'])
 
 @router.get('/content-status')
 async def content_status(user:User=Depends(admin),db:AsyncSession=Depends(get_db)):
-    questions=(await db.execute(select(Question.review_status,func.count()).group_by(Question.review_status))).all()
+    questions=(await db.execute(select(Question.review_status,func.count()).where(Question.review_status!='DELETED').group_by(Question.review_status))).all()
     documents=(await db.execute(select(TeachingDocument.status,func.count()).group_by(TeachingDocument.status))).all()
-    legacy=await db.scalar(select(func.count()).select_from(Question).where(Question.created_by.is_(None)))
+    legacy=await db.scalar(select(func.count()).select_from(Question).where(Question.created_by.is_(None),Question.review_status!='DELETED'))
     return {'questions_by_status':dict(questions),'documents_by_status':dict(documents),
             'questions_without_author':legacy,'model_status':'EXPERIMENTAL',
             'note':'Bản ghi trong PostgreSQL chưa đồng nghĩa với học liệu đã được kiểm chứng.'}

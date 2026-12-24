@@ -10,6 +10,10 @@ export default function TourPage({slug, onBack}: {slug: string; onBack: () => vo
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [error, setError] = useState('');
+  // The immutable photograph URL changes when a new tour snapshot is published.
+  const viewerUrl = tour
+    ? tour.viewer + '?revision=' + encodeURIComponent(tour.thumbnail) + '&retry=' + attempt
+    : '';
   const frame = useRef<HTMLIFrameElement>(null);
   const viewer = useRef<HTMLDivElement>(null);
 
@@ -24,7 +28,7 @@ export default function TourPage({slug, onBack}: {slug: string; onBack: () => vo
       controller.abort();
     }, 45000);
 
-    fetch(tour.viewer, {method: 'HEAD', signal: controller.signal})
+    fetch(viewerUrl, {method: 'HEAD', signal: controller.signal})
       .then(response => {
         if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) {
           throw new Error('Viewer unavailable');
@@ -48,7 +52,7 @@ export default function TourPage({slug, onBack}: {slug: string; onBack: () => vo
       clearTimeout(timer);
       removeEventListener('message', loaded);
     };
-  }, [tour, attempt]);
+  }, [tour, viewerUrl]);
 
   async function fullscreen() {
     try {
@@ -95,7 +99,7 @@ export default function TourPage({slug, onBack}: {slug: string; onBack: () => vo
             <iframe
               ref={frame}
               key={slug + attempt}
-              src={tour.viewer}
+              src={viewerUrl}
               title={'Tham quan ' + tour.title}
               allow="fullscreen; accelerometer; gyroscope; xr-spatial-tracking"
               allowFullScreen
